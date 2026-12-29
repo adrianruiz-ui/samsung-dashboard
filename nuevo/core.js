@@ -3,7 +3,7 @@ const DB = window.DB, PL = DB.plats, FM = DB.f;
 const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', '#8D94A1'];
 const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
-  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0 }));
+  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10] }))(r[25] || []) }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
@@ -69,7 +69,7 @@ Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v =
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
 const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mons: S.mons, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
   const hs = [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
-(() => { const m = location.hash.slice(1).match(/^(hoy|res|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
+(() => { const m = location.hash.slice(1).match(/^(hoy|res|rep|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
 const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
 const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
