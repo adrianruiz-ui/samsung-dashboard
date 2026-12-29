@@ -285,7 +285,9 @@ function buildRes() {
   <section class="tile s12" id="pgr">${tileHd('Las campañas con más publicaciones del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span><i style="background:var(--accent)"></i>Cumple la meta</span><span><i style="background:var(--mark)"></i>Debajo de la meta</span><span><i style="background:var(--ink);width:2px"></i>Meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para filtrar todo el tablero por ella</span></div></section>
   <h3 class="chap s12"><b>5</b>¿Cuándo publicamos?</h3>
   <section class="tile s5" id="cd">${tileHd('Publicaciones por día de la semana', 'cd')}<div class="bars" id="cdB"></div></section>
-  <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend"><span><i style="background:var(--soft)"></i>Sin posts</span><span><i style="background:var(--accent);opacity:.35"></i>Pocos</span><span><i style="background:var(--accent)"></i>Muchos</span></div></section>`;
+  <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend"><span><i style="background:var(--soft)"></i>Sin posts</span><span><i style="background:var(--accent);opacity:.35"></i>Pocos</span><span><i style="background:var(--accent)"></i>Muchos</span></div></section>
+  <h3 class="chap s12"><b>6</b>¿Cuántas piezas llevamos por tipo de contenido?</h3>
+  ${tcTile()}`;
   $('#exM').value = exM; $('#exD').value = exD; avWire();
   $('#pzS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pzS = b.dataset.s; pzN = 10; updRes(); });
   $('#pzMore').addEventListener('click', () => { pzN += 10; updRes(); });
@@ -399,7 +401,7 @@ function updRes() {
     $$('#rtS button').forEach(b => { const x = rows.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => setFilter('p', x.p, b)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${x.name} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rows.reduce((s, x) => s + x.n, 0), topR = [...rows].sort((a, b) => b.reach - a.reach)[0];
   const allR = rows.reduce((s, x) => s + x.reach, 0); head($('#rtT'), tot ? `${topR.name} concentra ${topR.reach / allR >= .995 && topR.reach < allR ? 'casi todo el alcance' : Math.round(topR.reach / allR * 100) + '% del alcance'} de ${fmt(tot)} publicaciones` : 'Sin publicaciones en el periodo');
-  updAv();
+  updAv(); updTc();
   const [dn, dv] = DIM[exD], m = MET[exM], l = poolSkip(r, exD), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
   let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), vs = items.map(x => x.v), md = median(vs) || 0, mx = Math.max(...(ok.length ? ok : items).map(x => x.v), ...vs.filter(v => v <= md * 4), 1) * 1.08;
