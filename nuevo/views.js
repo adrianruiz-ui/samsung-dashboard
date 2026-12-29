@@ -796,10 +796,10 @@ function palPosts(q, norm) { if (!q || q.length < 3) return []; palIx ||= P.map(
 let askReady = null;
 /* Prueba fija de fluidez: se carga solo cuando se pide */
 let flzReady = null;
-function fluidez() { (flzReady || (flzReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'fluidez.js?v=' + (window.SMXV || ''); s.onload = res; s.onerror = () => rej(new Error('fluidez.js')); document.body.appendChild(s); }))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
+function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-function openAsk(q) { const ld = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src + '?v=' + (window.SMXV || ''); s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
-  (askReady || (askReady = ld('ask-engine.js').then(() => ld('ask.js')))).then(() => askOpen(q)).catch(() => { askReady = null; }); }
+function openAsk(q) {
+  (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(() => askOpen(q)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
