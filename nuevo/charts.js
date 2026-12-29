@@ -57,6 +57,32 @@ function strip(el, posts, get, o) {
   svg.addEventListener('pointerleave', untip); svg.addEventListener('click', e => { const d = hit(e); if (d) openPost(d.p); });
 }
 
+/* Cada grano es una publicación: se apilan sobre su valor y caen de izquierda a derecha; en acento, las que llegan a la meta */
+function grains(el, posts, get, o) {
+  const W = Math.max(300, el.clientWidth || 900), small = W < 520, L = 12, B = 46, mx = o.max, X = v => L + Math.min(1, Math.max(0, v) / mx) * (W - 2 * L), dens = posts.length / W, bw = dens < .12 ? (small ? 9 : 12) : dens < .45 ? (small ? 7 : 9) : small ? 6 : 7, bins = {}, at = {}; let top = 1;
+  const vals = posts.map(get), pts = posts.map((p, k) => { const b = Math.round(X(vals[k]) / bw), n = bins[b] = (bins[b] || 0) + 1; if (n > top) top = n; return { p, b, n, v: vals[k] }; });
+  const ref = Math.max(4, Math.ceil(quant(Object.values(bins), .92) * 1.2)), H = Math.round(Math.max(small ? 150 : 170, Math.min(small ? 210 : 250, Math.min(top, ref) * bw + B + 40))), pitch = Math.min(bw, (H - B - 36) / Math.min(top, ref)), cap = Math.floor((H - B - 30) / pitch), rr = Math.max(1, Math.min(bw * .41, pitch * .43)), f0 = v => o.fmt(v).replace(/\.0+%/, '%'), xm = X(o.meta), q1 = quant(vals, .25), q3 = quant(vals, .75), sig = o.sig + '|' + W + '|' + posts.length, fresh = el.dataset.sig !== sig; el.dataset.sig = sig;
+  const ov = []; Object.keys(bins).map(Number).sort((a, b) => a - b).forEach(b => { if (bins[b] <= cap) return; const z = ov[ov.length - 1]; z && b - z.e <= 4 ? (z.k += bins[b] - cap, z.e = b) : ov.push({ b, e: b, k: bins[b] - cap }); });
+  pts.forEach(d => { d.x = d.b * bw; d.y = H - B - (d.n - .5) * pitch; at[d.b + '|' + d.n] = d; });
+  el.innerHTML = `<svg class="grn${fresh ? '' : ' v'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}"><rect class="gz" x="${xm}" y="4" width="${Math.max(0, W - L - xm)}" height="${H - B - 4}" rx="8"/>
+    <line x1="${L}" x2="${W - L}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>${[0, .25, .5, .75, 1].map(t => `<text x="${L + t * (W - 2 * L)}" y="${H - B + 14}" text-anchor="${t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}">${f0(mx * t)}${t === 1 ? ' o más' : ''}</text>`).join('')}
+    ${pts.filter(d => d.n <= cap).map(d => `<circle class="g${d.v >= o.meta ? ' ok' : ''}" cx="${d.x}" cy="${d.y.toFixed(1)}" r="${rr.toFixed(2)}" style="--d:${Math.round(d.x / W * 650 + d.n * 5)}ms"/>`).join('')}
+    ${ov.map(x => `<text class="gt" x="${Math.max(L + 12, x.b * bw)}" y="${H - B - cap * pitch - 5}" text-anchor="middle">+${x.k}</text>`).join('')}<line class="gm" x1="${xm}" x2="${xm}" y1="0" y2="${H - B}"/><text class="gt" x="${xm + 6}" y="13">Meta ${f0(o.meta)} · de aquí a la derecha la cumplen</text>
+    ${q1 != null && posts.length >= MINN ? `<path class="gq" d="M${X(q1)} ${H - 22}v5H${X(q3)}v-5"/><text x="${(X(q1) + X(q3)) / 2}" y="${H - 3}" text-anchor="middle">La mitad de ${o.unit} queda entre ${o.fmt(q1)} y ${o.fmt(q3)}</text>` : ''}<circle class="gh" r="${rr + 2.5}"/></svg>`;
+  const svg = el.firstChild, gh = $('.gh', svg); if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.add('v')));
+  const hit = e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H, bi = Math.round(x / bw), n = Math.max(1, Math.round((H - B - y) / pitch + .5)); return at[bi + '|' + Math.min(n, cap)] || (y < H - B ? at[bi + '|' + Math.min(bins[bi], cap)] : null); };
+  const mv = e => { const d = hit(e); if (!d) { untip(); gh.style.opacity = 0; return; } gh.setAttribute('cx', d.x); gh.setAttribute('cy', d.y); gh.style.opacity = 1; const b = svg.getBoundingClientRect();
+    tip(`<b>${o.fmt2(d.v)} · ${PL[d.p.p]} · ${esc(FM[d.p.f])}</b><small>${d.p.d}${DB.c[d.p.c] && DB.c[d.p.c] !== 'NA' ? ' · ' + esc(DB.c[d.p.c]) : ''}</small><small>${d.v >= o.meta ? 'Llega a la meta' : 'Debajo de la meta'} · toca para abrirla</small>`, b.left + d.x / W * b.width, b.top + d.y / H * b.height); };
+  svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', () => { untip(); gh.style.opacity = 0; }); svg.addEventListener('click', e => { const d = hit(e); if (d) { untip(); openPost(d.p, el); } });
+}
+/* Mini tendencia para una fila de lista, con el último punto marcado */
+function sparkS(vals, w = 64, hh = 20) { const v = vals.filter(x => x != null); if (v.length < 2) return '<span></span>'; const mx = Math.max(...v), mn = Math.min(...v), X = i => 2 + i / (v.length - 1) * (w - 5), Y = x => hh - 3 - (x - mn) / (mx - mn || 1) * (hh - 6);
+  return `<svg class="sps" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" aria-hidden="true"><path d="${v.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1)).join('')}"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="2.2"/></svg>`; }
+/* Barritas por semana del año para una fila: cuándo hubo actividad; en acento, el periodo elegido */
+function miniBars(arr, r) { const n = arr.length, mx = Math.max(1, ...arr); return `<svg class="mbs" viewBox="0 0 ${n * 3} 18" preserveAspectRatio="none" aria-hidden="true">${arr.map((v, i) => v ? `<rect class="${i + 1 >= r[0] && i + 1 <= r[1] ? 'in' : ''}" x="${i * 3}" y="${(18 - Math.max(2, v / mx * 18)).toFixed(1)}" width="2" height="${Math.max(2, v / mx * 18).toFixed(1)}"/>` : `<rect class="z" x="${i * 3}" y="17" width="2" height="1"/>`).join('')}</svg>`; }
+/* Medidor de rayitas: lleno lo logrado, rayado lo que se alcanzaría al ritmo actual, vacío lo que falta */
+function tickMeter(frac, proj, n = 36) { const a = Math.round(Math.max(0, Math.min(1, frac)) * n), b = Math.round(Math.max(0, Math.min(1, proj)) * n); return `<div class="tkm" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < a ? 'on' : i < b ? 'pj' : ''}" style="animation-delay:${i * 14}ms"></i>`).join('')}</div>`; }
+
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
 function openSheet(from, build, crumb) {
@@ -98,13 +124,13 @@ function openCompare() { openSheet(null, body => { const [a, b] = S.cmp.map(i =>
 
 /* Barras por semana con la línea del año anterior encima; al pasar el cursor, línea vertical y cifras de las dos series */
 function weekChart(el, cur, prev, o) {
-  const W = Math.max(320, el.clientWidth || 900), H = 230, L = 46, B = 24, T0 = 10, n = cur.length, mx = Math.max(1, ...cur, ...prev.map(x => x || 0)) * 1.08, bw = (W - L) / n, X = i => L + i * bw + bw / 2, Y = v => T0 + (H - T0 - B) * (1 - v / mx);
+  const W = Math.max(320, el.clientWidth || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, n = cur.length, mx = Math.max(1, ...cur, ...prev.map(x => x || 0)) * 1.08, bw = (W - L) / n, X = i => L + i * bw + bw / 2, Y = v => T0 + (H - T0 - B) * (1 - v / mx);
   const sh = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)), ticks = [0, .5, 1].map(t => mx / 1.08 * t);
-  let d = ''; prev.forEach((v, i) => { if (v != null) d += (d && prev[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); });
+  let d = ''; prev.forEach((v, i) => { if (v != null) d += (d && prev[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }); nts.forEach((t, k) => { const x = X(t.i), nx = nts[k + 1], pv = nts[k - 1]; t.rt = x > W - 250 || (nx && X(nx.i) - x < 250 && x >= 250 + L) ? 1 : 0; if (pv && !pv.rt && x - X(pv.i) < 250 && x <= W - 250) t.rt = 0; });
   el.innerHTML = `<div class="wkc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${ticks.map(t => `<line class="gl" x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 3.5}" text-anchor="end">${sh(t)}</text>`).join('')}
     ${cur.map((v, i) => `<rect class="wb${i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''}" data-i="${i}" x="${(X(i) - bw * .34).toFixed(1)}" width="${(bw * .68).toFixed(1)}" y="${H - B}" height="0" rx="${Math.min(4, bw * .2)}"/>`).join('')}
     <path class="pl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="vl" y1="${T0}" y2="${H - B}"/><circle class="pd" r="4"/>
-    ${cur.map((v, i) => (i === 0 || (i + 1) % (n > 30 ? 13 : 4) === 0) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">S${i + 1}</text>` : '').join('')}</svg></div>`;
+    ${cur.map((v, i) => (i === 0 || (i + 1) % (n > 30 ? 13 : 4) === 0) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">S${i + 1}</text>` : '').join('')}${nts.map(t => `<line class="nl" x1="${X(t.i)}" x2="${X(t.i)}" y1="${T0 - 18}" y2="${Math.max(T0 - 12, Y(cur[t.i]) - 12)}"/><circle class="nd" cx="${X(t.i)}" cy="${Math.max(T0 - 8, Y(cur[t.i]) - 8)}" r="3.4"/>`).join('')}</svg>${nts.map(t => { const x = X(t.i) / W * 100; return `<div class="wn${t.rt ? ' r' : ''}" style="${t.rt ? `right:${(100 - x).toFixed(2)}%` : `left:${x.toFixed(2)}%`};height:${T0 - 18}px"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></div>`; }).join('')}</div>`;
   const svg = $('svg', el), rs = $$('.wb', el), vl = $('.vl', el), pd = $('.pd', el), pl = $('.pl', el);
   rs.forEach((rc, i) => spring(kobj('wk' + o.id + i), cur[i], v => { const y = Y(Math.max(0, v)); rc.setAttribute('y', y); rc.setAttribute('height', Math.max(0, H - B - y)); }, { from: 0, delay: T.chart + i * 8 }));
   spring(kobj('wkl' + o.id), 0, v => pl.setAttribute('stroke-dashoffset', Math.max(0, v)), { from: 1, delay: T.chart + 200 });
