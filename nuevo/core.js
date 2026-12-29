@@ -3,7 +3,7 @@ const DB = window.DB, PL = DB.plats, FM = DB.f;
 const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', '#8D94A1'];
 const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
-  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0 }));
+  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10], ctr: x[11], trec: x[12], tcon: x[13], rf: x[14], rnf: x[15], rp: x[16] }))(r[25] || []) }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
@@ -69,7 +69,7 @@ Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v =
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
 const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mons: S.mons, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
   const hs = [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
-(() => { const m = location.hash.slice(1).match(/^(hoy|res|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
+(() => { const m = location.hash.slice(1).match(/^(hoy|res|rep|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
 const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
 const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
@@ -86,10 +86,12 @@ const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1
 const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0;
 const KIND = { suave: { k: 120, c: 22 }, agil: { k: 260, c: 23 }, elastico: { k: 110, c: 15 } };
 function spring(key, to, apply, o = {}) {
-  const kd = KIND[o.kind || 'suave']; let st = SP.get(key);
+  const kd = KIND[o.kind || 'suave']; let st = SP.get(key); const seen = !!st || REST.has(key);
   if (!st) { st = { x: REST.get(key) ?? o.from ?? to, v: 0 }; SP.set(key, st); } REST.set(key, to);
   Object.assign(st, { to, apply, k: o.k || kd.k, c: o.c || kd.c, t0: performance.now() + (o.delay || 0), done: o.done });
   if (RM) { st.x = to; apply(to, 0); SP.delete(key); o.done && o.done(); return; }
+  /* Continuidad: una marca que ya estaba a la vista sigue desde donde está aunque su tarjeta se haya rearmado; nunca pasa por cero mientras espera su turno */
+  if (seen) apply(st.x, st.v);
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
 }
 function tick(now) {
@@ -117,8 +119,15 @@ function roll(el, txt) {
     spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
   if (!el._fonts && document.fonts) { el._fonts = 1; document.fonts.ready.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
 }
+/* Concordancia: «1 posts» se lee «1 post». Un solo lugar para todo el tablero, porque las frases se arman en muchos sitios. */
+const SG1 = { posts: 'post', videos: 'video', publicaciones: 'publicación', piezas: 'pieza', copys: 'copy', semanas: 'semana', redes: 'red', cuentas: 'cuenta', puntos: 'punto', veces: 'vez', formatos: 'formato', contenidos: 'contenido' },
+  SGR = new RegExp('(?<![\\d.,])\\b1 (' + Object.keys(SG1).join('|') + ')\\b( orgánic[oa]s| nuev[oa]s)?', 'g');
+const SGX = 'blockquote,textarea,input,.fcp,.kec,.cv,#ksK,.kqc blockquote,[contenteditable]';
+const sg1 = t => t.indexOf('1 ') < 0 ? t : t.replace(SGR, (m, u, adj) => '1 ' + SG1[u] + (adj ? adj.slice(0, -1) : ''));
+function sgDom(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.data; if (t.length > 3 && t.indexOf('1 ') >= 0) { const f = sg1(t); if (f !== t && !(n.parentElement && n.parentElement.closest(SGX))) n.data = f; } }
+  $$('[aria-label*="1 "]', root).forEach(e => { const t = e.getAttribute('aria-label'), f = sg1(t); if (f !== t) e.setAttribute('aria-label', f); }); }
 /* Titular: solo cambian las palabras que cambian */
-function head(el, txt) {
+function head(el, txt) { txt = sg1(txt);
   if (el.dataset.t === txt) return; const old = (el.dataset.t || '').split(' '), nw = txt.split(' '), first = !el.dataset.t; el.dataset.t = txt;
   const go = () => { el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join(''); };
   first || RM ? go() : setTimeout(go, T.head);
@@ -134,13 +143,16 @@ function seg(el, on) {
 }
 /* Tooltip único con peso */
 const tipEl = $('#tip'), tk = {}; let tipOn = false;
-function tip(html, x, y) { tipEl.innerHTML = html; const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
-  if (!tipOn) { REST.delete(tk); SP.delete(tk); tk.x = tx; tk.y = ty; tipOn = true; }
-  spring(tk, 1, () => {}, {}); spring(tipEl, tx, v => { tk.x = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: tx, k: 420, c: 34 });
-  spring(tk, ty, v => { tk.y = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: ty, k: 420, c: 34 }); tipEl.style.opacity = 1; }
+function tip(html, x, y) { tipEl.innerHTML = sg1(html); const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
+  const put = () => { tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; };
+  /* Al aparecer se coloca en su sitio de una vez; solo al moverse entre marcas viaja con peso */
+  if (!tipOn) { [tipEl, tk].forEach(k => { REST.delete(k); SP.delete(k); }); tk.x = tx; tk.y = ty; tipOn = true; put(); }
+  spring(tipEl, tx, v => { tk.x = v; put(); }, { from: tx, k: 420, c: 34 }); spring(tk, ty, v => { tk.y = v; put(); }, { from: ty, k: 420, c: 34 }); tipEl.style.opacity = 1; }
 function untip() { tipEl.style.opacity = 0; tipOn = false; }
 /* Toque: círculo gris */
 addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || RM) return; const r = b.getBoundingClientRect(), i = document.createElement('i'); i.className = 'rip'; i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; b.appendChild(i); setTimeout(() => i.remove(), 600); });
+/* Solo toca el DOM si el contenido cambió: lo que ya está a la vista (reproductores incluidos) no se rearma ni vuelve a cargar */
+function setH(el, html) { if (el._h === html && el.firstChild) return false; el._h = html; el.innerHTML = html; return true; }
 /* Filas que se reacomodan */
 function flip(container, sel, mutate) { const first = new Map($$(sel, container).map(e => [e.dataset.key, e.getBoundingClientRect().top])); mutate();
   $$(sel, container).forEach(e => { const f = first.get(e.dataset.key); if (f == null) return; const d = f - e.getBoundingClientRect().top; if (!d) return; spring(e, 0, v => { e.style.transform = v ? `translateY(${v}px)` : ''; }, { from: d, kind: 'agil' }); SP.get(e).x = d; }); }
@@ -152,6 +164,8 @@ const GLOS = {
   'ER básico': 'En simple: de cada 100 personas que vieron la publicación, cuántas reaccionaron, comentaron, compartieron o guardaron. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
   'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
   'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
+  'ER con views': 'En simple: la respuesta más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Aquí se muestra lo típico (la mediana), porque unas cuantas piezas con pauta disparan el promedio.',
+  'ER LAO': 'En simple: la respuesta más el crecimiento. Cálculo de la base: (interacciones básicas + seguidores ganados) ÷ alcance. Solo existe en Instagram y no tiene meta; sirve para ver si una pieza, además de gustar, sumó comunidad.',
   'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso las comparaciones creativas se hacen solo con orgánico.',
 };
 const term = t => `<span class="term" data-term="${t}" tabindex="0">${t}</span>`;
