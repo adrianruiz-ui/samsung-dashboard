@@ -44,19 +44,6 @@ function bars(el, items, o) {
 function spark(vals, r) { const v = vals.map(x => x ?? null), ok = v.filter(x => x != null); if (ok.length < 2) return '<span class="unit">sin datos</span>'; const mx = Math.max(...ok), mn = Math.min(...ok), W = 120, H = 26, X = i => i / (v.length - 1) * W, Y = x => H - 3 - (x - mn) / (mx - mn || 1) * (H - 6);
   let d = '', pen = 0; v.forEach((x, i) => { if (x == null) { pen = 0; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1); pen = 1; });
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="display:inline-block"><rect x="${X(r[0] - 1)}" width="${Math.max(3, X(r[1] - 1) - X(r[0] - 1))}" height="${H}" fill="var(--accent-soft)" rx="3"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>`; }
-/* Un punto por publicación */
-function strip(el, posts, get, o) {
-  const W = 760, H = 150, vals = posts.map(get), mx = o.max || Math.max(1, quant(vals, .98) * 1.1), X = v => 10 + Math.min(1, v / mx) * (W - 20), bins = {}, pts = posts.map((p, k) => { const x = X(vals[k]), b = Math.round(x / 7), n = bins[b] = (bins[b] || 0) + 1; return { p, x: b * 7, y: H - 24 - (n - 1) * 6.4, v: vals[k] }; }).filter(d => d.y > 4);
-  const med = median(vals);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}"><line x1="10" x2="${W - 10}" y1="${H - 18}" y2="${H - 18}" stroke="var(--line)"/>${[0, .25, .5, .75, 1].map(t => `<text x="${10 + t * (W - 20)}" y="${H - 4}" font-size="10" text-anchor="middle" fill="var(--ink3)">${o.fmt(mx * t)}</text>`).join('')}
-    ${pts.map((d, k) => `<circle class="dot v" data-k="${k}" cx="${d.x}" cy="${d.y}" r="2.9" style="fill:${o.meta && d.v >= o.meta ? 'var(--accent)' : 'var(--dim)'}"/>`).join('')}
-    ${o.meta ? `<line x1="${X(o.meta)}" x2="${X(o.meta)}" y1="0" y2="${H - 18}" stroke="var(--ink)" stroke-dasharray="2 4"/><text x="${X(o.meta) + 5}" y="10" font-size="10" fill="var(--ink2)">Meta ${o.fmt(o.meta)}</text>` : ''}
-    ${med != null ? `<line x1="${X(med)}" x2="${X(med)}" y1="18" y2="${H - 18}" stroke="var(--ink3)"/><text x="${X(med) + 5}" y="28" font-size="10" fill="var(--ink2)">Mediana ${o.fmt(med)}</text>` : ''}</svg>`;
-  const svg = el.firstChild, hit = e => { const c = e.target.closest('circle[data-k]'); return c && pts[+c.dataset.k]; };
-  svg.addEventListener('pointermove', e => { const d = hit(e); if (!d) return untip(); tip(`<b>${o.fmt(d.v)}</b><small>${PL[d.p.p]} · ${FM[d.p.f]} · ${d.p.d} · clic para abrir</small>`, e.clientX, e.clientY); });
-  svg.addEventListener('pointerleave', untip); svg.addEventListener('click', e => { const d = hit(e); if (d) openPost(d.p); });
-}
-
 /* Cada grano es una publicación: se apilan sobre su valor y caen de izquierda a derecha; en acento, las que llegan a la meta */
 function grains(el, posts, get, o) {
   const W = Math.max(300, el.clientWidth || 900), small = W < 520, L = 12, B = 46, mx = o.max, X = v => L + Math.min(1, Math.max(0, v) / mx) * (W - 2 * L), dens = posts.length / W, bw = dens < .12 ? (small ? 9 : 12) : dens < .45 ? (small ? 7 : 9) : small ? 6 : 7, bins = {}, at = {}; let top = 1;
@@ -80,8 +67,6 @@ function sparkS(vals, w = 64, hh = 20) { const v = vals.filter(x => x != null); 
   return `<svg class="sps" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" aria-hidden="true"><path d="${v.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1)).join('')}"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="2.2"/></svg>`; }
 /* Barritas por semana del año para una fila: cuándo hubo actividad; en acento, el periodo elegido */
 function miniBars(arr, r) { const n = arr.length, mx = Math.max(1, ...arr); return `<svg class="mbs" viewBox="0 0 ${n * 3} 18" preserveAspectRatio="none" aria-hidden="true">${arr.map((v, i) => v ? `<rect class="${i + 1 >= r[0] && i + 1 <= r[1] ? 'in' : ''}" x="${i * 3}" y="${(18 - Math.max(2, v / mx * 18)).toFixed(1)}" width="2" height="${Math.max(2, v / mx * 18).toFixed(1)}"/>` : `<rect class="z" x="${i * 3}" y="17" width="2" height="1"/>`).join('')}</svg>`; }
-/* Medidor de rayitas: lleno lo logrado, rayado lo que se alcanzaría al ritmo actual, vacío lo que falta */
-function tickMeter(frac, proj, n = 36) { const a = Math.round(Math.max(0, Math.min(1, frac)) * n), b = Math.round(Math.max(0, Math.min(1, proj)) * n); return `<div class="tkm" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < a ? 'on' : i < b ? 'pj' : ''}" style="animation-delay:${i * 14}ms"></i>`).join('')}</div>`; }
 
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
@@ -124,19 +109,20 @@ function openCompare() { openSheet(null, body => { const [a, b] = S.cmp.map(i =>
 
 /* Barras por semana con la línea del año anterior encima; al pasar el cursor, línea vertical y cifras de las dos series */
 function weekChart(el, cur, prev, o) {
-  const W = Math.max(320, el.clientWidth || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, n = cur.length, mx = Math.max(1, ...cur, ...prev.map(x => x || 0)) * 1.08, bw = (W - L) / n, X = i => L + i * bw + bw / 2, Y = v => T0 + (H - T0 - B) * (1 - v / mx);
-  const sh = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)), ticks = [0, .5, 1].map(t => mx / 1.08 * t);
-  let d = ''; prev.forEach((v, i) => { if (v != null) d += (d && prev[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }); nts.forEach((t, k) => { const x = X(t.i), nx = nts[k + 1], pv = nts[k - 1]; t.rt = x > W - 250 || (nx && X(nx.i) - x < 250 && x >= 250 + L) ? 1 : 0; if (pv && !pv.rt && x - X(pv.i) < 250 && x <= W - 250) t.rt = 0; });
-  el.innerHTML = `<div class="wkc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${ticks.map(t => `<line class="gl" x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 3.5}" text-anchor="end">${sh(t)}</text>`).join('')}
-    ${cur.map((v, i) => `<rect class="wb${i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''}" data-i="${i}" x="${(X(i) - bw * .34).toFixed(1)}" width="${(bw * .68).toFixed(1)}" y="${H - B}" height="0" rx="${Math.min(4, bw * .2)}"/>`).join('')}
-    <path class="pl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="vl" y1="${T0}" y2="${H - B}"/><circle class="pd" r="4"/>
+  const W = Math.max(320, el.clientWidth || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, Rp = o.meta != null ? 66 : 0, n = cur.length, mx = (o.cap ? Math.max(o.floor || 1, ...cur.map(x => x || 0)) : Math.max(o.floor || 1, ...cur.map(x => x || 0), ...prev.map(x => x || 0))) * 1.08, bw = (W - L - Rp) / n, X = i => L + i * bw + bw / 2, Y = v => T0 + (H - T0 - B) * (1 - v / mx);
+  const sh = o.sh || (v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v))), ticks = [0, .5, 1].map(t => mx / 1.08 * t);
+  let d = ''; prev.forEach((v, i) => { if (v != null) d += (d && prev[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(Math.min(v, mx)).toFixed(1); }); nts.forEach((t, k) => { const x = X(t.i), nx = nts[k + 1], pv = nts[k - 1]; t.rt = x > W - 250 || (nx && X(nx.i) - x < 250 && x >= 250 + L) ? 1 : 0; if (pv && !pv.rt && x - X(pv.i) < 250 && x <= W - 250) t.rt = 0; });
+  el.innerHTML = `<div class="wkc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${ticks.map(t => `<line class="gl" x1="${L}" x2="${W - Rp}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 3.5}" text-anchor="end">${sh(t)}</text>`).join('')}
+    ${cur.map((v, i) => `<rect class="wb${o.meta != null ? (v != null && v >= o.meta ? ' ok' : ' lo') + (i + 1 >= o.r[0] && i + 1 <= o.r[1] ? '' : ' out') : i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''}" data-i="${i}" x="${(X(i) - bw * .34).toFixed(1)}" width="${(bw * .68).toFixed(1)}" y="${H - B}" height="0" rx="${Math.min(4, bw * .2)}"/>`).join('')}
+    ${o.meta != null ? `<line class="ml" x1="${L}" x2="${W - Rp + 4}" y1="${Y(o.meta).toFixed(1)}" y2="${Y(o.meta).toFixed(1)}"/><text class="mlt" x="${W}" y="${(Y(o.meta) + 3.5).toFixed(1)}" text-anchor="end">Meta ${o.meta}%</text>` : ''}<path class="pl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="vl" y1="${T0}" y2="${H - B}"/><circle class="pd" r="4"/>
     ${cur.map((v, i) => (i === 0 || (i + 1) % (n > 30 ? 13 : 4) === 0) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">S${i + 1}</text>` : '').join('')}${nts.map(t => `<line class="nl" x1="${X(t.i)}" x2="${X(t.i)}" y1="${T0 - 18}" y2="${Math.max(T0 - 12, Y(cur[t.i]) - 12)}"/><circle class="nd" cx="${X(t.i)}" cy="${Math.max(T0 - 8, Y(cur[t.i]) - 8)}" r="3.4"/>`).join('')}</svg>${nts.map(t => { const x = X(t.i) / W * 100; return `<div class="wn${t.rt ? ' r' : ''}" style="${t.rt ? `right:${(100 - x).toFixed(2)}%` : `left:${x.toFixed(2)}%`};height:${T0 - 18}px"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></div>`; }).join('')}</div>`;
   const svg = $('svg', el), rs = $$('.wb', el), vl = $('.vl', el), pd = $('.pd', el), pl = $('.pl', el);
-  rs.forEach((rc, i) => spring(kobj('wk' + o.id + i), cur[i], v => { const y = Y(Math.max(0, v)); rc.setAttribute('y', y); rc.setAttribute('height', Math.max(0, H - B - y)); }, { from: 0, delay: T.chart + i * 8 }));
+  rs.forEach((rc, i) => spring(kobj('wk' + o.id + i), cur[i] || 0, v => { const y = Y(Math.max(0, v)); rc.setAttribute('y', y); rc.setAttribute('height', Math.max(0, H - B - y)); }, { from: 0, delay: T.chart + i * 8 }));
   spring(kobj('wkl' + o.id), 0, v => pl.setAttribute('stroke-dashoffset', Math.max(0, v)), { from: 1, delay: T.chart + 200 });
   const mv = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - b.left) / b.width * W - L) / bw))); rs.forEach((x, k) => x.classList.toggle('hov', k === i)); vl.setAttribute('x1', X(i)); vl.setAttribute('x2', X(i)); vl.style.opacity = 1;
-    if (prev[i] != null) { pd.setAttribute('cx', X(i)); pd.setAttribute('cy', Y(prev[i])); pd.style.opacity = 1; } else pd.style.opacity = 0;
-    tip(`<b>Semana ${i + 1}</b><small>${o.year}: ${o.fmt(cur[i])}</small><small>${o.year - 1}: ${prev[i] == null ? 'sin dato' : o.fmt(prev[i])}</small>`, b.left + X(i) / W * b.width, b.top + Y(Math.max(cur[i], prev[i] || 0)) / H * b.height); };
+    if (prev[i] != null) { pd.setAttribute('cx', X(i)); pd.setAttribute('cy', Y(Math.min(prev[i], mx))); pd.style.opacity = 1; } else pd.style.opacity = 0;
+    tip(`<b>Semana ${i + 1}</b><small>${o.year}: ${cur[i] == null ? 'sin dato' : o.fmt(cur[i]) + (o.cnt ? ' · ' + fmt(o.cnt[i]) + ' ' + o.unit : '')}</small><small>${o.year - 1}: ${prev[i] == null ? 'sin dato' : o.fmt(prev[i])}</small>`, b.left + X(i) / W * b.width, b.top + Y(Math.max(cur[i] || 0, prev[i] || 0)) / H * b.height); };
   svg.addEventListener('pointermove', mv); svg.addEventListener('pointerleave', () => { untip(); vl.style.opacity = 0; pd.style.opacity = 0; rs.forEach(x => x.classList.remove('hov')); });
   svg.addEventListener('click', e => { const b = svg.getBoundingClientRect(), i = Math.floor(((e.clientX - b.left) / b.width * W - L) / bw); i >= 0 && i < n && o.pick && o.pick(i + 1); });
+  if (o.cap && prev.some(v => v != null && v > mx)) el.insertAdjacentHTML('beforeend', `<div class="note">En algunas semanas de ${o.year - 1} el promedio se sale de la escala; pasa el cursor para ver su valor.</div>`);
 }
