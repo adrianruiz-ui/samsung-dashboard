@@ -140,6 +140,18 @@ function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '')
   return `<div class="cv${em.src ? ' au' : em.thumb ? ' th' : ' nl'}${em.ig ? ' dk' : ''}${em.hz ? ' hz' : ''}${em.cls ? ' ' + em.cls : ''}"${em.src ? ` data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}"${em.w ? ` data-fw="${em.w}" data-ft="${em.top || 0}"` : ''}${em.fn ? ` data-fn="${em.fn}"` : ''}${em.eh ? ` data-eh0="${em.eh}"` : ''}${em.nh ? ' data-nh="1"' : ''}${em.ig ? ` data-ig="${em.ig}"` : ''}` : ''}><div class="cph"><b>${esc(name)}</b>${esc(sub)}<span class="cld"${em.src ? '' : ' data-why="1"'}>${em.src ? 'Cargando el contenido…' : why}</span></div>${em.thumb ? (em.hz ? img(' class="bg" aria-hidden="true"') : '') + img('') : ''}${em.out ? `<a class="cplay" href="${esc(o.link)}" target="_blank" rel="noopener">▶ ${em.out}</a>` : ''}</div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`; }
 
 /* ---- Hoy ---- */
+/* ===== Preguntas fijadas desde Pregúntale: capítulo de Hoy que solo aparece si hay alguna =====
+   Aquí solo se guarda y se lee la lista (localStorage «smx-fijadas», en este navegador). La respuesta la calcula ask.js con la base del momento,
+   con el periodo, la pauta y los filtros del centro de control en todo lo que la pregunta no fija. El motor se carga en un rato libre. */
+const pinList = () => { try { const a = JSON.parse(localStorage.getItem('smx-fijadas') || '[]'); return Array.isArray(a) ? a.filter(z => z && Array.isArray(z.chain) && z.chain.length).slice(0, 6) : []; } catch (e) { return []; } };
+const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap s12"><b>${n}</b>Lo que fijaste desde Pregúntale</h3>` + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') : ''; };
+let pinRun = 0;
+function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
+  (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { if (my !== pinRun) return;
+    (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
+      try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
+      catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
+window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
 function buildHoy() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
@@ -157,10 +169,14 @@ function buildHoy() {
     <div class="tbh"><i>▲</i><b>Los que mejor funcionaron</b><span id="tbAs"></span></div><div class="ccs" id="tbA"></div>
     <div class="tbh lo"><i>▼</i><b>Los que menos funcionaron</b><span id="tbBs"></span></div><div class="ccs" id="tbB"></div>
     <div class="find" id="tbF"></div><div class="note" id="tbN"></div></section>
-  <h3 class="chap s12"><b>5</b>Entonces, ¿qué hay que atender?</h3>
+  ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3>
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre'));
+  $$('.pnT', main).forEach(t => t.addEventListener('click', e => { const b = e.target.closest('[data-pa],[data-post]'); if (!b) return; const i = +t.dataset.pin, p = pinList()[i]; if (!p) return;
+    if (b.dataset.post != null) return t._list && t._list[+b.dataset.post] && askPins.pick(t._list[+b.dataset.post]);
+    if (b.dataset.pa === 'open') return openAsk('', p);
+    if (b.dataset.pa === 'rm') { const a = pinList(); a.splice(i, 1); try { localStorage.setItem('smx-fijadas', JSON.stringify(a)); } catch (x) {} xpToast('Pregunta quitada de Hoy'); pinsChanged(); } }));
   $('#tbM').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tbM = b.dataset.m; updHoy(); });
 }
 /* Qué movió un promedio entre dos periodos: la diferencia se reparte exacta entre los grupos (suma del grupo entre el total de cada periodo) y se nombra el que más pesó */
@@ -209,6 +225,7 @@ function kpi(id, o) {
 }
 function updHoy() {
   const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
+  updPins();
   kpi('kV', { of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
   kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
   { /* De cada 100 publicaciones, cuántas llegan a la meta: una cuadrícula de 100 puntos por indicador */
@@ -803,8 +820,8 @@ let askReady = null;
 let flzReady = null;
 function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-function openAsk(q) {
-  (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(() => askOpen(q)).catch(() => { askReady = null; }); }
+function openAsk(q, pin) {
+  (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
