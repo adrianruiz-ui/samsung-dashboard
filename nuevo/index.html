@@ -548,6 +548,25 @@ select.ddn{display:none!important}
 .cre .axis i.down{background:var(--mark)}.cre .axis i.weak{background:var(--dim)}
 .crp{margin:-4px 0 0;max-width:78ch;font-size:13.5px;line-height:1.5;color:var(--ink2)}
 .insg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mfx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:2px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mfx>div{padding:16px 20px 16px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mfx>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.mfx span{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.mfx b{font:600 30px/1.1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.mfx b small{font:600 12px var(--body);letter-spacing:0;margin-left:8px;vertical-align:middle;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.mfx b small.ok{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .mfx b small.ok{color:#0B0F24}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mfx b small.ok{color:#0B0F24}}
+.mfx p{margin:0;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.ins .insk{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;width:100%;margin-top:2px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.ins .insk i{font-style:normal}
+.ins .insk u{text-decoration:none;font:600 13px var(--display);color:var(--ink)}
+.ins .insk s{text-decoration:none;font-weight:600;color:var(--ink3);text-align:right;white-space:nowrap}
+.ins .insk s.ok{color:var(--accent)}
+div.ins:hover{transform:none;box-shadow:none}
+@media (max-width:1100px){.mfx{grid-template-columns:1fr 1fr}.mfx>div:nth-child(3){padding-left:0;border-left:0}.mfx>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:640px){.mfx{grid-template-columns:1fr}.mfx>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+@media (min-width:1101px){.insg:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ins{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:18px 20px;border-radius:var(--r2);background:var(--soft);min-height:168px;transition:transform .3s var(--boing),box-shadow .2s}
 .ins:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--ink)}
 .ins span{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
