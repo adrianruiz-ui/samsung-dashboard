@@ -79,3 +79,13 @@ Cambios pedidos por Adrian sobre el tablero en vivo.
 - **Instagram**: el reproductor se recorta para dejar solo la pieza (sin cabecera ni pie), usando el alto que el propio reproductor avisa (`MEASURE`). Un Reel llena la tarjeta; fotos y carruseles se ven completos sobre fondo oscuro. Si la publicación ya no existe, se dice.
 - **Mapa de calor**: el color sigue el lugar de cada combinación (de la más baja a la más alta) y las tres mejores llevan su número.
 - **Resultados, piezas de la selección**: resumen (publicaciones, alcance, interacciones, VTR y ER contra sus metas) y cada publicación con su contenido y sus cifras. Con 20 piezas o menos va como primer capítulo; con más, al final, con orden elegible y tabla completa.
+
+## Ajustes del 29-dic (tercera tanda) en `nuevo/`
+
+- **Creatividad** pasa a ser una guía de decisiones creativas con cuatro capítulos: qué repetir y qué repensar, qué dice la data de cada decisión (duración, día, tipo de contenido, etapa, producto, influencer, subtítulos, IA y las etiquetas 2027 cuando existan), cruces de dos decisiones y la receta de cada red. Todo se mide contra lo normal de cada red y formato, solo orgánico y sin Stories. Un patrón es "firme" con 20 publicaciones o más y diferencia clara; con menos es "primera señal". Se quitó la sección de etiquetas faltantes.
+- **Transiciones sin trabas**:
+  - La barra lateral se arma una vez y después solo se actualiza. Por dentro conserva su ancho: al plegarla cambia el ancho visible, los textos se desvanecen y el fondo de cada renglón se encoge; nada se apaga ni se prende de golpe. Las listas de capítulos se abren y cierran con altura animada.
+  - Al plegar o desplegar, la página se acomoda una sola vez y luego solo se desliza (antes se recalculaba en cada cuadro, con todo y reproductores).
+  - La barra de control ya no cambia de tamaño al hacer scroll; solo cambia su sombra.
+  - Las capas flotantes (hojas, Pregúntale, buscador) ya no desenfocan toda la pantalla en vivo: ese desenfoque era lo que más cuadros tiraba. El fondo se atenúa un poco más para que la capa siga distinguiéndose.
+  - Regla para lo que venga: animar solo `transform` y `opacity` en lo que cubre la página; nada de `display:none` como estado de una transición ni desenfoques de pantalla completa.
