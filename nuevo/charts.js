@@ -77,7 +77,7 @@ function miniBars(arr, r) { const n = arr.length, mx = Math.max(1, ...arr); retu
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
 function openSheet(from, build, crumb, opt = {}) {
-  if (SH) { SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); return; }
+  if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); return; }
   const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button></div><div class="in"></div></div></div>');
   const w = Math.min(opt.w || 880, innerWidth - 32), hh = Math.min(innerHeight * .9, opt.h || 760); Object.assign(el.style, { left: (innerWidth - w) / 2 + 'px', top: (innerHeight - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
   document.body.append(scrim, el); requestAnimationFrame(() => scrim.style.opacity = 1);
@@ -95,10 +95,10 @@ function openSheet(from, build, crumb, opt = {}) {
   SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
   scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); $('.ib', el).focus({ preventScroll: true });
 }
-function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; SH.body.innerHTML = ''; SH.body.scrollTop = 0;
+function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.body.scrollTop = 0;
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
   $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 function postTable(list, lim = 60) { return `<div class="scroll"><table class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Alcance</th><th>ER básico</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(o => `<tr data-i="${o.i}"><td><i class="pdot" style="background:${PCOL[o.p]}"></i>${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix.toFixed(2) + '×'}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }

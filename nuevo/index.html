@@ -594,6 +594,23 @@ button.rcl:hover{background:var(--soft)}
 .rcl span{font-size:11.5px;color:var(--ink3)}.rcl b{font:600 13.5px/1.3 var(--display);color:var(--ink);min-width:0}.rcl em{font:600 12px var(--display);font-style:normal;color:var(--accent);white-space:nowrap}
 .rcl.wk em{color:var(--ink2);font-weight:500}.rcl.no b{font-weight:400;font-family:var(--body);font-size:12.5px;color:var(--ink3)}
 .ccs.c3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}
+#cvPark{position:fixed;left:-4000px;top:0;width:190px;visibility:hidden;pointer-events:none;contain:layout}
+#cvPark .cv{width:190px;margin-bottom:8px}
+.cv.tk{background:#0c0d12}
+.cv.tk iframe{background:transparent}
+.cv.tk .cph{color:#8d93a6}
+.cv.tk .cph b{color:#e9ebf2}
+.cv.tk .cph .cld{color:#8d93a6}
+.cv.tk.on .cph{visibility:visible}
+.cv.tk.ld:not(.rdy) .cph{animation:cvp 1.4s ease-in-out infinite}
+.cv.tk.rdy .cph{visibility:hidden;animation:none}
+.cv.tk.tko .cph{animation:none}
+.cv.nl{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.cv .cph .cld[data-why]{max-width:15em;line-height:1.4;color:var(--ink3)}
+.cv.th:not(.noimg) .cph .cld[data-why]{display:none}
+.cc .cl{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px}
+.cc .cl a,.cc .cl button{white-space:nowrap}
+
 @media (max-width:1100px){.insg,.rcg{grid-template-columns:1fr 1fr}.dcg{grid-template-columns:1fr}}
 @media (max-width:640px){.insg,.rcg{grid-template-columns:1fr}.rul{grid-template-columns:1fr auto}.rul .rb{display:none}.creh .hd{flex-direction:column;align-items:flex-start;gap:10px}#cx .hd{flex-direction:column;align-items:flex-start;gap:10px}}
 /* Barra lateral que se pliega sin trabas: por dentro todo conserva su ancho y su lugar; al plegar solo cambia el ancho visible,
