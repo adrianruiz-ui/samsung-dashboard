@@ -65,7 +65,7 @@
     const st = { flt, pauta: f.strategies && f.strategies.length === 1 ? (/org/i.test(f.strategies[0]) ? 'org' : 'paid') : 'all', pt: 'y', end: 0 };
     if (f.weeks && f.weeks.length === 1) { st.pt = 'w'; st.end = f.weeks[0] % 100; } else if (f.weeks && f.weeks.length > 1) miss.push('Varias semanas');
     const yr = typeof f.year === 'number' ? f.year : YEAR;
-    if (yr !== YEAR) { if (!DB.years.includes(yr)) return 'La base no tiene publicaciones de ' + yr + '.'; try { sessionStorage.setItem('smx-ask-apply', JSON.stringify({ st, names: { p: f.platforms, f: f.formats, c: f.campaigns, sc: f.subcampaigns, pr: f.products, t: f.contentTypes, e: f.stages } })); localStorage.setItem('smx-year', yr); } catch (e) {} location.reload(); return ''; }
+    if (yr !== YEAR) { if (!DB.years.includes(yr)) return 'La base no tiene publicaciones de ' + yr + '.'; try { sessionStorage.setItem('smx-ask-apply', JSON.stringify({ st, names: { p: f.platforms, f: f.formats, c: f.campaigns, sc: f.subcampaigns, pr: f.products, t: f.contentTypes, e: f.stages } })); } catch (e) {} goYear(yr); return ''; }
     S.flt = flt; S.pauta = st.pauta; setPauta(st.pauta); S.pt = st.pt; if (st.end) S.end = Math.min(LAST, st.end); fixPt(); setPer(S.pt); close(); go('res'); update(); scrollTo({ top: 0 });
     return '';
   }
