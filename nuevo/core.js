@@ -90,13 +90,17 @@ const T = { num: 80, chart: 160, head: 240 };
 
 /* Cifra que cuenta (enteros grandes) */
 function count(el, to, dec = 0, suf = '') { spring(el, to, v => { el.textContent = (dec ? Math.max(0, v).toFixed(dec) : fmt(Math.max(0, v))) + suf; }, { from: 0, delay: T.num }); }
-/* Dígitos que ruedan (cifras cortas) */
+/* Dígitos que ruedan (cifras cortas). Cada columna toma el ancho real de su cifra: así el 1 no deja hueco. */
+const rollCv = document.createElement('canvas').getContext('2d');
+function rollW(el, c) { const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16; rollCv.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; return rollCv.measureText(c).width / fs + (parseFloat(cs.letterSpacing) || 0) / fs; }
 function roll(el, txt) {
-  const chars = [...txt]; if (el.dataset.len != chars.length) { el.dataset.len = chars.length; el.innerHTML = chars.map(c => /\d/.test(c) ? `<i>${[0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('')}</i>` : `<i><span>${esc(c)}</span></i>`).join(''); }
+  const chars = [...txt], dig = '<b>' + [0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('') + '</b>'; el._txt = txt;
+  if (el.dataset.len != chars.length) { el.dataset.len = chars.length; el.innerHTML = chars.map(c => /\d/.test(c) ? `<i>${dig}</i>` : `<i><b><span>${esc(c)}</span></b></i>`).join(''); }
   el.setAttribute('aria-label', txt);
-  chars.forEach((c, i) => { const col = el.children[i]; if (!/\d/.test(c)) { col.firstChild.textContent = c; return; }
-    if (col.children.length !== 10) { col.innerHTML = [0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join(''); }
-    spring(col, +c, v => { col.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
+  chars.forEach((c, i) => { const col = el.children[i]; col.style.width = rollW(el, c).toFixed(4) + 'em'; const b = col.firstChild; if (!/\d/.test(c)) { if (b.children.length !== 1) col.innerHTML = '<b><span></span></b>'; col.firstChild.firstChild.textContent = c; col.firstChild.style.transform = ''; return; }
+    if (b.children.length !== 10) col.innerHTML = dig; const strip = col.firstChild;
+    spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
+  if (!el._fonts && document.fonts) { el._fonts = 1; document.fonts.ready.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
 }
 /* Titular: solo cambian las palabras que cambian */
 function head(el, txt) {

@@ -26,3 +26,7 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 - `nuevo/ask.js` adapta las filas de la BDD 2027 a la forma que el motor espera (Intención ocupa el lugar de Objetivo) y dibuja las respuestas.
 - Los dos archivos se cargan hasta el primer uso (botón «Pregúntale a la base», tecla `?` o una pregunta escrita en Ctrl K).
 - Pendiente: preguntas de seguidores y metas, sinónimos del registro y el voto de utilidad.
+
+### Mapa de campañas en `nuevo/`
+
+`nuevo/mapa.js` dibuja el árbol de campañas dentro del tablero nuevo, sin librerías (lienzo 2D con proyección propia). Cada punto es una publicación, su altura es el indicador (VTR de 0 a 30 s o ER básico sin Stories) y el aro punteado marca la meta. Se arma por campaña y subcampaña, producto y campaña o red y formato, obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. El `mapa-3d.html` de la raíz sigue igual.

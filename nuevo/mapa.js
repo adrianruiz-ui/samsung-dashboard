@@ -1,0 +1,137 @@
+/* ===== Mapa de campañas =====
+   El árbol del dashboard anterior, rehecho sin librerías: lienzo 2D con proyección en perspectiva.
+   Cada punto es una publicación; su altura es el indicador elegido y el aro marca la meta.
+   Obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. */
+const MAPM = {
+  vtr: { name: 'VTR', long: 'VTR · videos de 0 a 30 s', meta: META.vtr, ok: o => isVid(o), get: o => o.vtr, f: v => pct(v, 1), unit: 'videos', simple: 'qué tanto del video se ve' },
+  er: { name: 'ER básico', long: 'ER básico · sin Stories', meta: META.er, ok: o => o.er != null && o.f !== STORIES && o.reach > 0, get: o => o.er, f: v => pct(v), unit: 'posts', simple: 'cuánta gente responde' },
+};
+const MAPH = { c: ['Campaña y subcampaña', 'c', 'sc', () => DB.c, () => DB.sc, 'campaña', 'campañas', 'Ninguna'], pr: ['Producto y campaña', 'pr', 'c', () => DB.pr, () => DB.c, 'producto', 'productos', 'Ningún'], p: ['Red y formato', 'p', 'f', () => PL, () => FM, 'red', 'redes', 'Ninguna'] };
+const MP = { mode: 'vtr', hier: 'c', color: 'meta', focus: null, upto: null, play: 0, cam: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, to: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, auto: true, grow: 0, sig: '', tree: null, hover: null, raf: 0, col: {}, drag: null };
+const mapName = (v) => !v || v === 'NA' ? 'Sin dato' : v;
+
+function buildMap() {
+  main.className = 'grid'; main.innerHTML = `
+  <h3 class="chap s12"><b>1</b>¿Qué ramas cumplen la meta y cuáles se quedan abajo?</h3>
+  <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow">Cada punto es una publicación. Entre más alto, mejor le fue. El aro marca la meta.</div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="vtr">Retención (VTR)</button><button data-m="er">Respuesta (ER)</button></div></div></div>
+    <div class="mtools"><select id="mpH" aria-label="Cómo se arma el árbol">${Object.keys(MAPH).map(k => `<option value="${k}">${MAPH[k][0]}</option>`).join('')}</select>
+      <div class="pills" id="mpK" role="group" aria-label="Color"><button data-k="meta">Color: cumple la meta</button><button data-k="p">Color: red</button></div>
+      <div class="pills" id="mpV" role="group" aria-label="Vista"><button data-v="p">Perspectiva</button><button data-v="t">Desde arriba</button></div>
+      </div>
+    <div class="mwrap" id="mpW"><canvas id="mpC" role="img" aria-label="Árbol de publicaciones por rama contra la meta"></canvas><div class="mlab" id="mpL"></div><div class="mzoom"><button class="btn ghost" id="mpAll" hidden>← Ver todo el árbol</button><button class="ib" id="mpZo" aria-label="Alejar">−</button><button class="ib" id="mpZi" aria-label="Acercar">+</button></div><div class="mhint" id="mpHint">Arrastra para girar · toca una rama para abrirla · toca un punto para ver la publicación</div></div>
+    <div class="mtime" id="mpTm"><button class="ib" id="mpPlay" aria-label="Reproducir semana a semana">▶</button><input type="range" id="mpR" aria-label="Hasta qué semana"><span class="note" id="mpRt"></span></div>
+    <div class="legend" id="mpLg"></div></section>
+  <section class="tile s4" id="mk"><div class="hd"><div><div class="eyebrow" id="mkE"></div><h2 id="mkT"></h2></div></div>
+    <div class="row"><div class="big" style="font-size:44px"><span id="mkN">0</span></div><span class="pill flat" id="mkP"></span></div><div class="note" id="mkS"></div>
+    <div id="mkF"></div><div class="eyebrow" style="margin-top:4px">Por red</div><div class="mnet" id="mkB"></div></section>
+  <h3 class="chap s12"><b>2</b>¿Cómo queda cada rama contra la meta?</h3>
+  <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>`;
+  const cv = $('#mpC'), W = $('#mpW');
+  $('#mpM').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.mode = b.dataset.m; updMap(); } });
+  $('#mpK').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.color = b.dataset.k; updMap(); } });
+  $('#mpV').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.to.pitch = b.dataset.v === 't' ? 1.42 : .3; MP.auto = false; $('#mpHint').classList.remove('gone'); updMap(); } });
+  $('#mpH').addEventListener('change', e => { MP.hier = e.target.value; MP.focus = null; updMap(); });
+  $('#mpZi').addEventListener('click', () => MP.to.zoom = Math.min(2.4, MP.to.zoom * 1.25)); $('#mpZo').addEventListener('click', () => MP.to.zoom = Math.max(.6, MP.to.zoom / 1.25));
+  $('#mpAll').addEventListener('click', () => mapFocus(null));
+  $('#mpR').addEventListener('input', e => { mapStop(); MP.upto = +e.target.value; updMap(); });
+  $('#mpPlay').addEventListener('click', () => { if (MP.play) return mapStop(); const r = range(); if (MP.upto == null || MP.upto >= r[1]) MP.upto = r[0]; else MP.upto++; $('#mpPlay').textContent = '❚❚'; updMap();
+    MP.play = setInterval(() => { if (S.space !== 'map' || MP.upto >= range()[1]) return mapStop(); MP.upto++; updMap(); }, 420); });
+  /* Girar, acercar y elegir */
+  cv.addEventListener('pointerdown', e => { MP.drag = { x: e.clientX, y: e.clientY, mv: 0 }; MP.auto = false; $('#mpHint').classList.add('gone'); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { const d = MP.drag; if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; d.mv += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; MP.to.yaw += dx * .008; if (e.pointerType !== 'touch') MP.to.pitch = Math.max(-.05, Math.min(1.45, MP.to.pitch + dy * .005)); untip(); return; }
+    const b = cv.getBoundingClientRect(), h = mapPick(e.clientX - b.left, e.clientY - b.top); MP.hover = h; cv.style.cursor = h ? 'pointer' : 'grab';
+    if (h) { const o = h.o, M = MAPM[MP.mode]; tip(`<b>${PL[o.p]} · ${FM[o.f]}</b><small>${o.d} · ${esc(mapName(DB.c[o.c]))}</small><small>${M.name} ${M.f(h.v)} · ${h.v >= M.meta ? 'cumple la meta' : 'debajo de la meta'}</small>`, b.left + h.sx, b.top + h.sy - 4); } else untip(); });
+  cv.addEventListener('pointerup', e => { const d = MP.drag; MP.drag = null; if (d && d.mv < 5) { const b = cv.getBoundingClientRect(), h = mapPick(e.clientX - b.left, e.clientY - b.top); if (h) { untip(); openPost(h.o, cv); } } });
+  cv.addEventListener('pointerleave', () => { MP.hover = null; untip(); });
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); MP.to.zoom = Math.max(.6, Math.min(2.4, MP.to.zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: false });
+  $('#mpL').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mapFocus(MP.focus === b.dataset.id && !b.dataset.sub ? null : b.dataset.sub ? MP.focus : b.dataset.id); });
+  new ResizeObserver(() => mapSize()).observe(W);
+  MP.sig = ''; MP.grow = RM ? 1 : 0; MP.auto = !RM;
+}
+function mapStop() { clearInterval(MP.play); MP.play = 0; const b = $('#mpPlay'); if (b) b.textContent = '▶'; }
+function mapPills() { $$('#mpM button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === MP.mode)); $$('#mpK button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === MP.color)); $$('#mpV button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 't') === (MP.to.pitch > 1))); }
+function mapSize() { const cv = $('#mpC'), W = $('#mpW'); if (!cv || !W) return; const d = Math.min(2, devicePixelRatio || 1); MP.w = W.clientWidth; MP.h = W.clientHeight; cv.width = MP.w * d; cv.height = MP.h * d; MP.d = d; }
+function mapFocus(id) { MP.focus = id == null ? null : String(id); MP.auto = false; const n = MP.tree && MP.tree.L1.find(x => String(x.id) === MP.focus);
+  if (n) { let y = -Math.PI / 2 - n.a; while (y - MP.cam.yaw > Math.PI) y -= 2 * Math.PI; while (y - MP.cam.yaw < -Math.PI) y += 2 * Math.PI; MP.to.yaw = y; MP.to.zoom = 1.3; MP.to.tx = n.x * .55; MP.to.tz = n.z * .55; } else { MP.to.zoom = 1; MP.to.tx = MP.to.tz = 0; }
+  updMap(); }
+
+/* Arma el árbol: ramas (nivel 1), ramitas (nivel 2) y hojas (publicaciones). La posición no cambia al recorrer las semanas. */
+function mapTree(list, M) {
+  const H = MAPH[MP.hier], k1 = H[1], k2 = H[2], n1 = H[3](), n2 = H[4](), g = {};
+  list.forEach(o => { const a = g[o[k1]] || (g[o[k1]] = { id: o[k1], name: mapName(n1[o[k1]]), subs: {}, posts: [] }); a.posts.push(o); const s = a.subs[o[k2]] || (a.subs[o[k2]] = { id: o[k2], name: mapName(n2[o[k2]]), posts: [], parent: a }); s.posts.push(o); });
+  const L1 = Object.values(g).sort((a, b) => b.posts.length - a.posts.length), tot = L1.reduce((s, x) => s + Math.sqrt(x.posts.length), 0) || 1, leaves = []; let ang = 0;
+  const vals = list.map(M.get).sort((a, b) => a - b), vmax = M === MAPM.vtr ? 100 : Math.max(M.meta * 2, vals[Math.floor(vals.length * .97)] || M.meta * 2);
+  L1.forEach((x, i) => { const w = Math.sqrt(x.posts.length) / tot * Math.PI * 2; x.a = ang + w / 2; x.w = w; ang += w; x.r = .46 + (i % 2) * .08; x.x = Math.cos(x.a) * x.r; x.z = Math.sin(x.a) * x.r; x.y = .3; x.subs = Object.values(x.subs).sort((a, b) => b.posts.length - a.posts.length);
+    x.subs.forEach((s, j) => { const t = x.subs.length === 1 ? .5 : (j + .5) / x.subs.length; s.a = x.a + (t - .5) * x.w * .86; s.r = .86 + ((j % 3) - 1) * .1; s.x = Math.cos(s.a) * s.r; s.z = Math.sin(s.a) * s.r; s.y = .3;
+      s.posts.forEach((o, m) => { const rr = Math.min(.15, .017 * Math.sqrt(m + .4)), th = m * 2.39996; leaves.push({ o, s, v: M.get(o), x: s.x + Math.cos(th) * rr, z: s.z + Math.sin(th) * rr, k: 0 }); }); }); });
+  const mxr = Math.max(1, ...list.map(o => o.reach || 0)); leaves.forEach(l => l.rad = 2.1 + 3.6 * Math.sqrt((l.o.reach || 0) / mxr));
+  return { L1, leaves, vmax, Y: v => 1.28 * (v <= M.meta ? .46 * Math.max(0, v) / M.meta : .46 + .54 * Math.min(1, (v - M.meta) / (vmax - M.meta))) };
+}
+/* Promedios de cada rama con las publicaciones visibles hasta la semana elegida */
+function mapStats(T, M, upto) { const st = n => { const a = n.posts.filter(o => o.w <= upto).map(M.get); n.n = a.length; n.v = mean(a); n.ty = n.v == null ? .2 : T.Y(n.v); };
+  T.L1.forEach(x => { st(x); x.subs.forEach(st); }); T.leaves.forEach(l => l.on = l.o.w <= upto ? 1 : 0); }
+
+function updMap() {
+  const r = range(), M = MAPM[MP.mode], H = MAPH[MP.hier], all = pool(r).filter(M.ok), sig = [r, S.pauta, JSON.stringify(S.flt), MP.mode, MP.hier].join('|');
+  if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig && !MP.play) MP.upto = r[1];
+  if (sig !== MP.sig) { MP.sig = sig; MP.tree = mapTree(all, M); MP.grow = RM ? 1 : 0; if (MP.focus != null && !MP.tree.L1.some(x => String(x.id) === MP.focus)) { MP.focus = null; MP.to.zoom = 1; MP.to.tx = MP.to.tz = 0; }
+    $('#mpL').innerHTML = MP.tree.L1.map((x, i) => `<button class="mlb" data-id="${x.id}" data-i="${i}"><i></i><span>${esc(x.name)}</span><b></b></button>`).join('') + '<div id="mpL2"></div>'; }
+  const T = MP.tree; mapStats(T, M, MP.upto); mapPills(); $('#mpH').value = MP.hier; mapSize();
+  const st = getComputedStyle(document.documentElement), cs = k => st.getPropertyValue(k).trim(); MP.col = { accent: cs('--accent'), ink: cs('--ink'), ink2: cs('--ink2'), ink3: cs('--ink3'), dim: cs('--dim'), line: cs('--line'), card: cs('--card'), soft: cs('--soft') };
+  const fn = MP.focus != null ? T.L1.find(x => String(x.id) === MP.focus) : null, vis = (fn ? fn.posts : all).filter(o => o.w <= MP.upto), vals = vis.map(M.get), avg = mean(vals), hit = vals.filter(v => v >= M.meta).length;
+  $('#mpL2').innerHTML = fn ? fn.subs.slice(0, 10).map((s, j) => `<button class="mlb sub" data-sub="1" data-j="${j}"><i></i><span>${esc(s.name)}</span><b></b></button>`).join('') : '';
+  /* Controles de tiempo */
+  const tm = $('#mpTm'); tm.hidden = r[0] === r[1]; const R = $('#mpR'); R.min = r[0]; R.max = r[1]; R.value = MP.upto; $('#mpRt').textContent = MP.upto >= r[1] ? `Periodo completo: ${rangeTxt(r)}` : `Hasta ${wkTxt(MP.upto)} · así iba el árbol esa semana`;
+  $('#mpAll').hidden = !fn; $('#mpHint').textContent = MP.to.pitch > 1 ? 'Desde arriba se ve cuántas publicaciones tiene cada rama; el color dice si cumplen' : 'Arrastra para girar · toca una rama para abrirla · toca un punto para ver la publicación';
+  $('#mpLg').innerHTML = (MP.color === 'meta' ? `<span><i style="background:var(--accent);border-radius:50%"></i>Cumple la meta de ${M.meta}%</span><span><i style="background:var(--ink3);border-radius:50%"></i>Debajo de la meta</span>` : PL.map((n, p) => all.some(o => o.p === p) ? `<span><i style="background:${PCOL[p]};border-radius:50%"></i>${n}</span>` : '').join('')) + `<span><i style="border:1.5px dashed var(--ink2);border-radius:50%;background:none"></i>Aro de la meta</span><span>Punto más grande = más alcance</span>`;
+  /* Lectura del periodo o de la rama abierta */
+  const items = T.L1.filter(x => x.n).map(x => ({ key: String(x.id), id: x.id, label: x.name, v: x.v, n: x.n, sel: MP.focus === String(x.id) })).sort((a, b) => b.v - a.v), ok = items.filter(x => x.n >= MINN), hits = ok.filter(x => x.v >= M.meta);
+  const ttl = !items.length ? `Sin ${M.unit} con este dato en el periodo` : !ok.length ? `Todavía hay menos de ${MINN} ${M.unit} por ${H[5]}: no se puede leer` : !hits.length ? `${H[7]} de las ${ok.length} ${H[6]} llega a la meta de ${M.meta}%; ${ok[0].label} es la más cercana con ${M.f(ok[0].v)}`.replace(/^Ningún de las (\d+) (\S+) (.*) la más cercana/, 'Ninguno de los $1 $2 $3 el más cercano') : hits.length === ok.length ? `${ok.length === 1 ? ok[0].label + ' cumple' : 'Las ' + ok.length + ' ' + H[6] + ' cumplen'} la meta de ${M.meta}%`.replace(/^Las (\d+) productos/, 'Los $1 productos') : `${hits.length} de ${ok.length} ${H[6]} ${hits.length === 1 ? 'cumple' : 'cumplen'} la meta de ${M.meta}%; ${ok[ok.length - 1].label} queda más lejos con ${M.f(ok[ok.length - 1].v)}`;
+  head($('#mpT'), fn ? `${fn.name}: ${avg == null ? 'sin dato' : M.f(avg)} en ${fmt(vals.length)} ${M.unit}, ${avg >= M.meta ? 'arriba' : 'debajo'} de la meta de ${M.meta}%` : ttl);
+  $('#mkE').textContent = `${M.long} · ${fn ? fn.name : 'todo el árbol'}`; head($('#mkT'), avg == null ? 'Sin dato' : avg >= M.meta ? `${(avg - M.meta).toFixed(1)} puntos arriba de la meta` : `${(M.meta - avg).toFixed(1)} puntos debajo de la meta`);
+  count($('#mkN'), avg || 0, MP.mode === 'vtr' ? 1 : 2, '%'); const pl = $('#mkP'); pl.textContent = avg == null ? 'Sin dato' : avg >= M.meta ? '✓ Cumple' : '! No cumple'; pl.className = 'pill ' + (avg == null ? 'flat' : avg >= M.meta ? 'good' : 'warn');
+  $('#mkS').textContent = vals.length ? `${fmt(hit)} de ${fmt(vals.length)} ${M.unit} (${Math.round(hit / vals.length * 100)}%) quedan en la meta o arriba. El indicador dice ${M.simple}.` : '';
+  $('#mkF').innerHTML = fn ? `<div class="find"><b>${esc(fn.name)} por dentro</b>${fn.subs.filter(s => s.n).slice(0, 6).map(s => `${esc(s.name)}: ${M.f(s.v)} en ${s.n}`).join(' · ') || 'Sin datos todavía.'}</div><button class="btn ghost" id="mkV" style="margin-top:8px">Ver sus ${fmt(vis.length)} publicaciones</button>` : '';
+  fn && $('#mkV').addEventListener('click', e => openSheet(e.currentTarget, b => { b.innerHTML = `<div class="eyebrow">Mapa de campañas · ${rangeTxt(r)}</div><h2>${esc(fn.name)}: ${fmt(vis.length)} publicaciones</h2>` + postTable([...vis].sort((a, b) => M.get(b) - M.get(a))); wireTable(b); }, fn.name));
+  const pi = PL.map((n, p) => { const a = vis.filter(o => o.p === p).map(M.get); return { key: n, id: p, label: n, color: PCOL[p], v: mean(a), n: a.length, sel: fHas('p', p) }; }).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const pmx = Math.max(M.meta * 1.25, ...pi.map(x => x.v));
+  $('#mkB').innerHTML = pi.map(x => { const few = x.n < MINN, okk = x.v >= M.meta; return `<button data-p="${x.id}" aria-pressed="${x.sel}"><span class="mn1"><i style="background:${x.color}"></i>${x.label}<small>${fmt(x.n)} ${M.unit}</small></span><b>${M.f(x.v)}</b><span class="mn2 ${few ? '' : okk ? 'ok' : 'no'}">${few ? 'Pocos datos' : okk ? '✓ Cumple' : 'Debajo'}</span><span class="mtr"><u style="width:${Math.min(100, x.v / pmx * 100).toFixed(1)}%;background:${few ? 'var(--dim)' : okk ? 'var(--accent)' : 'var(--ink3)'}"></u><em style="left:${(M.meta / pmx * 100).toFixed(1)}%"></em></span></button>`; }).join('') || '<div class="note">Sin datos en este corte.</div>';
+  $$('#mkB button').forEach(b => b.onclick = () => setFilter('p', +b.dataset.p, b));
+  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, pick: i => { mapFocus(MP.focus === i.key ? null : i.key); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); } });
+  head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
+  if (!MP.raf) MP.raf = requestAnimationFrame(mapFrame);
+}
+
+/* Proyección: gira sobre el eje vertical, inclina la cámara y aplica perspectiva */
+function mapP(x, y, z) { const c = MP.cam; x -= c.tx; z -= c.tz; const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), X = x * cy - z * sy, Z = x * sy + z * cy, Yc = y - .6, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), Y2 = Yc * cp + Z * sp, Z2 = -Yc * sp + Z * cp, k = 3.4 / (3.4 + Z2) * MP.sc * c.zoom; return [MP.w / 2 + X * k, MP.h * .52 - Y2 * k, Z2, k / MP.sc]; }
+function mapPick(px, py) { const T = MP.tree; if (!T) return null; let best = null, bd = 100; for (const l of T.leaves) { if (l.k < .5 || l.sx == null || l.fade < .5) continue; const d = (l.sx - px) ** 2 + (l.sy - py) ** 2; if (d < bd) { bd = d; best = l; } } return best; }
+function mapFrame() {
+  const cv = $('#mpC'); if (S.space !== 'map' || !cv || !MP.tree) { MP.raf = 0; return; } MP.raf = requestAnimationFrame(mapFrame);
+  const T = MP.tree, M = MAPM[MP.mode], c = MP.cam, to = MP.to, C = MP.col, g = cv.getContext('2d'), d = MP.d || 1, e = RM ? 1 : .12;
+  if (MP.auto && !MP.drag) to.yaw += .0014; c.yaw += (to.yaw - c.yaw) * e; c.pitch += (to.pitch - c.pitch) * e; c.zoom += (to.zoom - c.zoom) * e; c.tx += (to.tx - c.tx) * e; c.tz += (to.tz - c.tz) * e; MP.grow += (1 - MP.grow) * (RM ? 1 : .035);
+  const top = Math.max(0, Math.min(1, (c.pitch - .3) / 1.1)); MP.sc = Math.min(MP.w * (MP.w < 520 ? .5 : .37), MP.h * (.54 - .15 * top)); const G = MP.grow, gb = Math.min(1, G * 1.7), foc = MP.focus;
+  T.L1.forEach(x => { x.y += (x.ty - x.y) * e; x.fd = (x.fd ?? 1) + ((foc == null || String(x.id) === foc ? 1 : .08) - (x.fd ?? 1)) * e; x.subs.forEach(s => s.y += (s.ty - s.y) * e); });
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, MP.w, MP.h); g.lineCap = 'round'; g.lineJoin = 'round';
+  const ring = (y, rad, dash, col, lw) => { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, p = mapP(Math.cos(a) * rad, y, Math.sin(a) * rad); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); g.setLineDash([]); };
+  ring(0, 1.12, [], C.line, 1); ring(0, .62, [], C.line, 1); const ym = T.Y(M.meta); ring(ym, 1.12, [5, 5], C.ink2, 1.2);
+  if (top < .6) { const lx = c.tx - 1.12 * Math.cos(c.yaw), lz = c.tz + 1.12 * Math.sin(c.yaw), p = mapP(lx, ym, lz), p0 = mapP(lx, 0, lz), txt = `Meta ${M.meta}%`; g.globalAlpha = 1 - top / .6; g.font = '600 11px Montserrat, sans-serif'; const tw = g.measureText(txt).width; g.fillStyle = C.ink2; g.textAlign = 'right'; g.fillText(txt, Math.max(tw + 6, p[0] - 8), p[1] - 6); g.fillStyle = C.ink3; g.font = '500 10.5px Montserrat, sans-serif'; g.fillText('0%', Math.max(24, p0[0] - 8), p0[1] + 4); g.globalAlpha = 1; }
+  /* Tronco */
+  { const a = mapP(0, 0, 0), b = mapP(0, .3 * gb, 0); g.beginPath(); g.moveTo(a[0] - 9 * a[3], a[1]); g.lineTo(b[0] - 3.5 * b[3], b[1]); g.lineTo(b[0] + 3.5 * b[3], b[1]); g.lineTo(a[0] + 9 * a[3], a[1]); g.closePath(); g.fillStyle = C.dim; g.fill(); }
+  const curve = (x0, y0, z0, x1, y1, z1, lift, t1) => { g.beginPath(); const mx = x0 + (x1 - x0) * .35, mz = z0 + (z1 - z0) * .35, my = Math.max(y0, y1) * lift + Math.min(y0, y1) * (1 - lift); for (let i = 0; i <= 14; i++) { const t = i / 14 * t1, u = 1 - t, p = mapP(u * u * x0 + 2 * u * t * mx + t * t * x1, u * u * y0 + 2 * u * t * my + t * t * y1, u * u * z0 + 2 * u * t * mz + t * t * z1); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } };
+  const tone = n => MP.color === 'meta' ? (n.v != null && n.v >= M.meta ? C.accent : C.ink3) : C.ink3;
+  T.L1.forEach(x => { if (!x.n) return; g.globalAlpha = x.fd * .9; curve(0, .28, 0, x.x, x.y, x.z, .9, gb); g.strokeStyle = tone(x); g.lineWidth = Math.min(6, 1.3 + Math.sqrt(x.n) * .38) * c.zoom; g.stroke();
+    if (G > .4) x.subs.forEach(s => { if (!s.n) return; curve(x.x, x.y, x.z, s.x, s.y, s.z, .8, Math.min(1, (G - .4) * 2.5)); g.strokeStyle = tone(s); g.lineWidth = Math.min(3.5, .9 + Math.sqrt(s.n) * .24) * c.zoom; g.stroke(); }); });
+  /* Hojas: primero las del fondo */
+  const lv = T.leaves; for (const l of lv) { const want = l.on && G > .62 ? 1 : 0; l.k += (want - l.k) * (RM ? 1 : .09 + (l.o.i % 7) * .012); l.fade = l.s.parent.fd; const p = mapP(l.x, T.Y(l.v), l.z); l.sx = p[0]; l.sy = p[1]; l.sz = p[2]; l.sk = p[3]; }
+  if (c.pitch < 1.2) { g.lineWidth = .6; g.strokeStyle = C.ink3; for (const l of lv) { if (l.k < .05) continue; const a = mapP(l.s.x, l.s.y, l.s.z); g.globalAlpha = .16 * l.k * l.fade; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(l.sx, l.sy); g.stroke(); } }
+  const ord = lv.filter(l => l.k > .02).sort((a, b) => b.sz - a.sz);
+  for (const l of ord) { const rr = l.rad * l.k * l.sk * Math.sqrt(c.zoom); g.globalAlpha = Math.min(1, l.fade + .02) * (.55 + .45 * Math.min(1, 1.2 - l.sz * .35)); g.beginPath(); g.arc(l.sx, l.sy, rr, 0, 6.2832); g.fillStyle = MP.color === 'meta' ? (l.v >= M.meta ? C.accent : C.ink3) : PCOL[l.o.p]; g.fill(); g.lineWidth = 1; g.strokeStyle = C.card; g.stroke(); }
+  if (MP.hover && MP.hover.k > .5) { const l = MP.hover; g.globalAlpha = 1; g.beginPath(); g.arc(l.sx, l.sy, l.rad * l.sk * Math.sqrt(c.zoom) + 4, 0, 6.2832); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); }
+  g.globalAlpha = 1;
+  /* Etiquetas: solo las que caben sin encimarse; la rama abierta manda */
+  const placed = [], lab = $$('#mpL > .mlb'), put = (b, n, pri) => { if (!n.n || G < .5 || !pri && n.n < MINN && n.parent == null) { b.style.opacity = 0; b.style.pointerEvents = 'none'; return; } const p = mapP(n.x, n.y, n.z), txt = n.name.length > 26 ? n.name.slice(0, 25) + '…' : n.name, w = txt.length * 6.4 + 78, hh = 26, left = p[0] > MP.w / 2, x = left ? p[0] + 10 : p[0] - w - 10, y = p[1] - hh / 2;
+    const hit = x < 4 || x + w > MP.w - 4 || y < 4 || y + hh > MP.h - 4 || placed.some(q => x < q[0] + q[2] && x + w > q[0] && y < q[1] + q[3] && y + hh > q[1]); if (hit && !pri) { b.style.opacity = 0; b.style.pointerEvents = 'none'; return; }
+    placed.push([x, y, w, hh]); b.style.opacity = 1; b.style.pointerEvents = 'auto'; b.style.transform = `translate(${Math.max(4, Math.min(MP.w - w - 4, x)).toFixed(1)}px,${Math.max(4, y).toFixed(1)}px)`; const sp = b.children; if (sp[1].textContent !== txt) sp[1].textContent = txt; const vt = M.f(n.v); if (sp[2].textContent !== vt) sp[2].textContent = vt; b.classList.toggle('ok', n.v >= M.meta); b.classList.toggle('on', pri === 2); };
+  if (foc != null) { const fx = T.L1.find(x => String(x.id) === foc); lab.forEach((b, i) => { if (T.L1[i] === fx) put(b, fx, 2); else { b.style.opacity = 0; b.style.pointerEvents = 'none'; } }); $$('#mpL2 .mlb').forEach((b, j) => fx && fx.subs[j] && put(b, fx.subs[j], 0)); }
+  else lab.forEach((b, i) => put(b, T.L1[i], 0));
+}
