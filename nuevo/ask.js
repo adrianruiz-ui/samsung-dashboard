@@ -71,7 +71,7 @@
   }
   const skippedTxt = spec => { const s = A.askToDashFilters(spec, POSTS).skipped; return s.length ? `El tablero no filtra por: ${s.join(', ').toLowerCase()}.` : ''; };
 
-  let el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0;
+  let el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0, pend = null;
 
   /* ===== Capa propia sobre el motor ===== */
   let BASE = null, settle = 0, noFollow = '', FOL = null, folLoading = null, folErr = '';
@@ -155,14 +155,93 @@
       return out({ kind: 'table', headline: one ? { label: `Meta de seguidores ${Y} · ${one.name}`, value: p1(one.pct), sub: `Lleva ${sgn(one.gained)} de ${F(one.goal)}. ${one.status === 'Cumplida' ? 'Meta cumplida.' : one.left === 0 ? 'El año ya cerró sin alcanzarla.' : `Al ritmo de las últimas 4 semanas (${sgn(one.pace)} por semana) cerraría en ${Math.round(one.projPct)}%${one.status === 'En riesgo' ? `; necesita ${F(Math.ceil(one.required))} por semana` : ''}.`}` } : { label: `Metas de seguidores ${Y}`, value: `${okN} de ${calc.length}`, sub: 'cuentas cumplidas o en ruta, proyectando con el ritmo de las últimas 4 semanas.' },
         table: { cols: ['Cuenta', 'Avance', 'Ganados / meta', 'Ritmo actual', 'Necesario', 'Proyección al cierre', 'Estado'], align: ['l', 'r', 'r', 'r', 'r', 'r', 'l'], rows: calc.map(g => [g.name, p1(g.pct), `${sgn(g.gained)} de ${F(g.goal)}`, `${sgn(g.pace)}/sem`, g.gap > 0 && g.left > 0 ? `${F(Math.ceil(g.required))}/sem` : '—', `${Math.round(g.projPct)}%`, g.status]) }, notes: ['Fuente: pestañas «Metas» y «Captura seguidores» de la BDD.'] }); }
     if (sp.group === 'week' || sp.group === 'month') { const bk = new Map(); sel.forEach(x => { const e = new Date(x.t + 6 * 864e5), key = sp.group === 'week' ? x.y * 100 + x.w : e.getFullYear() * 100 + e.getMonth(); (bk.get(key) || bk.set(key, { rows: [], lab: sp.group === 'week' ? `S${x.w} · ${x.d.slice(0, 5)}` : `${MESN[e.getMonth()]} ${e.getFullYear()}` }).get(key)).rows.push(x); });
-      const rows = [...bk.values()].map(b => { let g = 0, tot = 0; names.forEach(n => { const z = gain(n, b.rows); if (z) { g += z.g; tot += z.end; } }); return [b.lab, sgn(g), F(tot)]; });
-      return out({ kind: 'table', headline: { label: `Seguidores ganados por ${sp.group === 'week' ? 'semana' : 'mes'} · ${per}`, value: names.length === 1 ? names[0] : `${names.length} cuentas`, sub: 'Suma de las cuentas elegidas. El total es el cierre de cada periodo.' }, table: { cols: [sp.group === 'week' ? 'Semana' : 'Mes', 'Ganados', 'Total al cierre'], align: ['l', 'r', 'r'], rows }, notes: [src] }); }
+      const raw = [...bk.values()].map(b => { let g = 0, tot = 0; names.forEach(n => { const z = gain(n, b.rows); if (z) { g += z.g; tot += z.end; } }); return { lab: b.lab, g, tot }; }), rows = raw.map(z => [z.lab, sgn(z.g), F(z.tot)]);
+      return out({ kind: 'table', headline: { label: `Seguidores ganados por ${sp.group === 'week' ? 'semana' : 'mes'} · ${per}`, value: names.length === 1 ? names[0] : `${names.length} cuentas`, sub: 'Suma de las cuentas elegidas. El total es el cierre de cada periodo.' }, table: { cols: [sp.group === 'week' ? 'Semana' : 'Mes', 'Ganados', 'Total al cierre'], align: ['l', 'r', 'r'], rows }, notes: [src], chart: raw.length > 1 ? { type: 'cols', ttl: `Seguidores ganados por ${sp.group === 'week' ? 'semana' : 'mes'}`, fmt: v => sgn(v), rows: raw.map(z => ({ label: z.lab, v: z.g })) } : null }); }
     if (sp.periods.length || sp.folGrowth || sp.group === 'platform') { const rows = names.map(n => ({ n, ...gain(n, sel) })).sort((a, b) => b.g - a.g), tot = rows.reduce((q, x) => q + x.g, 0), last = sel[sel.length - 1];
       return out({ kind: 'table', headline: { label: `Seguidores ganados · ${per}`, value: sgn(rows.length === 1 ? rows[0].g : tot), sub: rows.length === 1 ? `${rows[0].n} cerró en ${F(rows[0].end)}.` : `Suma de ${rows.length} cuentas. La que más creció: ${rows[0].n} (${sgn(rows[0].g)})${rows[rows.length - 1].g < 0 ? `; la que más perdió: ${rows[rows.length - 1].n} (${sgn(rows[rows.length - 1].g)})` : ''}.` },
-        table: { cols: ['Cuenta', 'Ganados', 'Crecimiento', `Total al ${last.d.slice(0, 5)}`], align: ['l', 'r', 'r', 'r'], rows: rows.map(x => [x.n, sgn(x.g), pc(x.g, x.start), F(x.end)]) }, notes: [src] }); }
+        table: { cols: ['Cuenta', 'Ganados', 'Crecimiento', `Total al ${last.d.slice(0, 5)}`], align: ['l', 'r', 'r', 'r'], rows: rows.map(x => [x.n, sgn(x.g), pc(x.g, x.start), F(x.end)]) }, notes: [src], chart: rows.length > 1 ? { type: 'bars', ttl: 'Seguidores ganados por cuenta', fmt: v => sgn(v), rows: rows.map(x => ({ label: x.n, v: x.g, low: x.g < 0, plat: PL.indexOf(acctPlat(x.n)) })) } : null }); }
     const last = sel[sel.length - 1], rows = names.map(n => { const mine = sel.filter(x => x.name === n), sr = ser(n), cur = mine[mine.length - 1], i = sr.indexOf(cur), prev = i > 0 ? sr[i - 1].v : null, first = sr.find(x => x.y === cur.y); return [n, F(cur.v), prev == null ? '—' : sgn(cur.v - prev), sgn(cur.v - first.v), cur.v]; }).sort((a, b) => b[4] - a[4]), total = rows.reduce((q, x) => q + x[4], 0);
     return out({ kind: 'table', headline: { label: `Seguidores · semana ${last.w} de ${last.y}`, value: F(rows.length === 1 ? rows[0][4] : total), sub: rows.length === 1 ? `${rows[0][0]}: ${rows[0][2]} contra la semana anterior y ${rows[0][3]} en el año.` : `Suma de ${rows.length} cuentas al corte del ${last.d}.` }, table: { cols: ['Cuenta', 'Seguidores', 'Contra la semana anterior', `Ganados en ${last.y}`], align: ['l', 'r', 'r', 'r'], rows: rows.map(x => x.slice(0, 4)) }, notes: [src] });
   }
+  /* ===== Gráfica de la respuesta =====
+     Columnas cuando la respuesta va en el tiempo (semana, mes, día de la semana) y barras cuando es un ranking de publicaciones.
+     Las comparaciones entre categorías ya llevan su barra dentro de la tabla; en Hoy, donde no hay tabla, también van en barras.
+     Sin línea de meta: el motor mide el VTR de todos los videos y la meta de 25% es solo de los de 0 a 30 s. */
+  const TIMEG = ['week', 'month', 'dow', 'day', 'quarter', 'year', 'hour'];
+  function chartOf(r, forPin) {
+    const k = r.kind, sp = r.spec; if (!sp) return null;
+    if (k === 'table') return r.chart && (forPin || r.chart.type === 'cols') ? r.chart : null;
+    if ((k === 'group' || k === 'compare' || k === 'labf') && r.rows) { const mk = r.metricK || sp.metrics[0], m = M[mk]; if (!m) return null; const time = k === 'group' && !r.lab && TIMEG.includes(sp.group);
+      if (!time && !forPin) return null; const rows = r.rows.filter(z => time || z.v != null); if (rows.filter(z => z.v != null).length < 2) return null;
+      return { type: time ? 'cols' : 'bars', ttl: `${A.askModeLabel(mk, sp.mode)} por ${(r.groupLabel || 'grupo').toLowerCase()}`, fmt: v => m.fmt(v), minN: r.minN, rows: rows.map(z => ({ label: String(z.label), v: z.v, n: z.n, low: !!z.low, plat: sp.group === 'platform' || k === 'compare' ? PL.indexOf(String(z.label)) : -1 })) }; }
+    if (k === 'rank' && r.list && r.list.length > 1) { const m = M[r.metricK] || M.ber, top = r.list.slice(0, Math.min(r.topN || 10, 10)).map((p, i) => ({ label: `${p.platform} · ${p.format || 'sin formato'} · ${A.dateShort(p.date)}`, v: A.askPV(m, p), post: i, plat: PL.indexOf(p.platform) })).filter(z => z.v != null);
+      return top.length > 1 ? { type: 'bars', rank: 1, ttl: `${m.label}${r.rateFloor ? ' · con alcance suficiente' : ''} · los ${top.length} ${r.spec.order === 'asc' ? 'más bajos' : 'primeros'}`, fmt: v => m.fmt(v), rows: top } : null; }
+    return null;
+  }
+  const shortLab = s => { const a = String(s).split(' · ')[0]; let m; return (m = a.match(/^(\p{L}{3})\p{L}*\s+(?:20)?(\d{2})$/u)) ? `${m[1]} ${m[2]}` : /^\p{L}{5,}$/u.test(a) ? a.slice(0, 3) : a; };
+  function chartHTML(c) {
+    if (c.type === 'cols') { const R = c.rows, n = R.length, vals = R.map(z => z.v).filter(v => v != null), mx = Math.max(0, ...vals), mn = Math.min(0, ...vals), span = (mx - mn) || 1, zero = -mn / span * 100, step = Math.ceil(n / 8);
+      let iMax = -1; R.forEach((z, i) => { if (z.v != null && !z.low && (iMax < 0 || z.v > R[iMax].v)) iMax = i; });
+      const cols = R.map((z, i) => { if (z.v == null) return `<div title="${x(z.label)}: sin dato"></div>`; const hh = Math.abs(z.v) / span * 100, neg = z.v < 0, edge = i < n * .12 ? ' l' : i > n * .88 ? ' r' : '';
+        return `<div title="${x(z.label)}: ${x(c.fmt(z.v))}${z.n != null ? ` · ${F(z.n)} publicaciones` : ''}"><i class="${z.low ? 'lo' : i === iMax ? 'hi' : ''}${neg ? ' ng' : ''}" style="${neg ? `top:${(100 - zero).toFixed(2)}%` : `bottom:${zero.toFixed(2)}%`};height:max(2px,${hh.toFixed(2)}%)"></i>${i === iMax ? `<em class="${edge.trim()}" style="bottom:calc(${(zero + hh).toFixed(2)}% + 5px)">${x(c.fmt(z.v))}</em>` : ''}</div>`; }).join('');
+      const xs = R.map((z, i) => `<span>${i % step === 0 || (i === n - 1 && (n - 1) % step > step / 2) ? `<b>${x(shortLab(z.label))}</b>` : ''}</span>`).join('');
+      return `<figure class="agc"><figcaption class="aey">${x(c.ttl)}</figcaption><div class="agk" style="--z:${zero.toFixed(2)}%" role="img" aria-label="${x(c.ttl)}: ${n} periodos${iMax >= 0 ? `, el más alto es ${x(R[iMax].label)} con ${x(c.fmt(R[iMax].v))}` : ''}">${cols}</div><div class="agx${n > 8 ? ' many' : ''}" aria-hidden="true">${xs}</div>${R.some(z => z.low) && c.minN > 1 ? `<div class="note">En tono claro: periodos con menos de ${c.minN} publicaciones con dato.</div>` : ''}</figure>`; }
+    const R = c.rows, mx = Math.max(1e-9, ...R.map(z => Math.abs(z.v || 0))), best = R.findIndex(z => !z.low && z.v != null);
+    return `<figure class="agc"><figcaption class="aey">${x(c.ttl)}</figcaption><div class="agrs">${R.map((z, i) => `<div class="agr${i === best ? ' hi' : ''}${z.low ? ' lo' : ''}"${z.post != null ? ` data-post="${z.post}" tabindex="0" role="button" aria-label="Abrir la publicación ${i + 1}"` : ''}><span class="agl">${c.rank ? `<em>${i + 1}</em>` : ''}${z.plat >= 0 ? pIc(z.plat) : ''}<span>${x(z.label)}</span></span><i><u style="width:${Math.max(1.5, Math.abs(z.v || 0) / mx * 100).toFixed(1)}%"></u></i><b>${z.v == null ? '—' : x(c.fmt(z.v))}</b></div>`).join('')}</div>${R.some(z => z.low) && c.minN > 1 ? `<div class="note">En tono claro: grupos con menos de ${c.minN} publicaciones con dato.</div>` : ''}</figure>`;
+  }
+
+  /* ===== Preguntas fijadas en Hoy =====
+     Se guarda la pregunta tal como se escribió (con las anteriores, si venía encadenada), nunca la respuesta: en Hoy se vuelve a calcular con la base del momento.
+     Lo que la pregunta no fija (periodo, pauta, red, formato, campaña…) lo pone el centro de control, como en cualquier otra tarjeta del tablero. Solo vive en este navegador. */
+  const PINK = 'smx-fijadas', PINMAX = 6;
+  const pins = () => { try { const a = JSON.parse(localStorage.getItem(PINK) || '[]'); return Array.isArray(a) ? a.filter(z => z && Array.isArray(z.chain) && z.chain.length).slice(0, PINMAX) : []; } catch (e) { return []; } };
+  const pinKey = p => p.chain.map(s => fold(s).replace(/[^a-z0-9]+/g, ' ').trim()).join(' > ') + '|' + (p.rm || []).join(',');
+  const pinPut = a => { try { localStorage.setItem(PINK, JSON.stringify(a.slice(0, PINMAX))); } catch (e) {} window.pinsChanged && window.pinsChanged(); };
+  const pinNow = () => res && res.chain ? { chain: res.chain, rm: [...removed] } : null;
+  const pinned = p => p && pins().some(z => pinKey(z) === pinKey(p));
+  /* Lo que el centro de control aporta a una pregunta que no lo fija */
+  function scopeOf(sp) {
+    const d = sp.dims || {}, txt = []; let ps = POSTS;
+    if (sp.intent === 'fol') return { posts: POSTS, txt: sp.periods.length ? sp.periods.map(z => z.label).join(' / ') : '' };
+    const mm = p => { const dd = A.parseDate(p.date), m0 = dd ? dd.getMonth() + 1 : null; return p.week <= 2 && m0 === 12 ? 1 : m0; };
+    if (sp.periods.length) txt.push(sp.periods.map(z => z.label).join(' / '));
+    else { ps = ps.filter(p => p._wy === YEAR && (S.pt === 'y' || (S.pt === 'w' ? +p.week === S.end : S.mons.includes(mm(p))))); txt.push(S.pt === 'y' ? `Año ${YEAR}` : S.pt === 'm' ? `${capT(range())} de ${YEAR}` : `Semana ${S.end} de ${YEAR}`);
+      if (S.flt.m) ps = ps.filter(p => S.flt.m.includes(mm(p))); }
+    if (!d.strategies && S.pauta !== 'all') { ps = ps.filter(p => /org/i.test(p.strategy || '') === (S.pauta === 'org')); txt.push(S.pauta === 'org' ? 'solo orgánico' : 'solo pauta'); }
+    const MAP = { p: ['platforms', 'platform', PL], f: ['formats', 'format', FM], c: ['campaigns', 'campaign', DB.c], sc: ['subcampaigns', 'subcampaign', DB.sc], pr: ['products', 'product', DB.pr], t: ['contentTypes', 'content_type', DB.t], e: ['stages', 'stage', DB.e] };
+    let nf = 0, miss = 0; for (const k in S.flt) { if (k === 'm') { if (!sp.periods.length) nf++; continue; } const mp = MAP[k]; if (!mp) { miss++; continue; } if (d[mp[0]]) continue; const names = S.flt[k].map(i => mp[2][i]); ps = ps.filter(p => names.includes(String(p[mp[1]] ?? '').trim() || 'NA')); nf++; }
+    if (nf) txt.push(nf === 1 ? 'con un filtro del centro de control' : `con ${nf} filtros del centro de control`);
+    return { posts: ps, txt: txt.join(' · '), miss };
+  }
+  /* Vuelve a hacer la pregunta (y las que la preceden) sin tocar lo que haya abierto en la ventana */
+  function replay(pin, scoped, upTo) {
+    const keep = [BASE, noFollow]; let b = null, out = null; noFollow = '';
+    try { const n = upTo == null ? pin.chain.length : upTo;
+      for (let i = 0; i < n; i++) { const text = pin.chain[i], lastS = i === pin.chain.length - 1; BASE = b; const u = understand(text), fw = u.follow ? b : null; let s0 = A.askParse(u.text, POSTS); s0.q = text; const own = s0;
+        const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, text);
+        let sp = lastS ? (pin.rm || []).reduce((s, id) => A.askRemoveChip(s, id), s0) : s0; const sc = scoped && lastS ? scopeOf(sp) : null;
+        let r = A.askRun(sp, sc ? sc.posts : POSTS, { ctx: { fetchedAt: Date.now() } });
+        if (sp.intent === 'fol') r = runFol(sp, r); else if (lab) { r = runLab(lab, sp, r, u); if (r.spec) sp = r.spec; }
+        const chain = fw ? [...(fw.chain || [fw.q]), text] : [text]; r.chain = chain; b = { q: fw ? fw.q : text, spec: sp, lab: r.lab || null, chain }; out = { r, sp, sc, base: b }; }
+    } finally { BASE = keep[0]; noFollow = keep[1]; }
+    return out;
+  }
+  async function pinRender(pin) {
+    await load(); let o = replay(pin, true); if (o && o.r.kind === 'loading' && folLoading) { await folLoading; o = replay(pin, true); }
+    const qtxt = pin.chain[pin.chain.length - 1]; if (!o) return { ey: 'Pregunta fijada', title: qtxt, html: '<div class="note">Esta pregunta ya no se puede leer.</div>', list: [] };
+    const r = o.r, k = r.kind, own = (r.chips || []).filter(c => !/^period/.test(String(c.id || '')) && !['Métrica', 'Periodo', 'Agrupar', 'Orden'].includes(c.kind) && c.id !== 'group').map(c => c.label);
+    const ey = ['Pregunta fijada', ...own, o.sc ? o.sc.txt : ''].filter(Boolean).join(' · '), none = t => ({ ey, title: qtxt, html: `<div class="empty"><b>${t}</b>Con el periodo y los filtros del centro de control no hay datos para esta pregunta.</div>`, list: [] });
+    if (['help', 'caps', 'define'].includes(k)) return { ey, title: qtxt, html: '<div class="note">Esta pregunta no da una cifra para seguir. Quítala o fija otra desde Pregúntale.</div>', list: [] };
+    if (k === 'notice') return { ey, title: qtxt, html: `<div class="note">${(r.notices || []).map(z => x(z.txt)).join(' ')}</div>`, list: [] };
+    if (k === 'empty' || k === 'labempty' || k === 'loading' || !r.headline) return none(k === 'labempty' ? 'Sin publicaciones clasificadas' : 'Sin publicaciones');
+    let ch = chartOf(r, true); const refs = (r.refs || []).slice(0, 3).map(z => `<span><small>${x(z.label)}</small>${x(z.txt)}</span>`).join('');
+    /* Una cifra sola (o un solo grupo) se acompaña de su recorrido: la misma pregunta, semana por semana o mes por mes, dentro del mismo alcance */
+    if (!ch && o.sp.intent !== 'fol' && !r.lab && o.sp.metrics && o.sp.metrics[0] && ['value', 'group', 'summary'].includes(k)) { try { const g = !o.sp.periods.length && S.pt === 'y' ? 'month' : 'week', t = A.askRun({ ...o.sp, intent: 'group', group: g, breakdownDim: null }, o.sc ? o.sc.posts : POSTS, { ctx: { fetchedAt: Date.now() } }); if (t.kind === 'group') ch = chartOf(t, true); } catch (e) {} }
+    const top = (k === 'group' || k === 'compare') && !r.lab && r.best !== null && r.rows && r.rows.length > 1;
+    return { ey, title: `${r.headline.label}: ${top ? 'lo más alto es ' : ''}${r.headline.value}`, list: r.list || [],
+      html: `${r.headline.sub ? `<p class="pns">${x(r.headline.sub)}</p>` : ''}${refs ? `<div class="pnr">${refs}</div>` : ''}${ch ? chartHTML(ch) : ''}${o.sc && o.sc.miss ? '<div class="note">Uno de los filtros del centro de control no existe en Pregúntale y no se aplicó aquí.</div>' : ''}` };
+  }
+  window.askPins = { list: pins, render: pinRender, pick: p => pick(p), remove: i => { const a = pins(); a.splice(i, 1); pinPut(a); } };
   /* Tarjetas con el contenido visible para los primeros lugares de un ranking */
   function cards(list, mk, ttl) { const m = M[mk] || M.ber, top = list.slice(0, 12).filter(p => /^https:\/\//.test(p.link || '')).slice(0, 5); if (!top.length) return '';
     return `<div class="alh"><span class="aey">${x(ttl)}</span></div><div class="ccs acc">${top.map(p => { const i = list.indexOf(p), em = embedOf(p), v = A.askPV(m, p);
@@ -176,18 +255,19 @@
     if (!sp.dims.strategies) o.push('¿y solo orgánico?'); if (!sp.periods.length) o.push(`¿y en ${DB.n ? YEAR : YEAR - 1}?`);
     const ld = !r.lab && LDIM.map(z => z[0]).find(d => d !== 'Intención' && hasLab(d)); if (ld) o.push(`¿y por ${ld.toLowerCase()}?`);
     return o.slice(0, 5); }
-  const commit = () => { clearTimeout(settle); if (res && spec && q.trim().length >= 3 && !['help', 'caps', 'define', 'empty', 'loading', 'notice'].includes(res.kind)) BASE = { q: res.follow || q.trim(), spec, lab: res.lab || null }; };
+  const commit = () => { clearTimeout(settle); if (res && spec && q.trim().length >= 3 && !['help', 'caps', 'define', 'empty', 'loading', 'notice'].includes(res.kind)) BASE = { q: res.follow || q.trim(), spec, lab: res.lab || null, chain: res.chain || [q.trim()] }; };
   function close() { if (el) { el.remove(); el = null; document.body.style.overflow = ''; } }
   function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; A.askRecentAdd(text); run(); $('input', el).focus(); }
   function run() {
     const body = $('.askb', el); $('.askx', el).hidden = !q;
     if (!POSTS) { body.innerHTML = '<div class="note">Leyendo la base completa…</div>'; return; }
+    if (pend) { const p = pend; pend = null; try { if (p.chain.length > 1) { const o = replay(p, false, p.chain.length - 1); BASE = o ? o.base : null; } removed = [...(p.rm || [])]; } catch (e) { BASE = null; } }
     if (q.trim().length < 3) { res = null; return home(body); }
     try { const u = understand(q), fw = u.follow ? BASE : null; let s0 = A.askParse(u.text, POSTS); s0.q = q; const own = s0;
       const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, q);
       spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); res = A.askRun(spec, POSTS, { ctx: { fetchedAt: Date.now() } });
       if (spec.intent === 'fol') res = runFol(spec, res); else if (lab) { res = runLab(lab, spec, res, u); if (res.spec) spec = res.spec; }
-      res.follow = fw ? fw.q : ''; res.syn = u.syn; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
+      res.follow = fw ? fw.q : ''; res.syn = u.syn; res.chain = fw ? [...(fw.chain || [fw.q]), q.trim()] : [q.trim()]; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
     answer(body);
   }
   function home(body) {
@@ -215,6 +295,7 @@
       out.push(`<div class="arefs two">${kp.nV > 0 ? card('KPI · VTR videos 0–30 s', kp.vtr, kp.vtr >= A.KPI_VTR_MIN, A.KPI_VTR_MIN, `${F(kp.nV)} ${kp.nV === 1 ? 'video' : 'videos'} · promedio simple por video`) : ''}${kp.nI > 0 ? card('KPI · ER básico Instagram', kp.ber, kp.ber >= A.KPI_IG_ER_MIN, A.KPI_IG_ER_MIN, `${F(kp.nI)} ${kp.nI === 1 ? 'post' : 'posts'} de feed · sin Stories`) : ''}${k === 'kpi' && !kp.nV && !kp.nI ? '<div class="note">No hay videos de 0 a 30 s ni posts de Instagram en este filtro.</div>' : ''}</div>`); }
     if (k === 'value' && r.values && r.values.length > 1) out.push(`<div class="astats">${r.values.slice(1).map(v => `<div><div class="aey">${x(M[v.m].label)}</div><b>${v.v == null ? '—' : x(M[v.m].fmt(v.v))}</b></div>`).join('')}</div>`);
     if ((k === 'list' || k === 'summary') && r.stats) { const s = r.stats; out.push(`<div class="astats">${[['Alcance', F(s.reach)], ['Interacciones', F(s.inter)], ['Reproducciones', F(s.views)], ['ER básico', s.nBer ? A.erFmt(s.ber) : '—'], ['VTR', s.nVtr ? A.erFmt(s.vtr) : '—'], ['Duración prom.', s.nDur ? A.askSec(s.dur) : '—']].map(([l, v]) => `<div><div class="aey">${l}</div><b>${x(v)}</b></div>`).join('')}</div><div class="note">${r.byPlat.map(([pl, n]) => `${x(pl)} ${F(n)}`).join(' · ')}${r.byFmt.length ? ' — ' + r.byFmt.slice(0, 6).map(([f, n]) => `${x(f)} ${F(n)}`).join(' · ') : ''}</div>`); }
+    { const ch = chartOf(r); if (ch) out.push(chartHTML(ch)); }
     if (k === 'group' || k === 'compare' || k === 'labf') out.push(groupTable(r));
     if (k === 'table' && r.table) out.push(plainTable(r.table));
     (r.notes || []).forEach(n => out.push(`<div class="note">${x(n)}</div>`));
@@ -225,14 +306,15 @@
       const ttl = k === 'anoms' ? 'Posts que se salen de lo típico · más extremos primero' : k === 'quality' ? 'Posts con algo que corregir en la hoja · más recientes primero' : rk ? `Ranking · ${M[r.metricK].label}${r.rateFloor ? ` · posts con alcance ≥ ${F(r.rateFloor)}` : ''}` : k === 'value' ? `Posts detrás del número · ordenados por ${M[r.metricK].label.toLowerCase()}` : k === 'summary' ? 'Posts con más alcance' : 'Publicaciones · más recientes primero';
       out.push(`<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">${F(Math.min(lim, list.length))} de ${F(rk ? r.eligible : list.length)}</span></div>${postTable(list, mk, rk, lim, r.extraCol)}${list.length > lim ? `<button class="lnk" data-more="${lim + 50}">Ver ${F(Math.min(50, list.length - lim))} más</button>` : ''}`); }
     const sg = suggest(r); if (sg.length) out.push(`<div class="anext"><span class="aey">Sigue preguntando</span><div class="achips">${sg.map(t => `<button data-fq="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
-    if (['table', 'define'].includes(k)) out.push('<div class="aact"><button data-do="copy">Copiar respuesta</button></div>');
-    else if (!['empty', 'notice', 'help', 'caps', 'loading', 'labempty'].includes(k)) out.push(`<div class="aact"><button class="pri" data-do="dash">Ver en el tablero</button><button data-do="copy">Copiar respuesta</button><button data-do="csv">Descargar CSV (${F(r.posts.length)})</button><span class="note" id="askMsg">${x(r.lab ? 'El tablero no filtra por etiqueta: se abre con el resto de los criterios.' : skippedTxt(spec))}</span></div>`);
+    const pinB = () => `<button data-do="pin"${pinned(pinNow()) ? ' class="done"' : ''}>${pinned(pinNow()) ? 'Fijada en Hoy ✓' : 'Fijar en Hoy'}</button>`;
+    if (['table', 'define'].includes(k)) out.push(`<div class="aact"><button data-do="copy">Copiar respuesta</button>${k === 'table' ? pinB() : ''}<span class="note" id="askMsg"></span></div>`);
+    else if (!['empty', 'notice', 'help', 'caps', 'loading', 'labempty'].includes(k)) out.push(`<div class="aact"><button class="pri" data-do="dash">Ver en el tablero</button><button data-do="copy">Copiar respuesta</button>${pinB()}<button data-do="csv">Descargar CSV (${F(r.posts.length)})</button><span class="note" id="askMsg">${x(r.lab ? 'El tablero no filtra por etiqueta: se abre con el resto de los criterios.' : skippedTxt(spec))}</span></div>`);
     body.innerHTML = out.join(''); body.scrollTop = 0;
   }
   function pick(p) { if (!p) return; const o = p.link && P.find(o => o.link === p.link && PL[o.p] === p.platform); if (o) { close(); openPost(o); } else if (/^https:\/\//.test(p.link || '')) window.open(p.link, '_blank', 'noopener'); }
 
-  window.askOpen = function (first) {
-    if (el) return; q = first || ''; removed = []; limit = 12; res = null; BASE = null; noFollow = '';
+  window.askOpen = function (first, pin) {
+    if (el) return; pend = pin && pin.chain && pin.chain.length ? pin : null; q = pend ? pend.chain[pend.chain.length - 1] : (first || ''); removed = []; limit = 12; res = null; BASE = null; noFollow = '';
     el = h(`<div class="ask" role="dialog" aria-modal="true" aria-label="Pregúntale a la base"><div class="askp"><div class="askh"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Pregunta lo que sea: «¿cuánto dura en promedio un Stay & Play en TikTok?»" aria-label="Escribe tu pregunta"><button class="askx" aria-label="Borrar pregunta" hidden>×</button><button class="askesc" aria-label="Cerrar">Esc</button></div><div class="askb"></div></div></div>`);
     document.body.appendChild(el); document.body.style.overflow = 'hidden'; const inp = $('input', el); inp.value = q; inp.focus();
     inp.addEventListener('input', () => { q = inp.value; removed = []; limit = 12; clearTimeout(timer); timer = setTimeout(run, 160); });
@@ -246,6 +328,11 @@
       if (d.q) return ask(d.q); if (d.rm) { removed.push(d.rm); return run(); } if (d.more) { limit = +d.more; return answer($('.askb', el)); }
       if (d.hp) return pick(res.headline.post); if (d.post) return pick(res.list[+d.post]);
       if (q.trim().length >= 3 && !(res && res.follow)) A.askRecentAdd(q.trim());
+      if (d.do === 'pin') { const p = pinNow(); if (!p) return; const a = pins(), i = a.findIndex(z => pinKey(z) === pinKey(p)), msg = $('#askMsg', el), say = t => { if (msg) msg.textContent = t; };
+        if (i >= 0) { a.splice(i, 1); pinPut(a); b.textContent = 'Fijar en Hoy'; b.classList.remove('done'); say('Quitada de Hoy.'); }
+        else if (a.length >= PINMAX) say(`Ya hay ${PINMAX} preguntas fijadas. Quita una en Hoy para fijar otra.`);
+        else { a.push({ ...p, t: Date.now() }); pinPut(a); b.textContent = 'Fijada en Hoy ✓'; b.classList.add('done'); say('Fijada en Hoy. Ahí sigue el periodo y los filtros del centro de control, salvo lo que tu pregunta ya fija.'); }
+        return; }
       if (d.do === 'dash') { const m = applyDash(spec); if (m && el) $('#askMsg', el).textContent = m; }
       if (d.do === 'copy') navigator.clipboard.writeText(A.askCopyText(res).replace('— Samsung MX Performance Brief', '— Samsung MX · Performance')).then(() => { b.textContent = '✓ Copiado'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copiar respuesta'; b.classList.remove('done'); }, 1600); }).catch(() => {});
       if (d.do === 'csv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([A.askCsv(res.posts)], { type: 'text/csv;charset=utf-8' })); a.download = `consulta_samsung_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); } });
