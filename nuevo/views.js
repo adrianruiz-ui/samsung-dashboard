@@ -174,7 +174,7 @@ function buildHoy() {
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre'));
-  { const P0 = $('#rlP'), jump = a => { const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); };
+  { const P0 = $('#rlP'), jump = a => { lzFlush(); const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); };
     P0.addEventListener('click', e => { const a = e.target.closest('a[data-c]'); a && jump(a); }); P0.addEventListener('keydown', e => { const a = e.target.closest('a[data-c]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump(a); } });
     $('#rlM').addEventListener('click', e => { const on = $('#rl').classList.toggle('cl'); e.currentTarget.textContent = on ? 'Leer completo' : 'Leer menos'; e.currentTarget.setAttribute('aria-expanded', !on); });
     $('#rlC').addEventListener('click', () => { const t = $('#rlE').textContent.replace('El periodo en una lectura · ', 'Samsung MX · ') + '\n\n' + (P0._txt || ''); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => xpToast('Relato copiado: pégalo donde lo necesites'), () => xpToast('No se pudo copiar el relato', 1)); }); }
@@ -206,7 +206,7 @@ function perCols(r) { const DN = ['domingo', 'lunes', 'martes', 'miércoles', 'j
   const n = r[1] - r[0] + 1; return { unit: 'semana', ix: o => o.w - r[0], cols: Array.from({ length: n }, (_, i) => ({ lab: n <= 14 || i % 2 === 0 ? 'S' + (r[0] + i) : '', tip: 'Semana ' + (r[0] + i), w: r[0] + i })) }; }
 function kpi(id, o) {
   const el = $('#' + id), r = range(), pr = prevRange(), cur = o.of(pool(r)), prev = pr ? o.of(pool(pr)) : null, yr = poolSkip([DOTW0, LAST], '_'), wk = {};
-  for (let w = DOTW0; w <= LAST; w++) { const x = o.of(yr.filter(p => p.w === w)); wk[w] = { v: x.v, n: x.n }; }
+  { const byW = {}; yr.forEach(p => (byW[p.w] || (byW[p.w] = [])).push(p)); for (let w = DOTW0; w <= LAST; w++) { const x = o.of(byW[w] || []); wk[w] = { v: x.v, n: x.n }; } }
   if (o.need && !o.need()) { $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.gap', el).textContent = ''; $('.kg', el).innerHTML = ''; $('.kg', el).dataset.g = ''; return; }
   const ok = cur.v != null && cur.v >= o.meta, st = cur.v == null ? 'na' : ok ? 'good' : 'warn', pill = $('.pill', el);
   if (cur.v == null) { $('.roll', el).dataset.len = ''; $('.roll', el).textContent = '—'; } else roll($('.roll', el), cur.v.toFixed(2));
@@ -228,11 +228,33 @@ function kpi(id, o) {
   ring($('.rg0', el), cur.n ? hit / cur.n : 0, id + 'ring');
   $('.gap', el).textContent = (cur.v == null ? '' : ok ? `Margen sobre la meta: ${diff.toFixed(2)} puntos. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo.` : `Lo que falta: ${Math.abs(diff).toFixed(2)} puntos de promedio. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo de ${o.meta}%.`);
 }
-function updHoy() {
+function updHoy(sync) { lzRun(updHoyG, sync); }
+/* Se llena de arriba hacia abajo y por tramos (ver «Armado por partes»): primero las cuentas, que son baratas y alimentan el relato; después cada tarjeta en el orden de la página */
+function* updHoyG() {
   const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null, RL = {};
+  const A = l => ({ n: l.length, reach: l.reduce((s, o) => s + o.reach, 0), basic: l.reduce((s, o) => s + o.basic, 0), vtr: vtrOf(l).v, er: erOf(l).v });
+  const M = [['Publicaciones', 'n', fmt], ['Alcance', 'reach', fmt], ['Interacciones básicas', 'basic', fmt], ['VTR 0 a 30 s', 'vtr', pct], ['ER feed Instagram', 'er', pct]];
+  const cmA = prv ? A(cur) : null, cmB = prv ? A(prv) : null; if (prv) { RL.up = RL.dn = 0; M.forEach(m => { const x = cmA[m[1]], y = cmB[m[1]], d = x != null && y ? (x - y) / y * 100 : null; d > 0 ? RL.up++ : d < 0 && RL.dn++; }); }
+  /* Pide atención: máximo tres */
+  const al = [], er = erOf(cur), vt = vtrOf(cur);
+  if (er.v != null && er.v < META.er && (!S.flt.p || fHas('p', IG))) al.push(['!', `ER de feed en ${pct(er.v)}, debajo de la meta`, `Faltan ${(META.er - er.v).toFixed(2)} puntos para llegar a ${META.er}%, con ${er.n} posts de feed.`, 'Ver los posts de feed', e => openDetail('kE', e)]);
+  if (vt.v != null && vt.v < META.vtr) al.push(['!', `VTR en ${pct(vt.v)}, debajo de la meta`, `Debajo de la meta de 25% con ${vt.n} videos de 0 a 30 s.`, 'Ver los videos', e => openDetail('kV', e)]);
+  const low = PL.map((name, p) => ({ name, ...vtrOf(poolSkip(r, 'p', o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { lzFlush(); const t = $('#pl'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
+  const quiet = PL.filter((n, p) => !poolSkip(r, 'p', o => o.p === p).length); if (quiet.length && S.pt !== 'y') al.push(['!', `Sin publicaciones en ${quiet.slice(0, 3).join(', ')}${quiet.length > 3 ? ' y ' + (quiet.length - 3) + ' más' : ''}`, `En ${rangeTxt(r)} no hay posts registrados en ${quiet.length === 1 ? 'esa red' : 'esas redes'}.`, 'Revisar en Control', () => go('ctl')]);
+  const bad = cur.filter(o => o.vtr > 100).length; if (bad) al.push(['!', `${bad} ${bad === 1 ? 'video' : 'videos'} con VTR mayor a 100%`, 'Conviene revisar la captura antes de reportar.', 'Abrir Control', () => go('ctl')]);
+  /* Barras */
+  const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = poolSkip(r, 'f', o => o.p === IG), igP = pr ? poolSkip(pr, 'f', o => o.p === IG) : null;
+  const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], sel: fHas('p', p), ...vtrOf(poolSkip(r, 'p', o => o.p === p)), prev: pr ? vtrOf(poolSkip(pr, 'p', o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
+    const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
+  RL.top = top[0]; RL.isE = isE;
+  relato(r, pr, cur, er, vt, al, fi, pi, RL);
   updPins();
   kpi('kV', { of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
+  yield 'kE';
   kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
+  yield 'gr';
   { /* De cada 100 publicaciones, cuántas llegan a la meta: una cuadrícula de 100 puntos por indicador */
     const igOk = !S.flt.p || fHas('p', IG), per = rangeTxt(r), cs = [];
     const half = (k, ttl, list, get, meta, unit, typ) => { const vals = list.map(get), n = vals.length; if (!n) return `<div class="wf"><div class="empty"><b>${ttl}</b>${k === 'kE' && !igOk ? 'La interacción (ER básico) se mide solo en el feed de Instagram. Quita el filtro de red para verla.' : 'Sin ' + unit + ' en ' + per + '.'}</div></div>`;
@@ -243,10 +265,19 @@ function updHoy() {
     $('#grB').innerHTML = half('kV', 'Retención · videos de 0 a 30 s', cur.filter(isVid), o => o.vtr, META.vtr, 'videos', m => `El video típico se ve al ${pct(m, 0)}`) + half('kE', 'Interacción · feed de Instagram', igOk ? cur.filter(isFeed) : [], o => o.er, META.er, 'posts de feed', m => `En el post típico interactúan ${m.toFixed(1)} de cada 100 personas`);
     $$('#grB .wfn b').forEach(b => count(b, +b.dataset.to)); $$('#grB [data-d]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.d, b.closest('.wf'))));
     $('#grEy').textContent = `De cada 100 publicaciones, cuántas llegan a la meta · ${per}`; head($('#grT'), cs.length ? `Llegan a la meta ${cs.join(' y ')}` : `Sin publicaciones con meta en ${per}`); }
+  yield 'fm';
+  bars($('#fmB'), fi, { id: 'fm', max: 10, meta: META.er, fmt: v => pct(v), pick: (i, b) => setFilter('f', i.id, b) });
+  { const ok = fi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.er), tot = fi.reduce((a, x) => a + x.n, 0), big = [...fi].sort((a, b) => b.n - a.n)[0]; sum('fm', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
+    find('fm', big ? `${big.label} es el formato que más pesa` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} posts de feed (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v)}. Lo que pase ahí mueve el promedio de la cuenta.` : ''); }
+  head($('#fmT'), story(fi, META.er, 'formato', 'formatos', 'Sin posts de feed en el periodo'));
+  yield 'pl';
+  bars($('#plB'), pi, { id: 'pl', max: 100, meta: META.vtr, unit: 'videos', fmt: v => pct(v, 1), pick: (i, b) => setFilter('p', i.id, b) });
+  { const ok = pi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.vtr), tot = pi.reduce((a, x) => a + x.n, 0), big = [...pi].sort((a, b) => b.n - a.n)[0]; sum('pl', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
+    find('pl', big ? `${big.label} concentra más videos` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} videos de 0 a 30 s (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v, 1)}.` : ''); }
+  head($('#plT'), story(pi, META.vtr, 'red', 'redes', 'Sin videos de 0 a 30 s en el periodo'));
+  yield 'cm';
   /* Qué cambió */
-  const A = l => ({ n: l.length, reach: l.reduce((s, o) => s + o.reach, 0), basic: l.reduce((s, o) => s + o.basic, 0), vtr: vtrOf(l).v, er: erOf(l).v });
-  const M = [['Publicaciones', 'n', fmt], ['Alcance', 'reach', fmt], ['Interacciones básicas', 'basic', fmt], ['VTR 0 a 30 s', 'vtr', pct], ['ER feed Instagram', 'er', pct]];
-  if (prv) { const a = A(cur), b = A(prv); let up = 0, dn = 0;
+  if (prv) { const a = cmA, b = cmB; let up = 0, dn = 0;
     $('#cmEy').textContent = `${capT(r)} contra ${rangeTxt(pr)}`;
     $('#cmB').innerHTML = M.map((m, k) => { const x = a[m[1]], y = b[m[1]], d = x != null && y ? (x - y) / y * 100 : null; d > 0 ? up++ : d < 0 && dn++; return `<div><span>${m[0]}</span><div class="pair" title="arriba: periodo anterior · abajo: actual"><i data-v="${y || 0}" data-m="${Math.max(x || 0, y || 0)}"></i><i data-v="${x || 0}" data-m="${Math.max(x || 0, y || 0)}"></i></div><b>${x == null ? '—' : m[2](x)}</b><span class="pill ${d == null ? 'flat' : d >= 0 ? 'good' : 'warn'}">${d == null ? 'sin base' : (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'}</span></div>`; }).join('');
     $$('#cmB .pair i').forEach((i, k) => spring(kobj('pair' + k), +i.dataset.m ? i.dataset.v / i.dataset.m * 100 : 0, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + k * 30 }));
@@ -261,20 +292,7 @@ function updHoy() {
       $$('#cmN tr[data-p]').forEach(tr => { const f = () => setFilter('p', +tr.dataset.p, tr.firstChild); tr.addEventListener('click', f); tr.addEventListener('keydown', e => { if (e.key === 'Enter') f(); }); }); }
   } else { $('#cmF').innerHTML = ''; $('#cmN').innerHTML = ''; $('#cmEy').textContent = 'El año por trimestre'; head($('#cmT'), `Así se movió ${YEAR} por trimestre`);
     $('#cmB').innerHTML = [[1, 13], [14, 26], [27, 39], [40, 53]].filter(q => q[0] <= LAST).map(q => [q[0], Math.min(q[1], LAST)]).map((q, k) => { const a = A(pool(q)); return `<div style="grid-template-columns:1fr auto auto auto"><span>T${k + 1} · ${rangeTxt(q)}</span><b>${fmt(a.n)} <small class="unit">posts</small></b><b>${pct(a.vtr, 1)} <small class="unit">VTR</small></b><b>${pct(a.er, 1)} <small class="unit">ER</small></b></div>`; }).join(''); }
-  /* Pide atención: máximo tres */
-  const al = [], er = erOf(cur), vt = vtrOf(cur);
-  if (er.v != null && er.v < META.er && (!S.flt.p || fHas('p', IG))) al.push(['!', `ER de feed en ${pct(er.v)}, debajo de la meta`, `Faltan ${(META.er - er.v).toFixed(2)} puntos para llegar a ${META.er}%, con ${er.n} posts de feed.`, 'Ver los posts de feed', e => openDetail('kE', e)]);
-  if (vt.v != null && vt.v < META.vtr) al.push(['!', `VTR en ${pct(vt.v)}, debajo de la meta`, `Debajo de la meta de 25% con ${vt.n} videos de 0 a 30 s.`, 'Ver los videos', e => openDetail('kV', e)]);
-  const low = PL.map((name, p) => ({ name, ...vtrOf(poolSkip(r, 'p', o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { const t = $('#pl'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
-  const quiet = PL.filter((n, p) => !poolSkip(r, 'p', o => o.p === p).length); if (quiet.length && S.pt !== 'y') al.push(['!', `Sin publicaciones en ${quiet.slice(0, 3).join(', ')}${quiet.length > 3 ? ' y ' + (quiet.length - 3) + ' más' : ''}`, `En ${rangeTxt(r)} no hay posts registrados en ${quiet.length === 1 ? 'esa red' : 'esas redes'}.`, 'Revisar en Control', () => go('ctl')]);
-  const bad = cur.filter(o => o.vtr > 100).length; if (bad) al.push(['!', `${bad} ${bad === 1 ? 'video' : 'videos'} con VTR mayor a 100%`, 'Conviene revisar la captura antes de reportar.', 'Abrir Control', () => go('ctl')]);
-  const fx = al.slice(0, 3).map(x => ({ tone: '', ic: '!', t: x[1], s: x[2], cta: x[3], f: x[4] })), bestO = pool(r, o => !o.paid && o.ix != null).sort((x, y) => y.ix - x.ix)[0];
-  if (fx.length < 3 && er.v != null && er.v >= META.er && vt.v != null && vt.v >= META.vtr) fx.push({ tone: 'ok', ic: '✓', t: 'Las dos metas se cumplen', s: `VTR ${pct(vt.v)} y ER de feed ${pct(er.v)} en ${rangeTxt(r)}.`, cta: 'Ver los resultados', f: () => go('res') });
-  if (fx.length < 3 && bestO && bestO.ix >= 1.5) fx.push({ tone: 'ok', ic: '★', t: `Un post rindió ${bestO.ix.toFixed(1)} veces lo típico`, s: `${PL[bestO.p]} · ${FM[bestO.f]} · ${bestO.d} · ${DB.c[bestO.c] || ''}. Vale la pena ver qué hizo distinto.`, cta: 'Abrir la publicación', f: e => openPost(bestO, e) });
-  if (fx.length < 3) fx.push({ tone: 'info', ic: '?', t: 'Pregúntale a la base', s: 'Cualquier duda puntual se responde escribiéndola, con la base completa.', cta: 'Escribir una pregunta', f: () => openAsk() });
-  $('#fxR').textContent = `${capT(r)}: ${al.length ? Math.min(3, al.length) + (al.length === 1 ? ' punto pide' : ' puntos piden') + ' revisión' : 'nada urgente'}`;
-  $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
-  $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
+  yield 'sg';
   /* Seguidores */
   const nf = cur.filter(o => o.nf != null); count($('#sgN'), nf.reduce((s, o) => s + o.nf, 0)); head($('#sgT'), 'Nuevos seguidores del periodo'); sum('sg', ''); $('#sgS').textContent = nf.length ? `Seguidores nuevos registrados en ${rangeTxt(r)}.` : `Sin seguidores nuevos registrados en ${rangeTxt(r)}.`;
   /* Total por cuenta desde la pestaña de captura: el último corte del año que se está viendo */
@@ -285,21 +303,9 @@ function updHoy() {
     $('#sgE').textContent = `Total por cuenta · corte del ${last.d.slice(0, 5)} (S${last.w}) · ${fmt(tot)} en ${rows.length} cuentas`;
     L.innerHTML = (gl.length ? `<div class="sgm"><div class="eyebrow">Meta de seguidores ganados en ${YEAR}</div>${gl.map(g => `<div class="sgg"><div><span>${esc(g.n)}</span><b>${Math.round(g.p * 100)}% de la meta</b><em class="${g.st === 'En riesgo' ? 'no' : 'ok'}">${g.st === 'Cumplida' ? '✓ ' : ''}${g.st}</em></div><div class="gbar"><i class="pj${g.st === 'En riesgo' ? ' no' : ''}" style="width:${(Math.max(0, Math.min(1, g.st === 'Cumplida' ? 0 : g.pp)) * 100).toFixed(1)}%"></i><i class="on${g.st === 'En riesgo' ? ' no' : ''}" style="width:${(Math.max(0, Math.min(1, g.p)) * 100).toFixed(1)}%"></i></div><small>${g.gained >= 0 ? '+' : '−'}${fmt(Math.abs(g.gained))} de ${fmt(g.goal)}${g.st === 'Cumplida' ? '' : `. Al ritmo de las últimas 4 semanas cerraría en ${Math.max(0, Math.round(g.pp * 100))}%`}</small></div>`).join('')}</div>` : '') + rows.map(x => `<div><span>${esc(x.n)}</span>${sparkS(x.sv)}<b>${fmt(x.v)}</b><small class="${x.d == null ? '' : x.d >= 0 ? 'up' : 'dn'}">${x.d == null ? '' : (x.d >= 0 ? '+' : '−') + fmt(Math.abs(x.d)) + ' en la semana'}</small></div>`).join('') + '<button class="lnk" id="sgA">Preguntar por seguidores y metas</button>';
     $('#sgA').addEventListener('click', () => openAsk('¿Cómo vamos con la meta de seguidores?')); }).catch(() => { const L = $('#sgL'); if (L) L.innerHTML = '<div class="note">No se pudo leer la captura de seguidores.</div>'; });
-  /* Barras */
-  const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = poolSkip(r, 'f', o => o.p === IG), igP = pr ? poolSkip(pr, 'f', o => o.p === IG) : null;
-  const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
-  bars($('#fmB'), fi, { id: 'fm', max: 10, meta: META.er, fmt: v => pct(v), pick: (i, b) => setFilter('f', i.id, b) });
-  { const ok = fi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.er), tot = fi.reduce((a, x) => a + x.n, 0), big = [...fi].sort((a, b) => b.n - a.n)[0]; sum('fm', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
-    find('fm', big ? `${big.label} es el formato que más pesa` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} posts de feed (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v)}. Lo que pase ahí mueve el promedio de la cuenta.` : ''); }
-  head($('#fmT'), story(fi, META.er, 'formato', 'formatos', 'Sin posts de feed en el periodo'));
-  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], sel: fHas('p', p), ...vtrOf(poolSkip(r, 'p', o => o.p === p)), prev: pr ? vtrOf(poolSkip(pr, 'p', o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
-  bars($('#plB'), pi, { id: 'pl', max: 100, meta: META.vtr, unit: 'videos', fmt: v => pct(v, 1), pick: (i, b) => setFilter('p', i.id, b) });
-  { const ok = pi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.vtr), tot = pi.reduce((a, x) => a + x.n, 0), big = [...pi].sort((a, b) => b.n - a.n)[0]; sum('pl', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
-    find('pl', big ? `${big.label} concentra más videos` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} videos de 0 a 30 s (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v, 1)}.` : ''); }
-  head($('#plT'), story(pi, META.vtr, 'red', 'redes', 'Sin videos de 0 a 30 s en el periodo'));
+  yield 'tb';
   /* Top y bottom de contenidos por ER o VTR; cada tarjeta muestra el contenido desde su link */
-  { const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
-    const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
+  {
     const say = o => isE ? `De cada 100 personas que lo vieron, ${o.er < 10 ? o.er.toFixed(1) : Math.round(o.er)} interactuaron.` : `En promedio se vio ${Math.round(o.vtr)}% del video, que dura ${Math.round(o.dur)} s.`;
     const card = (o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}
       <div class="cmv"><span class="crk">${i + 1}</span><b>${pct(get(o), isE ? 2 : 1)}</b><span>${isE ? 'ER básico' : 'VTR'}</span></div><p>${say(o)}</p><small>${pIc(o.p)}${PL[o.p]} · ${FM[o.f]} · ${o.d}${DB.c[o.c] && DB.c[o.c] !== 'NA' ? ' · ' + esc(DB.c[o.c]) : ''}</small><div class="cl"><a href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${PL[o.p]}">Abrir ↗</a><button data-ficha="1">Ver datos</button></div></article>`;
@@ -310,7 +316,14 @@ function updHoy() {
     head($('#tbT'), !top.length ? 'Sin contenidos comparables en este periodo' : isE ? `El contenido con el ER más alto hizo interactuar a ${top[0].er < 10 ? top[0].er.toFixed(1) : Math.round(top[0].er)} de cada 100 personas${bot.length ? `; el más bajo, a ${bot[0].er.toFixed(1)}` : ''}` : `El video que más retuvo se vio en promedio al ${Math.round(top[0].vtr)}%${bot.length ? `; el que menos, al ${Math.round(bot[0].vtr)}%` : ''}`);
     RL.top = top[0]; RL.isE = isE; find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
     $('#tbN').textContent = isE ? `Se comparan ${fmt(base.length)} publicaciones con link y al menos 1,000 de alcance, para que un post con muy poca gente no gane por azar.${odd ? ` ${odd === 1 ? 'Se deja fuera 1 publicación' : 'Se dejan fuera ' + odd + ' publicaciones'} con ER mayor a 100%: ahí suele haber un alcance mal capturado y conviene revisarlo en la base.` : ''} Respeta los filtros y la pauta elegidos arriba.` : `Se comparan ${fmt(base.length)} videos con link, duración y VTR de hasta 100%. Respeta los filtros y la pauta elegidos arriba.`; }
-  relato(r, pr, cur, er, vt, al, fi, pi, RL);
+  yield 'fx';
+  const fx = al.slice(0, 3).map(x => ({ tone: '', ic: '!', t: x[1], s: x[2], cta: x[3], f: x[4] })), bestO = pool(r, o => !o.paid && o.ix != null).sort((x, y) => y.ix - x.ix)[0];
+  if (fx.length < 3 && er.v != null && er.v >= META.er && vt.v != null && vt.v >= META.vtr) fx.push({ tone: 'ok', ic: '✓', t: 'Las dos metas se cumplen', s: `VTR ${pct(vt.v)} y ER de feed ${pct(er.v)} en ${rangeTxt(r)}.`, cta: 'Ver los resultados', f: () => go('res') });
+  if (fx.length < 3 && bestO && bestO.ix >= 1.5) fx.push({ tone: 'ok', ic: '★', t: `Un post rindió ${bestO.ix.toFixed(1)} veces lo típico`, s: `${PL[bestO.p]} · ${FM[bestO.f]} · ${bestO.d} · ${DB.c[bestO.c] || ''}. Vale la pena ver qué hizo distinto.`, cta: 'Abrir la publicación', f: e => openPost(bestO, e) });
+  if (fx.length < 3) fx.push({ tone: 'info', ic: '?', t: 'Pregúntale a la base', s: 'Cualquier duda puntual se responde escribiéndola, con la base completa.', cta: 'Escribir una pregunta', f: () => openAsk() });
+  $('#fxR').textContent = `${capT(r)}: ${al.length ? Math.min(3, al.length) + (al.length === 1 ? ' punto pide' : ' puntos piden') + ' revisión' : 'nada urgente'}`;
+  $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
+  $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
 }
 /* Hoy como relato continuo: el periodo en un párrafo (cada frase lleva a su capítulo) y, bajo cada pregunta, una frase puente que arrastra lo que se acaba de ver.
    Todo sale de las mismas cifras que pintan las tarjetas, así que obedece al periodo, la pauta y los filtros */
@@ -384,12 +397,15 @@ function buildRes() {
   $('#bDense').addEventListener('click', () => { S.dense = !S.dense; updRes(); });
   $$('#rtB th[data-k]').forEach(th => { const f = () => { sortK === th.dataset.k ? sortD *= -1 : (sortK = th.dataset.k, sortD = -1); flip($('#rtB tbody'), 'tr', () => updRes(true)); }; th.addEventListener('click', f); th.addEventListener('keydown', e => e.key === 'Enter' && f()); });
 }
-function updRes() {
+function updRes(sync) { lzRun(updResG, sync); }
+/* Por tramos y en el orden de la página (ver «Armado por partes»). Las piezas de la selección van arriba cuando son pocas y al final cuando son muchas */
+function* updResG() {
   const r = range();
-  { /* Las piezas de la selección: resumen y cada publicación con su contenido. Con pocas piezas (una semana, una campaña) van primero; con muchas, al final. */
-    const l = pool(r), n = l.length, small = n <= 20, nf = Object.keys(S.flt).length, org = l.filter(o => !o.paid).length, v = vtrOf(l), e = erOf(l), sumk = k => l.reduce((a, o) => a + (o[k] || 0), 0);
+  const small = pool(r).length <= 20;
     const C = $('#pzC'), T = $('#pz'), first = main.firstElementChild === C; if (small !== first) { if (small) { main.prepend(T); main.prepend(C); } else { main.append(C); main.append(T); } }
     $$('.chap', main).forEach((c, i) => c.firstElementChild.textContent = i + 1);
+  const doPz = () => { /* Las piezas de la selección: resumen y cada publicación con su contenido. Con pocas piezas (una semana, una campaña) van primero; con muchas, al final. */
+    const l = pool(r), n = l.length, small = n <= 20, nf = Object.keys(S.flt).length, org = l.filter(o => !o.paid).length, v = vtrOf(l), e = erOf(l), sumk = k => l.reduce((a, o) => a + (o[k] || 0), 0);
     const flt = Object.keys(S.flt).map(k => S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : `${S.flt[k].length} ${FL[k][0].toLowerCase()}s`).join(' · ');
     const per = S.pt === 'y' ? String(YEAR) : S.pt === 'w' ? 'la semana ' + S.end : rangeTxt(r);
     $('#pzEy').textContent = `${S.pt === 'y' ? 'Año ' + YEAR : S.pt === 'w' ? 'Semana ' + S.end + ' · ' + wkDates(S.end) : capT(r)}${flt ? ' · ' + flt : ''}${S.pauta !== 'all' ? ' · ' + (S.pauta === 'org' ? 'solo orgánico' : 'solo pauta') : ''}`;
@@ -409,7 +425,8 @@ function updRes() {
     $('#pzN').textContent = !n ? '' : small ? (n === 1 ? 'Es la única pieza de la selección.' : `Son las ${n} piezas de la selección.`) : `Se muestran ${show.length} de ${fmt(n)} piezas, ordenadas por ${{ reach: 'alcance', er: 'ER básico', vtr: 'VTR', t: 'fecha' }[pzS]}.`;
     const verdict = [v.v != null ? `VTR de ${pct(v.v)}, ${v.v >= META.vtr ? 'arriba' : 'debajo'} de la meta` : '', e.v != null ? `ER de feed de ${pct(e.v)}, ${e.v >= META.er ? 'arriba' : 'debajo'} de la meta` : ''].filter(Boolean).join(' y ');
     head($('#pzT'), !n ? 'No hay publicaciones con esta selección' : `${n === 1 ? '1 publicación' : fmt(n) + ' publicaciones'} en ${per}${nf ? ' con los filtros elegidos' : ''}${verdict ? ': ' + verdict : ''}`);
-    DET.pz = () => ({ t: 'Publicaciones de la selección', list: sorted }); }
+    DET.pz = () => ({ t: 'Publicaciones de la selección', list: sorted }); };
+  if (small) { doPz(); yield 'wk'; }
   { /* Semana por semana contra el año anterior: totales (alcance, publicaciones, interacciones) o promedios (VTR y ER, con su meta) */
     const RT = { vtr: [isVid, META.vtr, 'VTR en videos de 0 a 30 s', 'videos de 0 a 30 s', 'vtr'], vt: [isVidAll, null, 'VTR total, con todos los videos', 'videos', 'vtr'], er: [isFeed, META.er, 'ER básico en el feed de Instagram', 'posts de feed', 'er'] }[wkM], rate = !!RT;
     const val = o => rate ? o[RT[4]] : wkM === 'n' ? 1 : o[wkM] || 0, use = o => passF(o) && passA(o) && (!rate || RT[0](o)), NWK = MINW < 1 ? Math.max(LAST, Math.min(12, PREVLAST)) : LAST, sC = Array(NWK).fill(0), nC = Array(NWK).fill(0), sP = Array(NWK).fill(0), nP = Array(NWK).fill(0);
@@ -467,14 +484,7 @@ function updRes() {
     }
     }
   }
-  { /* Una fila por campaña: retención e interacción contra su meta, y cuántos posts superan lo normal de su red y formato */
-    const l = pool(r), by = {}; l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const cs = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => by[b].length - by[a].length).slice(0, 8); let okV = 0, nV = 0, okE = 0, nE = 0;
-    const kc = (lab, x, meta, unit, d) => x.n ? `<div class="cpk ${x.n < MINN ? 'weak' : x.v >= meta ? 'ok' : 'lo'}" data-l="${lab}"><div class="cpv"><b>${pct(x.v, d)}</b><span>${x.n < MINN ? 'Pocos datos' : x.v >= meta ? 'Cumple' : 'Debajo'}</span></div><div class="cpb"><i style="width:${Math.min(100, x.v / meta * 50).toFixed(1)}%"></i><u></u></div><small>${fmt(x.n)} ${unit}</small></div>` : `<div class="cpk na" data-l="${lab}"><div class="cpv"><span>Sin ${unit}</span></div></div>`;
-    $('#pgB').innerHTML = !cs.length ? '<div class="note">Sin campañas en este periodo.</div>' : `<div class="cpth"><span>Campaña</span><span>Retención<small>VTR en videos de 0 a 30 s · meta ${META.vtr}%</small></span><span>Interacción<small>ER básico en feed de Instagram · meta ${META.er}%</small></span><span>Contra lo normal<small>Posts orgánicos que igualan o superan lo normal de su red y formato</small></span></div>` + cs.map(c => { const ps = by[c], v = vtrOf(ps), e = erOf(ps), wi = ps.filter(o => o.ix != null), up = wi.filter(o => o.ix >= 1).length, sh = wi.length ? Math.round(up / wi.length * 100) : 0; if (v.n >= MINN) { nV++; if (v.v >= META.vtr) okV++; } if (e.n >= MINN) { nE++; if (e.v >= META.er) okE++; }
-      return `<button class="cpr" data-c="${c}"><div class="cpn"><b title="${esc(DB.c[c])}">${esc(DB.c[c])}</b><small>${fmt(ps.length)} posts · ${fmt(ps.reduce((a, o) => a + o.reach, 0))} de alcance</small></div>${kc('Retención · VTR de 0 a 30 s', v, META.vtr, 'videos', 1)}${kc('Interacción · ER básico en feed de Instagram', e, META.er, 'posts de feed', 2)}${wi.length ? `<div class="cpk ${wi.length < MINN ? 'weak' : sh >= 50 ? 'ok' : 'lo'}" data-l="Contra lo normal de su red y formato"><div class="cpv"><b>${sh} de cada 100</b><span>${wi.length < MINN ? 'Pocos datos' : sh >= 50 ? 'La mayoría lo supera' : 'Menos de la mitad'}</span></div><div class="cpb"><i style="width:${sh}%"></i></div><small>${fmt(up)} de ${fmt(wi.length)} posts orgánicos</small></div>` : '<div class="cpk na" data-l="Contra lo normal de su red y formato"><div class="cpv"><span>Sin posts orgánicos comparables</span></div></div>'}</button>`; }).join('');
-    $$('#pgB .cpr').forEach(b => b.addEventListener('click', () => setFilter('c', +b.dataset.c, b.firstChild)));
-    head($('#pgrT'), nV ? `${nV === 1 ? (okV ? 'La única campaña con videos suficientes cumple' : 'La única campaña con videos suficientes no cumple') : `${okV} de ${nV} campañas ${okV === 1 ? 'cumple' : 'cumplen'}`} la meta de VTR${nE ? ` y ${okE} de ${nE} la de ER` : ''}` : nE ? `${nE === 1 ? (okE ? 'La única campaña con posts de feed suficientes cumple' : 'La única campaña con posts de feed suficientes no cumple') : `${okE} de ${nE} campañas ${okE === 1 ? 'cumple' : 'cumplen'}`} la meta de ER` : 'Las campañas del periodo todavía no tienen publicaciones suficientes para leerlas'); sum('pgr', cs.length ? `${cs.length} campañas con más posts` : '');
-  }
+  yield 'rt';
   const rtPC = S.pt === 'y' ? null : perCols(r); $('#rtW').textContent = rtPC ? 'ER por ' + rtPC.unit : 'ER por semana';
   const rows = PL.map((name, p) => { const l = poolSkip(r, 'p', o => o.p === p), yr = poolSkip([1, LAST], 'p', o => o.p === p); return { p, name, n: l.length, reach: l.reduce((s, o) => s + o.reach, 0), basic: l.reduce((s, o) => s + o.basic, 0), er: mean(l.filter(o => o.er != null && o.f !== STORIES).map(o => o.er)), vtr: vtrOf(l).v, wk: rtPC ? rtPC.cols.map((c, i) => mean(l.filter(o => rtPC.ix(o) === i && o.er != null && o.f !== STORIES).map(o => o.er))) : Array.from({ length: LAST }, (_, i) => mean(yr.filter(o => o.w === i + 1 && o.er != null && o.f !== STORIES).map(o => o.er))) }; })
     .sort((a, b) => sortK === 'name' ? sortD * a.name.localeCompare(b.name) * -1 : sortD * ((a[sortK] ?? -1) - (b[sortK] ?? -1)));
@@ -487,12 +497,14 @@ function updRes() {
     $$('#rtS button').forEach(b => { const x = rows.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => setFilter('p', x.p, b)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${x.name} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rows.reduce((s, x) => s + x.n, 0), topR = [...rows].sort((a, b) => b.reach - a.reach)[0];
   const allR = rows.reduce((s, x) => s + x.reach, 0); head($('#rtT'), tot ? `${topR.name} concentra ${topR.reach / allR >= .995 && topR.reach < allR ? 'casi todo el alcance' : Math.round(topR.reach / allR * 100) + '% del alcance'} de ${fmt(tot)} publicaciones` : 'Sin publicaciones en el periodo');
-  updAv(); updTc();
+  yield 'av'; updAv();
+  yield 'ex';
   const [dn, dv] = DIM[exD], m = MET[exM], l = poolSkip(r, exD), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
   let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null, pi: exD === 'p' ? +k : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), vs = items.map(x => x.v), md = median(vs) || 0, mx = Math.max(...(ok.length ? ok : items).map(x => x.v), ...vs.filter(v => v <= md * 4), 1) * 1.08;
   bars($('#exB'), items, { id: 'ex' + exD, max: mx, fmt: m[2], pick: FL[exD] ? (i, b) => setFilter(exD, i.id, b) : null });
   head($('#exT'), ok.length === 1 && items.length > 1 ? `Solo ${ok[0].label} llega a ${MINN} publicaciones: su ${lcm(m[0])} es ${m[2](ok[0].v)}` : ok.length ? `${ok[0].label} tiene el mayor ${lcm(m[0])}${fOnly('p') != null && exD !== 'p' ? ' en ' + PL[fOnly('p')] : ''}: ${m[2](ok[0].v)}${more > 0 ? ` · primeros 10 de ${items.length + more}` : ''}` : items.length ? 'Pocas publicaciones por grupo: aún no hay lectura' : 'Sin datos para esta consulta');
+  yield 'hm';
   { /* Mapa de calor: cada celda es un formato en una red, con el indicador de la consulta rápida */
     const l = pool(r), cell = {}; l.forEach(o => (cell[o.f + '|' + o.p] ||= []).push(o)); const fs = FM.map((n, f) => f).filter(f => l.some(o => o.f === f)).sort((a, b) => l.filter(o => o.f === b).length - l.filter(o => o.f === a).length), ps = PL.map((n, p) => p).filter(p => l.some(o => o.p === p));
     const val = {}, okc = []; let mxv = 0, mnv = Infinity, best = null; fs.forEach(f => ps.forEach(p => { const c = cell[f + '|' + p]; if (!c) return; const v = m[1](c); if (v == null) return; val[f + '|' + p] = v; if (c.length >= MINN) { okc.push({ k: f + '|' + p, v }); if (v > mxv) mxv = v; if (v < mnv) mnv = v; if (!best || v > best.v) best = { f, p, v, n: c.length }; } }));
@@ -503,6 +515,16 @@ function updRes() {
     $$('#hmB button').forEach(b => { const [f, p] = b.dataset.k.split('|').map(Number), c = cell[b.dataset.k]; b.addEventListener('pointerenter', () => { const q = b.getBoundingClientRect(); tip(`<b>${esc(FM[f])} en ${PL[p]}</b><small>${m[0]}: ${m[2](val[b.dataset.k])} · ${fmt(c.length)} publicaciones${c.length < MINN ? ' · pocos datos' : ''}</small>`, q.left + q.width / 2, q.top); }); b.addEventListener('pointerleave', untip);
       b.addEventListener('click', () => { untip(); openSheet(b, body => { body.innerHTML = `<div><div class="eyebrow">${capT(r)} · ${fmt(c.length)} publicaciones</div><h2>${esc(FM[f])} en ${PL[p]}: ${lcm(m[0])} de ${m[2](val[b.dataset.k])}</h2></div>` + postTable([...c].sort((x, y) => y.reach - x.reach)); wireTable(body); }, FM[f] + ' · ' + PL[p]); }); });
     head($('#hmT'), best ? `${FM[best.f]} en ${PL[best.p]} tiene el mayor ${lcm(m[0])}: ${m[2](best.v)}` : fs.length ? 'Ninguna combinación de formato y red llega a 8 publicaciones' : 'Sin publicaciones en el periodo'); sum('hm', best ? `${fmt(best.n)} publicaciones` : ''); }
+  yield 'pgr';
+  { /* Una fila por campaña: retención e interacción contra su meta, y cuántos posts superan lo normal de su red y formato */
+    const l = pool(r), by = {}; l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const cs = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => by[b].length - by[a].length).slice(0, 8); let okV = 0, nV = 0, okE = 0, nE = 0;
+    const kc = (lab, x, meta, unit, d) => x.n ? `<div class="cpk ${x.n < MINN ? 'weak' : x.v >= meta ? 'ok' : 'lo'}" data-l="${lab}"><div class="cpv"><b>${pct(x.v, d)}</b><span>${x.n < MINN ? 'Pocos datos' : x.v >= meta ? 'Cumple' : 'Debajo'}</span></div><div class="cpb"><i style="width:${Math.min(100, x.v / meta * 50).toFixed(1)}%"></i><u></u></div><small>${fmt(x.n)} ${unit}</small></div>` : `<div class="cpk na" data-l="${lab}"><div class="cpv"><span>Sin ${unit}</span></div></div>`;
+    $('#pgB').innerHTML = !cs.length ? '<div class="note">Sin campañas en este periodo.</div>' : `<div class="cpth"><span>Campaña</span><span>Retención<small>VTR en videos de 0 a 30 s · meta ${META.vtr}%</small></span><span>Interacción<small>ER básico en feed de Instagram · meta ${META.er}%</small></span><span>Contra lo normal<small>Posts orgánicos que igualan o superan lo normal de su red y formato</small></span></div>` + cs.map(c => { const ps = by[c], v = vtrOf(ps), e = erOf(ps), wi = ps.filter(o => o.ix != null), up = wi.filter(o => o.ix >= 1).length, sh = wi.length ? Math.round(up / wi.length * 100) : 0; if (v.n >= MINN) { nV++; if (v.v >= META.vtr) okV++; } if (e.n >= MINN) { nE++; if (e.v >= META.er) okE++; }
+      return `<button class="cpr" data-c="${c}"><div class="cpn"><b title="${esc(DB.c[c])}">${esc(DB.c[c])}</b><small>${fmt(ps.length)} posts · ${fmt(ps.reduce((a, o) => a + o.reach, 0))} de alcance</small></div>${kc('Retención · VTR de 0 a 30 s', v, META.vtr, 'videos', 1)}${kc('Interacción · ER básico en feed de Instagram', e, META.er, 'posts de feed', 2)}${wi.length ? `<div class="cpk ${wi.length < MINN ? 'weak' : sh >= 50 ? 'ok' : 'lo'}" data-l="Contra lo normal de su red y formato"><div class="cpv"><b>${sh} de cada 100</b><span>${wi.length < MINN ? 'Pocos datos' : sh >= 50 ? 'La mayoría lo supera' : 'Menos de la mitad'}</span></div><div class="cpb"><i style="width:${sh}%"></i></div><small>${fmt(up)} de ${fmt(wi.length)} posts orgánicos</small></div>` : '<div class="cpk na" data-l="Contra lo normal de su red y formato"><div class="cpv"><span>Sin posts orgánicos comparables</span></div></div>'}</button>`; }).join('');
+    $$('#pgB .cpr').forEach(b => b.addEventListener('click', () => setFilter('c', +b.dataset.c, b.firstChild)));
+    head($('#pgrT'), nV ? `${nV === 1 ? (okV ? 'La única campaña con videos suficientes cumple' : 'La única campaña con videos suficientes no cumple') : `${okV} de ${nV} campañas ${okV === 1 ? 'cumple' : 'cumplen'}`} la meta de VTR${nE ? ` y ${okE} de ${nE} la de ER` : ''}` : nE ? `${nE === 1 ? (okE ? 'La única campaña con posts de feed suficientes cumple' : 'La única campaña con posts de feed suficientes no cumple') : `${okE} de ${nE} campañas ${okE === 1 ? 'cumple' : 'cumplen'}`} la meta de ER` : 'Las campañas del periodo todavía no tienen publicaciones suficientes para leerlas'); sum('pgr', cs.length ? `${cs.length} campañas con más posts` : '');
+  }
+  yield 'cd';
   /* Calendario: semana por día */
   const all = pool(r), wd = o => o.wd, cnt = {}; let mxc = 1;
   all.forEach(o => { const k = o.w + '-' + wd(o); cnt[k] = (cnt[k] || 0) + 1; mxc = Math.max(mxc, cnt[k]); });
@@ -514,6 +536,8 @@ function updRes() {
   bars($('#cdB'), DN.map((n, d) => ({ key: n, label: n, v: tot7[d], n: Math.max(MINN, tot7[d]) })), { id: 'cd', max: Math.max(...tot7, 1) * 1.05, fmt, unit: 'posts' }); $$('#cdB .bl small').forEach(x => x.remove());
   head($('#cdT'), all.length ? `${DN[best]} es el día con más publicaciones: ${fmt(tot7[best])} de ${fmt(all.length)}` : 'Sin publicaciones en el periodo');
   head($('#caT'), all.length ? `${fmt(all.length)} publicaciones en ${nW} ${nW === 1 ? 'semana' : 'semanas'}, ${(all.length / nW).toFixed(0)} por semana en promedio` : 'Sin publicaciones en el periodo');
+  yield 'tc'; updTc();
+  if (!small) { yield 'pz'; doPz(); }
 }
 
 /* ---- Creatividad: la guía de decisiones creativas ----
@@ -629,7 +653,9 @@ function openEx(from, ttl, posts, key, note, def) { const raw = key === 'ix' ? [
     if (def) { const id = hypId({ key, a: def.a, b: def.b || null, flt: hypFltNames() }), bt = $('#hypB', body), nt = $('#hypN', body), paint = () => { const on = hypGet().some(h => h.id === id); bt.textContent = on ? 'Quitar de la bitácora' : 'Guardar como hipótesis'; nt.textContent = on ? 'Guardada. El tablero la revisa solo con las piezas que se publiquen después; está al final de Creatividad.' : 'Guárdala y el tablero la revisa solo con cada pieza nueva: se sostiene, se debilita o se cayó.'; }; paint();
       bt.addEventListener('click', () => { const all = hypGet(); if (all.some(h => h.id === id)) { hypSet(all.filter(h => h.id !== id)); xpToast('Quitada de la bitácora'); } else { const r = hypSave(def, key); xpToast(r < 0 ? 'No se pudo guardar: este grupo no tiene piezas medibles' : 'Guardada en la bitácora de aprendizajes', r < 0); } paint(); updHyp(); }); } }, ttl, { w: 1080 }); }
 
-function updCre() {
+function updCre(sync) { lzRun(updCreG, sync); }
+/* Por tramos y en el orden de la página (ver «Armado por partes») */
+function* updCreG() {
   const key = creKey(), noun = creNoun(), list = creList(), r = creRange(), raw = creRaw(), has = list.filter(o => o[key] != null);
   const sc = $('#creScope'), sb = $$('button', sc); sc.hidden = S.pt === 'y' || creBase(); if (S.pt !== 'y') { sb[0].textContent = 'Todo ' + YEAR; sb[1].textContent = S.pt === 'w' ? 'Semana ' + S.end : capT(range()); setCreScope(creAll ? '1' : '0'); }
   const where = creBase() ? `${YEAR - 1} y lo que va de ${YEAR}` : creAll || S.pt === 'y' ? 'todo ' + YEAR : S.pt === 'w' ? 'la semana ' + S.end : rangeTxt(r), nf = Object.keys(S.flt).length;
@@ -638,17 +664,19 @@ function updCre() {
   const say = (D, v) => valName(D, v), ex = (el, row) => openEx(el, `${say(row.D, row.v)}: ${eff(row.x.med)} de ${noun} contra lo normal`, row.posts, key, `Este grupo tiene ${fmt(row.x.n)} publicaciones. Su resultado típico es ${eff(row.x.med)} frente a lo normal de su red y formato (${lvlTxt(row.x)}). Mira las piezas antes de volverlo regla: puede haber una campaña o un tema detrás.`, { a: [row.D.k, String(row.name)], ttl: say(row.D, row.v) });
   const decs = CDEC.filter(D => !D.x).map(D => decide(D, list, key)), live = decs.filter(d => d.ok.length >= 2), all = live.flatMap(d => d.ok);
   const ups = all.filter(x => x.x.clear && x.x.med > 1).sort((a, b) => (b.x.lvl - a.x.lvl) || b.x.med - a.x.med), dns = all.filter(x => x.x.clear && x.x.med < 1).sort((a, b) => (b.x.lvl - a.x.lvl) || a.x.med - b.x.med);
-  updWall(list, key, ups, dns, where);
   /* Titular y tres hallazgos generales */
   const empty = has.length < MINN; const scoped = !creAll && S.pt !== 'y' && !creBase(), thinMsg = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} tiene ${fmt(has.length)} ${has.length === 1 ? 'publicación orgánica' : 'publicaciones orgánicas'} con ${raw[1]}: son pocas para leer patrones. Cambia a «Todo ${YEAR}» para ver la guía completa`;
   head($('#crT'), empty ? (S.pauta === 'paid' ? 'Creatividad lee solo publicaciones orgánicas: cambia Pauta a Todo u Orgánico' : scoped ? thinMsg : `Aún no hay suficientes publicaciones orgánicas con ${raw[1]} para leer patrones`) : ups.length || dns.length ? `${ups.length + dns.length} ${ups.length + dns.length === 1 ? 'patrón claro' : 'patrones claros'} en ${noun}: ${ups.length} para repetir y ${dns.length} para repensar` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de lo normal en ${noun}: la data todavía no marca diferencias`);
   const firm = live.map(d => { const f = d.by.filter(x => x.x.n >= 20); return { D: d.D, best: f[0], worst: f[f.length - 1], spread: f.length > 1 ? f[0].x.med - f[f.length - 1].x.med : 0 }; }), heavy = firm.sort((a, b) => b.spread - a.spread)[0], safe = ups[0], twice = has.filter(o => o[key] >= 2), half = has.filter(o => o[key] <= .5);
   const ins = [];
-  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'La decisión que más pesa', b: heavy.D.n, p: `Entre su mejor y su peor opción hay ${Math.round(heavy.spread * 100)} puntos de diferencia en ${noun}. Mejor: ${esc(String(heavy.best.name))}. Más baja: ${esc(String(heavy.worst.name))}.`, a: 'Ver esta decisión', f: el => { const t = document.getElementById('dc-' + heavy.D.k); t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
+  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'La decisión que más pesa', b: heavy.D.n, p: `Entre su mejor y su peor opción hay ${Math.round(heavy.spread * 100)} puntos de diferencia en ${noun}. Mejor: ${esc(String(heavy.best.name))}. Más baja: ${esc(String(heavy.worst.name))}.`, a: 'Ver esta decisión', f: el => { lzFlush(); const t = document.getElementById('dc-' + heavy.D.k); t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
   if (safe) ins.push({ k: 'up', t: 'La apuesta más segura', b: say(safe.D, safe.v), p: `Rinde ${eff(safe.x.med)} en ${noun} contra lo normal, con ${fmt(safe.x.n)} publicaciones que lo respaldan.`, a: 'Ver las piezas', f: el => ex(el, safe) });
   if (has.length >= MINN) { const per = twice.length ? Math.max(2, Math.round(has.length / twice.length)) : 0; ins.push({ k: 'x', t: 'Los grandes éxitos son pocos', b: twice.length ? `1 de cada ${per} publicaciones logra el doble de lo normal` : 'Ninguna publicación llega al doble de lo normal', p: `${fmt(twice.length)} ${twice.length === 1 ? 'pieza duplica' : 'piezas duplican'} lo normal de su red y formato, y ${fmt(half.length)} ${half.length === 1 ? 'se queda' : 'se quedan'} en la mitad o menos. Estudiar esos extremos enseña más que el promedio.`, a: twice.length ? 'Ver las que duplican' : '', f: el => openEx(el, `Las ${fmt(twice.length)} publicaciones que logran el doble de lo normal`, twice, key, 'Son las piezas que rindieron al menos el doble de lo que normalmente logra una publicación de su misma red y formato.') }); }
   $('#crI').innerHTML = ins.map((x, i) => `<button class="ins ${x.k}" data-k="${i}"><span>${x.t}</span><b>${esc(x.b)}</b><p>${x.p}</p>${x.a ? `<em>${x.a} →</em>` : ''}</button>`).join(''); $('#crI').hidden = !ins.length;
   $$('#crI .ins').forEach(b => b.addEventListener('click', () => ins[+b.dataset.k].f(b)));
+  yield 'wl';
+  updWall(list, key, ups, dns, where);
+  yield 'cu';
   /* Reglas: qué repetir y qué repensar */
   const mxE = Math.min(.6, Math.max(.25, ...ups.concat(dns).map(x => Math.abs(x.x.med - 1))));
   const rule = (x, i, up) => `<button class="rul ${up ? 'up' : 'dn'}${x.x.lvl === 1 ? ' sig' : ''}" data-k="${i}"><div><small>${esc(x.D.n)}</small><b>${esc(String(x.name))}</b></div><div class="rb"><i data-w="${Math.max(4, Math.min(100, Math.abs(x.x.med - 1) / mxE * 100)).toFixed(1)}"></i></div><div class="rvl"><b>${eff(x.x.med)}</b><small>${fmt(x.x.n)} pub. · ${lvlTxt(x.x)}</small></div></button>`;
@@ -657,6 +685,7 @@ function updCre() {
   fill('cu', ups, 1); fill('cw', dns, 0);
   head($('#cuT'), ups.length ? `${say(ups[0].D, ups[0].v)} es lo que más ayuda: ${eff(ups[0].x.med)} de ${noun}` : 'Todavía no hay una opción que gane con claridad');
   head($('#cwT'), dns.length ? `${say(dns[0].D, dns[0].v)} es lo que más resta: ${eff(dns[0].x.med)} de ${noun}` : 'Ninguna opción queda claramente debajo');
+  yield 'dcB';
   /* Decisión por decisión: barras contra lo normal, cada renglón dice su estado */
   const clearD = d => d.ok.some(x => x.x.clear) ? 1 : 0; live.sort((a, b) => clearD(b) - clearD(a));
   const liveT = live.filter(d => d.D.cp), liveP = live.filter(d => !d.D.cp); if (!liveT.length) crPart = 'p'; $('#dcP').hidden = !liveT.length; $$('#dcS button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === crPart));
@@ -669,6 +698,7 @@ function updCre() {
   $$('#dcB .axis i').forEach((i, k) => spring(kobj('dc' + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }));
   const off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
   $('#dcN').innerHTML = [`Cómo leer las barras: la línea del centro es lo normal de cada red y formato. A la derecha rinde más; a la izquierda, menos. En gris tenue, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${next.slice(0, -1).join(', ')}${next.length > 1 ? ' y ' : ''}${next[next.length - 1]}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' ');
+  yield 'cx';
   /* Cruce de dos decisiones */
   { const opts = CDEC.filter(D => D.x || decs.find(d => d.D === D).rows.length); if (!opts.find(D => D.k === crA && !D.x)) crA = (opts.find(D => !D.x) || opts[0] || {}).k; if (!opts.find(D => D.k === crB) || crB === crA) crB = (opts.find(D => D.k === 'p' && D.k !== crA) || opts.find(D => D.k !== crA) || {}).k;
     const fillS = (el, cur, skipX) => { el.innerHTML = opts.filter(D => !(skipX && D.x)).map(D => `<option value="${D.k}">${D.n}</option>`).join(''); el.value = cur; }; fillS($('#cxA'), crA, 1); fillS($('#cxB'), crB, 0);
@@ -685,6 +715,7 @@ function updCre() {
     const bst = okc[0], wst = okc[okc.length - 1];
     head($('#cxT'), !A || !B ? 'Sin decisiones para cruzar todavía' : !okc.length ? `${A.n} con ${lcm(B.n)}: aún sin publicaciones suficientes` : bst.m > 1 ? `La mejor combinación: ${pairName(A, bst.a, B, bst.b)}, ${eff(bst.m)} de ${noun}` : `Ninguna combinación de ${lcm(A.n)} con ${lcm(B.n)} supera lo normal`);
     find('cx', okc.length > 1 ? `La más baja: ${pairName(A, wst.a, B, wst.b)}, ${eff(wst.m)}` : '', okc.length > 1 ? `Con ${fmt(wst.n)} publicaciones. Entre la mejor y la más baja hay ${Math.round((bst.m - wst.m) * 100)} puntos: ${bst.m - wst.m >= .5 ? 'aquí la combinación sí cambia el resultado.' : 'la combinación mueve poco el resultado.'}` : ''); }
+  yield 'rcB';
   /* Receta por red: qué formato, duración, día y tipo de contenido le funcionan mejor a cada una */
   { const nets = PL.map((n, p) => p).filter(p => has.filter(o => o.p === p).length >= MINN);
     const recs = nets.map(p => { const l = has.filter(o => o.p === p), lines = [];
@@ -695,8 +726,9 @@ function updCre() {
       return { p, n: l.length, lines }; });
     $('#rcB').innerHTML = recs.map((R, i) => `<section class="tile rcp"><h4>${pIc(R.p)}${PL[R.p]}<small>${fmt(R.n)} publicaciones</small></h4>${R.lines.map((x, j) => x.b ? `<button class="rcl${x.ok ? '' : ' wk'}" data-k="${i}|${j}"><span>${x.l}</span><b>${esc(x.b)}</b><em>${x.e}${x.ok ? '' : ' · por confirmar'}</em></button>` : `<div class="rcl no"><span>${x.l}</span><b>Sin lectura todavía</b><em></em></div>`).join('')}</section>`).join('') || `<div class="empty" style="grid-column:1/-1"><b>Sin recetas todavía</b>Ninguna red junta ${MINN} publicaciones orgánicas con ${raw[1]} en ${where}.</div>`;
     $$('#rcB .rcl[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra lo normal` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
-  updSig(list, key, where); updHyp();
-  updCopy({ key, noun, raw, where });
+  yield 'sgE'; updSig(list, key, where);
+  yield 'ks'; updCopy({ key, noun, raw, where });
+  yield 'hy'; updHyp();
 }
 /* ---- Control ---- */
 function buildCtl() { main.className = 'grid'; main.innerHTML = `
@@ -707,17 +739,21 @@ function buildCtl() { main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>2</b>¿Qué resultados conviene verificar antes de reportar?</h3>
   <section class="tile s7" id="q3">${tileHd('Resultados fuera de lo común · orgánico contra orgánico', 'q3')}<div id="q3B"></div></section>
   <section class="tile s5" id="q4">${tileHd('Cómo se calcula', 'q4')}<div>${Object.keys(GLOS).map(k => `<div class="read"><b>${k}</b><small>${GLOS[k]}</small></div>`).join('')}</div></section>`; }
-function updCtl() { updLb(); const r = range(), l = pool(r), links = {}; l.forEach(o => { if (o.link) links[o.link] = (links[o.link] || 0) + 1; });
+function updCtl(sync) { lzRun(updCtlG, sync); }
+function* updCtlG() { const r = range(), l = pool(r), links = {}; l.forEach(o => { if (o.link) links[o.link] = (links[o.link] || 0) + 1; });
   const Q = [['Alcance vacío o en cero', o => !o.reach, 'e', 'Sin alcance no se puede calcular el ER del post y baja el total de la red.', 'Alcance'], ['Con VTR pero sin duración', o => o.vtr != null && !o.dur, 'e', 'Sin duración el video no entra a la meta de VTR de 0 a 30 s.', 'Duración (seg)'], ['Enlace repetido', o => o.link && links[o.link] > 1, 'e', 'Puede ser la misma publicación capturada dos veces: duplica alcance e interacciones.', 'Link'],
     ['VTR mayor a 100%', o => o.vtr > 100, 'a', 'Es posible en videos cortos que se repiten, pero también es señal de un dato mal copiado.', 'VTR % o Views'], ['Sin ER básico (no Stories)', o => o.er == null && o.f !== STORIES, 'a', 'El post no entra al promedio de ER de su red ni a la meta de Instagram.', 'Inter. Básicas y Alcance'], ['Sin enlace a la publicación (no Stories)', o => !o.link && o.f !== STORIES, 'a', 'No se puede abrir ni mostrar el contenido desde el tablero. Las Stories no cuentan: no generan link.', 'Link']].map(q => ({ t: q[0], list: l.filter(q[1]), sev: q[2], why: q[3], col: q[4] })).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'e' ? -1 : 1) || b.list.length - a.list.length);
   $('#q1B').innerHTML = `<thead><tr><th>Aviso</th><th>Gravedad</th><th style="text-align:right">Posts</th><th>Por qué importa</th><th>Columna a corregir</th><th></th></tr></thead><tbody>${Q.map((q, k) => `<tr data-k="${k}" class="${q.list.length ? '' : 'cln'}"><td><b style="font-weight:600">${q.t}</b></td><td><span class="sev ${q.list.length ? q.sev === 'e' ? 'e' : '' : 'ok'}">${q.list.length ? q.sev === 'e' ? 'Error' : 'Aviso' : '✓ Limpio'}</span></td><td style="text-align:right">${fmt(q.list.length)}</td><td>${q.why}</td><td>${q.col}</td><td>${q.list.length ? '<button class="btn ghost" style="padding:6px 12px;min-height:30px">Ver filas</button>' : ''}</td></tr>`).join('')}</tbody>`;
   $$('#q1B tbody tr').forEach(d => { const q = Q[+d.dataset.k], b = $('button', d); b && b.addEventListener('click', () => openSheet(d, bd => { bd.innerHTML = `<div class="eyebrow">Corrige primero · ${rangeTxt(r)}</div><h2>${q.t}: ${fmt(q.list.length)} publicaciones</h2><div class="find"><b>Por qué importa</b>${q.why} Se corrige en la columna ${q.col} de la hoja.</div>` + postTable(q.list); wireTable(bd); }, q.t)); });
   const tot = Q.reduce((a, q) => a + q.list.length, 0), ne = Q.filter(q => q.sev === 'e').reduce((a, q) => a + q.list.length, 0); head($('#q1T'), tot ? `${fmt(tot)} avisos en ${fmt(l.length)} publicaciones; ${fmt(ne)} son errores que cambian las cifras` : 'Captura limpia en este periodo'); sum('q1', tot ? `${fmt(ne)} errores · ${fmt(tot - ne)} avisos` : '✓ Limpio', ne ? 'warn' : tot ? 'flat' : 'good');
+  yield 'q2';
   const cnt = {}; let mx = 1; poolSkip([1, LAST], 'p').forEach(o => { const k = o.p + '-' + o.w; cnt[k] = (cnt[k] || 0) + 1; mx = Math.max(mx, cnt[k]); });
   $('#q2B').innerHTML = `<div class="cal" style="grid-template-columns:70px repeat(${Math.max(LAST, 26)},minmax(0,1fr));gap:2px">${PL.map((n, p) => `<span style="font-size:11px;color:var(--ink2)">${n}</span>` + Array.from({ length: Math.max(LAST, 26) }, (_, i) => { if (i >= LAST) return '<i class="fut"></i>'; const c = cnt[p + '-' + (i + 1)] || 0, inr = i + 1 >= r[0] && i + 1 <= r[1]; return `<i data-t="${n} · S${i + 1}: ${c} posts" style="border-radius:2px;${c ? `background:var(--${inr ? 'accent' : 'ink3'});opacity:${.3 + .7 * c / mx}` : ''}"></i>`; }).join('')).join('')}</div>`;
   $$('#q2B i[data-t]').forEach(i => { i.addEventListener('pointerenter', () => { const b = i.getBoundingClientRect(); tip(`<b>${i.dataset.t}</b>`, b.left + b.width / 2, b.top); }); i.addEventListener('pointerleave', untip); });
   const gaps = PL.map((n, p) => { let g = 0; for (let w = r[0]; w <= r[1]; w++) if (!cnt[p + '-' + w]) g++; return [n, g]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   head($('#q2T'), gaps.length ? `${gaps[0][0]} tiene ${gaps[0][1]} ${gaps[0][1] === 1 ? 'semana' : 'semanas'} sin publicaciones en el periodo` : 'Todas las redes publicaron cada semana del periodo');
+  yield 'lb'; updLb();
+  yield 'q3';
   const out = l.filter(o => o.ix != null && (o.ix >= 3 || o.ix <= .2)).sort((a, b) => b.ix - a.ix); $('#q3B').innerHTML = out.length ? postTable(out, 12) : '<div class="alert ok"><i>✓</i><div>Nada fuera de lo común<small>Ningún post orgánico rindió 3 veces más o 5 veces menos que lo típico.</small></div></div>'; wireTable($('#q3B'));
   sum('q3', out.length ? `${out.length} posts` : '✓ Sin atípicos', out.length ? 'flat' : 'good'); sum('q2', gaps.length ? `${gaps.length} ${gaps.length === 1 ? 'red' : 'redes'} con huecos` : '✓ Sin huecos', gaps.length ? 'warn' : 'good'); head($('#q3T'), out.length ? `${out.filter(o => o.ix >= 3).length} posts rindieron 3× o más; ${out.filter(o => o.ix <= .2).length} quedaron en una quinta parte` : 'Sin resultados atípicos'); head($('#q4T'), 'Definiciones que usa este tablero');
 }
@@ -788,14 +824,15 @@ function side() { const el = $('#side'), ch = $$('.chap', main); sideInfo();
     $$('.sbd', b).forEach(d => { d.style.display = g ? '' : 'none'; if (g) { d.classList.toggle('ok', g[1]); $('.a', d).setAttribute('stroke-dasharray', `${(g[0] * 37.7).toFixed(1)} 38`); } });
     if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
-  if (innerWidth > 1020) $('.brand b').textContent = SNAME[S.space]; spy(); }
+  if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; spyT || (spyT = requestAnimationFrame(() => { spyT = 0; spy(); })); }
+let spyT = 0;
 function spy() { const bs = $$('#side .ssub.open button'); if (!bs.length) return; const ch = $$('.chap', main); let k = 0; const lim = Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) k = ch.length - 1; bs.forEach((b, i) => b.classList.toggle('on', i === k)); }
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') { /* Un solo acomodo de la página y después solo se desliza: el contenido no se recalcula en cada cuadro */
     const W = $('.wrap'), a = W.getBoundingClientRect(), m = document.body.classList.toggle('mini'); try { localStorage.setItem('smx-side', m ? 'mini' : ''); } catch (x) {}
     const r = W.getBoundingClientRect(); dispatchEvent(new Event('resize'));
     if (!RM && W.animate && r.width) { sideAn && sideAn.cancel(); const o = { transformOrigin: '0 0' }; sideAn = W.animate([{ ...o, transform: `translateX(${(a.left - r.left).toFixed(2)}px) scaleX(${(a.width / r.width).toFixed(5)})` }, { ...o, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }); sideAn.onfinish = sideAn.oncancel = () => sideAn = null; }
     return; }
-  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c) { const c = $$('.chap', main)[+b.dataset.c]; return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }
+  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c) { lzFlush(); const c = $$('.chap', main)[+b.dataset.c]; return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }
   if (b.dataset.a === 'ask') openAsk(); if (b.dataset.a === 'flt') openFilters(b); if (b.dataset.a === 'vw') openViews(b); if (b.dataset.a === 'out') smxSignOut(); });
 addEventListener('scroll', spy, { passive: true });
 /* Con la barra plegada, cada icono muestra su nombre y su estado al pasar el cursor */
@@ -811,7 +848,34 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
   [...new Set(has.map(o => o.p))].forEach(p => { const l = has.filter(o => o.p === p); ['dur', 'wd', 't', 'cpopen', 'cplen'].forEach(k => jobs.push(() => { const D = cdec(k); D && decide(D, l, key, 'p' + p); })); });
   typeof cpHist === 'function' && jobs.push(() => cpHist(key));
   const next = dl => { const calm = !SP.size && !document.querySelector('.sheet,.pal,.ask'); let n = 0; while (calm && jobs.length && (dl ? dl.timeRemaining() > 9 || dl.didTimeout : n < 1)) { n++; try { jobs.shift()(); } catch (e) { jobs.length = 0; } } jobs.length && (calm ? ric(next, { timeout: 4000 }) : setTimeout(() => ric(next, { timeout: 4000 }), 700)); }; ric(next, { timeout: 4000 }); }
-function update() { ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { BUILD[S.space][1](); xpDecor(); sgDom(main); } side(); creWarmed || setTimeout(creWarm, 2400); }
+/* ---- Armado por partes ----
+   Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
+   - Al entrar a un espacio, el primer cuadro solo pone el esqueleto; las tarjetas a la vista se llenan en los cuadros siguientes, unos milisegundos cada uno.
+   - Al cambiar algo sin salir del espacio (periodo, filtro, indicador), lo que está arriba o a la vista se actualiza en ese mismo cuadro mientras quepa en
+     LZB milisegundos, y lo que no cupo entra en el cuadro siguiente.
+   - Lo que queda más abajo espera a que termine el movimiento y entra en ratos libres, sin animar lo que nadie ve (LZOFF apaga los resortes).
+   lzFlush() termina todo de una vez: lo llama lo que necesita la página completa (saltar a un capítulo, presentar, imprimir, abrir una liga).
+   Quien necesite el resultado en el mismo cuadro (por ejemplo, para animar un reacomodo) llama a su función con `true`. */
+let LZ = null, LZF = false, lzScr = 0; const LZB = 5;
+addEventListener('scroll', () => { lzScr = performance.now(); }, { passive: true });
+const lzTops = () => { const m = new Map(); [...main.children].forEach(e => m.set(e, e.getBoundingClientRect().top)); return m; };
+const lzNear = (tops, id) => { let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; const t = e && tops.get(e); return t == null || t < VH * 1.3; };
+const lzSig = () => $$('.chap', main).map(c => c.textContent).join('|');
+function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
+function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, far: -1, sig: lzSig() }; LZ = st;
+  if (LZF && !RM) return lzPump(st);
+  const tops = LZF ? null : lzTops(); lzStep(st);
+  while (!st.done && LZ === st && tops && lzNear(tops, st.next) && (sync === true || performance.now() - st.t0 < LZB)) lzStep(st);
+  if (!st.done && LZ === st) lzPump(st); }
+function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; const t = performance.now(), tops = st.far !== lzScr ? lzTops() : null;
+  if (tops && lzNear(tops, st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(tops, st.next) && performance.now() - t < LZB); }
+  else if ((st.far = lzScr, !SP.size && now - lzScr > 160 && now - st.t0 > 420) || now - st.t0 > 3200) lzStep(st, true);
+  else return lzPump(st);
+  /* La posición de lo que sigue solo se vuelve a medir si algo se llenó o la página se desplazó */
+  st.far = -1; xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } if (LZ === st) lzPump(st); }); }
+function lzFlush() { const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
+addEventListener('beforeprint', lzFlush);
+function update() { LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); sgDom(main); } side(); creWarmed || setTimeout(creWarm, 2400); }
 function go(s) { if (S.space === s) return; S.space = s; setSpace(s); scrollTo({ top: 0 }); update(); }
 
 /* ---- Buscador unificado (Ctrl K) ---- */
@@ -823,7 +887,7 @@ async function copyLink(x, btn) { const url = linkURL(x || {}); let ok = true; t
 const linkFlt = f => { const flt = {}; String(f || '').split(';').forEach(p => { const i = p.indexOf(':'), k = p.slice(0, i); if (i < 1 || !FL[k]) return; const ix = p.slice(i + 1).split(',').map(v => { let n = v; try { n = decodeURIComponent(v); } catch (e) {} return FL[k][1].indexOf(n); }).filter(n => n >= 0); if (ix.length) flt[k] = ix; }); return flt; };
 /* Lo que una liga trae además de la vista: la pieza abierta o la tarjeta señalada */
 function linkAfter(q) { if (!q) return; if (q.k) { const o = P.find(x => pKey(x) === q.k); o ? openPost(o, null) : xpToast('La pieza de esta liga ya no está en la base', true); }
-  else if (q.t && /^[\w-]+$/.test(q.t)) { const t = document.getElementById(q.t); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
+  else if (q.t && /^[\w-]+$/.test(q.t)) { lzFlush(); const t = document.getElementById(q.t); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
 function linkOpen(hs) { const L = linkParse(hs); if (!L) return false; const y = +L.q.y || YEAR; if (y !== YEAR) { LK.lock = true; try { localStorage.setItem('smx-year', y); } catch (e) {} history.replaceState(null, '', '#' + String(hs).replace(/^#/, '')); location.reload(); return true; }
   if (SH) closeSheet(); linkState(L); S.flt = linkFlt(L.q.f); fixPt(); setPer(S.pt); setPauta(S.pauta); setSpace(S.space); scrollTo({ top: 0 }); update(); setTimeout(() => linkAfter(L.q), 60); return true; }
 const VKEY = 'smx-vistas', viewsGet = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.n && x.h) : []; } catch (e) { return []; } }, viewsSet = v => { try { localStorage.setItem(VKEY, JSON.stringify(v.slice(0, 40))); } catch (e) {} };
@@ -874,9 +938,11 @@ try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); i
 
 /* ---- Tema ---- */
 function theme() { const de = document.documentElement, apply = () => { const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; de.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} };
-  if (!document.startViewTransition || RM) return apply(); const b = $('#bTheme').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-  /* Cambio ligero: la vista anterior se desvanece sobre la nueva (solo opacidad, sin recortes de pantalla completa) y un halo sale del botón */
-  de.classList.add('thsw'); const t = document.startViewTransition(apply); t.ready.then(() => de.animate({ opacity: [1, 0] }, { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-old(root)' })).catch(() => {}); t.finished.finally(() => de.classList.remove('thsw'));
+  if (RM) return apply(); const b = $('#bTheme').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  /* Cambio ligero: la vista anterior se desvanece sobre la nueva (solo opacidad, sin recortes de pantalla completa) y un halo sale del botón.
+     En teléfono el fundido no se usa: fotografiar la página entera dos veces a la densidad de un teléfono cuesta varios cuadros; ahí el tema cambia de una vez y queda el halo */
+  if (!document.startViewTransition || VW <= 640) apply();
+  else { de.classList.add('thsw'); const t = document.startViewTransition(apply); t.ready.then(() => de.animate({ opacity: [1, 0] }, { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-old(root)' })).catch(() => {}); t.finished.finally(() => de.classList.remove('thsw')); }
   const r = h('<i class="thr" aria-hidden="true"></i>'); r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); r.animate({ transform: ['translate(-50%,-50%) scale(.08)', 'translate(-50%,-50%) scale(1)'], opacity: [.55, 0] }, { duration: 640, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished.then(() => r.remove(), () => r.remove()); }
 try { const t = localStorage.getItem('smx-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 $('#bTheme').addEventListener('click', theme);
@@ -884,7 +950,7 @@ $('#skip').addEventListener('click', () => { main.tabIndex = -1; main.focus({ pr
 
 /* ---- Modo presentación: la cámara se acerca a cada tarjeta ---- */
 let PR = null; const cam = {};
-function present(start) { if (PR) return endPresent(); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
+function present(start) { if (PR) return endPresent(); lzFlush(); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
   document.body.classList.add('present'); main.style.transformOrigin = '0 0'; const hud = h('<div id="phud"><button data-d="-1" aria-label="Anterior">←</button><span></span><button data-d="1" aria-label="Siguiente">→</button><button data-d="0">Salir</button></div>'); document.body.appendChild(hud);
   hud.addEventListener('click', e => { const d = e.target.dataset.d; if (d == null) return; +d ? focusTile(PR.i + +d) : TV ? tvEnd() : endPresent(); }); setTimeout(() => focusTile(PR.i), 30); }
 function focusTile(i) { if (!PR) return; PR.i = (i + PR.tiles.length) % PR.tiles.length; const t = PR.tiles[PR.i]; main.style.transform = ''; const m = main.getBoundingClientRect(), r = t.getBoundingClientRect(); const top = TV ? 92 : 0, s = Math.min((innerWidth - 80) / r.width, (innerHeight - top - (TV ? 44 : 140)) / r.height, 2.2), x = innerWidth / 2 - (r.left + r.width / 2 - m.left) * s - m.left, y = top + (innerHeight - top - (TV ? 20 : 50)) / 2 - (r.top + r.height / 2 - m.top) * s - m.top;

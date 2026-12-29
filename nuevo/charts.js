@@ -126,10 +126,11 @@ function openSheet(from, build, crumb, opt = {}) {
   const fg = figSrc(from);
   if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); figGo(fg); return; }
   const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button></div><div class="in"></div></div></div>');
-  const w = Math.min(opt.w || 880, innerWidth - 32), hh = Math.min(innerHeight * .9, opt.h || 760); Object.assign(el.style, { left: (innerWidth - w) / 2 + 'px', top: (innerHeight - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
+  const w = Math.min(opt.w || 880, VW - 32), hh = Math.min(VH * .9, opt.h || 760); Object.assign(el.style, { left: (VW - w) / 2 + 'px', top: (VH - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
   document.body.append(scrim, el); requestAnimationFrame(() => scrim.style.opacity = 1);
   /* La hoja nace del elemento que se tocó: el marco crece desde su lugar y el contenido no se deforma (se compensa la escala por dentro y en las esquinas) */
-  const phone = innerWidth <= 640, a0 = from && !phone && from.isConnected ? from.getBoundingClientRect() : null, a = a0 && a0.width > 8 && a0.height > 8 && a0.bottom > 0 && a0.top < innerHeight ? a0 : null, b = el.getBoundingClientRect(), shw = $('.shw', el), R = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22;
+  /* En teléfono la hoja sube desde abajo y no hace falta medir nada; en pantallas grandes nace del elemento tocado y sí se miden origen y destino */
+  const phone = VW <= 640, a0 = from && !phone && from.isConnected ? from.getBoundingClientRect() : null, a = a0 && a0.width > 8 && a0.height > 8 && a0.bottom > 0 && a0.top < VH ? a0 : null, b = a ? el.getBoundingClientRect() : null, shw = $('.shw', el), R = a ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22 : 22;
   SH = { el, scrim, body: $('.in', el), stack: [{ build, crumb }], a, b, prevFocus: document.activeElement, k: {} };
   el.style.transformOrigin = a ? '0 0' : '50% 55%';
   const cl = x => Math.max(0, Math.min(1, x)), ap = t => {
@@ -229,8 +230,11 @@ function wkMorph(el, g, A, B) { const nw = el.firstElementChild; if (!nw || !A.d
   let an = null; try { g.animate([{ transform: 'none', opacity: 1 }, { opacity: 0, offset: zoom ? .55 : .8 }, { transform: g1, opacity: 0 }], opt);
     an = nw.animate([{ transform: n0, opacity: 0 }, { opacity: zoom ? .15 : 0, offset: .25 }, { transform: 'none', opacity: 1 }], opt); an.onfinish = end; an.oncancel = end; el._g = end; } catch (e) { end(); } }
 /* Barras por semana con la línea del año anterior encima; al pasar el cursor, línea vertical y cifras de las dos series */
+/* Ancho de un contenedor, recordado mientras la ventana no cambie de tamaño: medirlo a media actualización obliga a acomodar la página en ese momento */
+const CWM = new Map();
+function cwOf(el) { const k = el.id && el.id + '|' + RWV + '|' + S.space; if (k && CWM.has(k)) return CWM.get(k); const w = el.clientWidth; k && w && CWM.set(k, w); return w; }
 function weekChart(el, cur, prev, o) {
-  const W = Math.max(320, el.clientWidth || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, Rp = o.meta != null ? 66 : 0, n = cur.length, mx = (o.cap ? Math.max(o.floor || 1, ...cur.map(x => x || 0)) : Math.max(o.floor || 1, ...cur.map(x => x || 0), ...prev.map(x => x || 0))) * 1.08, bw = (W - L - Rp) / n, wB = Math.min(bw * .68, o.maxBar || 1e9), PH = H - T0 - B, X = i => L + i * bw + bw / 2, YF = f => T0 + PH * (1 - f), Y = v => YF(v / mx);
+  const W = Math.max(320, cwOf(el) || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, Rp = o.meta != null ? 66 : 0, n = cur.length, mx = (o.cap ? Math.max(o.floor || 1, ...cur.map(x => x || 0)) : Math.max(o.floor || 1, ...cur.map(x => x || 0), ...prev.map(x => x || 0))) * 1.08, bw = (W - L - Rp) / n, wB = Math.min(bw * .68, o.maxBar || 1e9), PH = H - T0 - B, X = i => L + i * bw + bw / 2, YF = f => T0 + PH * (1 - f), Y = v => YF(v / mx);
   const cx = o.ctx && (o.ctx.ev.length || o.ctx.pa.length) ? o.ctx : null, lay = cx ? ctxLay(cx, X, W, L) : null, HT = H + (lay ? lay.h : 0);
   const sh = o.sh || (v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v))), ticks = [0, .5, 1].map(t => mx / 1.08 * t);
   nts.forEach((t, k) => { const x = X(t.i), nx = nts[k + 1], pv = nts[k - 1]; t.rt = x > W - 250 || (nx && X(nx.i) - x < 250 && x >= 250 + L) ? 1 : 0; if (pv && !pv.rt && x - X(pv.i) < 250 && x <= W - 250) t.rt = 0; });

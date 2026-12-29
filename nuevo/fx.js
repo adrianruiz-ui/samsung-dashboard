@@ -2,12 +2,12 @@
 (() => {
   /* 1. Pastillas: la selección se desliza de una opción a otra en lugar de saltar */
   const place = g => { let t = g.querySelector(':scope > .pth'); if (!t) { t = document.createElement('span'); t.className = 'pth'; t.setAttribute('aria-hidden', 'true'); g.prepend(t); g.classList.add('pt'); }
-    const on = g.querySelector(':scope > button[aria-pressed="true"]'); if (!on || !on.offsetWidth) { t.style.opacity = 0; return; } t.style.opacity = 1; t.style.width = on.offsetWidth + 'px'; t.style.transform = `translateX(${on.offsetLeft}px)`; };
+    rd(() => { const on = g.querySelector(':scope > button[aria-pressed="true"]'), w = on ? on.offsetWidth : 0, x = on ? on.offsetLeft : 0; return () => { if (!w) { t.style.opacity = 0; return; } t.style.opacity = 1; t.style.width = w + 'px'; t.style.transform = `translateX(${x}px)`; }; }); };
   const allP = () => $$('.pills').forEach(place);
   new MutationObserver(ms => { const gs = new Set(); ms.forEach(m => { if (m.type === 'attributes') { const g = m.target.parentNode; g && g.classList && g.classList.contains('pills') && gs.add(g); return; }
     m.addedNodes.forEach(n => { if (n.nodeType !== 1 || n.classList.contains('pth')) return; if (n.classList.contains('pills')) gs.add(n); n.querySelectorAll('.pills').forEach(g => gs.add(g)); const up = n.parentNode; up && up.classList && up.classList.contains('pills') && gs.add(up); }); }); gs.forEach(place); })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
-  allP(); addEventListener('resize', allP); document.fonts && document.fonts.ready.then(allP);
+  allP(); addEventListener('resize', allP); FONTS.then(allP);
 
   /* 2. Tarjetas de contenido con profundidad: se inclinan hacia el cursor; en pantallas angostas, la del centro queda al frente */
   if (!RM && matchMedia('(hover:hover)').matches) { let cur = null; const rst = () => { if (cur) { cur.style.transform = ''; cur = null; } };
@@ -127,8 +127,16 @@
     if (cv.dataset.fw) { f.className = 'sc'; cv.style.setProperty('--fw', cv.dataset.fw + 'px'); cv.style.setProperty('--ft', (cv.dataset.ft || 0) + 'px'); fit(cv); ro && ro.observe(cv); }
     f.addEventListener('load', () => { cv.classList.add('on'); if (cv.dataset.nh) { cv.classList.add('rdy'); fitS(cv); } else if (cv.classList.contains('pc')) setTimeout(() => { if (!cv.isConnected || cv.classList.contains('rdy') || f.parentNode !== cv) return; if (!cv.dataset.rt) { cv.dataset.rt = '1'; f.src = cv.dataset.src; return; } /* a veces la red no termina de armar la pieza y no avisa su alto: se pide una vez más antes de mostrarla con un alto estimado */ cv.dataset.eh = cv.dataset.eh || cv.dataset.eh0 || 425; cv.classList.add('rdy'); fitS(cv); }, 4500); if (cv.dataset.ig) setTimeout(() => { if (!cv.classList.contains('ok') && cv.isConnected) { cv.classList.remove('on'); cv.classList.add('gone'); const t = cv.querySelector('.cld'); if (t) t.textContent = 'Esta publicación ya no está disponible en Instagram'; } }, 9000); }); cv.classList.add('ld'); f.src = cv.dataset.src;
     if (cv.dataset.ig) { const w = document.createElement('div'); w.className = 'cvw'; w.appendChild(f); cv.appendChild(w); fitIg(cv); ro && ro.observe(cv); } else cv.appendChild(f); };
-  const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); queue(e.target); } }), { rootMargin: '400px' }) : null;
-  const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : queue(cv); }); };
+  /* En teléfono los reproductores se piden con la página quieta: mientras algo se mueve (una hoja que entra, un cambio de periodo, el dedo desplazando) esperan su turno,
+     y entran de uno en uno. Ahí cada reproductor carga el código de su red en el mismo hilo que mueve la página; pedirlo a media animación la traba.
+     Ninguno espera más de 2.5 s. En computadora cada reproductor corre aparte y se pide de inmediato. */
+  const CALM = VW <= 640 || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const CQ = []; let cqT = 0, cqScr = 0; addEventListener('scroll', () => { cqScr = performance.now(); }, { passive: true, capture: true });
+  const cqRun = () => { cqT = 0; if (!CQ.length) return; const now = performance.now(), calm = now - cqScr > 180 && (!SP.size || now - CQ[0].t > 450) /* una hoja tarda unos 440 ms en llegar; lo que sigue vivo después son agujas y cifras, que no pesan */;
+    if (calm || now - CQ[0].t > 2500) { const x = CQ.shift(); x.cv.isConnected && x.cv.parentNode !== PARK && queue(x.cv); } if (CQ.length) cqT = setTimeout(cqRun, calm ? 70 : 60); };
+  const ask = cv => { if (!CALM) return queue(cv); CQ.some(x => x.cv === cv) || CQ.push({ cv, t: performance.now() }); cqT || (cqT = setTimeout(cqRun, 40)); };
+  const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); ask(e.target); } }), { rootMargin: '400px' }) : null;
+  const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : ask(cv); }); };
   /* Concordancia de número en todo lo que se pinta ("1 videos" pasa a "1 video"), venga de donde venga */
   const agree = n => { if (n.nodeType === 1) sgDom(n); else if (n.nodeType === 3 && n.data.length > 3 && n.data.indexOf('1 ') >= 0) { const t = sg1(n.data); if (t !== n.data && !(n.parentElement && n.parentElement.closest(SGX))) n.data = t; } };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { scan(n); agree(n); n.isConnected && giDom(n); }))).observe(document.body, { subtree: true, childList: true }); scan(document.body); giDom(document.body);

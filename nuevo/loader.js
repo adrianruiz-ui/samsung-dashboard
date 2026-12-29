@@ -147,7 +147,7 @@
   }
   function live(fresh) {
     let sf = null; try { sf = JSON.parse(sessionStorage.getItem('smx-soft') || 'null'); sessionStorage.removeItem('smx-soft'); } catch (e) {} document.documentElement.classList.remove('soft');
-    if (sf) { const go = () => scrollTo(0, sf.y || 0); requestAnimationFrame(go); setTimeout(go, 350); setTimeout(() => { try { xpToast(sf.code ? 'Tablero actualizado a su versión más reciente' : 'Datos actualizados desde la BDD'); } catch (e) {} }, 600); }
+    if (sf) { const go = () => { window.lzFlush && lzFlush(); scrollTo(0, sf.y || 0); }; requestAnimationFrame(go); setTimeout(go, 350); setTimeout(() => { try { xpToast(sf.code ? 'Tablero actualizado a su versión más reciente' : 'Datos actualizados desde la BDD'); } catch (e) {} }, 600); }
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(t => addEventListener(t, () => { act = Date.now(); }, { passive: true, capture: true }));
     const back = () => { if (document.hidden) return trySoft(); if (Date.now() - syncAt > 20e3) sync(); };
     document.addEventListener('visibilitychange', back); addEventListener('focus', back); setInterval(() => { if (!document.hidden) sync(); }, LIVE_MS);
