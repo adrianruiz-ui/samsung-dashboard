@@ -124,3 +124,16 @@ Veinte mejoras aprobadas del análisis del 29-dic y un pulido completo. Todo cor
 - **Teléfono**: menú de cada tarjeta en la esquina, grupos de pastillas que se deslizan completos, tabla «Corrige primero» por renglones, tabla por red sin deslizar y contenido que se desvanece bajo la barra inferior.
 - **Rendimiento**: el remuestreo que decide si un patrón es «firme» (`bootCI` en `views.js`) da las mismas cifras pero ya no ordena cada muestra; la primera entrada a Creatividad pasó de 1.2 s a 0.05 s en la prueba. Las lecturas se calientan en ratos libres (`creWarm`). Las hojas pintan su contenido antes de empezar a moverse.
 - **Prueba fija de fluidez** (`nuevo/fluidez.js`, se carga solo al pedirla): liga «Probar fluidez» al pie de la página o Ctrl K, «Prueba de fluidez». Recorre siempre las mismas 17 interacciones (menú, semana, filtros, ficha, scroll, los espacios y el tema), cuenta los cuadros de cada una y deja el resultado listo para copiar. Sirve para comparar antes y después de un cambio en la computadora y con los datos reales de quien la corre.
+
+## Ajustes del 29-dic (sexta tanda) en `nuevo/`
+
+Revisión en vivo de Adrian (PR 27 a 32). Todo sigue corriendo en el navegador, sin enviar datos fuera.
+
+- **Redacción**: el ER nunca se describe como «respuesta» (se confunde con comentarios); se usa «interacción» y «ER básico contra lo normal». Donde ninguna opción se separa, el texto dice «en esta decisión la data no marca diferencia».
+- **Creatividad obedece al centro de control**: periodo y filtros aplican a las decisiones y al estudio de copy (`creAll` apagado por defecto; el botón «Todo AÑO» sigue). Con pocas publicaciones el titular lo dice y sugiere ampliar.
+- **Mapa de campañas**: «Lo que cuenta el árbol» va debajo del árbol y es general (publicaciones, alcance, VTR y ER contra sus metas), no limitado al indicador a la vista.
+- **Previsualizaciones**: mismo formato en todas las secciones (rejilla de 5 tarjetas 9:16). Los reproductores se conservan al cambiar de vista (`cvPark` y `take` en `fx.js`, con `Element.moveBefore`); TikTok se pide de a poco y se reintenta si no arranca, con respaldo visible.
+- **Gráficas adaptables al periodo**: semana = día por día contra la semana anterior; un mes = día por día; varios meses = sus semanas; año = 52 semanas. Aplica a la gráfica de Resultados (`weekChart`), a las tarjetas de Hoy (`dotCols`) y a la tabla por red (`sparkB`).
+- **Reporte semanal en PowerPoint editable** (`nuevo/pptx.js`, se carga solo al pedirlo): botón «Descargar PowerPoint». Portada y seis láminas con textos, tablas y gráficas nativas (se editan en PowerPoint, Keynote o Google Slides), tacómetros armados con formas, ligas a cada publicación, notas del orador con la fuente y las definiciones, y tema con Poppins y Montserrat y la paleta del tablero. Las láminas en imagen siguen disponibles.
+  - Usa [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (licencia MIT), copiada en `nuevo/vendor/pptxgen.bundle.js` para no depender de un CDN. El archivo se arma en el navegador.
+  - Las tipografías no van incrustadas: quien abra el archivo necesita Poppins y Montserrat instaladas (o PowerPoint las sustituye).
