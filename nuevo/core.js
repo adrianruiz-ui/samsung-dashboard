@@ -133,6 +133,17 @@ function roll(el, txt) {
     spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
   if (!el._fonts && document.fonts) { el._fonts = 1; document.fonts.ready.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
 }
+/* Un solo juego de iconos. Los signos que el tablero usa como icono (✓ ▲ ▼ ↗ ← → ↑ ↓ ✕ ⋯ ▶ ❚❚ ★ ≈) no existen en Poppins ni en Montserrat,
+   así que cada sistema los pintaba con otra letra. Al pintarse se cambian por el mismo trazo de los demás iconos. Los textos de la gente no se tocan */
+const GI = { '✓': ['', '<path d="M5 12.6l4.4 4.4L19 7.4"/>'], '▲': ['f t', '<path d="M12 6.5l6.8 11H5.2z"/>'], '▼': ['f t', '<path d="M12 17.5L5.2 6.5h13.6z"/>'], '↗': ['', '<path d="M7.5 16.5l9-9M9.5 7.5h7v7"/>'],
+  '←': ['', '<path d="M19 12H5.5M11 6.5L5.5 12l5.5 5.5"/>'], '→': ['', '<path d="M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5"/>'], '↑': ['', '<path d="M12 19V5.5M6.5 11L12 5.5l5.5 5.5"/>'], '↓': ['', '<path d="M12 5v13.5M6.5 13l5.5 5.5 5.5-5.5"/>'],
+  '✕': ['', '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'], '⋯': ['f', '<circle cx="5.5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18.5" cy="12" r="1.1"/>'], '▶': ['f', '<path d="M8.5 6.2v11.6L18 12z"/>'],
+  '❚❚': ['f', '<path d="M7.5 6.5h2.4v11H7.5zM14.1 6.5h2.4v11h-2.4z"/>'], '★': ['f', '<path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 16.3l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z"/>'], '≈': ['', '<path d="M5 9.6c2.3-2.4 4.7 2.4 7 0s4.7-2.4 7 0M5 15.2c2.3-2.4 4.7 2.4 7 0s4.7-2.4 7 0"/>'] },
+  GIR = /❚❚|[✓▲▼↗←→↑↓✕⋯▶★≈]/, GIX = 'blockquote,textarea,input,.fcp,.kec,.cv,#ksK,.kqc blockquote,[contenteditable]' + ',.kabc p,.mst b,.pal b,.gi,svg,pre,code,script,style', GIT = {};
+function giNode(n) { const t = n.data, p = n.parentElement; if (!p || !GIR.test(t) || p.closest(GIX) && !p.closest('.cplay')) return; const f = document.createDocumentFragment(), re = /❚❚|[✓▲▼↗←→↑↓✕⋯▶★≈]/g; let last = 0, m;
+  while ((m = re.exec(t))) { if (m.index > last) f.appendChild(document.createTextNode(t.slice(last, m.index))); const k = m[0]; if (!GIT[k]) { const tp = document.createElement('template'); tp.innerHTML = `<svg class="gi ${GI[k][0]}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${GI[k][1]}</svg>`; GIT[k] = tp.content.firstChild; } f.appendChild(GIT[k].cloneNode(true)); last = re.lastIndex; }
+  if (last < t.length) f.appendChild(document.createTextNode(t.slice(last))); n.replaceWith(f); }
+function giDom(root) { if (!root) return; if (root.nodeType === 3) return giNode(root); if (root.nodeType !== 1) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), l = []; let n; while ((n = w.nextNode())) if (GIR.test(n.data)) l.push(n); l.forEach(giNode); }
 /* Concordancia: «1 posts» se lee «1 post». Un solo lugar para todo el tablero, porque las frases se arman en muchos sitios. */
 const SG1 = { posts: 'post', videos: 'video', publicaciones: 'publicación', piezas: 'pieza', copys: 'copy', semanas: 'semana', redes: 'red', cuentas: 'cuenta', puntos: 'punto', veces: 'vez', formatos: 'formato', contenidos: 'contenido' },
   SGR = new RegExp('(?<![\\d.,])\\b1 (' + Object.keys(SG1).join('|') + ')\\b( orgánic[oa]s| nuev[oa]s)?', 'g');
