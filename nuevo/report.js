@@ -18,6 +18,22 @@ function gauge(el, v, o) {
   if (v == null) num.textContent = '—'; else spring(kobj('ggn' + o.id), v, x => num.textContent = say(x), { from: 0, delay: T.num });
 }
 
+/* ===== Tacómetro contra lo normal (ficha de la pieza) =====
+   La marca del centro es lo normal de su red y formato (1×). La escala va en veces, de ¼× a 4×, pareja hacia los dos lados:
+   el doble y la mitad quedan a la misma distancia. El arco se llena desde lo normal hasta la aguja; lo que pasa de 4× llena el lado derecho y la cifra dice cuánto. */
+function gaugeN(el, x, o) {
+  const cx = 110, cy = 106, r = 88, A0 = 150, SW = 240, cl = t => Math.max(0, Math.min(1, t)), rad = t => (A0 + SW * cl(t)) * Math.PI / 180, pt = (t, rr) => [cx + rr * Math.cos(rad(t)), cy + rr * Math.sin(rad(t))];
+  const arc = (t0, t1) => { const [x0, y0] = pt(t0, r), [x1, y1] = pt(t1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${(cl(t1) - cl(t0)) * SW > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  const tOf = v => cl((Math.log2(Math.max(v, .001)) + 2) / 4), t = tOf(x), ok = x >= 1, tk = [], lab = (tt, txt, d) => { const [lx, ly] = pt(tt, r + d); return `<text class="ge" x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle">${txt}</text>`; };
+  for (let i = 0; i <= 24; i++) { const tt = i / 24, big = i % 6 === 0, [x0, y0] = pt(tt, r - 13), [x1, y1] = pt(tt, r - (big ? 21 : 17)); tk.push(`<line class="${big ? 'b' : ''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`); }
+  const [mx0, my0] = pt(.5, r - 9), [mx1, my1] = pt(.5, r + 9), [lx, ly] = pt(.5, r + 21), [ex0, ey0] = pt(0, r + 1), [ex1, ey1] = pt(1, r + 1);
+  el.innerHTML = `<div class="gg gx ${ok ? 'ok' : 'lo'}"><svg viewBox="-8 -14 236 184" role="img" aria-label="${esc(xTxt(x))} lo normal en ${esc(o.noun)}${x > 4 || x < .25 ? ', fuera de la escala del tacómetro' : ''}"><path class="gt" d="${arc(0, 1)}"/><path class="gv" d=""/><g class="gk">${tk.join('')}</g><line class="gm" x1="${mx0.toFixed(1)}" y1="${my0.toFixed(1)}" x2="${mx1.toFixed(1)}" y2="${my1.toFixed(1)}"/><text class="gml" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">Lo normal</text>${lab(.25, '½×', 15)}${lab(.75, '2×', 15)}<text class="ge" x="${ex0.toFixed(1)}" y="${(ey0 + 19).toFixed(1)}" text-anchor="middle">¼×</text><text class="ge" x="${ex1.toFixed(1)}" y="${(ey1 + 19).toFixed(1)}" text-anchor="middle">${x > 4 ? '4× o más' : '4×'}</text><g class="gn"><line x1="${cx + r - 17}" y1="${cy}" x2="${cx + r + 8}" y2="${cy}"/><circle cx="${cx + r + 8}" cy="${cy}" r="3.2"/></g></svg><div class="ggc"><b></b><span>lo normal en ${esc(o.noun)}</span></div></div>`;
+  const gv = $('.gv', el), gn = $('.gn', el), num = $('.ggc b', el), draw = tt => { const a = Math.min(.5, tt), b = Math.max(.5, tt); gv.setAttribute('d', b - a > .004 ? arc(a, b) : ''); gn.setAttribute('transform', `rotate(${(A0 + SW * cl(tt)).toFixed(2)} ${cx} ${cy})`); };
+  if (RM) { draw(t); num.textContent = xTxt(x); return; }
+  draw(.5); num.textContent = xTxt(1); spring(kobj('gx' + o.id), t, draw, { from: .5, k: 90, c: 13, delay: T.chart });
+  spring(kobj('gxn' + o.id), x, v => num.textContent = xTxt(Math.max(0, v)), { from: 1, delay: T.num });
+}
+
 /* ===== Reporte semanal: las láminas de la semana contra la semana anterior =====
    Usa todas las publicaciones de la semana (con y sin pauta, sin filtros), como el reporte que se entrega.
    Cada lámina mide 1280 × 720 y se descarga o se copia como imagen de 1920 × 1080. */
