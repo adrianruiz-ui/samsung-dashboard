@@ -1,0 +1,137 @@
+/* ===== Datos ===== */
+const DB = window.DB, PL = DB.plats, FM = DB.f;
+const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', '#8D94A1'];
+const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
+const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
+  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20] }));
+const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
+const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
+const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
+
+/* ===== Utilidades ===== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('es-MX');
+const pct = (n, d = 2) => n == null ? '—' : n.toFixed(d) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * q, f = Math.floor(i); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (i - f); };
+const median = a => quant(a, .5);
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+/* Lo típico de cada segmento: red y formato, solo orgánico y sin Stories. */
+const SEG = {};
+{ const mk = list => { const g = {}; list.filter(o => !o.paid && o.f !== STORIES).forEach(o => { const k = o.p + '|' + o.f; (g[k] ||= { er: [], vtr: [] }); if (o.er != null) g[k].er.push(o.er); if (o.vtr != null) g[k].vtr.push(o.vtr); }); return g; };
+  const cur = mk(P.filter(o => o.w >= 1)), prev = mk(P.filter(o => o.w < 1));
+  new Set([...Object.keys(cur), ...Object.keys(prev)]).forEach(k => { const c = cur[k] || { er: [], vtr: [] }, p = prev[k] || { er: [], vtr: [] }, er = c.er.length >= MINN ? c.er : p.er, vtr = c.vtr.length >= MINN ? c.vtr : p.vtr;
+    SEG[k] = { er, vtr, mer: er.length >= MINN ? median(er) : null, mvtr: vtr.length >= MINN ? median(vtr) : null, base: c.er.length >= MINN ? YEAR : YEAR - 1 }; }); }
+P.forEach(o => { const s = SEG[o.p + '|' + o.f]; o.ix = (!o.paid && s && s.mer && o.er != null) ? o.er / s.mer : null; o.vx = (!o.paid && s && s.mvtr && o.vtr != null) ? o.vtr / s.mvtr : null; });
+
+/* Etiquetas creativas. Las que ya tienen datos en la BDD se leen de ahí; las demás solo aparecen en modo ejemplo. */
+const LABELS = [
+  { k: 'Subtítulos', vals: ['Sí', 'No'], q: '¿Los subtítulos ayudan al resultado?' },
+  { k: 'IA', vals: ['Sí', 'No'], q: '¿Cómo rinde el contenido hecho con IA?' },
+  { k: 'Intención', vals: ['Informar', 'Entretener', 'Inspirar', 'Vender'], q: '¿Qué intención del contenido rinde más?' },
+  { k: 'Signal', vals: ['Deporte', 'Música', 'Humor de oficina', 'Temporada'], q: '¿Qué contexto cultural mueve el ER y cuándo?' },
+  { k: 'Acción que pide', vals: ['Comentar', 'Compartir', 'Ir al link', 'Ninguna'], q: '¿Qué llamado genera respuesta?' },
+  { k: 'Beneficio principal', vals: ['Cámara', 'Galaxy AI', 'Batería', 'Diseño'], q: '¿Qué beneficio del producto conecta mejor?' },
+  { k: 'Estructura', vals: ['Situación y giro', 'Lista', 'Tutorial', 'Antes y después'], q: '¿Qué forma de contar retiene más?' },
+  { k: 'Gancho visual', vals: ['Rostro', 'Producto en mano', 'Texto grande', 'Acción'], q: '¿Qué primeros segundos sostienen el VTR?' },
+  { k: 'Edición', vals: ['Cortes rápidos', 'Plano secuencia', 'Animación', 'Mixta'], q: '¿Qué ritmo de edición funciona por red?' },
+  { k: 'Recurso dominante', vals: ['Persona', 'Producto', 'Texto', 'Gráficos'], q: '¿Persona, producto o texto en pantalla?' },
+  { k: 'Voz', vals: ['Creador', 'Voz en off', 'Sin voz', 'Marca'], q: '¿Quién habla y cómo cambia el resultado?' },
+  { k: 'Música', vals: ['Tendencia', 'Original', 'Ambiental', 'Sin música'], q: '¿Qué tipo de audio acompaña a lo que rinde?' },
+];
+/* Modo ejemplo: asigna valores simulados a las semanas 40 a 51 para poder ver las vistas llenas. Nunca se mezcla con lo real sin aviso. */
+const rnd = n => { let x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+LABELS.forEach((L, li) => { const k = DB.labs.indexOf(L.k), cnt = {}; P.forEach(o => { if (o.w >= 1 && o.lab && o.lab[k]) cnt[o.lab[k]] = (cnt[o.lab[k]] || 0) + 1; });
+  const vals = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6);
+  if (vals.length) { L.real = 1; L.vals = vals; L.get = o => { const i = o.lab ? vals.indexOf(o.lab[k]) : -1; return i < 0 ? null : i; }; return; }
+  L.get = o => { if (o.w < Math.max(1, LAST - 11) || o.paid || o.f === STORIES) return null; const b = (o.ix || 1) > 1.15 ? .35 : 0, r = rnd(o.i * 13 + li * 7); return Math.min(3, Math.floor((r * (1 - b) + (li % 2 ? b : 0)) * 4)); }; });
+
+/* ===== Estado ===== */
+const S = { space: 'hoy', pt: EMPTY || LAST < 4 ? 'w' : '4', end: LAST, pauta: 'all', flt: {}, vara: 'er', dense: false, ej: false, pin: {}, cmp: [] };
+try { Object.assign(S, JSON.parse(localStorage.getItem('smx-proto') || '{}')); S.flt = {}; S.pin = {}; S.cmp = []; S.ej = false; } catch (e) {}
+if (!(S.end >= 1 && S.end <= LAST) || S.yr !== YEAR) S.end = LAST; S.yr = YEAR;
+const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
+  const hs = [S.space, S.pt, 's' + S.end, S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
+(() => { const m = location.hash.slice(1).match(/^(hoy|res|cre|ctl)-(w|4|q|y)-s(\d+)-(all|org|paid)$/); if (m) Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[4] }); })();
+const LEN = { w: 1, 4: 4, q: 13, y: LAST };
+const range = () => S.pt === 'y' ? [1, LAST] : [Math.max(1, S.end - LEN[S.pt] + 1), S.end];
+const prevRange = () => { if (S.pt === 'y') return null; const r = range(), n = r[1] - r[0] + 1; return r[0] - n < MINW ? null : [r[0] - n, r[0] - 1]; };
+const passF = o => (S.flt.p == null || o.p === S.flt.p) && (S.flt.f == null || o.f === S.flt.f) && (S.flt.c == null || o.c === S.flt.c) && (S.flt.pr == null || o.pr === S.flt.pr);
+const passA = o => S.pauta === 'all' || (S.pauta === 'org') === !o.paid;
+const pool = (r, extra) => P.filter(o => o.w >= r[0] && o.w <= r[1] && passF(o) && passA(o) && (!extra || extra(o)));
+const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
+const rangeTxt = r => r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
+
+/* ===== Muelles: posición y velocidad por valor; una interrupción conserva la inercia ===== */
+const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0;
+const KIND = { suave: { k: 120, c: 22 }, agil: { k: 260, c: 23 }, elastico: { k: 110, c: 15 } };
+function spring(key, to, apply, o = {}) {
+  const kd = KIND[o.kind || 'suave']; let st = SP.get(key);
+  if (!st) { st = { x: REST.get(key) ?? o.from ?? to, v: 0 }; SP.set(key, st); } REST.set(key, to);
+  Object.assign(st, { to, apply, k: o.k || kd.k, c: o.c || kd.c, t0: performance.now() + (o.delay || 0), done: o.done });
+  if (RM) { st.x = to; apply(to, 0); SP.delete(key); o.done && o.done(); return; }
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+function tick(now) {
+  const dt = Math.min(.032, (now - last) / 1000); last = now; let live = 0;
+  SP.forEach((s, key) => { if (now < s.t0) { live++; return; }
+    for (let i = 0; i < 2; i++) { const a = -s.k * (s.x - s.to) - s.c * s.v; s.v += a * dt / 2; s.x += s.v * dt / 2; }
+    const sc = Math.max(1, Math.abs(s.to));
+    if (Math.abs(s.x - s.to) < .002 * sc && Math.abs(s.v) < .05 * sc) { s.x = s.to; s.apply(s.x, 0); SP.delete(key); s.done && s.done(); } else { s.apply(s.x, s.v); live++; } });
+  raf = live ? requestAnimationFrame(tick) : 0;
+}
+/* Tiempos de la coreografía: control, cifras, gráfica, titular. */
+const T = { num: 80, chart: 160, head: 240 };
+
+/* Cifra que cuenta (enteros grandes) */
+function count(el, to, dec = 0, suf = '') { spring(el, to, v => { el.textContent = (dec ? Math.max(0, v).toFixed(dec) : fmt(Math.max(0, v))) + suf; }, { from: 0, delay: T.num }); }
+/* Dígitos que ruedan (cifras cortas) */
+function roll(el, txt) {
+  const chars = [...txt]; if (el.dataset.len != chars.length) { el.dataset.len = chars.length; el.innerHTML = chars.map(c => /\d/.test(c) ? `<i>${[0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('')}</i>` : `<i><span>${esc(c)}</span></i>`).join(''); }
+  el.setAttribute('aria-label', txt);
+  chars.forEach((c, i) => { const col = el.children[i]; if (!/\d/.test(c)) { col.firstChild.textContent = c; return; }
+    if (col.children.length !== 10) { col.innerHTML = [0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join(''); }
+    spring(col, +c, v => { col.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
+}
+/* Titular: solo cambian las palabras que cambian */
+function head(el, txt) {
+  if (el.dataset.t === txt) return; const old = (el.dataset.t || '').split(' '), nw = txt.split(' '), first = !el.dataset.t; el.dataset.t = txt;
+  const go = () => { el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join(''); };
+  first || RM ? go() : setTimeout(go, T.head);
+}
+/* Control segmentado con pastilla que se estira */
+function seg(el, on) {
+  const th = $('.thumb', el), kx = {}, kw = {};
+  const mv = () => { const b = $('[aria-pressed="true"]', el); if (!b) return; spring(kw, b.offsetWidth, w => th.style.width = w + 'px', { kind: 'agil' });
+    spring(kx, b.offsetLeft, (x, v) => { const st = Math.min(.22, Math.abs(v) / 2600); th.style.transform = `translateX(${x}px) scaleX(${1 + st}) scaleY(${1 - st * .35})`; }, { kind: 'agil' }); };
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); mv(); on(b); });
+  addEventListener('resize', mv); document.fonts && document.fonts.ready.then(mv); mv();
+  return v => { $$('button', el).forEach(x => x.setAttribute('aria-pressed', Object.values(x.dataset)[0] === v)); mv(); };
+}
+/* Tooltip único con peso */
+const tipEl = $('#tip'), tk = {}; let tipOn = false;
+function tip(html, x, y) { tipEl.innerHTML = html; const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
+  if (!tipOn) { REST.delete(tk); SP.delete(tk); tk.x = tx; tk.y = ty; tipOn = true; }
+  spring(tk, 1, () => {}, {}); spring(tipEl, tx, v => { tk.x = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: tx, k: 420, c: 34 });
+  spring(tk, ty, v => { tk.y = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: ty, k: 420, c: 34 }); tipEl.style.opacity = 1; }
+function untip() { tipEl.style.opacity = 0; tipOn = false; }
+/* Toque: círculo gris */
+addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || RM) return; const r = b.getBoundingClientRect(), i = document.createElement('i'); i.className = 'rip'; i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; b.appendChild(i); setTimeout(() => i.remove(), 600); });
+/* Filas que se reacomodan */
+function flip(container, sel, mutate) { const first = new Map($$(sel, container).map(e => [e.dataset.key, e.getBoundingClientRect().top])); mutate();
+  $$(sel, container).forEach(e => { const f = first.get(e.dataset.key); if (f == null) return; const d = f - e.getBoundingClientRect().top; if (!d) return; spring(e, 0, v => { e.style.transform = v ? `translateY(${v}px)` : ''; }, { from: d, kind: 'agil' }); SP.get(e).x = d; }); }
+/* Ficha que viaja hasta la barra de contexto */
+function fly(txt, fromEl, toEl) { if (RM || !fromEl || !toEl) return; const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(), f = h(`<div class="fly">${esc(txt)}</div>`); document.body.appendChild(f);
+  const k = {}; spring(k, 1, t => { f.style.transform = `translate(${a.left + (b.left - a.left) * t}px,${a.top + (b.top - a.top) * t}px) scale(${1 - .15 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)))})`; f.style.opacity = t > .85 ? (1 - t) / .15 : 1; }, { from: 0, k: 140, c: 20, done: () => f.remove() }); }
+/* Glosario */
+const GLOS = {
+  'ER básico': 'Interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
+  'VTR': 'La columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
+  'lo típico': 'La mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
+  'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso las comparaciones creativas se hacen solo con orgánico.',
+};
+const term = t => `<span class="term" data-term="${t}" tabindex="0">${t}</span>`;
+document.addEventListener('click', e => { const t = e.target.closest('.term'); if (t) { const r = t.getBoundingClientRect(); tip(`<b>${t.dataset.term}</b><small>${GLOS[t.dataset.term]}</small>`, r.left + r.width / 2, r.top); e.stopPropagation(); setTimeout(() => addEventListener('click', untip, { once: true }), 0); } });
