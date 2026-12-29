@@ -34,13 +34,13 @@ function bars(el, items, o) {
   el.classList.toggle('has', items.some(i => i.sel)); el.classList.toggle('nometa', !o.meta);
   const row = i => { const d = o.meta && i.v != null ? i.v - o.meta : null, weak = i.n < MINN;
     return `<div class="bar${i.sel ? ' sel' : ''}${weak ? ' weak' : ''}" data-key="${esc(i.key)}" tabindex="0" role="button" aria-label="${esc(i.label)}: ${i.v == null ? 'sin dato' : o.fmt(i.v)}, ${i.n} ${o.unit || 'posts'}">
-    <div class="bl"><span>${i.color ? `<i class="pdot" style="background:${i.color}"></i>` : ''}${esc(i.label)}</span><small>${fmt(i.n)} ${o.unit || 'posts'}</small></div>
+    <div class="bl"><span title="${esc(i.label)}">${i.color ? `<i class="pdot" style="background:${i.color}"></i>` : ''}${esc(i.label)}</span><small>${fmt(i.n)} ${o.unit || 'posts'}</small></div>
     <div class="track"><span class="fill${o.meta && i.v < o.meta ? ' under' : ''}${i.v > o.max ? ' brk' : ''}"></span>${o.meta ? `<span class="meta" style="left:${mp}%"></span>` : ''}</div>
     <b>${i.v == null ? '—' : o.fmt(i.v)}</b>
     ${o.meta ? `<span class="bs ${weak ? '' : d >= 0 ? 'ok' : 'no'}">${weak ? 'Pocos datos' : d >= 0 ? `✓ ${d.toFixed(1)} pts arriba` : `${Math.abs(d).toFixed(1)} pts abajo`}${!weak && i.prev != null ? `<small>${i.v - i.prev >= 0 ? '▲' : '▼'} ${Math.abs(i.v - i.prev).toFixed(1)} vs anterior</small>` : ''}</span>` : ''}</div>`; };
   const was = new Map($$('.bar[data-key]', el).map((e, k) => [e.dataset.key, k]));
-  el.innerHTML = !items.length ? '<div class="empty"><b>Sin publicaciones</b>No hay datos con estos filtros en el periodo.</div>' :
-    (o.meta ? `<div class="bar bhd" aria-hidden="true"><span></span><div class="track0"><em style="left:${mp}%">Meta ${o.fmt(o.meta).replace(/\.0+%/, '%')}</em></div><span></span><span></span></div>` : '') + big.map(row).join('') + (few.length ? `<div class="bsep">Con menos de ${MINN} ${o.unit || 'posts'}: todavía no se pueden leer</div>` + few.map(row).join('') : '');
+  el.innerHTML = sg1(!items.length ? '<div class="empty"><b>Sin publicaciones</b>No hay datos con estos filtros en el periodo.</div>' :
+    (o.meta ? `<div class="bar bhd" aria-hidden="true"><span></span><div class="track0"><em style="left:${mp}%">Meta ${o.fmt(o.meta).replace(/\.0+%/, '%')}</em></div><span></span><span></span></div>` : '') + big.map(row).join('') + (few.length ? `<div class="bsep">Con menos de ${MINN} ${o.unit || 'posts'}: todavía no se pueden leer</div>` + few.map(row).join('') : ''));
   const all = big.concat(few); $$('.bar:not(.bhd)', el).forEach((b, k) => { const i = all[k], f = $('.fill', b); spring(kobj(o.id + i.key), Math.min(100, (i.v || 0) / o.max * 100), v => f.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + k * 60, kind: 'elastico', k: 130, c: 19 });
     const go = () => o.pick && o.pick(i, b); b.addEventListener('click', go); b.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     /* Si el orden cambia, cada renglón viaja a su nuevo lugar; los que entran aparecen suavemente */
@@ -91,14 +91,14 @@ function openSheet(from, build, crumb, opt = {}) {
     else { const sx = Math.max(.02, a.width / b.width + (1 - a.width / b.width) * t), sy = Math.max(.02, a.height / b.height + (1 - a.height / b.height) * t);
       el.style.transform = `translate(${(a.left - b.left) * (1 - t)}px,${(a.top - b.top) * (1 - t)}px) scale(${sx},${sy})`; shw.style.transform = `scale(${1 / sx},${1 / sy})`;
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
-  const rest = () => { if (!SH || SH.el !== el) return; el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; };
-  SH.ap = ap; ap(0); spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, done: rest });
+  const rest = () => { if (!SH || SH.el !== el) return; el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
+  SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
   scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); $('.ib', el).focus({ preventScroll: true });
 }
 function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; SH.body.innerHTML = ''; SH.body.scrollTop = 0;
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
-  $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+  $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 function postTable(list, lim = 60) { return `<div class="scroll"><table class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Alcance</th><th>ER básico</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(o => `<tr data-i="${o.i}"><td><i class="pdot" style="background:${PCOL[o.p]}"></i>${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix.toFixed(2) + '×'}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }

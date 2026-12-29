@@ -98,5 +98,7 @@
     if (cv.dataset.ig) { const w = document.createElement('div'); w.className = 'cvw'; w.appendChild(f); cv.appendChild(w); fitIg(cv); ro && ro.observe(cv); } else cv.appendChild(f); };
   const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); mount(e.target); } }), { rootMargin: '400px' }) : null;
   const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); (n.matches('.cv.au') ? [n] : n.querySelectorAll('.cv.au')).forEach(cv => eio ? eio.observe(cv) : mount(cv)); };
-  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { subtree: true, childList: true }); scan(document.body);
+  /* Concordancia de número en todo lo que se pinta ("1 videos" pasa a "1 video"), venga de donde venga */
+  const agree = n => { if (n.nodeType === 1) sgDom(n); else if (n.nodeType === 3 && n.data.length > 3 && n.data.indexOf('1 ') >= 0) { const t = sg1(n.data); if (t !== n.data && !(n.parentElement && n.parentElement.closest(SGX))) n.data = t; } };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { scan(n); agree(n); }))).observe(document.body, { subtree: true, childList: true }); scan(document.body);
 })();

@@ -119,8 +119,15 @@ function roll(el, txt) {
     spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
   if (!el._fonts && document.fonts) { el._fonts = 1; document.fonts.ready.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
 }
+/* Concordancia: «1 posts» se lee «1 post». Un solo lugar para todo el tablero, porque las frases se arman en muchos sitios. */
+const SG1 = { posts: 'post', videos: 'video', publicaciones: 'publicación', piezas: 'pieza', copys: 'copy', semanas: 'semana', redes: 'red', cuentas: 'cuenta', puntos: 'punto', veces: 'vez', formatos: 'formato', contenidos: 'contenido' },
+  SGR = new RegExp('(?<![\\d.,])\\b1 (' + Object.keys(SG1).join('|') + ')\\b( orgánic[oa]s| nuev[oa]s)?', 'g');
+const SGX = 'blockquote,textarea,input,.fcp,.kec,.cv,#ksK,.kqc blockquote,[contenteditable]';
+const sg1 = t => t.indexOf('1 ') < 0 ? t : t.replace(SGR, (m, u, adj) => '1 ' + SG1[u] + (adj ? adj.slice(0, -1) : ''));
+function sgDom(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.data; if (t.length > 3 && t.indexOf('1 ') >= 0) { const f = sg1(t); if (f !== t && !(n.parentElement && n.parentElement.closest(SGX))) n.data = f; } }
+  $$('[aria-label*="1 "]', root).forEach(e => { const t = e.getAttribute('aria-label'), f = sg1(t); if (f !== t) e.setAttribute('aria-label', f); }); }
 /* Titular: solo cambian las palabras que cambian */
-function head(el, txt) {
+function head(el, txt) { txt = sg1(txt);
   if (el.dataset.t === txt) return; const old = (el.dataset.t || '').split(' '), nw = txt.split(' '), first = !el.dataset.t; el.dataset.t = txt;
   const go = () => { el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join(''); };
   first || RM ? go() : setTimeout(go, T.head);
@@ -136,7 +143,7 @@ function seg(el, on) {
 }
 /* Tooltip único con peso */
 const tipEl = $('#tip'), tk = {}; let tipOn = false;
-function tip(html, x, y) { tipEl.innerHTML = html; const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
+function tip(html, x, y) { tipEl.innerHTML = sg1(html); const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
   const put = () => { tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; };
   /* Al aparecer se coloca en su sitio de una vez; solo al moverse entre marcas viaja con peso */
   if (!tipOn) { [tipEl, tk].forEach(k => { REST.delete(k); SP.delete(k); }); tk.x = tx; tk.y = ty; tipOn = true; put(); }

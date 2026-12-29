@@ -100,3 +100,27 @@ Cambios pedidos por Adrian sobre el tablero en vivo.
   - **Biblioteca de copys**: los textos que más y menos rindieron por red (con «Usar como base»), las palabras y hashtags que acompañan a lo que rinde, y el mismo copy publicado en varias redes, comparado contra lo normal de cada una.
   - La ficha de cada publicación muestra su copy y su lectura.
 - **Isotipo de Ganem** (la g dentro del aro) con la barra lateral plegada, en lugar de «D&P». Vector en `nuevo/brand.js` (`LOGO_GM`).
+
+## Ajustes del 29-dic (quinta tanda) en `nuevo/`
+
+Veinte mejoras aprobadas del análisis del 29-dic y un pulido completo. Todo corre en el navegador: nada se envía fuera y no se usa ningún servicio de IA.
+
+- **Reporte semanal** (`nuevo/report.js`, espacio propio): seis láminas de la semana contra la anterior (resultados, KPIs de cuenta, seguidores, piezas, campañas y notas). Cada una se copia o se descarga como imagen PNG; «Descargar las 6 láminas» baja todas. **Resumen para teléfono**: una sola imagen vertical.
+- **Exportar cualquier tarjeta como imagen** (`nuevo/export.js`): botón de descarga o menú «⋯» de cada tarjeta. Se arma en el navegador con las fuentes incrustadas.
+- **Tacómetro de KPIs**: solo donde hay un indicador contra su meta (VTR de 0 a 30 s contra 25% y ER básico de feed de Instagram contra 5%), en Hoy, en el reporte y en el resumen. No se usa en indicadores sin meta.
+- **Promedios por red y formato** (Resultados, capítulo 3): tabla de consulta con respuesta escrita lista para copiar y «consulta rápida» con cualquier indicador por formato, red o campaña.
+- **Señales de distribución** en la ficha de cada publicación (alcance de seguidores y no seguidores, recomendado, impresiones por persona, según lo que capture cada red) y **los tres ER de Instagram** como lectura (básico con meta; con views y LAO sin meta).
+- **Arranque de 2027**: mientras el año tenga menos de 40 publicaciones orgánicas medibles, Creatividad usa 2026 como base y lo dice; un botón deja ver solo 2027. Las gráficas semanales muestran las últimas semanas de 2026 como contexto.
+- **Avance de etiquetado** en Control (por red y por etiqueta, con las piezas que faltan) e **Intención y Signal** como cortes y filtros (Signal aparece en cuanto la base lo registre).
+- **Movimiento con continuidad** (`core.js`, `charts.js`): una marca que ya estaba a la vista sigue desde donde está al cambiar de periodo, filtro o indicador (nunca pasa por cero); las barras cambian de lugar deslizándose; la gráfica semanal se transforma entre indicadores sin rearmarse.
+- **Ficha que nace de su tarjeta**: la hoja crece desde el elemento tocado sin deformar su contenido; ficha a dos columnas con la pieza, el veredicto contra lo típico, sus KPIs y sus decisiones creativas. **Comparar dos piezas** lado a lado desde la ficha.
+- **Viaje del mapa**: al cambiar de jerarquía, cada publicación viaja a su nueva rama.
+- **Estados vacíos y de carga**: si una selección no tiene publicaciones, el tablero lo dice una sola vez y ofrece salidas con su conteo (quitar un filtro, ir a la semana más cercana con datos, ver todo el año). Carga con barra de avance y mensajes.
+- **Cambio de tema** con fundido y halo (más ligero que la apertura circular anterior).
+- **Lectura y accesibilidad**: texto secundario con contraste AA en claro y oscuro (`--ink3` solo para texto, `--mark` para marcas de gráfica), nada por debajo de 11 px, «Saltar al contenido», nombres accesibles en controles, objetivos de toque de 28 px o más.
+- **Concordancia y redondeos**: «1 video» en lugar de «1 videos» en todo lo que se pinta (`sg1`, `sgDom` y un observador en `fx.js`; nunca toca el texto de las publicaciones); una participación de 99.7% no se muestra como 100% ni una de 0.04% como 0.0%; una caída casi total dice «más de 99%»; un valor sin cambio dice «igual que».
+- **Datos raros fuera de los ejemplos**: ER mayor a 100% no entra a los copys de ejemplo ni a los arranques del estudio; VTR mayor a 100% no entra a las piezas más altas del mapa (misma regla que el top de Resultados).
+- **Primera señal a rayas**: en Creatividad, las barras de un patrón con pocas publicaciones («primera señal») van rayadas, igual que «pocos datos» en el resto del tablero.
+- **Teléfono**: menú de cada tarjeta en la esquina, grupos de pastillas que se deslizan completos, tabla «Corrige primero» por renglones, tabla por red sin deslizar y contenido que se desvanece bajo la barra inferior.
+- **Rendimiento**: el remuestreo que decide si un patrón es «firme» (`bootCI` en `views.js`) da las mismas cifras pero ya no ordena cada muestra; la primera entrada a Creatividad pasó de 1.2 s a 0.05 s en la prueba. Las lecturas se calientan en ratos libres (`creWarm`). Las hojas pintan su contenido antes de empezar a moverse.
+- **Prueba fija de fluidez** (`nuevo/fluidez.js`, se carga solo al pedirla): liga «Probar fluidez» al pie de la página o Ctrl K, «Prueba de fluidez». Recorre siempre las mismas 17 interacciones (menú, semana, filtros, ficha, scroll, los espacios y el tema), cuenta los cuadros de cada una y deja el resultado listo para copiar. Sirve para comparar antes y después de un cambio en la computadora y con los datos reales de quien la corre.
