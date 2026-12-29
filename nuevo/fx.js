@@ -18,7 +18,10 @@
     [...g.children].forEach(c => { if (c.querySelector('iframe')) { c.style.transform = ''; c.style.opacity = ''; return; } const q = c.getBoundingClientRect(), d = Math.min(1, Math.abs(q.left + q.width / 2 - mid) / b.width); c.style.transform = `scale(${(1 - d * .1).toFixed(3)})`; c.style.opacity = (1 - d * .4).toFixed(2); }); }, true);
 
   /* 3. Las tarjetas que quedan abajo entran cuando se llega a ellas */
-  if (!RM && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+  if (!RM && 'IntersectionObserver' in window) { /* Entrada coreografiada: lo que entra junto no entra de golpe. Primero el título del capítulo, luego sus tarjetas de izquierda a derecha,
+       y dentro de cada tarjeta sus marcas (barras, tacómetros, renglones, piezas) un momento después. `cho` solo vive mientras dura la entrada */
+    const io = new IntersectionObserver(es => { const l = es.filter(e => e.isIntersecting).map(e => [e.target, e.boundingClientRect]).sort((x, y) => x[1].top - y[1].top || x[1].left - y[1].left);
+      l.forEach(([t], i) => { const d = Math.min(i * 90, 360); io.unobserve(t); if (d) t.style.transitionDelay = d + 'ms'; t.style.setProperty('--cd', d + 'ms'); t.classList.add('in', 'cho'); setTimeout(() => { t.style.transitionDelay = ''; t.style.removeProperty('--cd'); t.classList.remove('cho'); }, d + 2000); }); }, { rootMargin: '0px 0px -6% 0px' });
     const arm = () => $$('#main > .tile:not(.rv), #main > .chap:not(.rv)').forEach(t => { if (t.getBoundingClientRect().top > innerHeight * .94) { t.classList.add('rv'); io.observe(t); } });
     new MutationObserver(() => requestAnimationFrame(arm)).observe(main, { childList: true }); arm(); }
 
