@@ -35,6 +35,8 @@ async function xpRender(host, w, hgt, scale) {
   const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(hgt * scale); const g = c.getContext('2d'); g.scale(scale, scale); g.drawImage(img, 0, 0, w, hgt);
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('El navegador no permitió guardar la imagen')), 'image/png'));
 }
+/* Escala de salida: la pedida (3 por defecto: una tarjeta ancha sale a unos 3,700 px), sin pasar del lienzo más grande que aceptan todos los navegadores */
+const xpScale = (w, hgt, want) => Math.max(1, Math.min(want, Math.floor(Math.sqrt(16e6 / (w * hgt)) * 4) / 4));
 /* opt: { w ancho en px, h alto fijo (láminas), scale, frame (marco con logos y fuente), name } */
 async function xpBlob(node, opt = {}) {
   const w = opt.w || Math.max(560, Math.min(1180, Math.round(node.getBoundingClientRect().width))), clone = node.cloneNode(true); await xpFonts(); await xpPrep(node, clone);
@@ -43,7 +45,7 @@ async function xpBlob(node, opt = {}) {
     host.innerHTML = `<div class="xfh"><span class="lgs">${LOGO_G}<span class="lgd"></span>${LOGO_S}</span><span>${esc(opt.where || (S.pt === 'y' ? `Año ${YEAR} completo` : S.pt === 'm' ? `${capT(r)} de ${YEAR}` : `Semana ${r[0]} de ${YEAR} · ${wkDates(r[0])}`))}${S.pauta !== 'all' ? (S.pauta === 'org' ? ' · solo orgánico' : ' · solo pauta') : ''}${nf ? ' · con filtros' : ''}</span></div><div class="xfb"></div><div class="xff"><span>${TEAM} · Performance</span><span>Fuente: BDD Samsung MX · corte ${esc(DB.cut || '')}</span></div>`;
     $('.xfb', host).appendChild(clone); }
   document.body.appendChild(host);
-  try { const hh = opt.h || Math.ceil(host.getBoundingClientRect().height); return await xpRender(host, W, hh, opt.scale || 2); } finally { host.remove(); }
+  try { const hh = opt.h || Math.ceil(host.getBoundingClientRect().height); return await xpRender(host, W, hh, xpScale(W, hh, opt.scale || 3)); } finally { host.remove(); }
 }
 const xpName = s => 'samsung-mx-' + cpFold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.png';
 async function xpSave(node, opt = {}) { if (XP.busy) return; XP.busy = true; xpToast('Armando la imagen…');
