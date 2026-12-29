@@ -154,25 +154,30 @@ function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const 
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
 function buildHoy() {
   main.className = 'grid'; main.innerHTML = `
+  <section class="rel s12 cl" id="rl"><div class="eyebrow" id="rlE"></div><button class="lnk" id="rlC">Copiar relato</button><p class="relp" id="rlP"></p><button class="lnk" id="rlM" aria-expanded="false">Leer completo</button></section>
   <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
   <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
   <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
   <section class="tile s12" id="gr"><div class="hd"><div><div class="eyebrow" id="grEy"></div><h2 id="grT"></h2></div></div><div class="wfs" id="grB"></div></section>
-  <h3 class="chap s12"><b>2</b>¿Dónde se gana y dónde se pierde la meta?</h3>
+  <h3 class="chap s12"><b>2</b>¿Dónde se gana y dónde se pierde la meta?</h3><p class="brg s12" id="bg2"></p>
   <section class="tile s6" id="fm">${tileHd(term('ER básico') + ' por formato · Instagram', 'fm')}<div class="bars" id="fmB"></div><div class="find" id="fmF"></div></section>
   <section class="tile s6" id="pl">${tileHd(term('VTR') + ' por red · videos de 0 a 30 s', 'pl')}<div class="bars" id="plB"></div><div class="find" id="plF"></div></section>
-  <h3 class="chap s12"><b>3</b>¿Qué cambió contra el periodo anterior?</h3>
+  <h3 class="chap s12"><b>3</b>¿Qué cambió contra el periodo anterior?</h3><p class="brg s12" id="bg3"></p>
   <section class="tile s7" id="cm">${tileHd('<span id="cmEy"></span>', 'cm')}<div class="cmp" id="cmB"></div><div class="find" id="cmF"></div><div class="cmn" id="cmN"></div></section>
   <section class="tile s5" id="sg">${tileHd('Seguidores', 'sg')}<div class="big" style="font-size:36px"><span id="sgN">0</span></div><div class="note" id="sgS"></div><div class="eyebrow" id="sgE" style="margin-top:6px"></div><div class="sgl" id="sgL"><div class="note">Leyendo la captura de seguidores…</div></div></section>
-  <h3 class="chap s12"><b>4</b>¿Qué piezas lo explican?</h3>
+  <h3 class="chap s12"><b>4</b>¿Qué piezas lo explican?</h3><p class="brg s12" id="bg4"></p>
   <section class="tile s12" id="tb"><div class="hd"><div><div class="eyebrow">Los 5 contenidos más altos y los 5 más bajos del periodo · sin Stories, porque no generan link</div><h2 id="tbT"></h2></div><div class="hdr"><div class="pills" id="tbM" role="group" aria-label="Indicador"><button data-m="er" aria-pressed="true">Por interacción (ER)</button><button data-m="vtr" aria-pressed="false">Por retención (VTR)</button></div></div></div>
     <div class="tbh"><i>▲</i><b>Los que mejor funcionaron</b><span id="tbAs"></span></div><div class="ccs" id="tbA"></div>
     <div class="tbh lo"><i>▼</i><b>Los que menos funcionaron</b><span id="tbBs"></span></div><div class="ccs" id="tbB"></div>
     <div class="find" id="tbF"></div><div class="note" id="tbN"></div></section>
-  ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3>
+  ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3><p class="brg s12" id="bgZ"></p>
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre'));
+  { const P0 = $('#rlP'), jump = a => { const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); };
+    P0.addEventListener('click', e => { const a = e.target.closest('a[data-c]'); a && jump(a); }); P0.addEventListener('keydown', e => { const a = e.target.closest('a[data-c]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump(a); } });
+    $('#rlM').addEventListener('click', e => { const on = $('#rl').classList.toggle('cl'); e.currentTarget.textContent = on ? 'Leer completo' : 'Leer menos'; e.currentTarget.setAttribute('aria-expanded', !on); });
+    $('#rlC').addEventListener('click', () => { const t = $('#rlE').textContent.replace('El periodo en una lectura · ', 'Samsung MX · ') + '\n\n' + (P0._txt || ''); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => xpToast('Relato copiado: pégalo donde lo necesites'), () => xpToast('No se pudo copiar el relato', 1)); }); }
   $$('.pnT', main).forEach(t => t.addEventListener('click', e => { const b = e.target.closest('[data-pa],[data-post]'); if (!b) return; const i = +t.dataset.pin, p = pinList()[i]; if (!p) return;
     if (b.dataset.post != null) return t._list && t._list[+b.dataset.post] && askPins.pick(t._list[+b.dataset.post]);
     if (b.dataset.pa === 'open') return openAsk('', p);
@@ -224,7 +229,7 @@ function kpi(id, o) {
   $('.gap', el).textContent = (cur.v == null ? '' : ok ? `Margen sobre la meta: ${diff.toFixed(2)} puntos. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo.` : `Lo que falta: ${Math.abs(diff).toFixed(2)} puntos de promedio. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo de ${o.meta}%.`);
 }
 function updHoy() {
-  const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
+  const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null, RL = {};
   updPins();
   kpi('kV', { of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
   kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
@@ -245,7 +250,7 @@ function updHoy() {
     $('#cmEy').textContent = `${capT(r)} contra ${rangeTxt(pr)}`;
     $('#cmB').innerHTML = M.map((m, k) => { const x = a[m[1]], y = b[m[1]], d = x != null && y ? (x - y) / y * 100 : null; d > 0 ? up++ : d < 0 && dn++; return `<div><span>${m[0]}</span><div class="pair" title="arriba: periodo anterior · abajo: actual"><i data-v="${y || 0}" data-m="${Math.max(x || 0, y || 0)}"></i><i data-v="${x || 0}" data-m="${Math.max(x || 0, y || 0)}"></i></div><b>${x == null ? '—' : m[2](x)}</b><span class="pill ${d == null ? 'flat' : d >= 0 ? 'good' : 'warn'}">${d == null ? 'sin base' : (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'}</span></div>`; }).join('');
     $$('#cmB .pair i').forEach((i, k) => spring(kobj('pair' + k), +i.dataset.m ? i.dataset.v / i.dataset.m * 100 : 0, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + k * 30 }));
-    sum('cm', `▲ ${up} · ▼ ${dn}`, dn > up ? 'warn' : up > dn ? 'good' : 'flat'); head($('#cmT'), dn > up ? `${dn} de 5 indicadores bajaron contra el periodo anterior` : up > dn ? `${up} de 5 indicadores subieron contra el periodo anterior` : 'El periodo quedó parejo contra el anterior');
+    RL.up = up; RL.dn = dn; sum('cm', `▲ ${up} · ▼ ${dn}`, dn > up ? 'warn' : up > dn ? 'good' : 'flat'); head($('#cmT'), dn > up ? `${dn} de 5 indicadores bajaron contra el periodo anterior` : up > dn ? `${up} de 5 indicadores subieron contra el periodo anterior` : 'El periodo quedó parejo contra el anterior');
     const mv = [moved('El VTR', 'videos', vtrOf, cur, prv, PL.map((nm, p) => [nm, o => o.p === p])), !S.flt.p || fHas('p', IG) ? moved('El ER de feed', 'posts', erOf, cur, prv, FM.map((nm, f) => [nm, o => o.f === f])) : ''].filter(Boolean);
     $('#cmF').innerHTML = mv.length ? '<b>Qué movió la cifra</b>' + mv.map(x => `<span>${esc(x)}</span>`).join('') : '';
     /* Red por red: quién publicó más, quién llegó a más gente y quién retuvo mejor que en el periodo anterior */
@@ -303,8 +308,45 @@ function updHoy() {
     $$('#tb .cc').forEach(c => { if (c._w) return; c._w = 1; const o = P[+c.dataset.i]; $('[data-ficha]', c).addEventListener('click', () => openPost(o, c)); });
     const mode = l => { const m = {}; l.forEach(o => { const key = `${FM[o.f]} de ${PL[o.p]}`; m[key] = (m[key] || 0) + 1; }); return Object.entries(m).sort((x, y) => y[1] - x[1])[0]; }, mt = top.length ? mode(top) : null, mb = bot.length ? mode(bot) : null;
     head($('#tbT'), !top.length ? 'Sin contenidos comparables en este periodo' : isE ? `El contenido con el ER más alto hizo interactuar a ${top[0].er < 10 ? top[0].er.toFixed(1) : Math.round(top[0].er)} de cada 100 personas${bot.length ? `; el más bajo, a ${bot[0].er.toFixed(1)}` : ''}` : `El video que más retuvo se vio en promedio al ${Math.round(top[0].vtr)}%${bot.length ? `; el que menos, al ${Math.round(bot[0].vtr)}%` : ''}`);
-    find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
+    RL.top = top[0]; RL.isE = isE; find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
     $('#tbN').textContent = isE ? `Se comparan ${fmt(base.length)} publicaciones con link y al menos 1,000 de alcance, para que un post con muy poca gente no gane por azar.${odd ? ` ${odd === 1 ? 'Se deja fuera 1 publicación' : 'Se dejan fuera ' + odd + ' publicaciones'} con ER mayor a 100%: ahí suele haber un alcance mal capturado y conviene revisarlo en la base.` : ''} Respeta los filtros y la pauta elegidos arriba.` : `Se comparan ${fmt(base.length)} videos con link, duración y VTR de hasta 100%. Respeta los filtros y la pauta elegidos arriba.`; }
+  relato(r, pr, cur, er, vt, al, fi, pi, RL);
+}
+/* Hoy como relato continuo: el periodo en un párrafo (cada frase lleva a su capítulo) y, bajo cada pregunta, una frase puente que arrastra lo que se acaba de ver.
+   Todo sale de las mismas cifras que pintan las tarjetas, así que obedece al periodo, la pauta y los filtros */
+function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
+  const igOk = !S.flt.p || fHas('p', IG), E = igOk && er.v != null ? er : null, V = vt.v != null ? vt : null, B = t => `<b>${t}</b>`, n = cur.length, out = [];
+  const gap = (x, m) => { const d = Math.abs(x - m); return d.toFixed(d < 10 ? 2 : 1); }, pts = (x, m) => `${gap(x, m)} puntos ${x >= m ? 'arriba' : 'debajo'} de la meta de ${m}%`;
+  const okF = fi.filter(x => x.n >= MINN), okP = pi.filter(x => x.n >= MINN), lowF = okF.filter(x => x.v < META.er), lowP = okP.filter(x => x.v < META.vtr), wf = lowF[lowF.length - 1], wp = lowP[lowP.length - 1];
+  const yE = (a, b) => a + (/^h?i(?!e)/i.test(b) ? ' e ' : ' y ') + b, nA = Math.min(3, al.length), cmp = pr && RL.up != null, last = $$('.chap', main).length - 1;
+  if (!n) out.push([null, `Sin publicaciones en ${rangeTxt(r)} con la selección actual.`]);
+  else {
+    out.push([null, `${S.pt === 'y' ? 'En ' + YEAR : capT(r)}: ${B(fmt(n))} ${n === 1 ? 'publicación' : 'publicaciones'} y ${B(fmt(cur.reduce((s, o) => s + o.reach, 0)))} de alcance.`]);
+    out.push([0, V && E ? `El VTR de videos de 0 a 30 s está en ${B(pct(V.v))}, ${gap(V.v, META.vtr)} puntos ${V.v >= META.vtr ? 'arriba' : 'debajo'} de su meta; el ER básico del feed de Instagram, en ${B(pct(E.v))}, ${gap(E.v, META.er)} puntos ${E.v >= META.er ? 'arriba' : 'debajo'} de la suya.`
+      : V ? `El VTR de videos de 0 a 30 s está en ${B(pct(V.v))}, ${pts(V.v, META.vtr)}.${igOk ? ' No hay posts de feed de Instagram para medir el ER.' : ''}`
+      : E ? `El ER básico del feed de Instagram está en ${B(pct(E.v))}, ${pts(E.v, META.er)}. No hay videos de 0 a 30 s para medir el VTR.`
+      : 'No hay videos de 0 a 30 s ni posts de feed de Instagram para medir las metas.']);
+    if (wf && wp) out.push([1, `Donde la meta queda más lejos: ${B(esc(wf.label))} en ER, con ${pct(wf.v)}, ${yE('', B(esc(wp.label))).trim().replace(/^(e|y) /, (m, c) => (/^h?i(?!e)/i.test(wp.label) ? 'e' : 'y') + ' ')} en VTR, con ${pct(wp.v, 1)}.`]);
+    else if (wf || wp) out.push([1, `Donde la meta queda más lejos: ${B(esc((wf || wp).label))} en ${wf ? 'ER' : 'VTR'}, con ${wf ? pct(wf.v) : pct(wp.v, 1)}.`]);
+    else if (okF.length || okP.length) out.push([1, 'Todos los formatos y redes con datos suficientes llegan a su meta.']);
+    if (cmp) out.push([2, !RL.up && RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.dn === 5 ? 'bajaron ' + B('los 5') + ' indicadores' : B(RL.dn) + ' de 5 indicadores ' + (RL.dn === 1 ? 'bajó' : 'bajaron') + ' y ninguno subió'}.` : RL.up && !RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.up === 5 ? 'subieron ' + B('los 5') + ' indicadores' : B(RL.up) + ' de 5 indicadores ' + (RL.up === 1 ? 'subió' : 'subieron') + ' y ninguno bajó'}.` : RL.up ? `Contra ${rangeTxt(pr)}, ${B(RL.up)} de 5 indicadores ${RL.up === 1 ? 'subió' : 'subieron'} y ${B(RL.dn)} ${RL.dn === 1 ? 'bajó' : 'bajaron'}.` : `Contra ${rangeTxt(pr)}, el periodo quedó parejo.`]);
+    if (RL.top) { const o = RL.top; out.push([3, `La pieza más alta por ${RL.isE ? 'interacción' : 'retención'}: ${esc(FM[o.f])} de ${esc(PL[o.p])} del ${esc(String(o.d).slice(0, 5))}, con ${B(pct(RL.isE ? o.er : o.vtr, RL.isE ? 2 : 1))} de ${RL.isE ? 'ER básico' : 'VTR'}.`]); }
+    out.push([last, nA ? `${nA === 1 ? 'Un punto pide' : nA + ' puntos piden'} revisión. El primero: ${esc(al[0][1])}.` : 'Nada urgente por atender.']);
+  }
+  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
+  if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
+  P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
+  $('#rlE').textContent = 'El periodo en una lectura · ' + viewTxt().split(' · ').slice(1).join(' · ');
+  /* Puentes */
+  const both = V && E, m1 = V || E, okV = V && V.v >= META.vtr, okE = E && E.v >= META.er;
+  const b2 = !n || !m1 ? '' : both ? (okV && okE ? 'Las dos metas se cumplen. Aquí se ve qué formatos y qué redes las sostienen.' : !okV && !okE ? 'Ninguna de las dos metas se cumple. Aquí se ve en qué formatos y redes queda más cerca y más lejos.'
+      : `${okV ? 'El VTR' : 'El ER de feed'} cumple y ${okV ? 'el ER de feed' : 'el VTR'} queda ${okV ? gap(E.v, META.er) : gap(V.v, META.vtr)} puntos debajo de su meta. Aquí se ve en qué formatos y redes pasa.`)
+    : `${V ? 'El VTR' : 'El ER de feed'} ${(V ? okV : okE) ? 'cumple la meta' : 'queda ' + (V ? gap(V.v, META.vtr) : gap(E.v, META.er)) + ' puntos debajo de la meta'}. Aquí se ve dónde pasa.`;
+  const far = [wf, wp].filter(Boolean).map(x => x.label), b3 = !n ? '' : !pr ? 'Así se repartió el año, trimestre por trimestre.'
+    : far.length ? `${far.length > 1 ? yE(far[0], far[1]) : far[0]} ${far.length > 1 ? 'son' : 'es'} donde la meta queda más lejos. ¿Viene de antes o es de este periodo?` : okF.length || okP.length ? 'Formatos y redes llegan a su meta. ¿Venía así o es de este periodo?' : '¿Cómo viene el periodo contra el anterior?';
+  const b4 = !n ? '' : (cmp ? (RL.dn > RL.up ? 'El periodo viene abajo del anterior' : RL.up > RL.dn ? 'El periodo viene arriba del anterior' : 'El periodo viene parejo con el anterior') + '. Detrás de esos promedios' : 'Detrás de los promedios') + ' hay piezas concretas: estas son las más altas y las más bajas.';
+  const bz = !n ? '' : nA ? 'De todo lo anterior, esto es lo que conviene revisar primero.' : 'De todo lo anterior, nada pide atención urgente.';
+  [['bg2', b2], ['bg3', b3], ['bg4', b4], ['bgZ', bz]].forEach(x => { const e = $('#' + x[0]); if (e && e.textContent !== x[1]) e.textContent = x[1]; });
 }
 
 /* ---- Resultados ---- */
