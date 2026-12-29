@@ -672,7 +672,17 @@ function openDetail(id, from) { const d = (DET[id] || (() => ({ t: 'Publicacione
 document.addEventListener('click', e => { const old = $('.menu'); old && old.remove(); const b = e.target.closest('[data-menu]'); if (!b) return; e.stopPropagation(); const id = b.dataset.menu, tile = b.closest('.tile'), r = b.getBoundingClientRect();
   const m = h(`<div class="menu" role="menu"><button data-a="d">Abrir detalle</button><button data-a="t">Ver datos en tabla</button><button data-a="c">Copiar titular y cifra</button><button data-a="xs">Descargar como imagen</button><button data-a="xc">Copiar como imagen</button><button data-a="lk">Copiar liga a esta tarjeta</button><button data-a="p">Presentar desde aquí</button></div>`); document.body.appendChild(m); m.style.left = Math.max(8, r.right - 200 + scrollX) + 'px'; m.style.top = r.bottom + 6 + scrollY + 'px';
   m.addEventListener('click', async ev => { const a = ev.target.dataset.a; if (a === 'd') openDetail(id, tile); if (a === 't') { openDetail(id, tile); const t = $('#dTg'); t && !t.hidden && t.click(); } if (a === 'c') { try { await navigator.clipboard.writeText(tile.innerText.split('\n').slice(0, 3).join(' · ')); const pp = $('.sum', tile); if (pp) { const o = [pp.textContent, pp.className, pp.hidden]; pp.hidden = false; pp.textContent = '✓ Copiado'; pp.className = 'pill sum done'; setTimeout(() => { pp.textContent = o[0]; pp.className = o[1]; pp.hidden = o[2]; }, 1500); } } catch (x) {} } if (a === 'xs') xpSave(tile, { name: xpTitle(tile) }); if (a === 'xc') xpCopy(tile, { name: xpTitle(tile) }); if (a === 'lk') copyLink(tile && tile.id ? { t: tile.id } : {}); if (a === 'p') present(tile); }); });
-main.addEventListener('dblclick', e => { const t = e.target.closest('.tile[id]'); if (t && !e.target.closest('button,.bar,select,svg')) openDetail(t.id, t); });
+/* Un clic sobre la tarjeta abre su detalle (antes había que ir a los tres puntos). No aplica si el clic cayó en algo que ya hace otra cosa:
+   un botón, una liga, un renglón, una pieza o una marca de gráfica que reaccionó (se detecta porque el tablero cambió con ese mismo clic), ni al terminar de arrastrar o de seleccionar texto. */
+{ const NOCLK = 'button,a,input,textarea,select,label,summary,iframe,canvas,video,[contenteditable],[data-i],[data-post],[data-open],[data-ficha],.cc,.cv,.ccs,.bar,.item,.grn,.ins,.dv,th,tbody tr,.menu';
+  const mo = new MutationObserver(() => {}); let st = null, dn = null;
+  addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }, true);
+  addEventListener('click', e => { st = { sh: SH, hash: location.hash, over: !!$('.menu,.pal,.ask,.perp,.scrim') }; mo.observe(main, { subtree: true, childList: true, attributes: true, characterData: true }); }, true);
+  addEventListener('click', e => { const moved = mo.takeRecords().length; mo.disconnect(); const s = st; st = null; if (!s || e.defaultPrevented || e.button || e.detail > 1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const t = e.target.closest && e.target.closest('.tile'), mb = t && main.contains(t) && $('[data-menu]', t); if (!mb || e.target.closest(NOCLK)) return;
+    if (moved || s.over || SH !== s.sh || location.hash !== s.hash || $('.menu,.pal,.ask,.perp') || document.body.classList.contains('present')) return;
+    if (dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return; if (String(getSelection() || '').trim()) return;
+    openDetail(mb.dataset.menu, t); }); }
 
 /* ---- Navegación ---- */
 const BUILD = { hoy: [buildHoy, updHoy], res: [buildRes, updRes], cre: [buildCre, updCre], ctl: [buildCtl, updCtl], map: [buildMap, updMap], rep: [buildRep, updRep] }; let built = null, stillT = 0;

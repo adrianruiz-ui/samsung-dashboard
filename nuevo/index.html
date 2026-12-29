@@ -649,6 +649,9 @@ body.mini .sbrand button{transform:translateX(-168px) rotate(180deg)}
 body.mini .sfoot{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
 @media (prefers-reduced-motion:reduce){.side,.side *,.side *::before{transition:none!important}}
 /* Previsualización según la red: post de texto como tarjeta de texto, portada vertical en Shorts, video horizontal con fondo de su propia portada y marco del color del reproductor */
+/* Tarjetas con detalle: se abren con un clic en cualquier parte libre de la tarjeta */
+.tile:has([data-menu]){cursor:pointer}.tile:has([data-menu]) :is(input,textarea,[contenteditable]){cursor:text}
+@media (hover:hover){.tile:has([data-menu]):hover:not(:has(:is(button,a,.cc,tbody tr,.bar,.item):hover)){box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 38%,var(--line)),var(--shadow)}}
 /* Piezas que son una tarjeta (X, Threads, Facebook, LinkedIn): mismo marco oscuro que Instagram y TikTok, la tarjeta flota centrada y solo aparece cuando ya se sabe su alto */
 .cv.pc{background:#0c0d12}
 .cv.pc .cph,.cv.pc .cph .cld{color:#8d93a6}
