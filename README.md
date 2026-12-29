@@ -187,3 +187,16 @@ Vino de la prueba de fluidez corrida en un teléfono real: cambiar de periodo, d
 - **Cambio de tema en teléfono** (`theme` en `views.js`): sin fundido de página completa; cambia de una vez y queda el halo que sale del botón. En computadora sigue el fundido.
 
 Medido en Chromium simulando un teléfono de 402×812 con el procesador frenado a la mitad (lo que más se parece al teléfono de la prueba): el peor cuadro pasó de 67–150 ms a 17–33 ms en cambios de periodo y de espacio. No se pudo medir en Safari de iPhone: la comprobación real es volver a correr «Probar fluidez» en el teléfono.
+
+### Escritorio (misma tanda, segunda vuelta)
+
+Revisión de 53 pasos en escritorio (los 17 de la prueba más periodo, filtros, detalle, Pregúntale, paleta, presentación, rueda en los cinco espacios y ratón sobre tarjetas, gráficas, tabla y mapa), con traza del hilo principal: por paso, la tarea más larga y de qué está hecha.
+
+- **Cercanía sin medir** (`views.js`, `LZP`/`lzIO`/`lzWatch`/`lzNear`): el conductor del armado por partes ya no pregunta la posición de cada bloque en cada cuadro; un observador de intersección lleva la cuenta de qué bloques de `#main` están a la vista o arriba de ella. Un bloque recién creado espera un cuadro a que el observador lo reporte.
+- **Selección guardada** (`core.js`, `pool`/`poolRaw`/`POOLC`): `pool(r)` guarda el resultado por combinación de periodo, pauta y filtros y entrega una copia. Cada tarjeta lo pedía y recorría toda la base cada vez. Si algún día los datos cambian sin recargar la página, hay que vaciar `POOLC`.
+- **Marcador de capítulo** (`spyLater` en `views.js`): se calcula cuando el cuadro ya se pintó.
+- **Gráfica de puntos del año** (`dotChart` en `charts.js`, clase `dy`): entra por columnas, de izquierda a derecha (52 animaciones), en vez de punto por punto (624 a la vez en la vista de año). La de periodos cortos (`dotCols`) no cambió.
+- **Pregúntale** (`askWarm` en `views.js`): su motor se lee en un rato libre a los pocos segundos de abrir el tablero, donde el navegador avisa de ratos libres. El primer clic ya no espera a leerlo.
+- **Reproductores en computadora** (`fx.js`, `DQ`/`dqRun`): entran de uno por cuadro en vez de todos en el mismo instante.
+
+Resultado en la traza (Chromium, 1,440×900): las tareas de más de 10 ms en toda la secuencia bajaron de 106 a unas 70, y pasar a año completo de 35 a 4. Lo que queda por encima de un cuadro es de una sola vez por acción: restilar toda la página al cambiar de tema (unos 20 ms), entrar y salir de presentación (20 a 30 ms) y el primer cuadro al entrar a un espacio (20 a 25 ms con la traza encendida, 8 a 12 sin ella).

@@ -91,7 +91,10 @@ const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { con
 const passF = o => { for (const k in S.flt) if (!S.flt[k].includes(o[k])) return false; return true; };
 const fHas = (k, v) => !!S.flt[k] && S.flt[k].includes(v), fOnly = k => S.flt[k] && S.flt[k].length === 1 ? S.flt[k][0] : null;
 const passA = o => S.pauta === 'all' || (S.pauta === 'org') === !o.paid;
-const pool = (r, extra) => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))) && passF(o) && passA(o) && (!extra || extra(o)));
+const poolRaw = r => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))) && passF(o) && passA(o));
+/* La selección se guarda por combinación de periodo, pauta y filtros: cada tarjeta la pide y recorrer toda la base cada vez era lo más caro de un cambio. Se entrega una copia, porque hay quien la ordena. */
+const POOLC = new Map();
+const pool = (r, extra) => { let k = r[0] + '|' + r[1] + '|' + (r.ms || '') + '|' + S.pauta; for (const f in S.flt) k += '|' + f + ':' + S.flt[f].join('\u0001'); let a = POOLC.get(k); if (!a) { POOLC.size > 60 && POOLC.clear(); POOLC.set(k, a = poolRaw(r)); } return extra ? a.filter(extra) : a.slice(); };
 const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
 const rangeTxt = r => r.ms ? monTxt(r.ms) + (r[1] < 1 ? ' de ' + (YEAR - 1) : '') : r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
 const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1); };
