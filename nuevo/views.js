@@ -5,7 +5,7 @@ const vtrOf = l => { const a = l.filter(isVid).map(o => o.vtr); return { v: mean
 const isVidAll = o => o.f !== STORIES && o.vtr != null;
 const erOf = l => { const a = l.filter(isFeed).map(o => o.er); return { v: mean(a), n: a.length, a }; };
 const MESES = [, 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const FL = { m: ['Mes', MESES], p: ['Red', PL], f: ['Formato', FM], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], inf: ['Influencer', ['Sin influencer', 'Con influencer']] };
+const FL = { m: ['Mes', MESES], p: ['Red', PL], f: ['Formato', FM], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], inf: ['Influencer', ['Sin influencer', 'Con influencer']], ...(LCUT.li.length ? { li: ['Intención', LCUT.li] } : {}), ...(LCUT.ls.length ? { ls: ['Signal', LCUT.ls] } : {}) };
 const tileHd = (eyebrow, id) => `<div class="hd"><div><div class="eyebrow">${eyebrow}</div><h2 id="${id}T"></h2></div><div class="hdr"><span class="pill flat sum" id="${id}P" hidden></span><button class="more" data-menu="${id}" aria-label="Más opciones de esta tarjeta">⋯</button></div></div>`;
 /* Pastilla resumen de la tarjeta y caja de hallazgo */
 const sum = (id, txt, tone) => { const e = $('#' + id + 'P'); if (!e) return; e.hidden = !txt; e.textContent = txt || ''; e.className = 'pill sum ' + (tone || 'flat'); };
@@ -67,7 +67,7 @@ function ctx() {
 addEventListener('scroll', () => $('#ctx').classList.toggle('small', scrollY > 60), { passive: true });
 
 /* ---- Panel de filtros: dimensiones a la izquierda, opciones en lista alineada a la derecha ---- */
-const FGRP = [['Red y formato', ['p', 'f']], ['Campaña y producto', ['c', 'sc', 'pr']], ['Contenido', ['t', 'e', 'inf']]];
+const FGRP = [['Red y formato', ['p', 'f']], ['Campaña y producto', ['c', 'sc', 'pr']], ['Contenido', ['t', 'e', 'inf', ...(LCUT.li.length ? ['li'] : []), ...(LCUT.ls.length ? ['ls'] : [])]]];
 let fK = 'c', fSort = 'n';
 function openFilters(from, key) { if (key && key !== 'm') fK = key; openSheet(from, body => { body.classList.add('fpin'); let q = '';
   const r = range(), opts = k => { const vals = FL[k][1], cnt = {}; poolSkip(r, k).forEach(o => cnt[o[k]] = (cnt[o[k]] || 0) + 1);
@@ -148,8 +148,8 @@ function story(items, meta, one, many, none) { if (!items.length) return none; c
   if (hit.length === ok.length) return `Los ${ok.length} ${many} cumplen la meta de ${meta}%; ${best.label} va al frente con ${pct(best.v, 1)}`;
   return `${hit.length} de ${ok.length} ${many} ${hit.length === 1 ? 'cumple' : 'cumplen'} la meta de ${meta}%; ${worst.label} queda más lejos con ${pct(worst.v, 1)}`; }
 function kpi(id, o) {
-  const el = $('#' + id), r = range(), pr = prevRange(), cur = o.of(pool(r)), prev = pr ? o.of(pool(pr)) : null, yr = poolSkip([1, LAST], '_'), wk = {};
-  for (let w = 1; w <= LAST; w++) { const x = o.of(yr.filter(p => p.w === w)); wk[w] = { v: x.v, n: x.n }; }
+  const el = $('#' + id), r = range(), pr = prevRange(), cur = o.of(pool(r)), prev = pr ? o.of(pool(pr)) : null, yr = poolSkip([DOTW0, LAST], '_'), wk = {};
+  for (let w = DOTW0; w <= LAST; w++) { const x = o.of(yr.filter(p => p.w === w)); wk[w] = { v: x.v, n: x.n }; }
   if (o.need && !o.need()) { $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.gap', el).textContent = ''; $('.kg', el).innerHTML = ''; $('.kg', el).dataset.g = ''; return; }
   const ok = cur.v != null && cur.v >= o.meta, st = cur.v == null ? 'na' : ok ? 'good' : 'warn', pill = $('.pill', el);
   if (cur.v == null) { $('.roll', el).dataset.len = ''; $('.roll', el).textContent = '—'; } else roll($('.roll', el), cur.v.toFixed(2));
@@ -159,7 +159,7 @@ function kpi(id, o) {
   const diff = cur.v == null ? 0 : cur.v - o.meta;
   head($('#' + id + 'T'), cur.v == null ? `Sin ${o.unit} en ${rangeTxt(r)}` : ok ? `${Math.abs(diff).toFixed(1)} puntos arriba de la meta de ${o.meta}%` : `${Math.abs(diff).toFixed(2)} puntos debajo de la meta de ${o.meta}%`);
   dotChart($('.chart', el), wk, { sig: id + JSON.stringify(S.flt) + S.pauta, meta: o.meta, max: o.max, unit: o.unit, aria: o.aria, pick: w => { S.end = w; S.pt = 'w'; setPer('w'); update(); } });
-  const hit = cur.a.filter(v => v >= o.meta).length, wks = []; for (let w = Math.max(1, r[1] - 11); w <= r[1]; w++) wks.push(!wk[w] || wk[w].v == null ? null : wk[w].v >= o.meta);
+  const hit = cur.a.filter(v => v >= o.meta).length, wks = []; for (let w = Math.max(DOTW0, r[1] - 11); w <= r[1]; w++) wks.push(!wk[w] || wk[w].v == null ? null : wk[w].v >= o.meta);
   const d = prev && prev.v != null && cur.v != null ? cur.v - prev.v : null;
   $('.stats', el).innerHTML = `<div class="stat"><span>${o.unit[0].toUpperCase() + o.unit.slice(1)}</span><b>${fmt(cur.n)}</b></div>${o.extra ? (x => (Array.isArray(x[0]) ? x : [x]).map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''))(o.extra(pool(r))) : ''}
    <div class="stat"><span>${pr ? 'Contra ' + rangeTxt(pr) : 'Periodo anterior'}</span><b>${d == null ? '—' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + ' pts'}</b></div>
@@ -247,7 +247,7 @@ function updHoy() {
 
 /* ---- Resultados ---- */
 let sortK = 'n', sortD = -1, exD = 'f', exM = 'reach', wkM = 'reach';
-const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], m: ['Mes', MESES] };
+const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], m: ['Mes', MESES], ...(LCUT.li.length ? { li: ['Intención', LCUT.li] } : {}), ...(LCUT.ls.length ? { ls: ['Signal', LCUT.ls] } : {}) };
 const MET = { reach: ['Alcance promedio', l => mean(l.map(o => o.reach)), fmt], basic: ['Interacciones básicas promedio', l => mean(l.map(o => o.basic)), fmt], er: ['ER básico promedio', l => mean(l.filter(o => o.er != null && o.f !== STORIES).map(o => o.er)), v => pct(v)], vtr: ['VTR promedio', l => mean(l.filter(o => o.vtr != null).map(o => o.vtr)), v => pct(v)] };
 const lcm = s => /^(ER|VTR)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
 let pzS = 'reach', pzN = 10;
@@ -306,11 +306,11 @@ function updRes() {
     DET.pz = () => ({ t: 'Publicaciones de la selección', list: sorted }); }
   { /* Semana por semana contra el año anterior: totales (alcance, publicaciones, interacciones) o promedios (VTR y ER, con su meta) */
     const RT = { vtr: [isVid, META.vtr, 'VTR en videos de 0 a 30 s', 'videos de 0 a 30 s', 'vtr'], vt: [isVidAll, null, 'VTR total, con todos los videos', 'videos', 'vtr'], er: [isFeed, META.er, 'ER básico en el feed de Instagram', 'posts de feed', 'er'] }[wkM], rate = !!RT;
-    const val = o => rate ? o[RT[4]] : wkM === 'n' ? 1 : o[wkM] || 0, use = o => passF(o) && passA(o) && (!rate || RT[0](o)), sC = Array(LAST).fill(0), nC = Array(LAST).fill(0), sP = Array(LAST).fill(0), nP = Array(LAST).fill(0);
-    P.forEach(o => { if (!use(o)) return; if (o.w >= 1 && o.w <= LAST) { sC[o.w - 1] += val(o); nC[o.w - 1]++; } else { const j = o.w + PREVLAST; if (j >= 1 && j <= LAST) { sP[j - 1] += val(o); nP[j - 1]++; } } });
-    const cur = sC.map((s, i) => rate ? (nC[i] ? s / nC[i] : null) : s), prev = sP.map((s, i) => nP[i] ? (rate ? s / nP[i] : s) : null), nm = rate ? RT[2] : { reach: 'alcance', n: 'publicaciones', basic: 'interacciones básicas' }[wkM], fv = rate ? v => pct(v) : fmt;
+    const val = o => rate ? o[RT[4]] : wkM === 'n' ? 1 : o[wkM] || 0, use = o => passF(o) && passA(o) && (!rate || RT[0](o)), NWK = MINW < 1 ? Math.max(LAST, Math.min(12, PREVLAST)) : LAST, sC = Array(NWK).fill(0), nC = Array(NWK).fill(0), sP = Array(NWK).fill(0), nP = Array(NWK).fill(0);
+    P.forEach(o => { if (!use(o)) return; if (o.w >= 1 && o.w <= LAST) { sC[o.w - 1] += val(o); nC[o.w - 1]++; } else { const j = o.w + PREVLAST; if (j >= 1 && j <= NWK) { sP[j - 1] += val(o); nP[j - 1]++; } } });
+    const cur = sC.map((s, i) => i >= LAST ? null : rate ? (nC[i] ? s / nC[i] : null) : s), prev = sP.map((s, i) => nP[i] ? (rate ? s / nP[i] : s) : null), nm = rate ? RT[2] : { reach: 'alcance', n: 'publicaciones', basic: 'interacciones básicas' }[wkM], fv = rate ? v => pct(v) : fmt;
     $$('#wkM button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === wkM));
-    $('#wkEy').textContent = rate ? `Promedio de cada semana de ${YEAR} · ${RT[2]} · ${RT[1] != null ? 'meta ' + RT[1] + '%' : 'sin meta'} · la línea gris es ${YEAR - 1}` : `Cada barra es una semana de ${YEAR}; la línea es la misma semana de ${YEAR - 1}`;
+    $('#wkEy').textContent = rate ? `Promedio de cada semana de ${YEAR} · ${RT[2]} · ${RT[1] != null ? 'meta ' + RT[1] + '%' : 'sin meta'} · la línea gris es ${YEAR - 1}` : `Cada barra es una semana de ${YEAR}; la línea es la misma semana de ${YEAR - 1}${NWK > LAST ? ` · ${YEAR} lleva ${LAST} ${LAST === 1 ? 'semana' : 'semanas'}: lo demás es lo que pasó en ${YEAR - 1}` : ''}`;
     $('#wkL').innerHTML = (rate && RT[1] != null ? `<span><i style="background:var(--accent)"></i>Semana que cumple la meta</span><span><i style="background:var(--ink3)"></i>Semana debajo de la meta</span>${S.pt !== 'y' ? '<span><i style="background:var(--ink3);opacity:.35"></i>Más tenue: fuera del periodo elegido</span>' : ''}` : `<span><i style="background:var(--accent)"></i>Periodo elegido</span><span><i style="background:var(--dim)"></i>Resto de ${YEAR}</span>`) + `<span><i style="background:var(--ink2);height:2px"></i>${YEAR - 1}</span>`;
     if (rate && !nC.some(x => x)) { const ig = wkM === 'er' && S.flt.p && !fHas('p', IG); $('#wkB').innerHTML = `<div class="empty"><b>${ig ? 'La meta de ER aplica solo a Instagram' : 'Sin ' + RT[3] + ' en ' + YEAR}</b>${ig ? 'Quita el filtro de red para ver este indicador.' : 'Prueba con otros filtros.'}</div>`; head($('#wkT'), ig ? 'El ER básico se mide solo en el feed de Instagram' : `Sin ${RT[3]} con los filtros actuales`); sum('wk', ''); find('wk', '', ''); }
     else {
@@ -319,7 +319,7 @@ function updRes() {
     if (hi0 >= 0) { const l = inW(hi0 + 1), by = {}; l.forEach(o => { const c = DB.c[o.c]; if (c && c !== 'NA') by[c] = (by[c] || 0) + val(o); }); const tp = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
       notes.push({ i: hi0, t: `S${hi0 + 1} · la semana más alta`, s: rate ? `${fv(cur[hi0])} en promedio en ${fmt(l.length)} ${RT[3]}, ${pau(l)}.` : `${tp ? `${tp[0]} aportó ${Math.round(tp[1] / cur[hi0] * 100)}% ${art}. ` : ''}${fmt(l.length)} publicaciones, ${pau(l)}.` }); }
     if (lo0 >= 0 && lo0 !== hi0) { const l = inW(lo0 + 1); notes.push({ i: lo0, t: `S${lo0 + 1} · la semana más baja`, s: rate ? `${fv(cur[lo0])} en promedio en ${fmt(l.length)} ${RT[3]}, ${pau(l)}.` : `${fmt(l.length)} ${l.length === 1 ? 'publicación' : 'publicaciones'}, ${pau(l)}.` }); }
-    weekChart($('#wkB'), cur, prev, { id: wkM, r, year: YEAR, fmt: fv, notes, meta: rate ? RT[1] : null, floor: rate ? (RT[1] || 20) * 1.5 : 0, cap: rate, sh: rate ? v => +v.toFixed(v < 10 ? 1 : 0) + '%' : null, cnt: rate ? nC : null, unit: rate ? RT[3] : '', aria: `${nm} por semana de ${YEAR} contra ${YEAR - 1}`, pick: w => { S.end = w; S.pt = 'w'; setPer('w'); update(); } });
+    weekChart($('#wkB'), cur, prev, { id: wkM, r, year: YEAR, fmt: fv, notes, meta: rate ? RT[1] : null, floor: rate ? (RT[1] || 20) * 1.5 : 0, cap: rate, sh: rate ? v => +v.toFixed(v < 10 ? 1 : 0) + '%' : null, cnt: rate ? nC : null, unit: rate ? RT[3] : '', aria: `${nm} por semana de ${YEAR} contra ${YEAR - 1}`, last: LAST, pick: w => { if (w > LAST) return; S.end = w; S.pt = 'w'; setPer('w'); update(); } });
     const pm = P.filter(o => o.w < 1 && use(o) && (r.ms ? r.ms.includes(o.m) : o.w + PREVLAST >= r[0] && o.w + PREVLAST <= r[1]));
     if (rate) { const lc = pool(r, RT[0]).map(val), sc = mean(lc), spv = pm.length ? mean(pm.map(val)) : null, d = spv == null || sc == null ? null : sc - spv, wd = cur.filter(v => v != null), hitW = RT[1] != null ? wd.filter(v => v >= RT[1]).length : 0, yr = mean(P.filter(o => o.w >= 1 && use(o)).map(val));
       head($('#wkT'), RT[1] != null ? (wd.length === 1 ? `La única semana con ${RT[3]} ${hitW ? 'llegó a' : 'quedó debajo de'} la meta de ${RT[1]}%` : `${hitW} de ${wd.length} semanas con ${RT[3]} llegaron a la meta de ${RT[1]}%`) : `El VTR total de ${YEAR} es ${pct(yr)}, contando videos de cualquier duración`);
@@ -400,7 +400,10 @@ const CDEC = [
   { k: 'p', n: 'Red', vals: PL, get: o => o.p, x: 1, pre: '' }, { k: 'f', n: 'Formato', vals: FM, get: o => o.f, x: 1, pre: '' }];
 const cdec = k => CDEC.find(D => D.k === k);
 const creKey = () => S.vara === 'er' ? 'ix' : 'vx', creNoun = () => S.vara === 'er' ? 'respuesta' : 'retención', creRaw = () => S.vara === 'er' ? ['er', 'ER básico'] : ['vtr', 'VTR'];
-const creRange = () => creAll || S.pt === 'y' ? [1, LAST] : range();
+/* Arranque de año: con menos de 40 publicaciones orgánicas medibles, la guía suma el año anterior para no quedarse sin lectura */
+const CRE_N = P.filter(o => o.w >= 1 && !o.paid && o.f !== STORIES && (o.ix != null || o.vx != null)).length, CRE_MIN = 40; let creBaseOff = false;
+const creThin = () => MINW < 1 && CRE_N < CRE_MIN, creBase = () => creThin() && !creBaseOff;
+const creRange = () => creBase() ? [MINW, LAST] : creAll || S.pt === 'y' ? [1, LAST] : range();
 const creList = () => pool(creRange(), o => !o.paid && o.f !== STORIES);
 const eff = m => { const r = Math.round(Math.abs(m - 1) * 100); return r ? (m >= 1 ? '+' : '−') + r + '%' : '0%'; };
 const valName = (D, v) => D.say ? D.say(v) : D.pre + (D.pre && !D.keep && !/: $/.test(D.pre) ? lcm(String(D.vals[v])) : D.vals[v]);
@@ -419,7 +422,7 @@ function buildCre() {
   main.className = 'grid cre'; main.innerHTML = `
   <section class="tile s12 creh"><div class="hd"><div><div class="eyebrow" id="crEy"></div><h2 id="crT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="creScope" role="group" aria-label="Qué publicaciones leer"><span class="thumb"></span><button data-v="1"></button><button data-v="0"></button></div><div class="seg" id="varSeg" role="group" aria-label="Qué medir"><span class="thumb"></span><button data-v="er" aria-pressed="${S.vara === 'er'}">Respuesta (ER)</button><button data-v="vtr" aria-pressed="${S.vara === 'vtr'}">Retención (VTR)</button></div></div></div>
-    <p class="crp">Esta guía compara cada publicación ${term('orgánico').replace('>orgánico<', '>orgánica<')} con ${term('lo típico')} de su misma red y formato, y dice qué decisiones creativas suelen rendir más. Son patrones para decidir mejor, no garantías: toca cualquiera para ver las piezas que lo respaldan.</p>
+    <p class="crp">Esta guía compara cada publicación ${term('orgánico').replace('>orgánico<', '>orgánica<')} con ${term('lo típico')} de su misma red y formato, y dice qué decisiones creativas suelen rendir más. Son patrones para decidir mejor, no garantías: toca cualquiera para ver las piezas que lo respaldan.</p><div class="crb" id="crBase" hidden></div>
     <div class="insg" id="crI"></div></section>
   <h3 class="chap s12"><b>1</b>¿Qué conviene repetir y qué conviene repensar?</h3>
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow">Haz más de esto · rinde arriba de lo normal</div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
@@ -452,8 +455,9 @@ function openEx(from, ttl, posts, key, note) { const raw = key === 'ix' ? ['er',
 
 function updCre() {
   const key = creKey(), noun = creNoun(), list = creList(), r = creRange(), raw = creRaw(), has = list.filter(o => o[key] != null);
-  const sc = $('#creScope'), sb = $$('button', sc); sc.hidden = S.pt === 'y'; if (S.pt !== 'y') { sb[0].textContent = 'Todo ' + YEAR; sb[1].textContent = S.pt === 'w' ? 'Semana ' + S.end : capT(range()); setCreScope(creAll ? '1' : '0'); }
-  const where = creAll || S.pt === 'y' ? 'todo ' + YEAR : S.pt === 'w' ? 'la semana ' + S.end : rangeTxt(r), nf = Object.keys(S.flt).length;
+  const sc = $('#creScope'), sb = $$('button', sc); sc.hidden = S.pt === 'y' || creBase(); if (S.pt !== 'y') { sb[0].textContent = 'Todo ' + YEAR; sb[1].textContent = S.pt === 'w' ? 'Semana ' + S.end : capT(range()); setCreScope(creAll ? '1' : '0'); }
+  const where = creBase() ? `${YEAR - 1} y lo que va de ${YEAR}` : creAll || S.pt === 'y' ? 'todo ' + YEAR : S.pt === 'w' ? 'la semana ' + S.end : rangeTxt(r), nf = Object.keys(S.flt).length;
+  { const cb = $('#crBase'); cb.hidden = !creThin(); if (creThin()) { cb.innerHTML = creBase() ? `<div><b>${YEAR} apenas empieza: por ahora la guía también usa ${YEAR - 1}</b>${YEAR} lleva ${fmt(CRE_N)} ${CRE_N === 1 ? 'publicación orgánica medible' : 'publicaciones orgánicas medibles'}. Para no dejarte sin guía, estas lecturas suman todo ${YEAR - 1}; al llegar a ${CRE_MIN} la guía pasa sola a usar solo ${YEAR}.</div><button class="btn ghost" id="crBaseT">Ver solo ${YEAR}</button>` : `<div><b>Viendo solo ${YEAR}</b>Con ${fmt(CRE_N)} ${CRE_N === 1 ? 'publicación orgánica medible' : 'publicaciones orgánicas medibles'} todavía hay poco que leer.</div><button class="btn ghost" id="crBaseT">Sumar ${YEAR - 1} como base</button>`; $('#crBaseT').onclick = () => { creBaseOff = !creBaseOff; updCre(); }; } }
   $('#crEy').textContent = `Guía creativa · ${where}${nf ? ' · con los filtros elegidos' : ''} · ${fmt(has.length)} publicaciones orgánicas con ${raw[1]}`;
   const say = (D, v) => valName(D, v), ex = (el, row) => openEx(el, `${say(row.D, row.v)}: ${eff(row.x.med)} de ${noun} contra lo normal`, row.posts, key, `Este grupo tiene ${fmt(row.x.n)} publicaciones. Su resultado típico es ${eff(row.x.med)} frente a lo normal de su red y formato (${lvlTxt(row.x)}). Mira las piezas antes de volverlo regla: puede haber una campaña o un tema detrás.`);
   const decs = CDEC.filter(D => !D.x).map(D => decide(D, list, key)), live = decs.filter(d => d.ok.length >= 2), all = live.flatMap(d => d.ok);
@@ -521,18 +525,19 @@ function buildCtl() { main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿La captura está limpia y completa?</h3>
   <section class="tile s12" id="q1">${tileHd('Corrige primero · avisos de captura del periodo', 'q1')}<div class="scroll" style="max-height:none"><table class="tbl fixt" id="q1B"></table></div></section>
   <section class="tile s12" id="q2">${tileHd('Publicaciones por red y semana', 'q2')}<div id="q2B"></div><div class="note">Cada celda es una semana. Vacía: sin publicaciones registradas.</div></section>
+  ${lbTile()}
   <h3 class="chap s12"><b>2</b>¿Qué resultados conviene verificar antes de reportar?</h3>
   <section class="tile s7" id="q3">${tileHd('Resultados fuera de lo común · orgánico contra orgánico', 'q3')}<div id="q3B"></div></section>
   <section class="tile s5" id="q4">${tileHd('Cómo se calcula', 'q4')}<div>${Object.keys(GLOS).map(k => `<div class="read"><b>${k}</b><small>${GLOS[k]}</small></div>`).join('')}</div></section>`; }
-function updCtl() { const r = range(), l = pool(r), links = {}; l.forEach(o => { if (o.link) links[o.link] = (links[o.link] || 0) + 1; });
+function updCtl() { updLb(); const r = range(), l = pool(r), links = {}; l.forEach(o => { if (o.link) links[o.link] = (links[o.link] || 0) + 1; });
   const Q = [['Alcance vacío o en cero', o => !o.reach, 'e', 'Sin alcance no se puede calcular el ER del post y baja el total de la red.', 'Alcance'], ['Con VTR pero sin duración', o => o.vtr != null && !o.dur, 'e', 'Sin duración el video no entra a la meta de VTR de 0 a 30 s.', 'Duración (seg)'], ['Enlace repetido', o => o.link && links[o.link] > 1, 'e', 'Puede ser la misma publicación capturada dos veces: duplica alcance e interacciones.', 'Link'],
     ['VTR mayor a 100%', o => o.vtr > 100, 'a', 'Es posible en videos cortos que se repiten, pero también es señal de un dato mal copiado.', 'VTR % o Views'], ['Sin ER básico (no Stories)', o => o.er == null && o.f !== STORIES, 'a', 'El post no entra al promedio de ER de su red ni a la meta de Instagram.', 'Inter. Básicas y Alcance'], ['Sin enlace a la publicación (no Stories)', o => !o.link && o.f !== STORIES, 'a', 'No se puede abrir ni mostrar el contenido desde el tablero. Las Stories no cuentan: no generan link.', 'Link']].map(q => ({ t: q[0], list: l.filter(q[1]), sev: q[2], why: q[3], col: q[4] })).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'e' ? -1 : 1) || b.list.length - a.list.length);
   $('#q1B').innerHTML = `<thead><tr><th>Aviso</th><th>Gravedad</th><th style="text-align:right">Posts</th><th>Por qué importa</th><th>Columna a corregir</th><th></th></tr></thead><tbody>${Q.map((q, k) => `<tr data-k="${k}" style="${q.list.length ? '' : 'opacity:.5'}"><td><b style="font-weight:600">${q.t}</b></td><td><span class="sev ${q.list.length ? q.sev === 'e' ? 'e' : '' : 'ok'}">${q.list.length ? q.sev === 'e' ? 'Error' : 'Aviso' : '✓ Limpio'}</span></td><td style="text-align:right">${fmt(q.list.length)}</td><td>${q.why}</td><td>${q.col}</td><td>${q.list.length ? '<button class="btn ghost" style="padding:6px 12px;min-height:30px">Ver filas</button>' : ''}</td></tr>`).join('')}</tbody>`;
   $$('#q1B tbody tr').forEach(d => { const q = Q[+d.dataset.k], b = $('button', d); b && b.addEventListener('click', () => openSheet(d, bd => { bd.innerHTML = `<div class="eyebrow">Corrige primero · ${rangeTxt(r)}</div><h2>${q.t}: ${fmt(q.list.length)} publicaciones</h2><div class="find"><b>Por qué importa</b>${q.why} Se corrige en la columna ${q.col} de la hoja.</div>` + postTable(q.list); wireTable(bd); }, q.t)); });
   const tot = Q.reduce((a, q) => a + q.list.length, 0), ne = Q.filter(q => q.sev === 'e').reduce((a, q) => a + q.list.length, 0); head($('#q1T'), tot ? `${fmt(tot)} avisos en ${fmt(l.length)} publicaciones; ${fmt(ne)} son errores que cambian las cifras` : 'Captura limpia en este periodo'); sum('q1', tot ? `${fmt(ne)} errores · ${fmt(tot - ne)} avisos` : '✓ Limpio', ne ? 'warn' : tot ? 'flat' : 'good');
   const cnt = {}; let mx = 1; poolSkip([1, LAST], 'p').forEach(o => { const k = o.p + '-' + o.w; cnt[k] = (cnt[k] || 0) + 1; mx = Math.max(mx, cnt[k]); });
-  $('#q2B').innerHTML = `<div class="cal" style="grid-template-columns:70px repeat(${LAST},minmax(0,1fr));gap:2px">${PL.map((n, p) => `<span style="font-size:11px;color:var(--ink2)">${n}</span>` + Array.from({ length: LAST }, (_, i) => { const c = cnt[p + '-' + (i + 1)] || 0, inr = i + 1 >= r[0] && i + 1 <= r[1]; return `<i data-t="${n} · S${i + 1}: ${c} posts" style="border-radius:2px;${c ? `background:var(--${inr ? 'accent' : 'ink3'});opacity:${.3 + .7 * c / mx}` : ''}"></i>`; }).join('')).join('')}</div>`;
-  $$('#q2B i').forEach(i => { i.addEventListener('pointerenter', () => { const b = i.getBoundingClientRect(); tip(`<b>${i.dataset.t}</b>`, b.left + b.width / 2, b.top); }); i.addEventListener('pointerleave', untip); });
+  $('#q2B').innerHTML = `<div class="cal" style="grid-template-columns:70px repeat(${Math.max(LAST, 26)},minmax(0,1fr));gap:2px">${PL.map((n, p) => `<span style="font-size:11px;color:var(--ink2)">${n}</span>` + Array.from({ length: Math.max(LAST, 26) }, (_, i) => { if (i >= LAST) return '<i class="fut"></i>'; const c = cnt[p + '-' + (i + 1)] || 0, inr = i + 1 >= r[0] && i + 1 <= r[1]; return `<i data-t="${n} · S${i + 1}: ${c} posts" style="border-radius:2px;${c ? `background:var(--${inr ? 'accent' : 'ink3'});opacity:${.3 + .7 * c / mx}` : ''}"></i>`; }).join('')).join('')}</div>`;
+  $$('#q2B i[data-t]').forEach(i => { i.addEventListener('pointerenter', () => { const b = i.getBoundingClientRect(); tip(`<b>${i.dataset.t}</b>`, b.left + b.width / 2, b.top); }); i.addEventListener('pointerleave', untip); });
   const gaps = PL.map((n, p) => { let g = 0; for (let w = r[0]; w <= r[1]; w++) if (!cnt[p + '-' + w]) g++; return [n, g]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   head($('#q2T'), gaps.length ? `${gaps[0][0]} tiene ${gaps[0][1]} ${gaps[0][1] === 1 ? 'semana' : 'semanas'} sin publicaciones en el periodo` : 'Todas las redes publicaron cada semana del periodo');
   const out = l.filter(o => o.ix != null && (o.ix >= 3 || o.ix <= .2)).sort((a, b) => b.ix - a.ix); $('#q3B').innerHTML = out.length ? postTable(out, 12) : '<div class="alert ok"><i>✓</i><div>Nada fuera de lo común<small>Ningún post orgánico rindió 3 veces más o 5 veces menos que lo típico.</small></div></div>'; wireTable($('#q3B'));

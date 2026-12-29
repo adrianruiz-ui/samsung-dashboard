@@ -798,6 +798,19 @@ body.present .xb{display:none}
 .avt tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .avb{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:110px}.avb i{display:block;height:4px;border-radius:2px;background:var(--ink);min-width:2px;align-self:flex-start}.avt tr.few .avb i{background:var(--dim)}
 #av .pills{align-self:flex-start}
+/* ---- Arranque de año ---- */
+.stat span .term{display:inline}.cal i.fut{background:none!important;box-shadow:none}
+.col.py .dot{opacity:.45}.wax:has(span:nth-child(2):last-child){justify-content:space-between}
+.crb{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--accent-soft);border-radius:var(--r2);padding:12px 14px;font-size:12.5px;line-height:1.45;color:var(--ink2);max-width:860px}.crb[hidden]{display:none}
+.crb>div{flex:1;min-width:240px}.crb b{display:block;font:600 13.5px var(--display);color:var(--ink);margin-bottom:2px}.crb .btn{flex:none}
+/* ---- Avance de etiquetado ---- */
+.lbg{display:grid;grid-template-columns:1fr 1.15fr;gap:8px 34px}.lbs{font:600 12px var(--body);color:var(--ink2);margin-bottom:4px}
+.lbr{display:grid;grid-template-columns:150px minmax(40px,1fr) 44px 92px;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 6px;border-top:1px solid var(--line);border-radius:8px;font-size:13px;transition:background .15s}
+.lbr:not([disabled]):hover{background:var(--soft)}.lbr[disabled]{cursor:default}.lbr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbt{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.lbt i{display:block;height:100%;border-radius:3px;background:var(--ink3)}.lbr.ok .lbt i{background:var(--accent)}
+.lbr b{font:600 13.5px var(--display);text-align:right}.lbr em{font:500 12px var(--body);font-style:normal;color:var(--ink2);white-space:nowrap}.lbr.ok em{color:var(--accent);font-weight:600}
+@media (max-width:900px){.lbg{grid-template-columns:1fr}}
+@media (max-width:640px){.lbr{grid-template-columns:minmax(0,1fr) 40px 84px}.lbr .lbt{grid-column:1/-1;order:4}}
 </style>
 </head>
 <body>

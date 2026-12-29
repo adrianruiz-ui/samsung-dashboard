@@ -3,22 +3,25 @@ const KO = new Map(); const kobj = id => { let o = KO.get(id); if (!o) { o = {};
 const RW = 14, ST = 11;
 
 /* Gráfica de puntos por semana: una columna por semana, la meta dibujada, el periodo elegido en acento. */
+/* Cuando el año lleva menos de 26 semanas y existe el anterior, la gráfica arranca en sus últimas semanas para no verse vacía */
+const DOTW0 = LAST >= 40 || MINW >= 1 ? 1 : Math.max(MINW, LAST - 39);
 function dotChart(el, wk, o) {
-  const NW = Math.max(LAST, 26), W = NW * ST, H = RW * ST, sig = o.sig;
+  const W0 = DOTW0, NW = Math.max(LAST - W0 + 1, W0 < 1 ? 40 : 26), W = NW * ST, H = RW * ST, sig = o.sig;
   if (el.dataset.sig !== sig) {
     el.dataset.sig = sig; let s = `<svg viewBox="0 0 ${W} ${H + 2}" role="img" aria-label="${esc(o.aria)}"><line x1="0" x2="${W}" y1="${H - o.meta / o.max * H}" y2="${H - o.meta / o.max * H}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 4"/>`;
-    for (let w = 1; w <= LAST; w++) { const d = wk[w], n = d && d.v != null ? Math.max(1, Math.min(RW, Math.round(d.v / o.max * RW))) : 0; s += `<g class="col${d && d.n < 3 ? ' thin' : ''}" data-w="${w}">`;
-      for (let r = 0; r < n; r++) s += `<circle class="dot" cx="${(w - 1) * ST + 5.5}" cy="${H - r * ST - 5.5}" r="3.7" style="transition-delay:${w * 8 + r * 10}ms"/>`;
-      if (!n) s += `<circle cx="${(w - 1) * ST + 5.5}" cy="${H - 5.5}" r="1.2" fill="var(--dim)"/>`; s += '</g>'; }
-    el.innerHTML = s + '</svg><div class="wax">' + (LAST >= 40 ? [1, 13, 26, 39, LAST] : [1, Math.ceil(NW / 2), NW]).map(w => '<span>S' + w + '</span>').join('') + '</div><div class="legend"><span><i class="dash"></i>Meta ' + o.meta + '%</span><span><i style="background:var(--accent);border-radius:50%"></i>Periodo elegido</span><span><i style="background:var(--dim);border-radius:50%"></i>Resto del año</span><span>Cada punto = ' + (o.max / RW) + (o.max / RW === 1 ? ' punto porcentual' : ' puntos porcentuales') + '</span></div>'; const svg = el.firstChild;
+    if (W0 < 1) s += `<line x1="${(1 - W0) * ST - .5}" x2="${(1 - W0) * ST - .5}" y1="0" y2="${H}" stroke="var(--dim)" stroke-width="1"/>`;
+    for (let w = W0; w <= LAST; w++) { const d = wk[w], n = d && d.v != null ? Math.max(1, Math.min(RW, Math.round(d.v / o.max * RW))) : 0; s += `<g class="col${d && d.n < 3 ? ' thin' : ''}${w < 1 ? ' py' : ''}" data-w="${w}">`;
+      for (let r = 0; r < n; r++) s += `<circle class="dot" cx="${(w - W0) * ST + 5.5}" cy="${H - r * ST - 5.5}" r="3.7" style="transition-delay:${(w - W0 + 1) * 8 + r * 10}ms"/>`;
+      if (!n) s += `<circle cx="${(w - W0) * ST + 5.5}" cy="${H - 5.5}" r="1.2" fill="var(--dim)"/>`; s += '</g>'; }
+    el.innerHTML = s + '</svg><div class="wax">' + (W0 < 1 ? `<span>S${W0 + PREVLAST} · ${YEAR - 1}</span><span>S${LAST} · ${YEAR}</span>` : (LAST >= 40 ? [1, 13, 26, 39, LAST] : [1, Math.ceil(NW / 2), NW]).map(w => '<span>S' + w + '</span>').join('')) + '</div><div class="legend"><span><i class="dash"></i>Meta ' + o.meta + '%</span><span><i style="background:var(--accent);border-radius:50%"></i>Periodo elegido</span><span><i style="background:var(--dim);border-radius:50%"></i>Resto del año</span>' + (W0 < 1 ? `<span><i style="background:var(--dim);border-radius:50%;opacity:.45"></i>Últimas semanas de ${YEAR - 1}</span>` : '') + '<span>Cada punto = ' + (o.max / RW) + (o.max / RW === 1 ? ' punto porcentual' : ' puntos porcentuales') + '</span></div>'; const svg = el.firstChild;
     requestAnimationFrame(() => requestAnimationFrame(() => $$('.dot', svg).forEach(d => d.classList.add('v'))));
-    const at = e => { const r = svg.getBoundingClientRect(); return Math.max(1, Math.min(LAST, Math.floor((e.clientX - r.left) / r.width * NW) + 1)); };
+    const at = e => { const r = svg.getBoundingClientRect(); return Math.max(W0, Math.min(LAST, Math.floor((e.clientX - r.left) / r.width * NW) + W0)); };
     const show = e => { const w = at(e), d = el._wk[w]; const r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.style.opacity = +c.dataset.w === w ? 1 : .45);
-      tip(`<b>S${w} · ${d && d.v != null ? pct(d.v) : 'sin dato'}</b><small>${d ? d.n : 0} ${o.unit}${d && d.n < 3 && d.n ? ' · muestra chica' : ''}</small>`, r.left + (w - .5) / NW * r.width, r.top + 10); };
+      tip(`<b>${wkTxt(w)} · ${d && d.v != null ? pct(d.v) : 'sin dato'}</b><small>${d ? d.n : 0} ${o.unit}${d && d.n < 3 && d.n ? ' · muestra chica' : ''}</small>`, r.left + (w - W0 + .5) / NW * r.width, r.top + 10); };
     svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });
     svg.addEventListener('pointerdown', show);
     svg.addEventListener('pointerleave', () => { untip(); $$('.col', svg).forEach(c => c.style.opacity = ''); });
-    svg.addEventListener('click', e => o.pick(at(e)));
+    svg.addEventListener('click', e => { const w = at(e); w >= 1 && o.pick(w); });
   }
   el._wk = wk; const r = range(); $$('.col', el).forEach(c => c.classList.toggle('on', +c.dataset.w >= r[0] && +c.dataset.w <= r[1]));
 }
@@ -123,7 +126,7 @@ function weekChart(el, cur, prev, o) {
   spring(kobj('wkl' + o.id), 0, v => pl.setAttribute('stroke-dashoffset', Math.max(0, v)), { from: 1, delay: T.chart + 200 });
   const mv = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - b.left) / b.width * W - L) / bw))); rs.forEach((x, k) => x.classList.toggle('hov', k === i)); vl.setAttribute('x1', X(i)); vl.setAttribute('x2', X(i)); vl.style.opacity = 1;
     if (prev[i] != null) { pd.setAttribute('cx', X(i)); pd.setAttribute('cy', Y(Math.min(prev[i], mx))); pd.style.opacity = 1; } else pd.style.opacity = 0;
-    tip(`<b>Semana ${i + 1}</b><small>${o.year}: ${cur[i] == null ? 'sin dato' : o.fmt(cur[i]) + (o.cnt ? ' · ' + fmt(o.cnt[i]) + ' ' + o.unit : '')}</small><small>${o.year - 1}: ${prev[i] == null ? 'sin dato' : o.fmt(prev[i])}</small>`, b.left + X(i) / W * b.width, b.top + Y(Math.max(cur[i] || 0, prev[i] || 0)) / H * b.height); };
+    tip(`<b>Semana ${i + 1}</b><small>${o.year}: ${o.last && i >= o.last ? 'todavía no ocurre' : cur[i] == null ? 'sin dato' : o.fmt(cur[i]) + (o.cnt ? ' · ' + fmt(o.cnt[i]) + ' ' + o.unit : '')}</small><small>${o.year - 1}: ${prev[i] == null ? 'sin dato' : o.fmt(prev[i])}</small>`, b.left + X(i) / W * b.width, b.top + Y(Math.max(cur[i] || 0, prev[i] || 0)) / H * b.height); };
   svg.addEventListener('pointermove', mv); svg.addEventListener('pointerleave', () => { untip(); vl.style.opacity = 0; pd.style.opacity = 0; rs.forEach(x => x.classList.remove('hov')); });
   svg.addEventListener('click', e => { const b = svg.getBoundingClientRect(), i = Math.floor(((e.clientX - b.left) / b.width * W - L) / bw); i >= 0 && i < n && o.pick && o.pick(i + 1); });
   if (o.cap && prev.some(v => v != null && v > mx)) el.insertAdjacentHTML('beforeend', `<div class="note">En algunas semanas de ${o.year - 1} el promedio se sale de la escala; pasa el cursor para ver su valor.</div>`);
