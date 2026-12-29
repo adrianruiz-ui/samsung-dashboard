@@ -53,7 +53,7 @@ function buildMap() {
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); MP.to.zoom = Math.max(.6, Math.min(2.4, MP.to.zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: false });
   $('#mpL').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mapFocus(MP.focus === b.dataset.id && !b.dataset.sub ? null : b.dataset.sub ? MP.focus : b.dataset.id); });
   new ResizeObserver(() => mapSize()).observe(W);
-  MP.sig = ''; MP.grow = RM ? 1 : 0; MP.auto = !RM;
+  MP.sig = ''; MP.tree = null; MP.grow = RM ? 1 : 0; MP.auto = !RM;
 }
 function mapStop() { const was = MP.play; clearInterval(MP.play); MP.play = 0; const b = $('#mpPlay'); if (b) b.textContent = '▶'; was && S.space === 'map' && mapCards(); }
 function mapPills() { $$('#mpM button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === MP.mode)); $$('#mpK button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === MP.color)); $$('#mpV button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 't') === (MP.to.pitch > 1))); }
@@ -81,7 +81,10 @@ function mapStats(T, M, upto) { const st = n => { const a = n.posts.filter(o => 
 function updMap() {
   const r = range(), M = MAPM[MP.mode], H = MAPH[MP.hier], all = pool(r).filter(M.ok), sig = [r, S.pauta, JSON.stringify(S.flt), MP.mode, MP.hier].join('|');
   if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig && !MP.play) MP.upto = r[1];
-  if (sig !== MP.sig) { MP.sig = sig; MP.tree = mapTree(all, M); MP.grow = RM ? 1 : 0; if (MP.focus != null && !MP.tree.L1.some(x => String(x.id) === MP.focus)) { MP.focus = null; MP.to.zoom = 1; MP.to.tx = MP.to.tz = 0; }
+  if (sig !== MP.sig) { MP.sig = sig;
+    /* Viaje entre jerarquías, indicadores y periodos: cada publicación que sigue a la vista sale de donde estaba y viaja a su nueva rama; solo las nuevas brotan */
+    const was = new Map(); if (MP.tree && !RM) MP.tree.leaves.forEach(l => { if (l.k > .3 && l.cx != null) was.set(l.o.i, l); });
+    MP.tree = mapTree(all, M); MP.tree.leaves.forEach(l => { const q = was.get(l.o.i); if (q) { l.fx = q.cx; l.fy = q.cy; l.fz = q.cz; l.k = q.k; l.m = 0; } }); MP.grow = RM ? 1 : was.size ? .3 : 0; if (MP.focus != null && !MP.tree.L1.some(x => String(x.id) === MP.focus)) { MP.focus = null; MP.to.zoom = 1; MP.to.tx = MP.to.tz = 0; }
     $('#mpL').innerHTML = MP.tree.L1.map((x, i) => `<button class="mlb" data-id="${x.id}" data-i="${i}"><i></i><span>${esc(x.name)}</span><b></b></button>`).join('') + '<div id="mpL2"></div>'; }
   const T = MP.tree; mapStats(T, M, MP.upto); mapPills(); $('#mpH').value = MP.hier; mapSize();
   const st = getComputedStyle(document.documentElement), cs = k => st.getPropertyValue(k).trim(); MP.col = { accent: cs('--accent'), ink: cs('--ink'), ink2: cs('--ink2'), ink3: cs('--ink3'), dim: cs('--dim'), line: cs('--line'), card: cs('--card'), soft: cs('--soft') };
@@ -128,9 +131,9 @@ function mapCards() { const c = MP.cx; if (!c || !$('#mcB')) return; const { vis
   const cnt = {}; list.forEach(o => cnt[o.p] = (cnt[o.p] || 0) + 1); const dom = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], n2 = H[4](), k2 = H[2];
   head($('#mcT'), !list.length ? 'No hay piezas con link en esta selección' : list.length < 3 ? `${list.length === 1 ? 'La única pieza' : 'Las ' + list.length + ' piezas'} de ${where} con link` : cnt[dom] >= 3 ? `${cnt[dom]} de las ${list.length} piezas más ${top ? 'altas' : 'bajas'} de ${where} son de ${PL[dom]}` : `Las piezas más ${top ? 'altas' : 'bajas'} de ${where} vienen de ${Object.keys(cnt).length} redes distintas`);
   const sig = list.map(o => o.i).join(',') + '|' + MP.mode; if (sig === MP.csig) return; MP.csig = sig;
-  $('#mcB').innerHTML = list.map((o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<div class="cmv"><span class="crk">${i + 1}</span><b>${M.f(get(o))}</b><span>${M.name}</span></div><p>${get(o) >= M.meta ? `${(get(o) - M.meta).toFixed(1)} puntos arriba de la meta` : `${(M.meta - get(o)).toFixed(1)} puntos debajo de la meta`}</p><small>${PL[o.p]} · ${FM[o.f]} · ${o.d}${mapName(n2[o[k2]]) !== 'Sin dato' ? ' · ' + esc(mapName(n2[o[k2]])) : ''}</small><div class="cl">${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir en ${PL[o.p]} ↗</a>` : ''}<button data-ficha="1">Ver datos</button></div></article>`).join('');
+  const mcNew = setH($('#mcB'), list.map((o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<div class="cmv"><span class="crk">${i + 1}</span><b>${M.f(get(o))}</b><span>${M.name}</span></div><p>${get(o) >= M.meta ? `${(get(o) - M.meta).toFixed(1)} puntos arriba de la meta` : `${(M.meta - get(o)).toFixed(1)} puntos debajo de la meta`}</p><small>${PL[o.p]} · ${FM[o.f]} · ${o.d}${mapName(n2[o[k2]]) !== 'Sin dato' ? ' · ' + esc(mapName(n2[o[k2]])) : ''}</small><div class="cl">${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir en ${PL[o.p]} ↗</a>` : ''}<button data-ficha="1">Ver datos</button></div></article>`).join(''));
   $('#mcN').textContent = list.length ? (fn ? 'Abre otra rama en el mapa para ver sus piezas.' : 'Toca una rama en el mapa o en la lectura rápida para ver solo sus piezas.') : '';
-  $$('#mcB .cc').forEach(el => $('[data-ficha]', el).addEventListener('click', () => openPost(P[+el.dataset.i], el))); }
+  if (mcNew) $$('#mcB .cc').forEach(el => $('[data-ficha]', el).addEventListener('click', () => openPost(P[+el.dataset.i], el))); }
 
 /* Proyección: gira sobre el eje vertical, inclina la cámara y aplica perspectiva */
 function mapP(x, y, z) { const c = MP.cam; x -= c.tx; z -= c.tz; const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), X = x * cy - z * sy, Z = x * sy + z * cy, Yc = y - .6, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), Y2 = Yc * cp + Z * sp, Z2 = -Yc * sp + Z * cp, k = 3.4 / (3.4 + Z2) * MP.sc * c.zoom; return [MP.w / 2 + X * k, MP.h * .52 - Y2 * k, Z2, k / MP.sc]; }
@@ -152,8 +155,10 @@ function mapFrame() {
   T.L1.forEach(x => { if (!x.n) return; g.globalAlpha = x.fd * .9; curve(0, .28, 0, x.x, x.y, x.z, .9, gb); g.strokeStyle = tone(x); g.lineWidth = Math.min(6, 1.3 + Math.sqrt(x.n) * .38) * c.zoom; g.stroke();
     if (G > .4) x.subs.forEach(s => { if (!s.n) return; curve(x.x, x.y, x.z, s.x, s.y, s.z, .8, Math.min(1, (G - .4) * 2.5)); g.strokeStyle = tone(s); g.lineWidth = Math.min(3.5, .9 + Math.sqrt(s.n) * .24) * c.zoom; g.stroke(); }); });
   /* Hojas: primero las del fondo */
-  const lv = T.leaves; for (const l of lv) { const want = l.on && G > .62 ? 1 : 0; l.k += (want - l.k) * (RM ? 1 : .09 + (l.o.i % 7) * .012); l.fade = l.s.parent.fd; const p = mapP(l.x, T.Y(l.v), l.z); l.sx = p[0]; l.sy = p[1]; l.sz = p[2]; l.sk = p[3]; }
-  if (c.pitch < 1.2) { g.lineWidth = .6; g.strokeStyle = C.ink3; for (const l of lv) { if (l.k < .05) continue; const a = mapP(l.s.x, l.s.y, l.s.z); g.globalAlpha = .16 * l.k * l.fade; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(l.sx, l.sy); g.stroke(); } }
+  const lv = T.leaves; for (const l of lv) { const want = l.on && (G > .62 || l.fx != null) ? 1 : 0; l.k += (want - l.k) * (RM ? 1 : .09 + (l.o.i % 7) * .012); l.fade = l.s.parent.fd; let x = l.x, y = T.Y(l.v), z = l.z; l.tr = 1;
+    if (l.fx != null) { l.m += (1 - l.m) * (.05 + (l.o.i % 7) * .007); const m = l.m; if (m > .997) l.fx = null; else { x = l.fx + (x - l.fx) * m; z = l.fz + (z - l.fz) * m; y = l.fy + (y - l.fy) * m + Math.sin(m * Math.PI) * .09; l.tr = m * m * Math.min(1, Math.max(0, (G - .45) * 2.5)); } }
+    l.cx = x; l.cy = y; l.cz = z; const p = mapP(x, y, z); l.sx = p[0]; l.sy = p[1]; l.sz = p[2]; l.sk = p[3]; }
+  if (c.pitch < 1.2) { g.lineWidth = .6; g.strokeStyle = C.ink3; for (const l of lv) { if (l.k < .05) continue; const a = mapP(l.s.x, l.s.y, l.s.z); g.globalAlpha = .16 * l.k * l.fade * l.tr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(l.sx, l.sy); g.stroke(); } }
   const ord = lv.filter(l => l.k > .02).sort((a, b) => b.sz - a.sz);
   for (const l of ord) { const rr = l.rad * l.k * l.sk * Math.sqrt(c.zoom); g.globalAlpha = Math.min(1, l.fade + .02) * (.55 + .45 * Math.min(1, 1.2 - l.sz * .35)); g.beginPath(); g.arc(l.sx, l.sy, rr, 0, 6.2832); g.fillStyle = MP.color === 'meta' ? (l.v >= M.meta ? C.accent : C.ink3) : PCOL[l.o.p]; g.fill(); g.lineWidth = 1; g.strokeStyle = C.card; g.stroke(); }
   if (MP.hover && MP.hover.k > .5) { const l = MP.hover; g.globalAlpha = 1; g.beginPath(); g.arc(l.sx, l.sy, l.rad * l.sk * Math.sqrt(c.zoom) + 4, 0, 6.2832); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); }

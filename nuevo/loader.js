@@ -10,7 +10,7 @@
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
   const AUTH_KEY = 'smx-auth', CACHE_KEY = 'smx-nuevo-cache-6', CACHE_MS = 10 * 60e3;
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
-  const say = (t, showBtn) => { gate.hidden = false; msg.textContent = t; btn.hidden = !showBtn; };
+  const pr = document.getElementById('gatePr'), say = (t, showBtn) => { gate.hidden = false; gate.classList.remove('out'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; };
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const num = s => { if (s == null || s === '') return null; const v = parseFloat(String(s).replace(/[%,\s]/g, '')); return isFinite(v) ? v : null; };
 
@@ -89,10 +89,10 @@
   async function start() {
     try {
       let all = null; try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); if (c && Date.now() - c.at < CACHE_MS) all = c.rows; } catch (e) {}
-      if (!all) { say('Leyendo la BDD…'); all = await fetchAll(); try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows: all })); } catch (e) {} }
+      if (!all) { say('Leyendo la base en vivo…'); all = await fetchAll(); try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows: all })); } catch (e) {} }
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
+      window.DB = build(all, y); msg.textContent = 'Armando el tablero…'; for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'views.js', 'fx.js']) await loadScript(f); gate.classList.add('out'); setTimeout(() => { if (gate.classList.contains('out')) gate.hidden = true; }, 420);
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }

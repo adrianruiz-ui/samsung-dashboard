@@ -86,10 +86,12 @@ const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1
 const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0;
 const KIND = { suave: { k: 120, c: 22 }, agil: { k: 260, c: 23 }, elastico: { k: 110, c: 15 } };
 function spring(key, to, apply, o = {}) {
-  const kd = KIND[o.kind || 'suave']; let st = SP.get(key);
+  const kd = KIND[o.kind || 'suave']; let st = SP.get(key); const seen = !!st || REST.has(key);
   if (!st) { st = { x: REST.get(key) ?? o.from ?? to, v: 0 }; SP.set(key, st); } REST.set(key, to);
   Object.assign(st, { to, apply, k: o.k || kd.k, c: o.c || kd.c, t0: performance.now() + (o.delay || 0), done: o.done });
   if (RM) { st.x = to; apply(to, 0); SP.delete(key); o.done && o.done(); return; }
+  /* Continuidad: una marca que ya estaba a la vista sigue desde donde está aunque su tarjeta se haya rearmado; nunca pasa por cero mientras espera su turno */
+  if (seen) apply(st.x, st.v);
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
 }
 function tick(now) {
@@ -135,12 +137,15 @@ function seg(el, on) {
 /* Tooltip único con peso */
 const tipEl = $('#tip'), tk = {}; let tipOn = false;
 function tip(html, x, y) { tipEl.innerHTML = html; const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; const tx = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), ty = Math.max(8, y - hh - 14);
-  if (!tipOn) { REST.delete(tk); SP.delete(tk); tk.x = tx; tk.y = ty; tipOn = true; }
-  spring(tk, 1, () => {}, {}); spring(tipEl, tx, v => { tk.x = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: tx, k: 420, c: 34 });
-  spring(tk, ty, v => { tk.y = v; tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; }, { from: ty, k: 420, c: 34 }); tipEl.style.opacity = 1; }
+  const put = () => { tipEl.style.transform = `translate(${tk.x}px,${tk.y}px)`; };
+  /* Al aparecer se coloca en su sitio de una vez; solo al moverse entre marcas viaja con peso */
+  if (!tipOn) { [tipEl, tk].forEach(k => { REST.delete(k); SP.delete(k); }); tk.x = tx; tk.y = ty; tipOn = true; put(); }
+  spring(tipEl, tx, v => { tk.x = v; put(); }, { from: tx, k: 420, c: 34 }); spring(tk, ty, v => { tk.y = v; put(); }, { from: ty, k: 420, c: 34 }); tipEl.style.opacity = 1; }
 function untip() { tipEl.style.opacity = 0; tipOn = false; }
 /* Toque: círculo gris */
 addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || RM) return; const r = b.getBoundingClientRect(), i = document.createElement('i'); i.className = 'rip'; i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; b.appendChild(i); setTimeout(() => i.remove(), 600); });
+/* Solo toca el DOM si el contenido cambió: lo que ya está a la vista (reproductores incluidos) no se rearma ni vuelve a cargar */
+function setH(el, html) { if (el._h === html && el.firstChild) return false; el._h = html; el.innerHTML = html; return true; }
 /* Filas que se reacomodan */
 function flip(container, sel, mutate) { const first = new Map($$(sel, container).map(e => [e.dataset.key, e.getBoundingClientRect().top])); mutate();
   $$(sel, container).forEach(e => { const f = first.get(e.dataset.key); if (f == null) return; const d = f - e.getBoundingClientRect().top; if (!d) return; spring(e, 0, v => { e.style.transform = v ? `translateY(${v}px)` : ''; }, { from: d, kind: 'agil' }); SP.get(e).x = d; }); }

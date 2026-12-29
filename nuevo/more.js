@@ -69,3 +69,23 @@ function updLb() { if (!$('#lb')) return; const r = range(), l = pool(r), need =
   const p = done.length / l.length, k10 = Math.round(p * 10); head($('#lbT'), done.length === l.length ? `Todo etiquetado: las ${fmt(l.length)} publicaciones de ${per} traen sus ${need.length} etiquetas` : !done.length ? `Ninguna de las ${fmt(l.length)} publicaciones de ${per} tiene todavía sus ${need.length} etiquetas` : `${k10 === 0 ? 'Menos de 1' : k10 === 10 ? 'Casi 10' : k10} de cada 10 publicaciones de ${per} ya ${k10 === 1 || k10 === 0 ? 'trae' : 'traen'} sus ${need.length} etiquetas`);
   sum('lb', done.length === l.length ? '✓ Completo' : `Faltan ${fmt(l.length - done.length)}`, done.length === l.length ? 'good' : 'flat');
   $('#lbN').textContent = (YEAR >= 2027 ? `Cuentan las ${need.length} etiquetas creativas de la base.` : `En ${YEAR} solo se capturaban ${need.map(k => DB.labs[k]).join(', ')}: son las que cuentan aquí.`) + ' Toca una red o una etiqueta para ver las piezas que faltan.'; }
+
+/* ---- Selección sin publicaciones: un solo estado claro, con las salidas que sí tienen datos ---- */
+function noRes() {
+  const r = S.space === 'cre' ? creRange() : range(); let el = $('#nores');
+  if (pool(r).length) { el && el.remove(); return false; }
+  const n = x => `${fmt(x)} ${x === 1 ? 'publicación' : 'publicaciones'}`, ks = Object.keys(S.flt).filter(k => FL[k]), acts = [];
+  ks.forEach(k => { const c = poolSkip(r, k).length; if (c) acts.push([`f:${k}`, `Quitar «${FL[k][0]}: ${S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : S.flt[k].length + ' elegidos'}»`, n(c)]); });
+  if (ks.length > 1) { const keep = S.flt; S.flt = {}; const c = pool(r).length; S.flt = keep; if (c) acts.push(['f:*', 'Quitar todos los filtros', n(c)]); }
+  if (S.pauta !== 'all') { const keep = S.pauta; S.pauta = 'all'; const c = pool(r).length; S.pauta = keep; if (c) acts.push(['a', 'Ver orgánico y pauta juntos', n(c)]); }
+  if (S.pt !== 'y' && S.space !== 'cre') { let best = null; for (let d = 1; d <= LAST && !best; d++) for (const w of [S.end - d, S.end + d]) if (w >= 1 && w <= LAST) { const c = pool([w, w]).length; if (c) { best = [w, c]; break; } }
+    if (best) acts.push([`w:${best[0]}`, `Ir a la semana ${best[0]}, la más cercana con datos`, n(best[1])]); const y = pool([1, LAST]).length; if (y) acts.push(['y', `Ver todo ${YEAR}`, n(y)]); }
+  const what = [S.pauta === 'org' ? 'orgánicas' : S.pauta === 'paid' ? 'con pauta' : '', ks.length ? 'con ' + ks.map(k => `${FL[k][0].toLowerCase()} ${S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : 'en ' + S.flt[k].length + ' opciones'}`).join(' y ') : ''].filter(Boolean).join(' ');
+  if (!el) { el = h('<section class="tile s12" id="nores" data-noxp="1" aria-live="polite"></section>'); main.prepend(el); }
+  if (setH(el, `<div class="nri" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64">${[0, 1, 2, 3, 4].map(c => [0, 1, 2, 3].map(q => `<circle cx="${10 + c * 11}" cy="${52 - q * 11}" r="4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.4" opacity="${q <= [1, 3, 2, 0, 1][c] ? 1 : 0}"/>`).join('')).join('')}</svg></div>
+    <div><div class="eyebrow">${esc(capT(r))} · ${SNAME[S.space]}</div><h2>Ninguna publicación coincide con esta selección</h2>
+    <p class="note">En ${esc(rangeTxt(r))} no hay publicaciones${what ? ' ' + esc(what) : ''}. ${acts.length ? 'No es un error de la base: así quedó la combinación. Estas salidas sí tienen datos:' : `Esta combinación tampoco tiene publicaciones en el resto de ${YEAR}.`}</p>
+    <div class="nra">${acts.map((a, i) => `<button class="btn${i ? ' ghost' : ''}" data-a="${a[0]}">${esc(a[1])}<small>${a[2]}</small></button>`).join('') || '<button class="btn" data-a="f:*">Quitar los filtros</button>'}</div></div>`))
+    $$('.nra button', el).forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'f:*') S.flt = {}; else if (a[0] === 'f') delete S.flt[a.slice(2)]; else if (a === 'a') { S.pauta = 'all'; setPauta('all'); } else if (a === 'y') { S.pt = 'y'; setPer('y'); } else { S.end = +a.slice(2); S.pt = 'w'; setPer('w'); } update(); }));
+  return true;
+}
