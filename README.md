@@ -27,6 +27,16 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 - Los dos archivos se cargan hasta el primer uso (botón «Pregúntale a la base», tecla `?` o una pregunta escrita en Ctrl K).
 - Pendiente: preguntas de seguidores y metas, sinónimos del registro y el voto de utilidad.
 
+#### Capa propia sobre el motor (29-dic-2026)
+
+`ask.js` lee la pregunta antes que el motor y agrega, sin tocar `ask-engine.js` y sin enviar datos fuera del navegador:
+
+- **Etiquetas creativas** de la BDD 2027 (Intención, Signal, gancho visual, estructura, edición, voz, música, recurso, beneficio, acción que pide): agrupa o filtra las publicaciones que el motor ya acotó. Si todavía no hay publicaciones clasificadas, lo dice.
+- **Seguidores y metas**: `loader.js` expone `smxFollowers()`, que lee `✏️ Captura seguidores` y `✏️ Metas` solo cuando se piden. Sirve para cualquier año capturado. La tarjeta Seguidores de Hoy usa la misma lectura.
+- **Preguntas encadenadas**: «¿y en TikTok?», «¿y por formato?», «¿y solo orgánico?» continúan la respuesta en pantalla; lo que la nueva menciona reemplaza y lo demás se conserva.
+- **Lenguaje llano**: «gusta», «conecta», «responde» se leen como ER básico; «retiene», «aguanta» como VTR. Siempre se avisa cómo se entendió.
+- **Contenido visible**: los primeros lugares de un ranking salen como tarjetas con el contenido incrustado desde su link.
+
 ### Mapa de campañas en `nuevo/`
 
 `nuevo/mapa.js` dibuja el árbol de campañas dentro del tablero nuevo, sin librerías (lienzo 2D con proyección propia). Cada punto es una publicación, su altura es el indicador (VTR de 0 a 30 s o ER básico sin Stories) y el aro punteado marca la meta. Se arma por campaña y subcampaña, producto y campaña o red y formato, obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. El `mapa-3d.html` de la raíz sigue igual.

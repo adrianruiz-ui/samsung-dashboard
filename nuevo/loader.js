@@ -44,6 +44,20 @@
     if (!r.ok) throw new Error('Google Sheets no respondió (' + r.status + '). Intenta de nuevo en un momento.');
     return rawMem = (await r.json()).valueRanges || [];
   }
+  /* Seguidores: pestañas de captura y metas. Se leen solo cuando alguien las pide (Pregúntale o la tarjeta de Hoy). */
+  let folMem = null;
+  window.smxFollowers = () => folMem || (folMem = (async () => {
+    const q = ["'✏️ Captura seguidores'!A2:G", "'✏️ Metas'!A2:H"].map(r => 'ranges=' + encodeURIComponent(r)).join('&');
+    const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}&majorDimension=ROWS`, { headers: { Authorization: 'Bearer ' + auth.token } });
+    if (!r.ok) throw new Error('No se pudo leer la captura de seguidores (' + r.status + ').');
+    const vr = (await r.json()).valueRanges || [], tab = i => (vr[i] && vr[i].values) || [], hd = v => (v[0] || []).map(norm), rows = [], goals = [];
+    { const v = tab(0), H = hd(v), c = n => H.indexOf(norm(n)), iD = c('Semana que inicia'), iN = c('Cuenta'), iV = c('Seguidores'), iW = c('Semana'), iY = c('Año');
+      for (let i = 1; i < v.length; i++) { const x = v[i], m = String(x[iD] || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), val = num(x[iV]), name = String(x[iN] || '').trim(); if (!m || val == null || !name) continue;
+        const t = new Date(+m[3], +m[2] - 1, +m[1]).getTime(); rows.push({ t, d: x[iD], name, v: val, w: num(x[iW]) || 0, y: num(x[iY]) || +m[3] }); } rows.sort((a, b) => a.t - b.t); }
+    { const v = tab(1), H = hd(v), c = n => H.indexOf(norm(n)), iY = c('Año'), iN = c('Cuenta'), iB = c('Base'), iG = c('Meta de seguidores ganados');
+      for (let i = 1; i < v.length; i++) { const x = v[i], y = num(x[iY]), name = String(x[iN] || '').trim(); if (!y || y < 2000 || !name) continue; goals.push({ y, name, base: num(x[iB]), goal: num(x[iG]) }); } }
+    return { rows, goals };
+  })().catch(e => { folMem = null; throw e; }));
   /* Pregúntale a la base usa las filas completas: se quedan en memoria y, si el tablero abrió desde la copia de 10 minutos, se leen al primer uso */
   window.smxRaw = async () => (rawMem || await fetchRaw()).map((vr, p) => ({ plat: TABS[p][0], values: vr.values || [] }));
   async function fetchAll() {

@@ -81,7 +81,7 @@ function buildHoy() {
   <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
   <h3 class="chap s12"><b>2</b>¿Qué cambió y qué hay que atender?</h3>
   <section class="tile s7" id="cm">${tileHd('<span id="cmEy"></span>', 'cm')}<div class="cmp" id="cmB"></div></section>
-  <section class="tile s5" id="sg">${tileHd('Seguidores', 'sg')}<div class="big" style="font-size:36px"><span id="sgN">0</span></div><div class="note" id="sgS"></div><div class="empty"><b>Total por red: pendiente</b>La pestaña de captura de seguidores se conecta en la siguiente etapa.</div></section>
+  <section class="tile s5" id="sg">${tileHd('Seguidores', 'sg')}<div class="big" style="font-size:36px"><span id="sgN">0</span></div><div class="note" id="sgS"></div><div class="eyebrow" id="sgE" style="margin-top:6px"></div><div class="sgl" id="sgL"><div class="note">Leyendo la captura de seguidores…</div></div></section>
   <h3 class="chap s12"><b>3</b>¿Dónde se gana y dónde se pierde la meta?</h3>
   <section class="tile s6" id="fm">${tileHd(term('ER básico') + ' por formato · Instagram', 'fm')}<div class="bars" id="fmB"></div><div class="legend"><span><i style="background:var(--accent)"></i>Cumple la meta</span><span><i style="background:var(--ink3)"></i>Debajo de la meta</span><span><i style="background:var(--ink);width:2px"></i>Meta</span></div><div class="find" id="fmF"></div></section>
   <section class="tile s6" id="pl">${tileHd(term('VTR') + ' por red · videos de 0 a 30 s', 'pl')}<div class="bars" id="plB"></div><div class="legend"><span><i style="background:var(--accent)"></i>Cumple la meta</span><span><i style="background:var(--ink3)"></i>Debajo de la meta</span><span><i style="background:var(--ink);width:2px"></i>Meta</span></div><div class="find" id="plF"></div></section>
@@ -152,6 +152,12 @@ function updHoy() {
   $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
   /* Seguidores */
   const nf = cur.filter(o => o.nf != null); count($('#sgN'), nf.reduce((s, o) => s + o.nf, 0)); head($('#sgT'), 'Nuevos seguidores atribuidos a posts'); sum('sg', `${fmt(nf.length)} posts`); $('#sgS').textContent = `Suma de la columna «Nuevos seguidores» en ${fmt(nf.length)} posts que la traen.`;
+  /* Total por cuenta desde la pestaña de captura: el último corte del año que se está viendo */
+  window.smxFollowers && window.smxFollowers().then(f => { const L = $('#sgL'); if (!L) return; const yr = f.rows.filter(x => x.y === YEAR), last = yr[yr.length - 1]; if (!last) { $('#sgE').textContent = ''; L.innerHTML = `<div class="note">La captura de seguidores todavía no tiene semanas de ${YEAR}.</div>`; return; }
+    const rows = [...new Set(yr.map(x => x.name))].map(n => { const sr = f.rows.filter(x => x.name === n), cur = sr.filter(x => x.y === YEAR).pop(), i = sr.indexOf(cur), d = i > 0 ? cur.v - sr[i - 1].v : null; return { n, v: cur.v, d }; }).sort((a, b) => b.v - a.v), tot = rows.reduce((q, x) => q + x.v, 0);
+    $('#sgE').textContent = `Total por cuenta · corte del ${last.d.slice(0, 5)} (S${last.w}) · ${fmt(tot)} en ${rows.length} cuentas`;
+    L.innerHTML = rows.map(x => `<div><span>${esc(x.n)}</span><b>${fmt(x.v)}</b><small class="${x.d == null ? '' : x.d >= 0 ? 'up' : 'dn'}">${x.d == null ? '' : (x.d >= 0 ? '+' : '−') + fmt(Math.abs(x.d)) + ' en la semana'}</small></div>`).join('') + '<button class="lnk" id="sgA">Preguntar por seguidores y metas</button>';
+    $('#sgA').addEventListener('click', () => openAsk('¿Cómo vamos con la meta de seguidores?')); }).catch(() => { const L = $('#sgL'); if (L) L.innerHTML = '<div class="note">No se pudo leer la captura de seguidores.</div>'; });
   /* Barras */
   const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = poolSkip(r, 'f', o => o.p === IG), igP = pr ? poolSkip(pr, 'f', o => o.p === IG) : null;
   const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
