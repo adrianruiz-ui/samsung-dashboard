@@ -88,7 +88,7 @@
       if (!lab) { if (!loose(fv)) continue; lab = { dim: d, vals: [] }; } if (lab.dim === d) { lab.vals.push(orig); t = t.replace(re, ' '); } }
     if (dm) t = t.replace(dm[1], ' ');
     if (!METRIC_RE.test(t)) { const er = /\b(?:les? )?(gust\w+|conect\w+|pego|pegaron|pega|enganch\w+|respond\w+|reaccion\w+|interactu\w+)\b/, vt = /\b(retien\w+|retuv\w+|aguant\w+|se quedan?)\b/; let m;
-      if ((m = t.match(er))) { t = t.replace(er, ' ') + 'er basico '; syn = `Entendí «${m[1]}» como ER básico: de la gente que vio el contenido, cuánta respondió.`; }
+      if ((m = t.match(er))) { t = t.replace(er, ' ') + 'er basico '; syn = `Entendí «${m[1]}» como ER básico: de la gente que vio el contenido, cuánta interactuó.`; }
       else if ((m = t.match(vt))) { t = t.replace(vt, ' ') + 'vtr '; syn = `Entendí «${m[1]}» como VTR: qué tanto del video se ve.`; } }
     return { text: follow || lab || syn ? t.replace(/\s+/g, ' ').trim() : text, follow, lab, syn, explicitMetric: METRIC_RE.test(t) };
   }

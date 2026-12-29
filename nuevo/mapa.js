@@ -4,7 +4,7 @@
    Obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. */
 const MAPM = {
   vtr: { name: 'VTR', long: 'VTR · videos de 0 a 30 s', meta: META.vtr, ok: o => isVid(o), get: o => o.vtr, f: v => pct(v, 1), unit: 'videos', simple: 'qué tanto del video se ve' },
-  er: { name: 'ER básico', long: 'ER básico · sin Stories', meta: META.er, ok: o => o.er != null && o.f !== STORIES && o.reach > 0, get: o => o.er, f: v => pct(v), unit: 'posts', simple: 'cuánta gente responde' },
+  er: { name: 'ER básico', long: 'ER básico · sin Stories', meta: META.er, ok: o => o.er != null && o.f !== STORIES && o.reach > 0, get: o => o.er, f: v => pct(v), unit: 'posts', simple: 'cuánta gente interactúa' },
 };
 const MAPH = { c: ['Campaña y subcampaña', 'c', 'sc', () => DB.c, () => DB.sc, 'campaña', 'campañas', 'Ninguna'], pr: ['Producto y campaña', 'pr', 'c', () => DB.pr, () => DB.c, 'producto', 'productos', 'Ningún'], p: ['Red y formato', 'p', 'f', () => PL, () => FM, 'red', 'redes', 'Ninguna'],
   pc: ['Red y campaña', 'p', 'c', () => PL, () => DB.c, 'red', 'redes', 'Ninguna'], e: ['Etapa y campaña', 'e', 'c', () => DB.e.map(v => String(v).replace(/^\d+\.\s*/, '')), () => DB.c, 'etapa', 'etapas', 'Ninguna'], t: ['Tipo de contenido y formato', 't', 'f', () => DB.t, () => FM, 'tipo de contenido', 'tipos de contenido', 'Ningún'] };
@@ -15,7 +15,7 @@ function buildMap() {
   main.className = 'grid'; main.innerHTML = `
   <section class="tile s12" id="mi"><div class="hd"><div><div class="eyebrow" id="miE"></div><h2 id="miT"></h2></div></div><div class="insg" id="miB"></div></section>
   <h3 class="chap s12"><b>1</b>¿Qué ramas cumplen la meta y cuáles se quedan abajo?</h3>
-  <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow">Cada punto es una publicación. Entre más alto, mejor le fue. El aro marca la meta.</div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="vtr">Retención (VTR)</button><button data-m="er">Respuesta (ER)</button></div></div></div>
+  <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow">Cada punto es una publicación. Entre más alto, mejor le fue. El aro marca la meta.</div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="vtr">Retención (VTR)</button><button data-m="er">Interacción (ER)</button></div></div></div>
     <div class="mtools"><select id="mpH" aria-label="Cómo se arma el árbol">${Object.keys(MAPH).map(k => `<option value="${k}">${MAPH[k][0]}</option>`).join('')}</select>
       <div class="pills" id="mpK" role="group" aria-label="Color"><button data-k="meta">Color: cumple la meta</button><button data-k="p">Color: red</button></div>
       <div class="pills" id="mpV" role="group" aria-label="Vista"><button data-v="p">Perspectiva</button><button data-v="t">Desde arriba</button></div>
