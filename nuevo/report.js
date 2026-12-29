@@ -69,8 +69,7 @@ function buildRep() {
   $('#rpV').addEventListener('click', e => rpPhone(e.currentTarget));
   /* PowerPoint editable: la librería y el armado se cargan solo al pedirlo; el archivo se genera en el navegador, sin enviar datos a ningún lado */
   $('#rpX').addEventListener('click', async e => { const b = e.currentTarget, t = b.textContent; if (b.disabled) return; b.disabled = true; b.textContent = 'Armando el PowerPoint…';
-    const ld = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src + '?v=' + (window.SMXV || ''); s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
-    try { await (window.rpPptxReady || (window.rpPptxReady = ld('vendor/pptxgen.bundle.js').then(() => ld('pptx.js')))); await rpPptx(rpWeek()); xpToast('Listo: PowerPoint editable descargado'); }
+    try { await (window.rpPptxReady || (window.rpPptxReady = smxLoad(['vendor/pptxgen.bundle.js', 'pptx.js']))); await rpPptx(rpWeek()); xpToast('Listo: PowerPoint editable descargado'); }
     catch (err) { window.rpPptxReady = null; console.error(err); xpToast('No se pudo armar el PowerPoint. Intenta de nuevo.'); }
     b.disabled = false; b.textContent = t; });
   /* Las láminas conservan su proporción: se dibujan a 1280 de ancho y se escalan al espacio que haya */
