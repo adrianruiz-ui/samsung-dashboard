@@ -379,7 +379,7 @@ function updRes() {
    Lee solo publicaciones orgánicas que no son Stories. Cada publicación se compara con lo normal de su propia red y formato (o.ix para respuesta, o.vx para retención),
    así un Reel no compite contra un carrusel. Con menos de 8 publicaciones no se afirma nada. */
 const CI = new Map();
-let creAll = true, crA = 'dur', crB = 'p', setCreScope = null;
+let creAll = true, crA = 'dur', crB = 'p', setCreScope = null, crPart = 'p';
 const DURB = [[10, 'Hasta 10 s'], [20, '11 a 20 s'], [30, '21 a 30 s'], [60, '31 a 60 s'], [Infinity, 'Más de 60 s']];
 const noVal = v => v == null || /^(|na|n\/a|sin dato|-)$/i.test(String(v).trim());
 /* Cada decisión: nombre, pregunta, valores y cómo se lee en una publicación. x = solo sirve para cruzar (el índice ya descuenta red y formato). */
@@ -393,13 +393,14 @@ const CDEC = [
   { k: 'sub', n: 'Subtítulos', q: '¿Ayudan los subtítulos?', vals: ['Sin subtítulos', 'Con subtítulos'], get: o => o.lab && o.lab[10] ? +!!o.sub : null, pre: '' },
   { k: 'ia', n: 'Uso de IA', q: '¿Cómo le va a las piezas hechas con IA?', vals: ['Sin IA', 'Con IA'], get: o => o.lab && o.lab[11] ? +!!o.ia : null, pre: '' },
   ...LABELS.filter(L => L.real && L.k !== 'Subtítulos' && L.k !== 'IA').map(L => ({ k: 'L' + L.k, n: L.k, q: L.q, vals: L.vals, get: L.get, pre: L.k + ': ' })),
+  ...CPDEC,
   { k: 'p', n: 'Red', vals: PL, get: o => o.p, x: 1, pre: '' }, { k: 'f', n: 'Formato', vals: FM, get: o => o.f, x: 1, pre: '' }];
 const cdec = k => CDEC.find(D => D.k === k);
 const creKey = () => S.vara === 'er' ? 'ix' : 'vx', creNoun = () => S.vara === 'er' ? 'respuesta' : 'retención', creRaw = () => S.vara === 'er' ? ['er', 'ER básico'] : ['vtr', 'VTR'];
 const creRange = () => creAll || S.pt === 'y' ? [1, LAST] : range();
 const creList = () => pool(creRange(), o => !o.paid && o.f !== STORIES);
-const eff = m => (m >= 1 ? '+' : '−') + Math.round(Math.abs(m - 1) * 100) + '%';
-const valName = (D, v) => D.pre + (D.pre && !D.keep && !/: $/.test(D.pre) ? lcm(String(D.vals[v])) : D.vals[v]);
+const eff = m => { const r = Math.round(Math.abs(m - 1) * 100); return r ? (m >= 1 ? '+' : '−') + r + '%' : '0%'; };
+const valName = (D, v) => D.say ? D.say(v) : D.pre + (D.pre && !D.keep && !/: $/.test(D.pre) ? lcm(String(D.vals[v])) : D.vals[v]);
 const pairName = (A, a, B, b) => valName(A, a) + (B.x ? ' en ' + B.vals[b] : ' + ' + lcm(valName(B, b)));
 /* Lectura de un grupo: mediana del índice y un rango de confianza de 95% (se remuestrea 200 veces). «Clara» = el rango no toca lo normal. */
 function rdOf(a, ck) { const n = a.length; if (!n) return { n: 0 }; const med = median(a); let lo = null, hi = null;
@@ -421,6 +422,7 @@ function buildCre() {
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow">Haz más de esto · rinde arriba de lo normal</div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
   <section class="tile s6" id="cw"><div class="hd"><div><div class="eyebrow">Piénsalo dos veces · rinde debajo de lo normal</div><h2 id="cwT"></h2></div></div><div id="cwB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Qué dice la data de cada decisión creativa?</h3>
+  <div class="s12 dcp" id="dcP"><div class="pills" id="dcS" role="group" aria-label="Qué decisiones ver"><button data-v="p">La pieza</button><button data-v="t">El texto</button></div><span id="dcPn"></span></div>
   <div class="s12 dcg" id="dcB"></div>
   <div class="s12 note" id="dcN" style="margin:0"></div>
   <h3 class="chap s12"><b>3</b>¿Qué combinación funciona mejor?</h3>
@@ -429,7 +431,8 @@ function buildCre() {
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba de lo normal</span><span><i style="background:var(--ink3);opacity:.45"></i>Debajo de lo normal</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
   <h3 class="chap s12"><b>4</b>¿Cuál es la receta de cada red?</h3>
-  <div class="s12 rcg" id="rcB"></div>`;
+  <div class="s12 rcg" id="rcB"></div>` + copyHTML(5);
+  wireCopy(); $('#dcS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; crPart = b.dataset.v; updCre(); });
   seg($('#varSeg'), b => { S.vara = b.dataset.v; updCre(); });
   setCreScope = seg($('#creScope'), b => { creAll = b.dataset.v === '1'; updCre(); });
   $('#cxA').addEventListener('change', e => { crA = e.target.value; if (crB === crA) crB = CDEC.find(D => D.k !== crA).k; updCre(); });
@@ -472,13 +475,15 @@ function updCre() {
   head($('#cwT'), dns.length ? `${say(dns[0].D, dns[0].v)} es lo que más resta: ${eff(dns[0].x.med)} de ${noun}` : 'Ninguna opción queda claramente debajo');
   /* Decisión por decisión: barras contra lo normal, cada renglón dice su estado */
   const clearD = d => d.ok.some(x => x.x.clear) ? 1 : 0; live.sort((a, b) => clearD(b) - clearD(a));
-  $('#dcB').innerHTML = live.map(d => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cut = rows.length > 7; if (cut) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
+  const liveT = live.filter(d => d.D.cp), liveP = live.filter(d => !d.D.cp); if (!liveT.length) crPart = 'p'; $('#dcP').hidden = !liveT.length; $$('#dcS button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === crPart));
+  $('#dcPn').textContent = crPart === 't' ? `${liveT.length} decisiones del copy, leídas del texto de cada publicación` : `${liveP.length} decisiones de la pieza: formato, duración, día, contenido y etiquetas`;
+  $('#dcB').innerHTML = (crPart === 't' ? liveT : liveP).map(d => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cut = rows.length > 7; if (cut) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
     const scl = Math.max(.2, ...rows.map(x => Math.abs(x.x.med - 1))) * 1.05, b = d.best, w = d.worst, ttl = b.x.clear && b.x.med > 1 ? `${say(d.D, b.v)} es lo que más ${noun} logra: ${eff(b.x.med)}` : w.x.clear && w.x.med < 1 ? `${say(d.D, w.v)} queda debajo de lo normal: ${eff(w.x.med)}` : 'Ninguna opción se separa de lo normal: aquí hay libertad creativa';
     return `<section class="tile dct" id="dc-${d.D.k}"><div class="hd"><div><div class="eyebrow">${esc(d.D.n)} · ${esc(d.D.q)}</div><h2>${esc(ttl)}</h2></div></div><div>${rows.map(x => { const dl = x.x.med - 1, wd = Math.min(50, Math.abs(dl) / scl * 50); return `<button class="dv" data-d="${d.D.k}" data-v="${x.v}"><div>${esc(String(x.name))}<small>${fmt(x.x.n)} publicaciones</small></div><div class="axis"><i class="${dl >= 0 ? 'up' : 'down'}${x.x.clear ? '' : ' weak'}" data-w="${wd.toFixed(1)}"></i></div><b>${eff(x.x.med)}<small>${lvlTxt(x.x)}</small></b></button>`; }).join('')}</div>
       ${cut ? `<div class="note" style="margin:0">Se muestran las 4 opciones más altas y las 3 más bajas de ${d.ok.length}.</div>` : ''}${d.weak.length ? `<div class="note" style="margin:0">Con menos de ${MINN} publicaciones, todavía sin lectura: ${d.weak.slice(0, 6).map(x => `${esc(String(x.name))} (${x.x.n})`).join(', ')}${d.weak.length > 6 ? ` y ${d.weak.length - 6} más` : ''}.</div>` : ''}</section>`; }).join('') || `<div class="empty" style="grid-column:1/-1"><b>Sin lectura todavía</b>Ninguna decisión junta dos opciones con al menos ${MINN} publicaciones orgánicas en ${where}.</div>`;
   $$('#dcB .dv').forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); }));
   $$('#dcB .axis i').forEach((i, k) => spring(kobj('dc' + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }));
-  const off = decs.filter(d => d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
+  const off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
   $('#dcN').innerHTML = [`Cómo leer las barras: la línea del centro es lo normal de cada red y formato. A la derecha rinde más; a la izquierda, menos. En gris tenue, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${next.slice(0, -1).join(', ')}${next.length > 1 ? ' y ' : ''}${next[next.length - 1]}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' ');
   /* Cruce de dos decisiones */
   { const opts = CDEC.filter(D => D.x || decs.find(d => d.D === D).rows.length); if (!opts.find(D => D.k === crA && !D.x)) crA = (opts.find(D => !D.x) || opts[0] || {}).k; if (!opts.find(D => D.k === crB) || crB === crA) crB = (opts.find(D => D.k === 'p' && D.k !== crA) || opts.find(D => D.k !== crA) || {}).k;
@@ -502,9 +507,11 @@ function updCre() {
       { const g = {}; l.forEach(o => { if (o[raw[0]] != null) (g[o.f] ||= []).push(o); }); const fs = Object.keys(g).filter(f => g[f].length >= MINN).map(f => ({ f: +f, m: median(g[f].map(o => o[raw[0]])), posts: g[f] })).sort((a, b) => b.m - a.m);
         lines.push(fs.length ? { l: 'Formato', b: FM[fs[0].f], e: `${raw[1]} típico ${pct(fs[0].m, 1)}`, ok: 1, posts: fs[0].posts, t: `${FM[fs[0].f]} en ${PL[p]}` } : { l: 'Formato' }); }
       ['dur', 'wd', 't'].forEach(k => { const D = cdec(k), d = decide(D, l, key, 'p' + p), b = d.ok.length > 1 ? d.best : null; lines.push(b && b.x.med > 1 ? { l: D.n.replace(' del video', '').replace(' de publicación', '').replace('Tipo de contenido', 'Contenido'), b: String(b.name), e: eff(b.x.med), ok: b.x.clear, posts: b.posts, t: `${valName(D, b.v)} en ${PL[p]}`, x: b.x } : { l: D.n.replace(' del video', '').replace(' de publicación', '').replace('Tipo de contenido', 'Contenido') }); });
+      if (l.filter(o => cpOf(o)).length >= MINN) ['cpopen', 'cplen'].forEach(k => { const D = cdec(k), d = decide(D, l, key, 'p' + p), b = d.ok.length > 1 ? d.best : null, lb = k === 'cpopen' ? 'Copy abre' : 'Copy largo'; lines.push(b && b.x.med > 1 ? { l: lb, b: String(b.name), e: eff(b.x.med), ok: b.x.clear, posts: b.posts, t: `${valName(D, b.v)} en ${PL[p]}`, x: b.x } : { l: lb }); });
       return { p, n: l.length, lines }; });
     $('#rcB').innerHTML = recs.map((R, i) => `<section class="tile rcp"><h4><i class="pdot" style="background:${PCOL[R.p]}"></i>${PL[R.p]}<small>${fmt(R.n)} publicaciones</small></h4>${R.lines.map((x, j) => x.b ? `<button class="rcl${x.ok ? '' : ' wk'}" data-k="${i}|${j}"><span>${x.l}</span><b>${esc(x.b)}</b><em>${x.e}${x.ok ? '' : ' · por confirmar'}</em></button>` : `<div class="rcl no"><span>${x.l}</span><b>Sin lectura todavía</b><em></em></div>`).join('')}</section>`).join('') || `<div class="empty" style="grid-column:1/-1"><b>Sin recetas todavía</b>Ninguna red junta ${MINN} publicaciones orgánicas con ${raw[1]} en ${where}.</div>`;
     $$('#rcB .rcl[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra lo normal` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
+  updCopy({ key, noun, raw, where });
 }
 /* ---- Control ---- */
 function buildCtl() { main.className = 'grid'; main.innerHTML = `
@@ -573,7 +580,7 @@ let sideB = 0;
 function side() { const el = $('#side'), ch = $$('.chap', main); sideInfo();
   /* La barra se arma una sola vez y después solo se actualiza: así los anillos avanzan y las listas de capítulos se abren y cierran con movimiento, sin redibujar todo */
   if (!sideB) { sideB = 1; const rg = c => `<em class="sbd${c}" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle class="a" cx="8" cy="8" r="6" stroke-dasharray="0 38" transform="rotate(-90 8 8)"/></svg></em>`, ring = rg('') + rg(' sbm');
-    el.innerHTML = `<div class="sbrand"><div class="sbl"><i>D&amp;P</i>${brandHTML()}</div><div class="sbt"><div><b>Data &amp; Planning</b><small>Performance · <span id="sbY"></span></small></div><button id="sMini" aria-label="Contraer o abrir la barra lateral"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button></div></div>` + SIDE.map(g => `<div class="sg"><span>${g[0]}</span></div>` + g[1].map(x => `<button class="sit" data-s="${x[0]}" aria-label="${x[1]}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[1]}</span>${ring}</button><div class="ssub"><div class="ssi"></div></div>`).join('')).join('') +
+    el.innerHTML = `<div class="sbrand"><div class="sbl"><i>${LOGO_GM}</i>${brandHTML()}</div><div class="sbt"><div><b>Data &amp; Planning</b><small>Performance · <span id="sbY"></span></small></div><button id="sMini" aria-label="Contraer o abrir la barra lateral"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button></div></div>` + SIDE.map(g => `<div class="sg"><span>${g[0]}</span></div>` + g[1].map(x => `<button class="sit" data-s="${x[0]}" aria-label="${x[1]}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[1]}</span>${ring}</button><div class="ssub"><div class="ssi"></div></div>`).join('')).join('') +
       `<div class="sg"><span>Atajos</span></div><button class="sit" data-a="ask"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Pregúntale a la base</span><kbd>?</kbd></button><button class="sit" data-a="flt"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtros</span><kbd>F</kbd></button>
     <div class="sfoot"><span id="sbE"></span><a href="../">Dashboard anterior</a><button data-a="out">Cerrar sesión</button></div>`; }
   $('#sbY').textContent = YEAR; $('#sbE').textContent = DB.email || '';
