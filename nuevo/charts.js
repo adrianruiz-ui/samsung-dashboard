@@ -25,6 +25,27 @@ function dotChart(el, wk, o) {
   }
   el._wk = wk; const r = range(); $$('.col', el).forEach(c => c.classList.toggle('on', +c.dataset.w >= r[0] && +c.dataset.w <= r[1]));
 }
+/* La misma gráfica de puntos cuando el periodo elegido es corto: una columna por día (semana o mes) o por semana (varios meses).
+   Todas las columnas son del periodo, así que el color dice si esa columna cumple la meta; el contorno avisa que el promedio sale de una sola pieza. */
+function dotCols(el, cols, o) {
+  const n = cols.length, W = 40 * ST, H = RW * ST, step = W / n, dw = Math.max(7.4, Math.min(step - 3.6, 34)), sig = o.sig;
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; let s = `<svg viewBox="0 0 ${W} ${H + 2}" role="img" aria-label="${esc(o.aria)}"><line x1="0" x2="${W}" y1="${H - o.meta / o.max * H}" y2="${H - o.meta / o.max * H}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 4"/>`;
+    cols.forEach((d, i) => { const k = d.v != null ? Math.max(1, Math.min(RW, Math.round(d.v / o.max * RW))) : 0, cx = (i + .5) * step; s += `<g class="col ${d.v == null ? '' : d.v >= o.meta ? 'on' : 'lo'}${d.n === 1 ? ' thin' : ''}" data-i="${i}">`;
+      for (let r = 0; r < k; r++) s += `<rect class="dot" x="${(cx - dw / 2).toFixed(1)}" y="${H - r * ST - 9.2}" width="${dw.toFixed(1)}" height="7.4" rx="3.7" style="transition-delay:${i * (n > 12 ? 8 : 26) + r * 10}ms"/>`;
+      if (!k) s += `<circle cx="${cx.toFixed(1)}" cy="${H - 5.5}" r="1.2" fill="var(--dim)"/>`; s += '</g>'; });
+    el.innerHTML = s + '</svg><div class="wax ev">' + cols.map(d => `<span>${esc(d.lab || '')}</span>`).join('') + '</div><div class="legend"><span><i class="dash"></i>Meta ' + o.meta + '%</span><span><i style="background:var(--accent);border-radius:3px"></i>Cumple la meta</span><span><i style="background:var(--mark);border-radius:3px"></i>Debajo de la meta</span>' + (cols.some(d => d.n === 1) ? '<span><i style="background:none;box-shadow:inset 0 0 0 1.4px var(--ink3);border-radius:3px"></i>Solo contorno: una sola pieza</span>' : '') + '<span>Cada bloque = ' + (o.max / RW) + (o.max / RW === 1 ? ' punto porcentual' : ' puntos porcentuales') + '</span></div>'; const svg = el.firstChild;
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('.dot', svg).forEach(d => d.classList.add('v'))));
+    const at = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))); };
+    const show = e => { const i = at(e), d = el._cols[i], r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.style.opacity = +c.dataset.i === i ? 1 : .45);
+      tip(`<b>${esc(d.tip)} · ${d.v != null ? pct(d.v) : 'sin dato'}</b><small>${sg1((d.n || 0) + ' ' + o.unit)}${d.n === 1 ? ' · una sola pieza' : ''}</small>`, r.left + (i + .5) / n * r.width, r.top + 10); };
+    svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', () => { untip(); $$('.col', svg).forEach(c => c.style.opacity = ''); });
+    svg.addEventListener('click', e => { const d = el._cols[at(e)]; d && d.pick && d.pick(); }); }
+  el._cols = cols;
+}
+/* Barritas para una fila cuando el periodo es corto: una por día o por semana; sin dato, una marca en la base */
+function sparkB(vals) { const ok = vals.filter(x => x != null); if (!ok.length) return '<span class="unit">sin datos</span>'; const n = vals.length, W = 120, H = 26, mx = Math.max(...ok) || 1, bw = W / n, w = Math.max(1.5, Math.min(bw - 2, 12));
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="display:inline-block">${vals.map((x, i) => { const cx = (i + .5) * bw, hh = x == null ? 0 : Math.max(2, x / mx * (H - 4)); return x == null ? `<rect x="${(cx - w / 2).toFixed(1)}" y="${H - 2}" width="${w.toFixed(1)}" height="1" fill="var(--dim)"/>` : `<rect x="${(cx - w / 2).toFixed(1)}" y="${(H - 1 - hh).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(2, w / 2)}" fill="var(--ink)"/>`; }).join('')}</svg>`; }
 /* Anillo de avance */
 function ring(el, frac, id) { if (!el.firstChild) el.innerHTML = `<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--soft)" stroke-width="5"/><circle class="rg" cx="19" cy="19" r="15" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 95" transform="rotate(-90 19 19)"/></svg>`;
   const c = $('.rg', el); spring(kobj(id), frac || 0, v => c.setAttribute('stroke-dasharray', `${Math.max(0, v) * 94.2} 95`), { from: 0, delay: T.chart }); }
