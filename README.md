@@ -8,3 +8,14 @@ Dashboard de performance — redes sociales Samsung MX
 - `mapa.html` — redirige a `mapa-3d.html` (la versión plana se retiró).
 
 > **Al subir una versión nueva de `index.html`:** parte de la versión que está en `main`. El encabezado y la barra lateral tienen los accesos a `mapa-3d.html` y `graficas.html` (marcados con «NO QUITAR»); si se sube una copia anterior, desaparecen.
+
+## Tablero nuevo (en construcción): `nuevo/`
+
+Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-dashboard/nuevo/`. El dashboard de la raíz no cambia.
+
+- Mismo acceso con Google (@ganem.mx) y mismo permiso de solo lectura que el dashboard actual; comparte la sesión.
+- Lee en vivo la hoja «Samsung MX | Base De Datos | 2027», que ya trae el histórico de 2026. Las siete pestañas de red se leen por nombre de encabezado (fila 2), así que mover columnas no lo rompe; si falta un encabezado obligatorio, avisa en pantalla.
+- Selector de año: cada año se consulta por separado. La semana 1 se compara contra la última semana del año anterior. Las fechas de fin de diciembre con Semana 1 o 2 cuentan para el año siguiente.
+- «Lo típico» = mediana orgánica de la misma red y formato en el año; si el año no junta 8 posts en un segmento, usa la base del año anterior.
+- Sin datos en el repositorio: nada de la base se guarda en el código. Los datos leídos se guardan 10 minutos en la sesión del navegador; el botón de actualizar los vuelve a leer.
+- Archivos: `index.html` (estructura y estilos), `loader.js` (acceso y lectura), `core.js` (datos, estado, muelles), `charts.js` (gráficas y hojas de detalle), `views.js` (los cuatro espacios).
