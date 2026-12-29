@@ -3,7 +3,7 @@ const DB = window.DB, PL = DB.plats, FM = DB.f;
 const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', '#8D94A1'];
 const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
-  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20] }));
+  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22] }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
@@ -59,7 +59,9 @@ const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ sp
 const LEN = { w: 1, 4: 4, q: 13, y: LAST };
 const range = () => S.pt === 'y' ? [1, LAST] : [Math.max(1, S.end - LEN[S.pt] + 1), S.end];
 const prevRange = () => { if (S.pt === 'y') return null; const r = range(), n = r[1] - r[0] + 1; return r[0] - n < MINW ? null : [r[0] - n, r[0] - 1]; };
-const passF = o => (S.flt.p == null || o.p === S.flt.p) && (S.flt.f == null || o.f === S.flt.f) && (S.flt.c == null || o.c === S.flt.c) && (S.flt.pr == null || o.pr === S.flt.pr);
+/* Filtros: cada dimensión guarda una lista de valores elegidos; vacío = todos */
+const passF = o => { for (const k in S.flt) if (!S.flt[k].includes(o[k])) return false; return true; };
+const fHas = (k, v) => !!S.flt[k] && S.flt[k].includes(v), fOnly = k => S.flt[k] && S.flt[k].length === 1 ? S.flt[k][0] : null;
 const passA = o => S.pauta === 'all' || (S.pauta === 'org') === !o.paid;
 const pool = (r, extra) => P.filter(o => o.w >= r[0] && o.w <= r[1] && passF(o) && passA(o) && (!extra || extra(o)));
 const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
