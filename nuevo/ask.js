@@ -1,30 +1,43 @@
 /* Pregúntale a la base: adaptador de datos e interfaz.
-   El motor (ask-engine.js) es el del dashboard anterior, sin cambios. Aquí solo se le entregan las publicaciones
-   de la BDD 2027 con la forma que espera y se dibuja la respuesta con el sistema visual del tablero nuevo. */
+   El motor (ask-engine.js) es el del dashboard anterior, sin cambios. Aquí se le entregan las publicaciones
+   de la BDD 2027 con la forma que espera y se dibuja la respuesta con el sistema visual del tablero nuevo.
+   Encima del motor hay una capa propia (más abajo): etiquetas creativas, seguidores y metas, preguntas
+   encadenadas («¿y en TikTok?»), lenguaje llano y contenido visible. Todo se calcula en el navegador. */
 (function () {
   const A = window.ASK, nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '').toLowerCase();
   let POSTS = null, loading = null;
+  const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), rx = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /* Etiquetas creativas de la BDD 2027: cómo se nombran al preguntar. La tercera marca las que chocan con algo que el motor
+     ya entiende del copy («gancho», «intención»): esas solo se toman como etiqueta si ya hay publicaciones clasificadas. */
+  const LDIM = [['Gancho visual', /\bganchos? visual(?:es)?\b|\bganchos?\b(?! del? copy)|\bprimeros segundos\b/, 1], ['Estructura', /\bestructuras?\b/], ['Voz', /\bvoz\b|\bvoces\b|\blocucion\b/], ['Música', /\bmusica\b/], ['Edición', /\bedicion\b|\bmontaje\b/],
+    ['Recurso dominante', /\brecursos?(?: dominantes?)?\b/], ['Beneficio principal', /\bbeneficios?(?: principal(?:es)?)?\b/], ['Acción que pide', /\baccion(?:es)? que piden?\b|\bllamados? a la accion\b|\bcta\b/], ['Signal', /\bsignals?\b|\bcontextos? cultural(?:es)?\b/], ['Intención', /\bintencion(?:es)?\b(?! del? copy)/, 1]];
+  const LVAL = {}, LMIN = 8;
 
   /* Cada fila de la hoja pasa por el normalizador original. Intención ocupa el lugar de Objetivo (decisión del 24-dic). */
   function toPosts(tabs) {
     const out = [], keys = Object.keys(A.COL_MAP);
-    for (const t of tabs) { const v = t.values; if (!v.length) continue; const H = v[0].map(nrm), at = keys.map(k => H.indexOf(nrm(k))), iInt = H.indexOf('intencion'), iObj = H.indexOf('objetivo');
+    for (const t of tabs) { const v = t.values; if (!v.length) continue; const H = v[0].map(nrm), at = keys.map(k => H.indexOf(nrm(k))), iInt = H.indexOf('intencion'), iObj = H.indexOf('objetivo'), iL = LDIM.map(d => H.indexOf(nrm(d[0])));
       for (let i = 1; i < v.length; i++) { const r = v[i], row = {}; keys.forEach((k, j) => { if (at[j] >= 0) row[k] = r[at[j]] ?? ''; });
         if (iObj < 0 && iInt >= 0) row['Objetivo'] = r[iInt] ?? '';
         const p = A.normalizeRow(row, t.plat); if (!p) continue;
         p._row = i + 2; const cy = A.calYear(p), dd = A.parseDate(p.date); let wy = cy;
         if (p.week != null && dd) { if (p.week <= 2 && dd.getMonth() === 11) wy = dd.getFullYear() + 1; else if (p.week >= 50 && dd.getMonth() === 0) wy = dd.getFullYear() - 1; }
-        p._wy = wy; p.wk = (p.week != null && wy) ? wy * 100 + (+p.week) : null; out.push(p); } }
+        p._wy = wy; p.wk = (p.week != null && wy) ? wy * 100 + (+p.week) : null;
+        iL.forEach((c, j) => { const val = c < 0 ? '' : String(r[c] ?? '').trim(); if (val && !/^(n\/?a|-|—)$/i.test(val)) { (p._lab || (p._lab = {}))[LDIM[j][0]] = val; const mp = LVAL[LDIM[j][0]] || (LVAL[LDIM[j][0]] = new Map()); mp.set(fold(val), val); } }); out.push(p); } }
     return out;
   }
   const load = () => loading || (loading = window.smxRaw().then(tabs => { POSTS = toPosts(tabs); return POSTS; }).catch(e => { loading = null; throw e; }));
 
-  const EXAMPLES = A.ASK_EXAMPLES.map(g => ({ t: g.t, q: g.q.map(x => x.replace('octubre 2025', 'octubre 2026')) }));
+  const EXAMPLES = [...A.ASK_EXAMPLES.map(g => ({ t: g.t, q: g.q.map(x => x.replace('octubre 2025', 'octubre 2026')) })),
+    { t: 'Creatividad y comunidad', q: ['¿Qué contenido le gusta más a la gente en Instagram?', '¿Qué gancho visual funciona mejor en TikTok?', '¿Cuántos seguidores ganamos en octubre?', '¿Cómo vamos con la meta de seguidores?'] }];
   const CAPS = [['Métricas de posts', 'Alcance, reproducciones, interacciones, ER básico y total, VTR, CTR, comentarios, compartidos, guardados, duración y tiempo de vista. Totales, promedios por post o medianas.'],
     ['Filtros en tus palabras', 'Plataforma, formato, campaña, subcampaña, producto, influencer, Stay & Play o Tendencia, orgánico o pauta, etapa, duración («menos de 30 s»), con o sin subtítulos o IA.'],
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Rankings y comparaciones', 'Mejores y peores posts; mejor formato, duración, día, horario, campaña, producto o influencer; X contra Y; contra el resto; contra el mes pasado.'],
     ['Copys (TikTok, X y Threads)', 'Lo que dice el texto («posts que digan Mundial», «#GalaxyAI»), su intención, si abre con pregunta, lleva hashtags o link o lo firma el CM.'],
+    ['Etiquetas creativas', 'Intención, Signal, gancho visual, estructura, edición, voz, música, recurso, beneficio y acción que pide: «¿qué estructura funciona mejor en Reels?», «VTR de los videos con voz en off». Responde en cuanto las publicaciones estén clasificadas en la BDD.'],
+    ['Seguidores y metas', 'Total por cuenta, cuántos se ganaron en un mes o semana, qué cuenta creció más y cómo va la meta del año.'],
+    ['En tus palabras y por pasos', '«¿Qué le gusta más a la gente?» se entiende como ER básico y «¿qué retiene más?» como VTR. Después de una respuesta puedes seguir con «¿y en TikTok?», «¿y por formato?» o «¿y solo orgánico?».'],
     ['Control', 'KPIs de cuenta (también por semana o mes), anomalías, pendientes de captura, ritmo de publicación, último dato capturado y definiciones («¿qué es el VTR?»).']];
   const HELP = ['VTR de TikTok este mes', '¿Qué formato funciona mejor en Instagram?', 'Los 10 posts con más alcance de septiembre', '¿Cuánto duran los Stay & Play?'];
   const x = esc, F = A.fmt, M = A.ASK_METRICS;
@@ -36,7 +49,7 @@
       posts.slice(0, limit).map((p, i) => { const y = A.askD(p).y; return `<tr data-post="${i}" tabindex="0">${ranked ? `<td class="r dim">${i + 1}</td>` : ''}<td class="nw">${x(A.dateShort(p.date))}${y && y !== yNow ? ` '${String(y).slice(2)}` : ''}</td><td>${x(p.platform)}</td><td>${x(p.format || '—')}${p.duration > 0 && mk !== 'dur' ? `<span class="dim"> · ${x(A.askSec(p.duration))}</span>` : ''}</td><td class="cut">${x(p.campaign || p.product || '—')}${p.subcampaign && !/^(n\/?a|na)$/i.test(p.subcampaign) ? `<span class="dim"> / ${x(p.subcampaign)}</span>` : ''}</td>${extra ? `<td class="cut">${x(extra.get(p))}</td>` : ''}${em ? `<td class="r b">${x(m.fmt(A.askPV(m, p)))}</td>` : ''}<td class="r${mk === 'reach' ? ' b' : ''}">${F(p.reach)}</td><td class="r${mk === 'ber' ? ' b' : ''}">${M.ber.pv(p) != null ? A.erFmt(p.basic_er) : '—'}</td>${showVtr ? `<td class="r${mk === 'vtr' ? ' b' : ''}">${p.vtr > 0 ? A.erFmt(p.vtr) : '—'}</td>` : ''}</tr>`; }).join('') + '</tbody></table></div>';
   }
   function groupTable(res) {
-    const mk = res.metricK || res.spec.metrics[0], m = M[mk], max = Math.max(1e-9, ...res.rows.filter(r => r.v != null && !r.low).map(r => Math.abs(r.v))), best = res.kind === 'group' ? res.best && res.best.label : res.headline && res.headline.value;
+    const mk = res.metricK || res.spec.metrics[0], m = M[mk], max = Math.max(1e-9, ...res.rows.filter(r => r.v != null && !r.low).map(r => Math.abs(r.v))), best = res.kind === 'group' ? res.best && res.best.label : res.kind === 'labf' ? res.rows[0].label : res.headline && res.headline.value;
     return `<div class="atw"><table class="atb"><thead><tr><th>${x(res.groupLabel || 'Comparación')}</th><th class="r">Posts</th><th>${x(A.askModeLabel(mk, res.spec.mode))}</th>${mk !== 'ber' ? '<th class="r">ER básico</th>' : ''}${mk !== 'vtr' ? '<th class="r">VTR</th>' : ''}${mk !== 'reach' ? '<th class="r">Alcance prom.</th>' : ''}</tr></thead><tbody>` +
       res.rows.map(r => { const b = r.label === best && !r.low; return `<tr class="${r.low ? 'low' : ''}"><td class="${b ? 'b' : ''}">${x(r.label)}</td><td class="r dim">${F(r.n)}</td><td><div class="agb"><i><u class="${b ? 'on' : ''}" style="width:${r.v == null || r.low ? 0 : Math.max(2, Math.abs(r.v) / max * 100).toFixed(1)}%"></u></i><span class="${b ? 'b' : ''}">${r.v == null ? '—' : x(m.fmt(r.v))}</span></div></td>${mk !== 'ber' ? `<td class="r">${r.s.nBer ? A.erFmt(r.s.ber) : '—'}</td>` : ''}${mk !== 'vtr' ? `<td class="r">${r.s.nVtr ? A.erFmt(r.s.vtr) : '—'}</td>` : ''}${mk !== 'reach' ? `<td class="r">${F(r.n ? r.s.reach / r.n : null)}</td>` : ''}</tr>`; }).join('') +
       `</tbody></table></div>${res.minN > 1 && res.rows.some(r => r.low) ? `<div class="note">En gris: grupos con menos de ${res.minN} posts con dato; no compiten por el primer lugar.</div>` : ''}`;
@@ -59,62 +72,180 @@
   const skippedTxt = spec => { const s = A.askToDashFilters(spec, POSTS).skipped; return s.length ? `El tablero no filtra por: ${s.join(', ').toLowerCase()}.` : ''; };
 
   let el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0;
+
+  /* ===== Capa propia sobre el motor ===== */
+  let BASE = null, settle = 0, noFollow = '', FOL = null, folLoading = null, folErr = '';
+  const hasLab = d => LVAL[d] && LVAL[d].size > 0;
+  const METRIC_RE = /\b(er|engagement|vtr|alcance|reach|impresion\w*|vistas?|views|reproduccion\w*|interaccion\w*|comentarios?|compartid\w*|guardad\w*|clics?|ctr|duracion|duran?|seguidores|retencion|publicaciones|posts? por)\b/;
+  /* Lee la pregunta antes que el motor: si continúa la anterior, si nombra una etiqueta creativa y si usa palabras de todos los días */
+  function understand(text) {
+    let t = ' ' + fold(text).replace(/[¿?¡!,;:"“”()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', follow = false, lab = null, syn = '';
+    const fm = t.match(/^ (y si|y|ahora|pero|solo|tambien|ademas) (?=\S)/);
+    if (fm && BASE && noFollow !== text) { follow = true; if (fm[1] !== 'solo') t = ' ' + t.slice(fm[0].length); }
+    let dm = null; for (const [d, re, soft] of LDIM) { const m = t.match(re); if (!m) continue; if (soft && !hasLab(d) && !/visual|segundos/.test(m[0])) continue; dm = [d, re]; lab = { dim: d, vals: [] }; break; }
+    let unused = null; const loose = fv => { if (!unused) { try { unused = (A.askParse(t, POSTS).unused || []).map(fold); } catch (e) { unused = []; } } return fv.split(' ').filter(w => w.length > 2).every(w => unused.includes(w)); };
+    for (const d of (lab ? [lab.dim] : LDIM.map(z => z[0]))) for (const [fv, orig] of (LVAL[d] || [])) { if (fv.length < 3) continue; const re = new RegExp('(?<![a-z0-9])' + rx(fv) + '(?![a-z0-9])'); if (!re.test(t)) continue;
+      if (!lab) { if (!loose(fv)) continue; lab = { dim: d, vals: [] }; } if (lab.dim === d) { lab.vals.push(orig); t = t.replace(re, ' '); } }
+    if (dm) t = t.replace(dm[1], ' ');
+    if (!METRIC_RE.test(t)) { const er = /\b(?:les? )?(gust\w+|conect\w+|pego|pegaron|pega|enganch\w+|respond\w+|reaccion\w+|interactu\w+)\b/, vt = /\b(retien\w+|retuv\w+|aguant\w+|se quedan?)\b/; let m;
+      if ((m = t.match(er))) { t = t.replace(er, ' ') + 'er basico '; syn = `Entendí «${m[1]}» como ER básico: de la gente que vio el contenido, cuánta respondió.`; }
+      else if ((m = t.match(vt))) { t = t.replace(vt, ' ') + 'vtr '; syn = `Entendí «${m[1]}» como VTR: qué tanto del video se ve.`; } }
+    return { text: follow || lab || syn ? t.replace(/\s+/g, ' ').trim() : text, follow, lab, syn, explicitMetric: METRIC_RE.test(t) };
+  }
+  /* Une la pregunta nueva con la anterior: lo que la nueva menciona reemplaza; lo demás se conserva */
+  function merge(prev, nw, raw) {
+    const s = { ...prev, q: raw, dims: { ...prev.dims }, unused: nw.unused, notices: nw.notices || [] };
+    Object.keys(nw.dims).forEach(k => s.dims[k] = nw.dims[k]);
+    if (nw.periods.length) s.periods = nw.periods; if (nw.dur) s.dur = nw.dur; if (nw.mode) s.mode = nw.mode; if (nw.topN) s.topN = nw.topN;
+    const dflt = (nw.intent === 'group' && nw.metrics.join() === 'posts') || (nw.intent === 'rank' && nw.metrics.join() === 'reach' && !/alcance|reach/.test(fold(raw)));
+    if (nw.metrics.length && !(dflt && prev.metrics.length)) s.metrics = nw.metrics;
+    if (nw.group) s.group = nw.group; else if (nw.intent === 'rank') s.group = null;
+    if (prev.intent === 'fol' || nw.intent === 'fol') { s.intent = 'fol'; const f = fold(raw); s.folGoal = /\bmetas?\b/.test(f) || (!!prev.folGoal && !nw.group && !/gan|crec/.test(f)); s.folGrowth = !!prev.folGrowth || !!nw.folGrowth || /\b(gan\w+|crec\w+|sum\w+)\b/.test(f); s.metrics = []; }
+    else if (['group', 'rank', 'compare', 'kpi'].includes(nw.intent)) { s.intent = nw.intent; if (nw.intent === 'rank') s.order = nw.order; }
+    else if (['list', 'summary', null].includes(prev.intent) && nw.intent) s.intent = nw.intent === 'list' && prev.intent === 'summary' ? 'summary' : nw.intent;
+    if (s.intent === 'value' && !s.metrics.length) s.intent = 'summary'; if (s.intent === 'rank' && !s.metrics.length) s.metrics = ['reach']; if (s.intent === 'group' && !s.metrics.length) s.metrics = ['posts'];
+    const bd = Object.keys(s.dims).find(d => d !== 'dows' && d !== 'flags' && s.dims[d].length > 1); s.breakdownDim = bd || null;
+    return s;
+  }
+  /* Etiquetas creativas: agrupa o filtra las publicaciones que el motor ya acotó (red, periodo, formato…) */
+  function runLab(lab, sp, r, u) {
+    const pool = r.posts && r.posts.length ? r.posts : (r.kind === 'help' ? POSTS : []), d = lab.dim, dl = d.toLowerCase();
+    const chips = [...(r.chips || []).filter(c => c.kind !== 'Métrica' && c.id !== 'group'), { kind: 'Etiqueta', label: d + (lab.vals.length ? ': ' + lab.vals.join(' / ') : ''), id: 'lab', fixed: true }];
+    const base = { ...r, chips, lab, list: [], rows: null, refs: null, kpi: null, table: null, stats: null, values: null, notes: [] };
+    if (!pool.length) return { ...base, kind: 'empty', posts: [] };
+    const tagged = pool.filter(p => p._lab && p._lab[d]);
+    if (!tagged.length) return { ...base, kind: 'labempty', posts: [], headline: null, labTotal: pool.length };
+    let mk = sp.metrics[0]; if (!mk || mk === 'posts' || (mk === 'reach' && !u.explicitMetric)) mk = 'ber'; const m = M[mk];
+    const st = ps => { const a = k => { const v = ps.map(p => A.askPV(M[k], p)).filter(z => z != null); return [v.length ? v.reduce((q, z) => q + z, 0) / v.length : null, v.length]; }, [ber, nBer] = a('ber'), [vtr, nVtr] = a('vtr'), [v, nv] = a(mk); return { v, nv, s: { ber, nBer, vtr, nVtr, reach: ps.reduce((q, p) => q + (p.reach || 0), 0) } }; };
+    const groups = new Map(); tagged.forEach(p => { const k = p._lab[d]; (groups.get(k) || groups.set(k, []).get(k)).push(p); });
+    const row = (label, ps) => { const z = st(ps); return { label, n: ps.length, v: z.v, low: z.nv < LMIN, s: z.s, ps }; };
+    chips.splice(chips.length - 1, 0, { kind: 'Métrica', label: m.label, id: 'metric:' + mk, fixed: true });
+    const spec2 = { ...sp, metrics: [mk] }, cover = `Clasificadas con ${dl}: ${F(tagged.length)} de ${F(pool.length)} publicaciones de este filtro.`;
+    if (lab.vals.length === 1) { const val = lab.vals[0], sel = groups.get(val) || [], rest = tagged.filter(p => p._lab[d] !== val), a = row(val, sel), b = row('Resto clasificado', rest), list = [...sel].filter(p => A.askPV(m, p) != null).sort((p, q) => A.askPV(m, q) - A.askPV(m, p));
+      if (!sel.length) return { ...base, kind: 'labempty', posts: [], headline: null, labTotal: pool.length, labVal: val };
+      const cmp = a.v != null && b.v != null && !a.low && !b.low ? (a.v >= b.v ? `Queda arriba del resto clasificado (${m.fmt(b.v)}).` : `Queda debajo del resto clasificado (${m.fmt(b.v)}).`) : a.low ? `Son menos de ${LMIN} publicaciones con dato: todavía no alcanza para concluir.` : '';
+      return { ...base, kind: 'labf', spec: spec2, metricK: mk, groupLabel: d, minN: LMIN, rows: rest.length ? [a, b] : [a], posts: sel, list, topN: 10, eligible: list.length, headline: { label: `${m.label} · ${dl}: ${val}`, value: a.v == null ? '—' : m.fmt(a.v), sub: `${F(sel.length)} ${sel.length === 1 ? 'publicación' : 'publicaciones'}. ${cmp}` }, notes: [cover] }; }
+    let rows = [...groups].map(([k, ps]) => row(k, ps)); if (lab.vals.length > 1) rows = rows.filter(x => lab.vals.includes(x.label));
+    rows.sort((x, y) => (x.low - y.low) || ((y.v ?? -1e18) - (x.v ?? -1e18))); const best = rows.find(x => !x.low && x.v != null), all = st(tagged);
+    return { ...base, kind: 'group', spec: spec2, metricK: mk, groupLabel: d, minN: LMIN, rows, best: best || null, posts: tagged,
+      headline: best ? { label: `${m.label} por ${dl}`, value: best.label, sub: `${m.fmt(best.v)} en ${F(best.n)} publicaciones; el promedio de todas las clasificadas es ${all.v == null ? '—' : m.fmt(all.v)}.` } : { label: `${m.label} por ${dl}`, value: 'Aún sin datos suficientes', sub: `Ningún valor de ${dl} llega a ${LMIN} publicaciones con dato.` }, notes: [cover] };
+  }
+  /* Seguidores y metas, desde las pestañas «Captura seguidores» y «Metas» de la BDD */
+  const acctPlat = n => PL.find(pl => fold(n).startsWith(fold(pl))) || n, sgn = v => v == null ? '—' : `${v >= 0 ? '+' : '−'}${F(Math.abs(Math.round(v)))}`, pc = (a, b) => !b || a == null ? '—' : `${a < 0 ? '−' : ''}${Math.abs(a / b * 100).toLocaleString('es-MX', { maximumFractionDigits: Math.abs(a / b) < .001 ? 2 : 1 })}%`;
+  const MESN = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  function runFol(sp, r) {
+    const out = o => ({ ...r, list: [], posts: [], rows: null, refs: null, kpi: null, notes: [], notices: [], ...o }), note = txt => out({ kind: 'notice', headline: null, notices: [{ txt }] });
+    if (!FOL) { if (folErr) return note(folErr); if (!folLoading) folLoading = window.smxFollowers().then(f => { FOL = f; }).catch(e => { folErr = e.message || 'No se pudo leer la captura de seguidores.'; }).then(() => { if (el) run(); }); return out({ kind: 'loading' }); }
+    if (!FOL.rows.length) return note('La pestaña «Captura seguidores» todavía no tiene filas.');
+    const plats = sp.dims.platforms || null, all = FOL.rows.filter(x => !plats || plats.includes(acctPlat(x.name)));
+    if (!all.length) return note(`La captura de seguidores no tiene una cuenta de ${plats.join(' / ')}.`);
+    const fake = x => ({ date: new Date(x.t + 3 * 864e5), wk: x.y * 100 + x.w, week: x.w, year: x.y, _wy: x.y }), yLast = Math.max(...all.map(x => x.y));
+    let sel, per; if (sp.periods.length) { sel = all.filter(x => sp.periods.some(pp => pp.test(fake(x)))); per = sp.periods.map(pp => pp.label).join(' / ');
+      if (!sel.length && sp.folGoal) { const gy = [...new Set(FOL.goals.map(g => g.y))].find(y => sp.periods.some(pp => pp.test({ date: new Date(y, 6, 1), wk: y * 100 + 26, week: 26, year: y, _wy: y }))); if (gy) return note(`Las metas de seguidores de ${gy} todavía no están escritas en la pestaña «Metas», y la captura de ese año aún no empieza.`); }
+      if (!sel.length) return note(`La captura de seguidores va del ${all[0].d} al ${all[all.length - 1].d}; el periodo que pediste queda fuera.`); } else { sel = all.filter(x => x.y === yLast); per = String(yLast); }
+    r = { ...r, chips: (r.chips || []).map(c => c.id === 'period:none' ? { ...c, label: per } : c), scopeText: `${plats ? plats.join(' / ') + ' · ' : ''}${per}` };
+    const names = [...new Set(sel.map(x => x.name))], ser = n => all.filter(x => x.name === n), src = 'Fuente: pestaña «Captura seguidores» de la BDD, un total por cuenta y semana.';
+    /* ganados entre la fila anterior al tramo y la última del tramo */
+    const gain = (n, rowsIn) => { const sr = ser(n), mine = rowsIn.filter(x => x.name === n); if (!mine.length) return null; const i0 = sr.indexOf(mine[0]), start = i0 > 0 ? sr[i0 - 1].v : mine[0].v, end = mine[mine.length - 1].v; return { g: end - start, start, end }; };
+    if (sp.folGoal) { const ys = [...new Set(sel.map(x => x.y))], Y = ys[ys.length - 1], gs = FOL.goals.filter(g => g.y === Y && g.goal > 0 && (!plats || plats.includes(acctPlat(g.name))));
+      if (!gs.length) return note(FOL.goals.some(g => g.y === Y) ? `Las metas de seguidores de ${Y} todavía no están escritas en la pestaña «Metas».` : `No hay meta de seguidores de ${Y} para esa cuenta en la pestaña «Metas».`);
+      const calc = gs.map(g => { const v = ser(g.name).filter(x => x.y === Y).map(x => x.v), n = v.length, cur = n ? v[n - 1] : g.base, base = g.base ?? v[0], gained = cur - base, gap = g.goal - gained, lb = Math.min(4, Math.max(n - 1, 0)), pace = lb > 0 ? (v[n - 1] - v[n - 1 - lb]) / lb : 0, left = Math.max(0, 52 - n), proj = gained + pace * left;
+        return { ...g, gained, gap, pct: gained / g.goal * 100, pace, left, required: gap > 0 && left > 0 ? gap / left : 0, projPct: proj / g.goal * 100, status: gap <= 0 ? 'Cumplida' : proj >= g.goal ? 'En ruta' : 'En riesgo' }; });
+      const one = calc.length === 1 ? calc[0] : null, okN = calc.filter(g => g.status !== 'En riesgo').length, p1 = v => v.toLocaleString('es-MX', { maximumFractionDigits: 1 }) + '%';
+      return out({ kind: 'table', headline: one ? { label: `Meta de seguidores ${Y} · ${one.name}`, value: p1(one.pct), sub: `Lleva ${sgn(one.gained)} de ${F(one.goal)}. ${one.status === 'Cumplida' ? 'Meta cumplida.' : one.left === 0 ? 'El año ya cerró sin alcanzarla.' : `Al ritmo de las últimas 4 semanas (${sgn(one.pace)} por semana) cerraría en ${Math.round(one.projPct)}%${one.status === 'En riesgo' ? `; necesita ${F(Math.ceil(one.required))} por semana` : ''}.`}` } : { label: `Metas de seguidores ${Y}`, value: `${okN} de ${calc.length}`, sub: 'cuentas cumplidas o en ruta, proyectando con el ritmo de las últimas 4 semanas.' },
+        table: { cols: ['Cuenta', 'Avance', 'Ganados / meta', 'Ritmo actual', 'Necesario', 'Proyección al cierre', 'Estado'], align: ['l', 'r', 'r', 'r', 'r', 'r', 'l'], rows: calc.map(g => [g.name, p1(g.pct), `${sgn(g.gained)} de ${F(g.goal)}`, `${sgn(g.pace)}/sem`, g.gap > 0 && g.left > 0 ? `${F(Math.ceil(g.required))}/sem` : '—', `${Math.round(g.projPct)}%`, g.status]) }, notes: ['Fuente: pestañas «Metas» y «Captura seguidores» de la BDD.'] }); }
+    if (sp.group === 'week' || sp.group === 'month') { const bk = new Map(); sel.forEach(x => { const e = new Date(x.t + 6 * 864e5), key = sp.group === 'week' ? x.y * 100 + x.w : e.getFullYear() * 100 + e.getMonth(); (bk.get(key) || bk.set(key, { rows: [], lab: sp.group === 'week' ? `S${x.w} · ${x.d.slice(0, 5)}` : `${MESN[e.getMonth()]} ${e.getFullYear()}` }).get(key)).rows.push(x); });
+      const rows = [...bk.values()].map(b => { let g = 0, tot = 0; names.forEach(n => { const z = gain(n, b.rows); if (z) { g += z.g; tot += z.end; } }); return [b.lab, sgn(g), F(tot)]; });
+      return out({ kind: 'table', headline: { label: `Seguidores ganados por ${sp.group === 'week' ? 'semana' : 'mes'} · ${per}`, value: names.length === 1 ? names[0] : `${names.length} cuentas`, sub: 'Suma de las cuentas elegidas. El total es el cierre de cada periodo.' }, table: { cols: [sp.group === 'week' ? 'Semana' : 'Mes', 'Ganados', 'Total al cierre'], align: ['l', 'r', 'r'], rows }, notes: [src] }); }
+    if (sp.periods.length || sp.folGrowth || sp.group === 'platform') { const rows = names.map(n => ({ n, ...gain(n, sel) })).sort((a, b) => b.g - a.g), tot = rows.reduce((q, x) => q + x.g, 0), last = sel[sel.length - 1];
+      return out({ kind: 'table', headline: { label: `Seguidores ganados · ${per}`, value: sgn(rows.length === 1 ? rows[0].g : tot), sub: rows.length === 1 ? `${rows[0].n} cerró en ${F(rows[0].end)}.` : `Suma de ${rows.length} cuentas. La que más creció: ${rows[0].n} (${sgn(rows[0].g)})${rows[rows.length - 1].g < 0 ? `; la que más perdió: ${rows[rows.length - 1].n} (${sgn(rows[rows.length - 1].g)})` : ''}.` },
+        table: { cols: ['Cuenta', 'Ganados', 'Crecimiento', `Total al ${last.d.slice(0, 5)}`], align: ['l', 'r', 'r', 'r'], rows: rows.map(x => [x.n, sgn(x.g), pc(x.g, x.start), F(x.end)]) }, notes: [src] }); }
+    const last = sel[sel.length - 1], rows = names.map(n => { const mine = sel.filter(x => x.name === n), sr = ser(n), cur = mine[mine.length - 1], i = sr.indexOf(cur), prev = i > 0 ? sr[i - 1].v : null, first = sr.find(x => x.y === cur.y); return [n, F(cur.v), prev == null ? '—' : sgn(cur.v - prev), sgn(cur.v - first.v), cur.v]; }).sort((a, b) => b[4] - a[4]), total = rows.reduce((q, x) => q + x[4], 0);
+    return out({ kind: 'table', headline: { label: `Seguidores · semana ${last.w} de ${last.y}`, value: F(rows.length === 1 ? rows[0][4] : total), sub: rows.length === 1 ? `${rows[0][0]}: ${rows[0][2]} contra la semana anterior y ${rows[0][3]} en el año.` : `Suma de ${rows.length} cuentas al corte del ${last.d}.` }, table: { cols: ['Cuenta', 'Seguidores', 'Contra la semana anterior', `Ganados en ${last.y}`], align: ['l', 'r', 'r', 'r'], rows: rows.map(x => x.slice(0, 4)) }, notes: [src] });
+  }
+  /* Tarjetas con el contenido visible para los primeros lugares de un ranking */
+  function cards(list, mk, ttl) { const m = M[mk] || M.ber, top = list.slice(0, 12).filter(p => /^https:\/\//.test(p.link || '')).slice(0, 5); if (!top.length) return '';
+    return `<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">Toca «Ver contenido» para verlo aquí mismo</span></div><div class="ccs acc">${top.map(p => { const i = list.indexOf(p), em = embedOf(p), v = A.askPV(m, p);
+      return `<article class="cc"><div class="cv"><div class="cph"><b>${x(p.platform)}</b>${x(p.format || '')} · ${x(A.dateShort(p.date))}</div>${em.thumb ? `<img src="${em.thumb}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="crk">${i + 1}</span><button class="cplay" data-play="${i}">▶ Ver contenido</button></div><div class="cmv"><b>${v == null ? '—' : x(m.fmt(v))}</b><span>${x(m.label)}</span></div><small>${x(p.platform)} · ${x(p.format || '')}${p.campaign ? ' · ' + x(p.campaign) : ''}</small><div class="cl"><a href="${x(p.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${x(p.platform)}">Abrir ↗</a><button data-post="${i}">Ver datos</button></div></article>`; }).join('')}</div>`; }
+  /* Preguntas para seguir: cada una continúa la respuesta que está en pantalla */
+  function suggest(r) { const sp = r.spec, k = r.kind, o = []; if (!sp || ['help', 'caps', 'define', 'empty', 'loading', 'notice', 'labempty'].includes(k)) return o;
+    if (sp.intent === 'fol') { if (!sp.folGoal) o.push('¿y la meta?'); if (sp.group !== 'month' && !sp.folGoal) o.push('¿y por mes?'); if (!sp.folGrowth && !sp.periods.length && !sp.folGoal) o.push('¿y cuántos ganamos?'); if (!sp.dims.platforms) o.push('¿y en Instagram?'); return o; }
+    const pl = sp.dims.platforms; if (!pl && sp.group !== 'platform') o.push('¿y por red?'); else if (pl && pl.length === 1) o.push(`¿y en ${pl[0] === 'TikTok' ? 'Instagram' : 'TikTok'}?`);
+    if (sp.group !== 'format' && !sp.dims.formats) o.push('¿y por formato?');
+    o.push(k !== 'rank' ? '¿y los 5 mejores posts?' : sp.order === 'asc' ? '¿y los 5 mejores?' : '¿y los 5 peores?');
+    if (!sp.dims.strategies) o.push('¿y solo orgánico?'); if (!sp.periods.length) o.push(`¿y en ${DB.n ? YEAR : YEAR - 1}?`);
+    const ld = !r.lab && LDIM.map(z => z[0]).find(d => d !== 'Intención' && hasLab(d)); if (ld) o.push(`¿y por ${ld.toLowerCase()}?`);
+    return o.slice(0, 5); }
+  const commit = () => { clearTimeout(settle); if (res && spec && q.trim().length >= 3 && !['help', 'caps', 'define', 'empty', 'loading', 'notice'].includes(res.kind)) BASE = { q: res.follow || q.trim(), spec, lab: res.lab || null }; };
   function close() { if (el) { el.remove(); el = null; document.body.style.overflow = ''; } }
-  function ask(text) { q = text; removed = []; limit = 12; $('input', el).value = text; A.askRecentAdd(text); run(); $('input', el).focus(); }
+  function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; A.askRecentAdd(text); run(); $('input', el).focus(); }
   function run() {
     const body = $('.askb', el); $('.askx', el).hidden = !q;
     if (!POSTS) { body.innerHTML = '<div class="note">Leyendo la base completa…</div>'; return; }
     if (q.trim().length < 3) { res = null; return home(body); }
-    try { const s0 = A.askParse(q, POSTS); spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); res = A.askRun(spec, POSTS, { ctx: { fetchedAt: Date.now() } }); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
+    try { const u = understand(q), fw = u.follow ? BASE : null; let s0 = A.askParse(u.text, POSTS); s0.q = q; const own = s0;
+      const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, q);
+      spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); res = A.askRun(spec, POSTS, { ctx: { fetchedAt: Date.now() } });
+      if (spec.intent === 'fol') res = runFol(spec, res); else if (lab) { res = runLab(lab, spec, res, u); if (res.spec) spec = res.spec; }
+      res.follow = fw ? fw.q : ''; res.syn = u.syn; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
     answer(body);
   }
   function home(body) {
     const rec = A.askRecentGet();
     body.innerHTML = (rec.length ? `<div class="aey">Recientes</div><div class="achips">${rec.map(r => `<button data-q="${x(r)}">${x(r)}</button>`).join('')}</div>` : '') +
       `<div class="aex">${EXAMPLES.map(g => `<div><div class="aey">${x(g.t)}</div>${g.q.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div>`).join('')}</div>
-       <p class="note">Entiende redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (alcance, VTR, ER, duración, compartidos). Responde con la base completa, sin importar los filtros del tablero. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
+       <p class="note">Entiende redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (alcance, VTR, ER, duración, compartidos). También responde sobre seguidores y metas, y sobre las etiquetas creativas conforme se clasifiquen. Después de cada respuesta puedes seguir con «¿y en TikTok?» o «¿y por formato?». Responde con la base completa, sin importar los filtros del tablero. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
   }
   function answer(body) {
     const r = res, k = r.kind, out = [];
     out.push(`<div class="achips und"><span class="aey">Entendí</span>${r.chips.map(c => `<span><small>${x(c.kind)}:</small> ${x(c.label)}${c.fixed ? '' : `<button data-rm="${x(c.id)}" aria-label="Quitar ${x(c.label)}">×</button>`}</span>`).join('')}</div>`);
-    if (r.spec.unused && r.spec.unused.length) out.push(`<div class="note">No usé: ${r.spec.unused.map(w => `«${x(w)}»`).join(', ')}. Si era importante, prueba con otra palabra.</div>`);
+    if (r.follow) out.push(`<div class="afol"><span>Sigo con tu pregunta anterior: «${x(r.follow)}»</span><button class="lnk" data-do="alone">Preguntar aparte</button></div>`);
+    if (r.syn) out.push(`<div class="note">${x(r.syn)}</div>`);
+    if (k === 'caps') out.length = 0;
+    if (k !== 'caps' && r.spec.unused && r.spec.unused.length) out.push(`<div class="note">No usé: ${r.spec.unused.map(w => `«${x(w)}»`).join(', ')}. Si era importante, prueba con otra palabra.</div>`);
     (r.notices || []).forEach(n => out.push(`<div class="awarn">${x(n.txt)}</div>`));
     if (k === 'help') out.push(`<div class="abox"><b>No identifiqué qué buscar en «${x(r.spec.q.trim())}»</b><div class="note">Menciona una red, un periodo, una campaña o una métrica. Por ejemplo:</div><div class="achips">${HELP.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
     if (k === 'caps') out.push(`<div class="acaps">${CAPS.map(([t, d]) => `<div><div class="aey">${t}</div><div>${d}</div></div>`).join('')}</div>`);
     if (k === 'define' && r.defs) out.push(`<div class="acaps">${r.defs.map(([n, w, hh]) => `<div><b>${x(n)}</b><div>${x(w)}</div><div class="note">${x(hh)}</div></div>`).join('')}</div>`);
-    if (k === 'loading') out.push(`<div class="abox"><b>Los seguidores todavía no están conectados aquí</b><div class="note">Las preguntas de seguidores y metas se siguen respondiendo en el <a href="../">dashboard anterior</a>. Las de publicaciones ya funcionan en este.</div></div>`);
+    if (k === 'loading') out.push('<div class="note">Leyendo la captura de seguidores…</div>');
+    if (k === 'labempty') out.push(`<div class="abox"><b>Todavía no hay publicaciones clasificadas con ${x(r.lab.dim.toLowerCase())}${r.labVal ? ` «${x(r.labVal)}»` : ''}</b><div class="note">Hay ${F(r.labTotal)} publicaciones en este filtro, pero ninguna trae esa etiqueta. En cuanto Data las clasifique en la BDD 2027, esta misma pregunta se responde sola.</div></div>`);
     if (k === 'empty') out.push(`<div class="abox"><b>No hay publicaciones con esos criterios</b><div class="note">La base cubre del ${x(r.coverage)}. Quita algún criterio de arriba para ampliar la búsqueda.</div></div>`);
-    if (k !== 'empty' && k !== 'loading' && r.headline) out.push(`<div class="ahead"><div class="ahl"><div class="aey">${x(r.headline.label)}</div><div class="abig">${x(r.headline.value)}</div>${r.headline.sub ? `<div class="asub">${x(r.headline.sub)}</div>` : ''}<div class="note">${x(r.scopeText || '')}</div>${r.headline.post ? '<button class="lnk" data-hp="1">Ver el post completo</button>' : ''}</div>${r.refs && r.refs.length ? `<div class="arefs">${r.refs.map(f => `<div><div class="aey">${x(f.label)}</div><b>${x(f.txt)}</b>${f.delta ? `<div><span class="note">${x(f.note || '')}:</span> ${delta(f.delta)}</div>` : ''}<div class="note">${x(f.sub || '')}</div></div>`).join('')}</div>` : ''}</div>`);
+    if (k !== 'empty' && k !== 'loading' && k !== 'labempty' && r.headline) out.push(`<div class="ahead"><div class="ahl"><div class="aey">${x(r.headline.label)}</div><div class="abig">${x(r.headline.value)}</div>${r.headline.sub ? `<div class="asub">${x(r.headline.sub)}</div>` : ''}<div class="note">${x(r.scopeText || '')}</div>${r.headline.post ? '<button class="lnk" data-hp="1">Ver el post completo</button>' : ''}</div>${r.refs && r.refs.length ? `<div class="arefs">${r.refs.map(f => `<div><div class="aey">${x(f.label)}</div><b>${x(f.txt)}</b>${f.delta ? `<div><span class="note">${x(f.note || '')}:</span> ${delta(f.delta)}</div>` : ''}<div class="note">${x(f.sub || '')}</div></div>`).join('')}</div>` : ''}</div>`);
     if (r.kpi) { const kp = r.kpi, card = (t, v, ok, meta, n) => `<div><div class="aey">${t}</div><b class="akv">${A.erFmt(v)}</b> <span class="ast ${ok ? 'ok' : ''}">${ok ? 'Cumple' : 'No cumple'} · meta ${meta}%</span><div class="note">${n}</div></div>`;
       out.push(`<div class="arefs two">${kp.nV > 0 ? card('KPI · VTR videos 0–30 s', kp.vtr, kp.vtr >= A.KPI_VTR_MIN, A.KPI_VTR_MIN, `${F(kp.nV)} ${kp.nV === 1 ? 'video' : 'videos'} · promedio simple por video`) : ''}${kp.nI > 0 ? card('KPI · ER básico Instagram', kp.ber, kp.ber >= A.KPI_IG_ER_MIN, A.KPI_IG_ER_MIN, `${F(kp.nI)} ${kp.nI === 1 ? 'post' : 'posts'} de feed · sin Stories`) : ''}${k === 'kpi' && !kp.nV && !kp.nI ? '<div class="note">No hay videos de 0 a 30 s ni posts de Instagram en este filtro.</div>' : ''}</div>`); }
     if (k === 'value' && r.values && r.values.length > 1) out.push(`<div class="astats">${r.values.slice(1).map(v => `<div><div class="aey">${x(M[v.m].label)}</div><b>${v.v == null ? '—' : x(M[v.m].fmt(v.v))}</b></div>`).join('')}</div>`);
     if ((k === 'list' || k === 'summary') && r.stats) { const s = r.stats; out.push(`<div class="astats">${[['Alcance', F(s.reach)], ['Interacciones', F(s.inter)], ['Reproducciones', F(s.views)], ['ER básico', s.nBer ? A.erFmt(s.ber) : '—'], ['VTR', s.nVtr ? A.erFmt(s.vtr) : '—'], ['Duración prom.', s.nDur ? A.askSec(s.dur) : '—']].map(([l, v]) => `<div><div class="aey">${l}</div><b>${x(v)}</b></div>`).join('')}</div><div class="note">${r.byPlat.map(([pl, n]) => `${x(pl)} ${F(n)}`).join(' · ')}${r.byFmt.length ? ' — ' + r.byFmt.slice(0, 6).map(([f, n]) => `${x(f)} ${F(n)}`).join(' · ') : ''}</div>`); }
-    if (k === 'group' || k === 'compare') out.push(groupTable(r));
+    if (k === 'group' || k === 'compare' || k === 'labf') out.push(groupTable(r));
     if (k === 'table' && r.table) out.push(plainTable(r.table));
     (r.notes || []).forEach(n => out.push(`<div class="note">${x(n)}</div>`));
-    const list = r.list || [];
-    if (list.length && !['group', 'compare', 'kpi'].includes(k)) { const lim = k === 'rank' && limit === 12 ? (r.topN || 10) : limit, mk = k === 'rank' || k === 'value' ? r.metricK : null;
-      const ttl = k === 'anoms' ? 'Posts que se salen de lo típico · más extremos primero' : k === 'quality' ? 'Posts con algo que corregir en la hoja · más recientes primero' : k === 'rank' ? `Ranking · ${M[r.metricK].label}${r.rateFloor ? ` · posts con alcance ≥ ${F(r.rateFloor)}` : ''}` : k === 'value' ? `Posts detrás del número · ordenados por ${M[r.metricK].label.toLowerCase()}` : k === 'summary' ? 'Posts con más alcance' : 'Publicaciones · más recientes primero';
-      out.push(`<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">${F(Math.min(lim, list.length))} de ${F(k === 'rank' ? r.eligible : list.length)}</span></div>${postTable(list, mk, k === 'rank', lim, r.extraCol)}${list.length > lim ? `<button class="lnk" data-more="${lim + 50}">Ver ${F(Math.min(50, list.length - lim))} más</button>` : ''}`); }
+    const list = r.list || [], rk = k === 'rank' || k === 'labf';
+    if (rk && list.length) { out.push(cards(list, r.metricK, k === 'labf' ? 'Los que mejor funcionaron, con su contenido' : r.spec.order === 'asc' ? 'Los más bajos, con su contenido' : 'Los primeros lugares, con su contenido'));
+      if (r.metricK === 'vtr' && list.slice(0, 5).some(p => p.vtr > 100)) out.push('<div class="note">Un VTR arriba de 100% suele ser un video que la gente repite o un dato por revisar en la hoja; tómalo con cuidado.</div>'); }
+    if (list.length && !['group', 'compare', 'kpi'].includes(k)) { const lim = rk && limit === 12 ? (r.topN || 10) : limit, mk = rk || k === 'value' ? r.metricK : null;
+      const ttl = k === 'anoms' ? 'Posts que se salen de lo típico · más extremos primero' : k === 'quality' ? 'Posts con algo que corregir en la hoja · más recientes primero' : rk ? `Ranking · ${M[r.metricK].label}${r.rateFloor ? ` · posts con alcance ≥ ${F(r.rateFloor)}` : ''}` : k === 'value' ? `Posts detrás del número · ordenados por ${M[r.metricK].label.toLowerCase()}` : k === 'summary' ? 'Posts con más alcance' : 'Publicaciones · más recientes primero';
+      out.push(`<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">${F(Math.min(lim, list.length))} de ${F(rk ? r.eligible : list.length)}</span></div>${postTable(list, mk, rk, lim, r.extraCol)}${list.length > lim ? `<button class="lnk" data-more="${lim + 50}">Ver ${F(Math.min(50, list.length - lim))} más</button>` : ''}`); }
+    const sg = suggest(r); if (sg.length) out.push(`<div class="anext"><span class="aey">Sigue preguntando</span><div class="achips">${sg.map(t => `<button data-fq="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
     if (['table', 'define'].includes(k)) out.push('<div class="aact"><button data-do="copy">Copiar respuesta</button></div>');
-    else if (!['empty', 'notice', 'help', 'caps', 'loading'].includes(k)) out.push(`<div class="aact"><button class="pri" data-do="dash">Ver en el tablero</button><button data-do="copy">Copiar respuesta</button><button data-do="csv">Descargar CSV (${F(r.posts.length)})</button><span class="note" id="askMsg">${x(skippedTxt(spec))}</span></div>`);
+    else if (!['empty', 'notice', 'help', 'caps', 'loading', 'labempty'].includes(k)) out.push(`<div class="aact"><button class="pri" data-do="dash">Ver en el tablero</button><button data-do="copy">Copiar respuesta</button><button data-do="csv">Descargar CSV (${F(r.posts.length)})</button><span class="note" id="askMsg">${x(r.lab ? 'El tablero no filtra por etiqueta: se abre con el resto de los criterios.' : skippedTxt(spec))}</span></div>`);
     body.innerHTML = out.join(''); body.scrollTop = 0;
   }
   function pick(p) { if (!p) return; const o = p.link && P.find(o => o.link === p.link && PL[o.p] === p.platform); if (o) { close(); openPost(o); } else if (/^https:\/\//.test(p.link || '')) window.open(p.link, '_blank', 'noopener'); }
 
   window.askOpen = function (first) {
-    if (el) return; q = first || ''; removed = []; limit = 12; res = null;
+    if (el) return; q = first || ''; removed = []; limit = 12; res = null; BASE = null; noFollow = '';
     el = h(`<div class="ask" role="dialog" aria-modal="true" aria-label="Pregúntale a la base"><div class="askp"><div class="askh"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Pregunta lo que sea: «¿cuánto dura en promedio un Stay & Play en TikTok?»" aria-label="Escribe tu pregunta"><button class="askx" aria-label="Borrar pregunta" hidden>×</button><button class="askesc" aria-label="Cerrar">Esc</button></div><div class="askb"></div></div></div>`);
     document.body.appendChild(el); document.body.style.overflow = 'hidden'; const inp = $('input', el); inp.value = q; inp.focus();
     inp.addEventListener('input', () => { q = inp.value; removed = []; limit = 12; clearTimeout(timer); timer = setTimeout(run, 160); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); run(); if (q.trim().length >= 3) A.askRecentAdd(q.trim()); } if (e.key === 'Escape') close(); e.stopPropagation(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); run(); commit(); if (q.trim().length >= 3 && !(res && res.follow)) A.askRecentAdd(q.trim()); } if (e.key === 'Escape') close(); e.stopPropagation(); });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.post) e.target.click(); e.stopPropagation(); });
     el.addEventListener('click', e => { const t = e.target; if (t === el || t.closest('.askesc')) return close();
       if (t.closest('.askx')) { q = ''; inp.value = ''; run(); return inp.focus(); }
-      const b = t.closest('[data-q],[data-rm],[data-more],[data-do],[data-hp],[data-post]'); if (!b) return; const d = b.dataset;
+      const b = t.closest('[data-q],[data-fq],[data-rm],[data-more],[data-do],[data-hp],[data-post],[data-play]'); if (!b) return; const d = b.dataset;
+      if (d.fq) return ask(d.fq, true); if (d.do === 'alone') { noFollow = q; return run(); }
+      if (d.play) { const p = res.list[+d.play], em = embedOf(p); if (!em.src) return window.open(p.link, '_blank', 'noopener'); b.closest('.cv').innerHTML = `<iframe src="${em.src}" title="Contenido de ${x(p.platform)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
       if (d.q) return ask(d.q); if (d.rm) { removed.push(d.rm); return run(); } if (d.more) { limit = +d.more; return answer($('.askb', el)); }
       if (d.hp) return pick(res.headline.post); if (d.post) return pick(res.list[+d.post]);
-      if (q.trim().length >= 3) A.askRecentAdd(q.trim());
+      if (q.trim().length >= 3 && !(res && res.follow)) A.askRecentAdd(q.trim());
       if (d.do === 'dash') { const m = applyDash(spec); if (m && el) $('#askMsg', el).textContent = m; }
       if (d.do === 'copy') navigator.clipboard.writeText(A.askCopyText(res).replace('— Samsung MX Performance Brief', '— Samsung MX · Performance')).then(() => { b.textContent = '✓ Copiado'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copiar respuesta'; b.classList.remove('done'); }, 1600); }).catch(() => {});
       if (d.do === 'csv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([A.askCsv(res.posts)], { type: 'text/csv;charset=utf-8' })); a.download = `consulta_samsung_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); } });
