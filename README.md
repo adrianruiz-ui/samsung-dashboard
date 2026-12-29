@@ -40,3 +40,19 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 ### Mapa de campañas en `nuevo/`
 
 `nuevo/mapa.js` dibuja el árbol de campañas dentro del tablero nuevo, sin librerías (lienzo 2D con proyección propia). Cada punto es una publicación, su altura es el indicador (VTR de 0 a 30 s o ER básico sin Stories) y el aro punteado marca la meta. Se arma por campaña y subcampaña, producto y campaña o red y formato, obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. El `mapa-3d.html` de la raíz sigue igual.
+
+## Referencias de visualización del 29-dic en `nuevo/`
+
+Adrian compartió 11 referencias y pidió aplicarlas todas. Quedaron así:
+
+- **Cada punto es una publicación** (`grains` en `charts.js`, tarjeta `#gr` en Hoy): distribución de videos de 0 a 30 s (VTR) o posts de feed de Instagram (ER) frente a la meta. El titular dice cuántos la cumplen; la caja de hallazgo da el valor típico (mediana) y el rango donde cae la mitad.
+- **Qué movió la cifra** (`moved` en `views.js`): la diferencia de promedios entre dos periodos se reparte exacta por grupo (suma del grupo entre el total de cada periodo) y se nombra la red o el formato que más pesó.
+- **Notas ancladas** en la gráfica semanal de Resultados: semana más alta y más baja, con la campaña que más aportó y cuántas publicaciones llevaban pauta. La última semana no entra como «más baja» porque puede estar incompleta.
+- **Metas de seguidores** en Hoy: medidor de rayitas (`tickMeter`) con lo logrado, lo que sumaría al ritmo de las últimas 4 semanas (rayado) y lo que falta. Es el mismo cálculo de Pregúntale.
+- **Mini gráficas por fila**: tendencia por cuenta de seguidores (`sparkS`) y barritas por semana en cada campaña (`miniBars`).
+- **Barra segmentada** del alcance por red y **mapa de calor formato por red** en Resultados; el mapa usa el indicador de la consulta rápida y raya las celdas con menos de 8 publicaciones.
+- **Barra lateral**: anillo de avance por renglón (metas cumplidas, redes y campañas que cumplen VTR, cobertura de etiquetas, redes con publicaciones) y etiqueta con el estado al pasar el cursor.
+- **`fx.js`** (se carga después de `views.js`): pastillas cuya selección se desliza, tarjetas de contenido que se inclinan hacia el cursor, entrada de tarjetas al llegar con el scroll, orbe de estado en Pregúntale y menú radial de acciones (arrastrar desde el botón hacia una acción y seguir hasta su opción; también con clic y teclado).
+- **Tema**: el icono pasa de sol a luna y el cambio se abre en círculo desde el botón (View Transitions cuando el navegador lo permite).
+
+Se conserva la regla de color de las metas (acento cumple, gris debajo). Nada de esto usa librerías ni manda datos fuera.
