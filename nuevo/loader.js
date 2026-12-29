@@ -6,7 +6,7 @@
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
   const CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com', DOMAIN = 'ganem.mx';
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
-  const AUTH_KEY = 'smx-auth', CACHE_KEY = 'smx-nuevo-cache-3', CACHE_MS = 10 * 60e3;
+  const AUTH_KEY = 'smx-auth', CACHE_KEY = 'smx-nuevo-cache-4', CACHE_MS = 10 * 60e3;
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const say = (t, showBtn) => { gate.hidden = false; msg.textContent = t; btn.hidden = !showBtn; };
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -68,9 +68,9 @@
       for (let i = 1; i < v.length; i++) { const r = v[i], g = n => c[n] < 0 ? '' : (r[c[n]] ?? ''), m = String(g('Fecha')).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) continue;
         const dd = +m[1], mo = +m[2], w = Math.round(num(g('Semana')) || 0); let y = Math.round(num(g('Año')) || +m[3]); if (!w) continue;
         if (mo === 12 && w <= 2 && y === +m[3]) y++; if (mo === 1 && w >= 52 && y === +m[3]) y--; /* la semana 1 puede empezar en diciembre */
-        const labs = lc.map(k => k < 0 ? '' : String(r[k] ?? '').trim());
+        const labs = lc.map(k => k < 0 ? '' : String(r[k] ?? '').trim()), cp = String(g('Copy')).trim(), cpm = cp.length > 700 ? [cp.length, (cp.match(/#[\p{L}\p{N}_]+/gu) || []).length, (cp.match(/\p{Extended_Pictographic}/gu) || []).length] : 0;
         rows.push([p, y, w, String(dd).padStart(2, '0') + '/' + String(mo).padStart(2, '0'), new Date(+m[3], mo - 1, dd).getDay(), String(g('Formato')).trim(), /org/i.test(g('Tipo Pauta')) ? 0 : 1, String(g('Tipo Contenido')).trim(), String(g('Campaña')).trim(), String(g('Producto')).trim(),
-          num(g('Alcance')), num(g('Inter. Básicas')), num(g('ER Básico %')), num(g('VTR %')), num(g('Duración (seg)')), /^https:\/\//.test(g('Link')) ? String(g('Link')).trim() : '', /^s/i.test(g('¿Influencer?')) ? 1 : 0, num(g('Nuevos Seguidores')), String(g('Etapa')).trim(), labs.some(x => x) ? labs : 0, String(g('Subcampaña')).trim(), mo, String(g('Copy')).trim().slice(0, 500)]); } });
+          num(g('Alcance')), num(g('Inter. Básicas')), num(g('ER Básico %')), num(g('VTR %')), num(g('Duración (seg)')), /^https:\/\//.test(g('Link')) ? String(g('Link')).trim() : '', /^s/i.test(g('¿Influencer?')) ? 1 : 0, num(g('Nuevos Seguidores')), String(g('Etapa')).trim(), labs.some(x => x) ? labs : 0, String(g('Subcampaña')).trim(), mo, cp.slice(0, 700), cpm]); } });
     if (miss.length) throw new Error('La BDD cambió de encabezados y no encuentro: ' + miss.slice(0, 6).join('; ') + '. Avisa a Data antes de usar el tablero.');
     return rows;
   }
@@ -78,7 +78,7 @@
   function build(all, year) {
     const dic = { f: [], t: [], c: [], pr: [], e: [], sc: [] }, ix = (k, v) => { v = v || 'NA'; let i = dic[k].indexOf(v); if (i < 0) i = dic[k].push(v) - 1; return i; };
     const years = [...new Set(all.map(r => r[1]))].sort(), cur = all.filter(r => r[1] === year), prev = all.filter(r => r[1] === year - 1), last = Math.max(0, ...cur.map(r => r[2])), prevLast = Math.max(0, ...prev.map(r => r[2]));
-    const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || ''];
+    const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || '', r[23] || 0];
     const rows = cur.map(r => mk(r, r[2])).concat(prev.map(r => mk(r, r[2] - prevLast)));
     const lastRows = cur.filter(r => r[2] === last).map(r => r[3]).sort((a, b) => a.slice(3) + a.slice(0, 2) < b.slice(3) + b.slice(0, 2) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
     return { plats: TABS.map(t => t[0]), ...dic, rows, year, years, last, prevLast, n: cur.length, labs: LABS, cut: cd ? +cd.slice(0, 2) + ' ' + MES[+cd.slice(3) - 1] : '', email: auth && auth.email };
@@ -90,7 +90,7 @@
       if (!all) { say('Leyendo la BDD…'); all = await fetchAll(); try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows: all })); } catch (e) {} }
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
+      window.DB = build(all, y); for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
