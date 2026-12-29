@@ -19,3 +19,10 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 - «Lo típico» = mediana orgánica de la misma red y formato en el año; si el año no junta 8 posts en un segmento, usa la base del año anterior.
 - Sin datos en el repositorio: nada de la base se guarda en el código. Los datos leídos se guardan 10 minutos en la sesión del navegador; el botón de actualizar los vuelve a leer.
 - Archivos: `index.html` (estructura y estilos), `loader.js` (acceso y lectura), `core.js` (datos, estado, muelles), `charts.js` (gráficas y hojas de detalle), `views.js` (los cuatro espacios).
+
+### Pregúntale a la base en `nuevo/`
+
+- `nuevo/ask-engine.js` es el motor del dashboard de la raíz (v90) copiado tal cual con sus dependencias, sin React. Está generado: no se edita a mano. Si el motor cambia en la raíz, se vuelve a extraer.
+- `nuevo/ask.js` adapta las filas de la BDD 2027 a la forma que el motor espera (Intención ocupa el lugar de Objetivo) y dibuja las respuestas.
+- Los dos archivos se cargan hasta el primer uso (botón «Pregúntale a la base», tecla `?` o una pregunta escrita en Ctrl K).
+- Pendiente: preguntas de seguidores y metas, sinónimos del registro y el voto de utilidad.

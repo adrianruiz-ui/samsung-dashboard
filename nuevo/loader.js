@@ -35,14 +35,20 @@
   window.smxRefresh = () => { try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {} location.reload(); };
 
   /* Lee las siete pestañas en una sola llamada y deja una fila compacta por publicación */
-  async function fetchAll() {
+  let rawMem = null;
+  async function fetchRaw() {
     const q = TABS.map(t => 'ranges=' + encodeURIComponent(`'${t[1]}'!A2:AZ`)).join('&');
     const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}&majorDimension=ROWS`, { headers: { Authorization: 'Bearer ' + auth.token } });
     if (r.status === 401) { try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {} throw Object.assign(new Error('Tu sesión venció. Entra de nuevo.'), { relogin: true }); }
     if (r.status === 403 || r.status === 404) throw new Error(`Tu cuenta ${auth.email} no tiene acceso a la BDD 2027. Pide a Data que te la comparta como lector.`);
     if (!r.ok) throw new Error('Google Sheets no respondió (' + r.status + '). Intenta de nuevo en un momento.');
-    const j = await r.json(), rows = [], miss = [];
-    (j.valueRanges || []).forEach((vr, p) => { const v = vr.values || []; if (!v.length) return; const H = v[0].map(norm), col = n => H.indexOf(norm(n)), need = ['Fecha', 'Semana', 'Formato', 'Tipo Pauta', 'Alcance', 'Inter. Básicas', 'ER Básico %', 'VTR %', 'Duración (seg)'];
+    return rawMem = (await r.json()).valueRanges || [];
+  }
+  /* Pregúntale a la base usa las filas completas: se quedan en memoria y, si el tablero abrió desde la copia de 10 minutos, se leen al primer uso */
+  window.smxRaw = async () => (rawMem || await fetchRaw()).map((vr, p) => ({ plat: TABS[p][0], values: vr.values || [] }));
+  async function fetchAll() {
+    const vrs = await fetchRaw(), rows = [], miss = [];
+    vrs.forEach((vr, p) => { const v = vr.values || []; if (!v.length) return; const H = v[0].map(norm), col = n => H.indexOf(norm(n)), need = ['Fecha', 'Semana', 'Formato', 'Tipo Pauta', 'Alcance', 'Inter. Básicas', 'ER Básico %', 'VTR %', 'Duración (seg)'];
       need.forEach(n => col(n) < 0 && miss.push(TABS[p][0] + ': ' + n));
       const c = {}; ['Link', 'Fecha', 'Semana', 'Año', 'Formato', 'Tipo Contenido', 'Tipo Pauta', 'Campaña', 'Subcampaña', 'Etapa', 'Producto', '¿Influencer?', 'Duración (seg)', 'Alcance', 'Nuevos Seguidores', 'Inter. Básicas', 'ER Básico %', 'VTR %'].forEach(n => c[n] = col(n)); const lc = LABS.map(col);
       for (let i = 1; i < v.length; i++) { const r = v[i], g = n => c[n] < 0 ? '' : (r[c[n]] ?? ''), m = String(g('Fecha')).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) continue;
