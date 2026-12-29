@@ -57,7 +57,7 @@ function buildMap() {
 }
 function mapStop() { const was = MP.play; clearInterval(MP.play); MP.play = 0; const b = $('#mpPlay'); if (b) b.textContent = '▶'; was && S.space === 'map' && mapCards(); }
 function mapPills() { $$('#mpM button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === MP.mode)); $$('#mpK button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === MP.color)); $$('#mpV button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 't') === (MP.to.pitch > 1))); }
-function mapSize() { const cv = $('#mpC'), W = $('#mpW'); if (!cv || !W) return; const d = Math.min(2, devicePixelRatio || 1); MP.w = W.clientWidth; MP.h = W.clientHeight; cv.width = MP.w * d; cv.height = MP.h * d; MP.d = d; }
+function mapSize() { const cv = $('#mpC'), W = $('#mpW'); if (!cv || !W) return; MP.w = W.clientWidth; MP.h = W.clientHeight; const d = Math.max(1, Math.min(4, devicePixelRatio || 1, Math.sqrt(20e6 / Math.max(1, MP.w * MP.h)))); cv.width = Math.round(MP.w * d); cv.height = Math.round(MP.h * d); MP.d = d; }
 function mapFocus(id) { MP.focus = id == null ? null : String(id); MP.auto = false; const n = MP.tree && MP.tree.L1.find(x => String(x.id) === MP.focus);
   if (n) { let y = -Math.PI / 2 - n.a; while (y - MP.cam.yaw > Math.PI) y -= 2 * Math.PI; while (y - MP.cam.yaw < -Math.PI) y += 2 * Math.PI; MP.to.yaw = y; MP.to.zoom = 1.3; MP.to.tx = n.x * .55; MP.to.tz = n.z * .55; } else { MP.to.zoom = 1; MP.to.tx = MP.to.tz = 0; }
   updMap(); }
