@@ -22,7 +22,7 @@
        y dentro de cada tarjeta sus marcas (barras, tacómetros, renglones, piezas) un momento después. `cho` solo vive mientras dura la entrada */
     const io = new IntersectionObserver(es => { const l = es.filter(e => e.isIntersecting).map(e => [e.target, e.boundingClientRect]).sort((x, y) => x[1].top - y[1].top || x[1].left - y[1].left);
       l.forEach(([t], i) => { const d = Math.min(i * 90, 360); io.unobserve(t); if (d) t.style.transitionDelay = d + 'ms'; t.style.setProperty('--cd', d + 'ms'); t.classList.add('in', 'cho'); setTimeout(() => { t.style.transitionDelay = ''; t.style.removeProperty('--cd'); t.classList.remove('cho'); }, d + 2000); }); }, { rootMargin: '0px 0px -6% 0px' });
-    const arm = () => $$('#main > .tile:not(.rv), #main > .chap:not(.rv)').forEach(t => { if (t.getBoundingClientRect().top > innerHeight * .94) { t.classList.add('rv'); io.observe(t); } });
+    const arm = () => $$('#main > .tile:not(.rv), #main > .chap:not(.rv), #main > .brg:not(.rv)').forEach(t => { if (t.getBoundingClientRect().top > innerHeight * .94) { t.classList.add('rv'); io.observe(t); } });
     new MutationObserver(() => requestAnimationFrame(arm)).observe(main, { childList: true }); arm(); }
 
   /* 4. Orbe de Pregúntale: quieto en espera, se acelera mientras se escribe y se asienta cuando hay respuesta */
