@@ -97,13 +97,20 @@ const rangeTxt = r => r.ms ? monTxt(r.ms) + (r[1] < 1 ? ' de ' + (YEAR - 1) : ''
 const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1); };
 
 /* ===== Muelles: posición y velocidad por valor; una interrupción conserva la inercia ===== */
-const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0;
+/* Medidas de la ventana guardadas (leerlas a media actualización obliga al navegador a acomodar la página en ese momento) y lecturas agrupadas:
+   lo que necesita medir algo recién pintado lo pide con rd(); al empezar el siguiente cuadro se hacen primero todas las lecturas y luego todas las escrituras,
+   así la página se acomoda una sola vez por cuadro. FONTS es la promesa de tipografías lista, pedida una sola vez. */
+let VW = innerWidth, VH = innerHeight, RWV = 0; addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; RWV++; });
+const FONTS = document.fonts ? document.fonts.ready : Promise.resolve(); FONTS.then(() => RWV++);
+const RDQ = []; let rdT = 0;
+function rd(read) { RDQ.push(read); if (!rdT) rdT = requestAnimationFrame(() => { rdT = 0; const w = RDQ.splice(0).map(f => { try { return f(); } catch (e) { setTimeout(() => { throw e; }); } }); w.forEach(f => { if (typeof f === 'function') try { f(); } catch (e) { setTimeout(() => { throw e; }); } }); }); }
+const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0, LZOFF = false;
 const KIND = { suave: { k: 120, c: 22 }, agil: { k: 260, c: 23 }, elastico: { k: 110, c: 15 } };
 function spring(key, to, apply, o = {}) {
   const kd = KIND[o.kind || 'suave']; let st = SP.get(key); const seen = !!st || REST.has(key);
   if (!st) { st = { x: REST.get(key) ?? o.from ?? to, v: 0 }; SP.set(key, st); } REST.set(key, to);
   Object.assign(st, { to, apply, k: o.k || kd.k, c: o.c || kd.c, t0: performance.now() + (o.delay || 0), done: o.done });
-  if (RM) { st.x = to; apply(to, 0); SP.delete(key); o.done && o.done(); return; }
+  if (RM || LZOFF) { st.x = to; apply(to, 0); SP.delete(key); o.done && o.done(); return; }
   /* Continuidad: una marca que ya estaba a la vista sigue desde donde está aunque su tarjeta se haya rearmado; nunca pasa por cero mientras espera su turno */
   if (seen) apply(st.x, st.v);
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
@@ -123,15 +130,18 @@ const T = { num: 80, chart: 160, head: 240 };
 function count(el, to, dec = 0, suf = '') { spring(el, to, v => { el.textContent = (dec ? Math.max(0, v).toFixed(dec) : fmt(Math.max(0, v))) + suf; }, { from: 0, delay: T.num }); }
 /* Dígitos que ruedan (cifras cortas). Cada columna toma el ancho real de su cifra: así el 1 no deja hueco. */
 const rollCv = document.createElement('canvas').getContext('2d');
-function rollW(el, c) { const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16; rollCv.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; return rollCv.measureText(c).width / fs + (parseFloat(cs.letterSpacing) || 0) / fs; }
+const rollM = new Map();
+function rollW(el, c) { if (el._rv !== RWV) { const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16; el._rv = RWV; el._rf = [`${cs.fontWeight} ${fs}px ${cs.fontFamily}`, fs, (parseFloat(cs.letterSpacing) || 0) / fs]; }
+  const f = el._rf, k = RWV + f[0] + c; let w = rollM.get(k); if (w == null) { rollCv.font = f[0]; w = rollCv.measureText(c).width / f[1]; rollM.set(k, w); } return w + f[2]; }
 function roll(el, txt) {
   const chars = [...txt], dig = '<b>' + [0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('') + '</b>'; el._txt = txt;
   if (el.dataset.len != chars.length) { el.dataset.len = chars.length; el.innerHTML = chars.map(c => /\d/.test(c) ? `<i>${dig}</i>` : `<i><b><span>${esc(c)}</span></b></i>`).join(''); }
   el.setAttribute('aria-label', txt);
-  chars.forEach((c, i) => { const col = el.children[i]; col.style.width = rollW(el, c).toFixed(4) + 'em'; const b = col.firstChild; if (!/\d/.test(c)) { if (b.children.length !== 1) col.innerHTML = '<b><span></span></b>'; col.firstChild.firstChild.textContent = c; col.firstChild.style.transform = ''; return; }
+  const known = el._rv === RWV; known || rd(() => { const ws = [...(el._txt || '')].map(c => rollW(el, c)); return () => ws.forEach((w, i) => el.children[i] && (el.children[i].style.width = w.toFixed(4) + 'em')); });
+  chars.forEach((c, i) => { const col = el.children[i]; if (known) col.style.width = rollW(el, c).toFixed(4) + 'em'; const b = col.firstChild; if (!/\d/.test(c)) { if (b.children.length !== 1) col.innerHTML = '<b><span></span></b>'; col.firstChild.firstChild.textContent = c; col.firstChild.style.transform = ''; return; }
     if (b.children.length !== 10) col.innerHTML = dig; const strip = col.firstChild;
     spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });
-  if (!el._fonts && document.fonts) { el._fonts = 1; document.fonts.ready.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
+  if (!el._fonts && document.fonts) { el._fonts = 1; FONTS.then(() => el._txt && [...el._txt].forEach((c, i) => el.children[i] && (el.children[i].style.width = rollW(el, c).toFixed(4) + 'em'))); }
 }
 /* Un solo juego de iconos. Los signos que el tablero usa como icono (✓ ▲ ▼ ↗ ← → ↑ ↓ ✕ ⋯ ▶ ❚❚ ★ ≈) no existen en Poppins ni en Montserrat,
    así que cada sistema los pintaba con otra letra. Al pintarse se cambian por el mismo trazo de los demás iconos. Los textos de la gente no se tocan */
@@ -160,10 +170,10 @@ function head(el, txt) { txt = sg1(txt);
 /* Control segmentado con pastilla que se estira */
 function seg(el, on) {
   const th = $('.thumb', el), kx = {}, kw = {};
-  const mv = () => { const b = $('[aria-pressed="true"]', el); if (!b) return; spring(kw, b.offsetWidth, w => th.style.width = w + 'px', { kind: 'agil' });
-    spring(kx, b.offsetLeft, (x, v) => { const st = Math.min(.22, Math.abs(v) / 2600); th.style.transform = `translateX(${x}px) scaleX(${1 + st}) scaleY(${1 - st * .35})`; }, { kind: 'agil' }); };
+  const mv = () => rd(() => { const b = $('[aria-pressed="true"]', el); if (!b) return; const bw = b.offsetWidth, bx = b.offsetLeft; return () => { spring(kw, bw, w => th.style.width = w + 'px', { kind: 'agil' });
+    spring(kx, bx, (x, v) => { const st = Math.min(.22, Math.abs(v) / 2600); th.style.transform = `translateX(${x}px) scaleX(${1 + st}) scaleY(${1 - st * .35})`; }, { kind: 'agil' }); }; });
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); mv(); on(b); });
-  addEventListener('resize', mv); document.fonts && document.fonts.ready.then(mv); mv();
+  addEventListener('resize', mv); FONTS.then(mv); mv();
   return v => { $$('button', el).forEach(x => x.setAttribute('aria-pressed', Object.values(x.dataset)[0] === v)); mv(); };
 }
 /* Tooltip único con peso */

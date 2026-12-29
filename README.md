@@ -172,3 +172,18 @@ Las 21 mejoras que Adrian aprobó de la lista de 40, el conteo por tipo de conte
   - Límite: la sesión de Google dura una hora; al vencer, la pantalla sigue rotando con los últimos datos y lo dice arriba a la derecha hasta que alguien vuelva a entrar.
 
 Probado en Chromium simulado (escritorio, teléfono con eventos táctiles, 2,560 de ancho, tema claro y oscuro). Falta verlo en teléfonos reales, Safari, Firefox y con una sesión real.
+
+
+## Fluidez (29-dic, octava tanda) en `nuevo/`
+
+Vino de la prueba de fluidez corrida en un teléfono real: cambiar de periodo, de espacio o de tema dejaba cuadros de 45 a 88 ms. La causa: cada acción armaba y llenaba todas las tarjetas del espacio en un solo cuadro, y por el camino pedía medidas a la página varias veces (cada una obliga al navegador a recalcularla entera).
+
+- **Armado por partes** (`views.js`, bloque `lzRun`/`lzPump`/`lzFlush`; `mapa.js`). La función que llena cada espacio es un generador (`function* updHoyG`, `updResG`, `updCreG`, `updCtlG`, `updMapG`): hace primero las cuentas y lo de arriba, y antes de cada tarjeta siguiente hace `yield 'idDeLaTarjeta'`, en el orden en que aparecen en la página. El conductor llena en el mismo cuadro lo que está a la vista (con un tope de 5 ms por cuadro) y deja lo de abajo para cuando la página está quieta; lo que se llena fuera de la vista no se anima (`LZOFF` en `core.js`).
+  - **Tarjeta nueva en un espacio**: su llenado va después de un `yield 'suId'` dentro del generador del espacio, en su lugar según el orden de la página.
+  - **Si algo necesita la página completa ya** (saltar a una tarjeta, imprimir, presentar, restaurar el desplazamiento): llamar `lzFlush()` antes. Si necesita el mismo cuadro sin tope de tiempo, `updRes(true)`.
+  - Al terminar cada tramo se vuelven a poner los menús de las tarjetas (`xpDecor`) y, si cambiaron los capítulos, la barra lateral.
+- **Medidas agrupadas** (`core.js`): `VW`/`VH` (ancho y alto de la ventana, en caché), `RWV` (cambia al cambiar el tamaño o al llegar las tipografías), `FONTS`, `rd(leer)` (junta las lecturas en un solo momento del cuadro; `leer` devuelve la función que escribe) y `cwOf(el)` en `charts.js` (ancho en caché). Código nuevo que mida la página durante una actualización debe usar estos en vez de `innerWidth`, `offsetWidth` o `getBoundingClientRect` directos.
+- **Reproductores con la página quieta, solo en teléfono** (`fx.js`, `CALM`/`ask`): ahí el código de cada red corre en el mismo hilo que mueve la página, así que se piden de uno en uno cuando nada se mueve (la hoja ya llegó, el dedo ya soltó); ninguno espera más de 2.5 s. En computadora se piden de inmediato, como antes.
+- **Cambio de tema en teléfono** (`theme` en `views.js`): sin fundido de página completa; cambia de una vez y queda el halo que sale del botón. En computadora sigue el fundido.
+
+Medido en Chromium simulando un teléfono de 402×812 con el procesador frenado a la mitad (lo que más se parece al teléfono de la prueba): el peor cuadro pasó de 67–150 ms a 17–33 ms en cambios de periodo y de espacio. No se pudo medir en Safari de iPhone: la comprobación real es volver a correr «Probar fluidez» en el teléfono.

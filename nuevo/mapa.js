@@ -31,7 +31,7 @@ function buildMap() {
   <h3 class="chap s12"><b>3</b>¿Qué piezas explican el resultado?</h3>
   <section class="tile s12" id="mc"><div class="hd"><div><div class="eyebrow" id="mcE"></div><h2 id="mcT"></h2></div><div class="hdr"><div class="pills" id="mcS" role="group" aria-label="Qué piezas ver"><button data-s="top">Las más altas</button><button data-s="bot">Las más bajas</button></div></div></div><div class="ccs" id="mcB"></div><div class="note" id="mcN"></div></section>`;
   $('#mcS').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.cs = b.dataset.s; mapCards(); } });
-  $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); });
+  $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); });
   MP.csig = '';
   const cv = $('#mpC'), W = $('#mpW');
   $('#mpM').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.mode = b.dataset.m; updMap(); } });
@@ -53,7 +53,7 @@ function buildMap() {
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); MP.to.zoom = Math.max(.6, Math.min(2.4, MP.to.zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: false });
   $('#mpL').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mapFocus(MP.focus === b.dataset.id && !b.dataset.sub ? null : b.dataset.sub ? MP.focus : b.dataset.id); });
   new ResizeObserver(() => mapSize()).observe(W); mapTools(); MP.mark = MP.mk = MP.mh = null;
-  MP.sig = ''; MP.tree = null; MP.grow = RM ? 1 : 0; MP.auto = !RM;
+  MP.sig = ''; MP.tree = null; MP.grow = RM ? 1 : 0; MP.auto = !RM; MP.w = 0;
 }
 function mapStop() { const was = MP.play; clearInterval(MP.play); MP.play = 0; const b = $('#mpPlay'); if (b) b.textContent = '▶'; was && S.space === 'map' && mapCards(); }
 function mapPills() { $$('#mpM button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === MP.mode)); $$('#mpK button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === MP.color)); $$('#mpV button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 't') === (MP.to.pitch > 1))); }
@@ -79,7 +79,9 @@ function mapTree(list, M) {
 function mapStats(T, M, upto) { const st = n => { const a = n.posts.filter(o => o.w <= upto).map(M.get); n.n = a.length; n.v = mean(a); n.ty = n.v == null ? .2 : T.Y(n.v); };
   T.L1.forEach(x => { st(x); x.subs.forEach(st); }); T.leaves.forEach(l => l.on = l.o.w <= upto ? 1 : 0); }
 
-function updMap() {
+function updMap(sync) { lzRun(updMapG, sync); }
+/* Por tramos (ver «Armado por partes» en views.js): primero el árbol y el lienzo; la lectura, las ramas y las piezas van después, en el orden de la página */
+function* updMapG() {
   const r = range(), M = MAPM[MP.mode], H = MAPH[MP.hier], all = pool(r).filter(M.ok), sig = [r, S.pauta, JSON.stringify(S.flt), MP.mode, MP.hier].join('|');
   if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig && !MP.play) MP.upto = r[1];
   if (sig !== MP.sig) { MP.sig = sig;
@@ -90,7 +92,7 @@ function updMap() {
   const T = MP.tree; mapStats(T, M, MP.upto);
   /* Lo que el buscador dejó marcado (una ramita o una pieza) sigue marcado mientras siga en el árbol y su rama siga abierta */
   MP.mk = null; if (MP.mark) { const b = T.L1.find(x => String(x.id) === MP.mark.b), sub = b && MP.mark.s != null ? b.subs.find(x => String(x.id) === MP.mark.s) : null, leaf = b && MP.mark.o != null ? T.leaves.find(l => l.o.i === MP.mark.o) : null; if (MP.focus !== MP.mark.b || !(sub || leaf)) MP.mark = null; else MP.mk = { sub, leaf }; }
-  mapPills(); $('#mpH').value = MP.hier; mapSize();
+  mapPills(); $('#mpH').value = MP.hier; const geo = () => { mapSize(); const z = $('#mpAll').parentNode; MP.zrect = [z.offsetLeft, z.offsetTop, z.offsetWidth, z.offsetHeight]; };
   const st = getComputedStyle(document.documentElement), cs = k => st.getPropertyValue(k).trim(); MP.col = { accent: cs('--accent'), ink: cs('--ink'), ink2: cs('--ink2'), ink3: cs('--ink3'), mark: cs('--mark'), dim: cs('--dim'), line: cs('--line'), card: cs('--card'), soft: cs('--soft') };
   const fn = MP.focus != null ? T.L1.find(x => String(x.id) === MP.focus) : null, vis = (fn ? fn.posts : all).filter(o => o.w <= MP.upto), vals = vis.map(M.get), avg = mean(vals), hit = vals.filter(v => v >= M.meta).length;
   MP.l2 = fn ? fn.subs.slice(0, 10) : []; if (fn && MP.mk && MP.mk.sub && !MP.l2.includes(MP.mk.sub)) MP.l2.push(MP.mk.sub);
@@ -99,8 +101,12 @@ function updMap() {
   $('#mpL2').innerHTML = fn ? MP.l2.map((s, j) => `<button class="mlb sub" data-sub="1" data-j="${j}"><i></i><span>${esc(s.name)}</span><b></b></button>`).join('') : '';
   /* Controles de tiempo */
   const tm = $('#mpTm'); tm.hidden = r[0] === r[1]; const R = $('#mpR'); R.min = r[0]; R.max = r[1]; R.value = MP.upto; $('#mpRt').textContent = MP.upto >= r[1] ? `Periodo completo: ${rangeTxt(r)}` : `Hasta ${wkTxt(MP.upto)} · así iba el árbol esa semana`;
-  $('#mpAll').hidden = !fn; { const z = $('#mpAll').parentNode; MP.zrect = [z.offsetLeft, z.offsetTop, z.offsetWidth, z.offsetHeight]; } $('#mpHint').textContent = MP.to.pitch > 1 ? 'Desde arriba se ve cuántas publicaciones tiene cada rama; el color dice si cumplen' : 'Arrastra para girar · toca una rama para abrirla · toca un punto para ver la publicación';
+  $('#mpAll').hidden = !fn; $('#mpHint').textContent = MP.to.pitch > 1 ? 'Desde arriba se ve cuántas publicaciones tiene cada rama; el color dice si cumplen' : 'Arrastra para girar · toca una rama para abrirla · toca un punto para ver la publicación';
   $('#mpLg').innerHTML = (MP.color === 'meta' ? `<span><i style="background:var(--accent);border-radius:50%"></i>Cumple la meta de ${M.meta}%</span><span><i style="background:var(--mark);border-radius:50%"></i>Debajo de la meta</span>` : PL.map((n, p) => all.some(o => o.p === p) ? `<span>${pIc(p)}${n}</span>` : '').join('')) + `<span><i style="border:1.5px dashed var(--ink2);border-radius:50%;background:none"></i>Aro de la meta</span><span>Punto más grande = más alcance</span>`;
+  /* Al entrar al espacio, el lienzo se mide al empezar el siguiente cuadro (junto con el acomodo que el navegador ya iba a hacer); después se mide al momento */
+  if (MP.w) geo(); else { MP.zrect = MP.zrect || [0, 0, 0, 0]; rd(() => { $('#mpC') && geo(); }); }
+  MP.cx = { vis, M, H, fn, per: rangeTxt(r) }; if (!MP.raf) MP.raf = requestAnimationFrame(mapFrame);
+  yield 'mk';
   /* Lectura del periodo o de la rama abierta */
   const items = T.L1.filter(x => x.n).map(x => ({ key: String(x.id), id: x.id, label: x.name, v: x.v, n: x.n, sel: MP.focus === String(x.id) })).sort((a, b) => b.v - a.v), ok = items.filter(x => x.n >= MINN), hits = ok.filter(x => x.v >= M.meta);
   const ttl = !items.length ? `Sin ${M.unit} con este dato en el periodo` : !ok.length ? `Todavía hay menos de ${MINN} ${M.unit} por ${H[5]}: no se puede leer` : !hits.length && ok.length === 1 ? `${ok[0].label} no llega a la meta de ${M.meta}%: se queda en ${M.f(ok[0].v)}` : !hits.length ? `${H[7]} de las ${ok.length} ${H[6]} llega a la meta de ${M.meta}%; ${ok[0].label} es la más cercana con ${M.f(ok[0].v)}`.replace(/^Ningún de las (\d+) (\S+) (.*) la más cercana/, 'Ninguno de los $1 $2 $3 el más cercano') : hits.length === ok.length ? `${ok.length === 1 ? ok[0].label + ' cumple' : 'Las ' + ok.length + ' ' + H[6] + ' cumplen'} la meta de ${M.meta}%`.replace(/^Las (\d+) (productos|tipos)/, 'Los $1 $2') : `${hits.length} de ${ok.length} ${H[6]} ${hits.length === 1 ? 'cumple' : 'cumplen'} la meta de ${M.meta}%; ${ok[ok.length - 1].label} queda más lejos con ${M.f(ok[ok.length - 1].v)}`;
@@ -114,11 +120,11 @@ function updMap() {
   const pmx = Math.max(M.meta * 1.25, ...pi.map(x => x.v));
   $('#mkB').innerHTML = pi.map(x => { const few = x.n < MINN, okk = x.v >= M.meta; return `<button data-p="${x.id}" aria-pressed="${x.sel}"><span class="mn1">${pIc(x.id)}${x.label}<small>${fmt(x.n)} ${M.unit}</small></span><b>${M.f(x.v)}</b><span class="mn2 ${few ? '' : okk ? 'ok' : 'no'}">${few ? 'Pocos datos' : okk ? '✓ Cumple' : 'Debajo'}</span><span class="mtr"><u style="width:${Math.min(100, x.v / pmx * 100).toFixed(1)}%;background:${few ? 'var(--dim)' : okk ? 'var(--accent)' : 'var(--ink3)'}"></u><em style="left:${(M.meta / pmx * 100).toFixed(1)}%"></em></span></button>`; }).join('') || '<div class="note">Sin datos en este corte.</div>';
   $$('#mkB button').forEach(b => b.onclick = () => setFilter('p', +b.dataset.p, b));
-  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, pick: i => { mapFocus(MP.focus === i.key ? null : i.key); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); } });
-  head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
+  const allVis = all.filter(o => o.w <= MP.upto), aAvg = mean(allVis.map(M.get)), N = allVis.length, mi = $('#mi');
+  if (fn && avg != null && avg < M.meta && N > vals.length && vals.length * (M.meta - avg) / N >= (MP.mode === 'vtr' ? .3 : .05)) $('#mkF').insertAdjacentHTML('afterbegin', `<div class="find"><b>Qué pasaría si llega a la meta</b>El promedio de todo el árbol pasaría de ${M.f(aAvg)} a ${M.f(aAvg + vals.length * (M.meta - avg) / N)}.</div>`);
+  yield 'mi';
   /* Lo que cuenta el árbol: lectura general de TODO lo publicado en el periodo (no solo del indicador a la vista).
      Cuántas publicaciones y cuánto alcance, dónde se concentran, y cómo va cada rama contra las dos metas. Ramas con 8 o más para opinar */
-  const allVis = all.filter(o => o.w <= MP.upto), aAvg = mean(allVis.map(M.get)), N = allVis.length, mi = $('#mi');
   { const V = MAPM.vtr, E = MAPM.er, gen = pool(r).filter(o => o.w <= MP.upto), k1 = H[1], n1 = H[3](), G = {}, fem = H[7] === 'Ninguna', art = fem ? 'la' : 'el', inTree = new Set(T.L1.map(x => String(x.id)));
     gen.forEach(o => { const g = G[o[k1]] || (G[o[k1]] = { key: String(o[k1]), label: mapName(n1[o[k1]]), n: 0, reach: 0, va: [], ea: [] }); g.n++; g.reach += o.reach || 0; V.ok(o) && g.va.push(o.vtr); E.ok(o) && g.ea.push(o.er); });
     const br = Object.values(G).map(g => ({ ...g, vtr: mean(g.va), er: mean(g.ea), nv: g.va.length, ne: g.ea.length })).sort((a, b) => b.n - a.n), nG = gen.length, rG = br.reduce((t, x) => t + x.reach, 0);
@@ -147,9 +153,11 @@ function updMap() {
       const medN = median(named.map(x => x.n)), small = named.filter(x => !used.has(x.key) && x.n <= medN && x.n < nG * .08 && (x.vh || x.eh) && !(x.vok && !x.vh) && !(x.eok && !x.eh)).sort((a, b) => b.sc - a.sc)[0];
       small && add('Poca apuesta, buen resultado', small, `Con solo ${fmt(small.n)} publicaciones ${small.both ? 'cumple las dos metas' : small.vh ? 'retiene arriba de la meta' : 'interactúa arriba de la meta'}. Vale probarla con más piezas antes de darla por segura.`);
       setH($('#miB'), cards.map(c => { const can = inTree.has(c[1].key); return `<${can ? 'button' : 'div'} class="ins"${can ? ` data-id="${esc(c[1].key)}"` : ''}><span>${c[0]}</span><b>${esc(c[1].label)}</b><p>${c[2]}</p>${row(c[1])}${can ? '<em>Ver esta rama en el árbol ↑</em>' : ''}</${can ? 'button' : 'div'}>`; }).join('')); } }
-  if (fn && avg != null && avg < M.meta && N > vals.length && vals.length * (M.meta - avg) / N >= (MP.mode === 'vtr' ? .3 : .05)) $('#mkF').insertAdjacentHTML('afterbegin', `<div class="find"><b>Qué pasaría si llega a la meta</b>El promedio de todo el árbol pasaría de ${M.f(aAvg)} a ${M.f(aAvg + vals.length * (M.meta - avg) / N)}.</div>`);
-  MP.cx = { vis, M, H, fn, per: rangeTxt(r) }; if (!MP.play) mapCards();
-  if (!MP.raf) MP.raf = requestAnimationFrame(mapFrame);
+  yield 'mr';
+  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, pick: i => { mapFocus(MP.focus === i.key ? null : i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); } });
+  head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
+  yield 'mc';
+  if (!MP.play) mapCards();
 }
 /* Las piezas que explican la rama abierta (o todo el árbol): el contenido se ve aquí mismo. Solo se vuelven a armar cuando cambia la selección */
 function mapCards() { const c = MP.cx; if (!c || !$('#mcB')) return; const { vis, M, H, fn } = c, get = M.get, pl = vis.filter(o => (o.link || o.copy) && (MP.mode === 'er' ? o.er <= 100 : !(o.vtr > 100))), top = MP.cs === 'top', list = [...pl].sort((a, b) => top ? get(b) - get(a) : get(a) - get(b)).slice(0, 5), where = fn ? fn.name : 'todo el árbol';
