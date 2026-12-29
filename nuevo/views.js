@@ -3,9 +3,11 @@ const main = $('#main');
 const poolSkip = (r, skip, extra) => { const keep = S.flt[skip]; delete S.flt[skip]; const out = pool(r, extra); if (keep != null) S.flt[skip] = keep; return out; };
 const vtrOf = l => { const a = l.filter(isVid).map(o => o.vtr); return { v: mean(a), n: a.length, a }; };
 const erOf = l => { const a = l.filter(isFeed).map(o => o.er); return { v: mean(a), n: a.length, a }; };
-const FL = { p: ['Red', PL], f: ['Formato', FM], c: ['Campaña', DB.c], pr: ['Producto', DB.pr] };
+const MESES = [, 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const FL = { m: ['Mes', MESES], p: ['Red', PL], f: ['Formato', FM], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], inf: ['Influencer', ['Sin influencer', 'Con influencer']] };
 const tileHd = (eyebrow, id) => `<div class="hd"><div><div class="eyebrow">${eyebrow}</div><h2 id="${id}T"></h2></div><button class="more" data-menu="${id}" aria-label="Más opciones de esta tarjeta">⋯</button></div>`;
-function setFilter(k, v, fromEl) { if (S.flt[k] === v) delete S.flt[k]; else { S.flt[k] = v; fly(FL[k][1][v], fromEl, $('#chips')); } update(); }
+function toggleF(k, v) { const a = S.flt[k] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); if (a.length) S.flt[k] = a; else delete S.flt[k]; return i < 0; }
+function setFilter(k, v, fromEl) { if (toggleF(k, v)) fly(FL[k][1][v], fromEl, $('#chips')); update(); }
 
 /* ---- Barra de contexto ---- */
 const setSpace = seg($('#spaceSeg'), b => go(b.dataset.s));
@@ -24,12 +26,26 @@ function ctx() {
   [$('#bNext'), $('#bPrev')].forEach(b => b.style.opacity = b.disabled ? .35 : 1);
   $('#sub').textContent = S.pt === 'y' ? `Año ${YEAR}, semanas 1 a ${LAST}` : r[0] === r[1] ? `Semana ${r[0]} de ${YEAR}` : `Semanas ${r[0]} a ${r[1]} de ${YEAR}`;
   $('#cmpv').textContent = pr ? 'vs ' + rangeTxt(pr) : S.pt === 'y' ? 'año completo' : 'sin periodo anterior';
-  $('#chips').innerHTML = Object.keys(S.flt).map(k => `<button class="fchip" data-k="${k}" aria-label="Quitar filtro ${FL[k][0]}"><span>${FL[k][0]}: <b>${esc(FL[k][1][S.flt[k]])}</b></span><i>✕</i></button>`).join('');
+  const nfl = Object.keys(S.flt).length; $('#bFlt').innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Filtros${nfl ? ' · ' + nfl : ''}`;
+  $('#chips').innerHTML = Object.keys(S.flt).map(k => `<button class="fchip" data-k="${k}" aria-label="Quitar filtro ${FL[k][0]}"><span>${FL[k][0]}: <b>${S.flt[k].length === 1 ? esc(FL[k][1][S.flt[k][0]]) : S.flt[k].length + ' elegidos'}</b></span><i>✕</i></button>`).join('');
   $$('#chips button').forEach(b => b.addEventListener('click', () => { delete S.flt[b.dataset.k]; update(); }));
   $('#state').textContent = `En vivo · corte ${DB.cut} · ${fmt(n)} posts`;
   $$('#bnav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.space));
 }
 addEventListener('scroll', () => $('#ctx').classList.toggle('small', scrollY > 60), { passive: true });
+
+/* ---- Panel de filtros: selección múltiple por dimensión, con conteo de publicaciones del periodo ---- */
+function openFilters(from) { openSheet(from, body => {
+  const r = range(), sec = k => { const [name, vals] = FL[k], base = poolSkip(r, k), cnt = {}; base.forEach(o => cnt[o[k]] = (cnt[o[k]] || 0) + 1);
+    let ids = Object.keys(cnt).map(Number).filter(i => vals[i] && vals[i] !== 'NA'); (S.flt[k] || []).forEach(i => ids.includes(i) || ids.push(i));
+    ids.sort((a, b) => k === 'm' ? a - b : (cnt[b] || 0) - (cnt[a] || 0)); const long = ids.length > 14;
+    return `<div class="fsec" data-k="${k}"><div class="fh"><b>${name}</b><span class="unit">${S.flt[k] ? S.flt[k].length + ' de ' : ''}${ids.length}</span>${long ? `<input type="search" placeholder="Buscar ${name.toLowerCase()}" aria-label="Buscar ${name}">` : ''}</div><div class="fopts${long ? ' long' : ''}">${ids.map(i => `<button class="opt" data-v="${i}" aria-pressed="${fHas(k, i)}">${esc(vals[i])}<small>${fmt(cnt[i] || 0)}</small></button>`).join('') || '<span class="note">Sin opciones en este periodo.</span>'}</div></div>`; };
+  const draw = () => { const n = pool(r).length; body.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap"><div><div class="eyebrow">Filtros · ${rangeTxt(r)}</div><h2>${fmt(n)} publicaciones con esta selección</h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="fClr">Limpiar todo</button><button class="btn" id="fOk">Ver resultados</button></div></div><div class="note">Puedes elegir varios valores en cada grupo. El número junto a cada opción son sus publicaciones en el periodo, con los demás filtros aplicados.</div>` + Object.keys(FL).map(sec).join('');
+    $('#fClr', body).addEventListener('click', () => { S.flt = {}; update(); draw(); }); $('#fOk', body).addEventListener('click', closeSheet);
+    $$('.opt', body).forEach(b => b.addEventListener('click', () => { const st = body.scrollTop; toggleF(b.closest('.fsec').dataset.k, +b.dataset.v); update(); draw(); body.scrollTop = st; }));
+    $$('.fsec input', body).forEach(inp => inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); $$('.opt', inp.closest('.fsec')).forEach(o => o.hidden = q && !o.textContent.toLowerCase().includes(q)); })); };
+  draw(); }, 'Filtros'); }
+$('#bFlt').addEventListener('click', e => openFilters(e.currentTarget));
 
 /* ---- Hoy ---- */
 function buildHoy() {
@@ -80,7 +96,7 @@ function kpi(id, o) {
 function updHoy() {
   const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
   kpi('kV', { of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%' });
-  kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => S.flt.p == null || S.flt.p === IG, naTxt: 'La meta de ER aplica solo a Instagram' });
+  kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram' });
   /* Qué cambió */
   const A = l => ({ n: l.length, reach: l.reduce((s, o) => s + o.reach, 0), basic: l.reduce((s, o) => s + o.basic, 0), vtr: vtrOf(l).v, er: erOf(l).v });
   const M = [['Publicaciones', 'n', fmt], ['Alcance', 'reach', fmt], ['Interacciones básicas', 'basic', fmt], ['VTR 0 a 30 s', 'vtr', pct], ['ER feed Instagram', 'er', pct]];
@@ -93,7 +109,7 @@ function updHoy() {
     $('#cmB').innerHTML = [[1, 13], [14, 26], [27, 39], [40, 53]].filter(q => q[0] <= LAST).map(q => [q[0], Math.min(q[1], LAST)]).map((q, k) => { const a = A(pool(q)); return `<div style="grid-template-columns:1fr auto auto auto"><span>T${k + 1} · ${rangeTxt(q)}</span><b>${fmt(a.n)} <small class="unit">posts</small></b><b>${pct(a.vtr, 1)} <small class="unit">VTR</small></b><b>${pct(a.er, 1)} <small class="unit">ER</small></b></div>`; }).join(''); }
   /* Pide atención: máximo tres */
   const al = [], er = erOf(cur), vt = vtrOf(cur);
-  if (er.v != null && er.v < META.er && (S.flt.p == null || S.flt.p === IG)) al.push(['!', `ER de feed en ${pct(er.v)}`, `${(META.er - er.v).toFixed(2)} puntos debajo de la meta, con ${er.n} posts.`]);
+  if (er.v != null && er.v < META.er && (!S.flt.p || fHas('p', IG))) al.push(['!', `ER de feed en ${pct(er.v)}`, `${(META.er - er.v).toFixed(2)} puntos debajo de la meta, con ${er.n} posts.`]);
   if (vt.v != null && vt.v < META.vtr) al.push(['!', `VTR en ${pct(vt.v)}`, `Debajo de la meta de 25% con ${vt.n} videos.`]);
   const low = PL.map((name, p) => ({ name, ...vtrOf(poolSkip(r, 'p', o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · ')]);
   const quiet = PL.filter((n, p) => !poolSkip(r, 'p', o => o.p === p).length); if (quiet.length && S.pt !== 'y') al.push(['!', `Sin publicaciones en ${quiet.slice(0, 3).join(', ')}${quiet.length > 3 ? ' y ' + (quiet.length - 3) + ' más' : ''}`, `En ${rangeTxt(r)} no hay posts registrados en ${quiet.length === 1 ? 'esa red' : 'esas redes'}.`]);
@@ -104,10 +120,10 @@ function updHoy() {
   const nf = cur.filter(o => o.nf != null); count($('#sgN'), nf.reduce((s, o) => s + o.nf, 0)); head($('#sgT'), 'Nuevos seguidores atribuidos a posts'); $('#sgS').textContent = `Suma de la columna «Nuevos seguidores» en ${fmt(nf.length)} posts que la traen.`;
   /* Barras */
   const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = poolSkip(r, 'f', o => o.p === IG), igP = pr ? poolSkip(pr, 'f', o => o.p === IG) : null;
-  const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: S.flt.f === f, ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
   bars($('#fmB'), fi, { id: 'fm', max: 10, meta: META.er, fmt: v => pct(v), pick: (i, b) => setFilter('f', i.id, b) });
   head($('#fmT'), story(fi, META.er, 'formato', 'formatos', 'Sin posts de feed en el periodo'));
-  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], sel: S.flt.p === p, ...vtrOf(poolSkip(r, 'p', o => o.p === p)), prev: pr ? vtrOf(poolSkip(pr, 'p', o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], sel: fHas('p', p), ...vtrOf(poolSkip(r, 'p', o => o.p === p)), prev: pr ? vtrOf(poolSkip(pr, 'p', o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
   bars($('#plB'), pi, { id: 'pl', max: 100, meta: META.vtr, unit: 'videos', fmt: v => pct(v, 1), pick: (i, b) => setFilter('p', i.id, b) });
   head($('#plT'), story(pi, META.vtr, 'red', 'redes', 'Sin videos de 0 a 30 s en el periodo'));
   /* Mejores y más bajos contra lo típico */
@@ -119,7 +135,7 @@ function updHoy() {
 
 /* ---- Resultados ---- */
 let sortK = 'n', sortD = -1, exD = 'f', exM = 'reach';
-const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e] };
+const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], m: ['Mes', MESES] };
 const MET = { reach: ['Alcance promedio', l => mean(l.map(o => o.reach)), fmt], basic: ['Interacciones básicas promedio', l => mean(l.map(o => o.basic)), fmt], er: ['ER básico promedio', l => mean(l.filter(o => o.er != null && o.f !== STORIES).map(o => o.er)), v => pct(v)], vtr: ['VTR promedio', l => mean(l.filter(o => o.vtr != null).map(o => o.vtr)), v => pct(v)] };
 function buildRes() {
   main.className = 'grid'; main.innerHTML = `
@@ -141,15 +157,15 @@ function updRes() {
     .sort((a, b) => sortK === 'name' ? sortD * a.name.localeCompare(b.name) * -1 : sortD * ((a[sortK] ?? -1) - (b[sortK] ?? -1)));
   $('#rtB').classList.toggle('dense', S.dense); $('#bDense').textContent = S.dense ? 'Vista cómoda' : 'Vista compacta';
   $$('#rtB th[data-k]').forEach(th => { $('span', th).textContent = th.dataset.k === sortK ? (sortD < 0 ? '↓' : '↑') : ''; th.setAttribute('aria-sort', th.dataset.k === sortK ? (sortD < 0 ? 'descending' : 'ascending') : 'none'); });
-  $('#rtB tbody').innerHTML = rows.map(x => `<tr data-key="${x.p}" style="${S.flt.p != null && S.flt.p !== x.p ? 'opacity:.4' : ''}"><td><i class="pdot" style="background:${PCOL[x.p]}"></i>${x.name}</td><td data-l="Posts">${fmt(x.n)}</td><td data-l="Alcance">${fmt(x.reach)}</td><td data-l="Inter. básicas" class="hidem">${fmt(x.basic)}</td><td data-l="ER básico">${pct(x.er)}</td><td data-l="VTR">${pct(x.vtr)}</td><td class="hidem">${spark(x.wk, r)}</td></tr>`).join('');
+  $('#rtB tbody').innerHTML = rows.map(x => `<tr data-key="${x.p}" style="${S.flt.p && !fHas('p', x.p) ? 'opacity:.4' : ''}"><td><i class="pdot" style="background:${PCOL[x.p]}"></i>${x.name}</td><td data-l="Posts">${fmt(x.n)}</td><td data-l="Alcance">${fmt(x.reach)}</td><td data-l="Inter. básicas" class="hidem">${fmt(x.basic)}</td><td data-l="ER básico">${pct(x.er)}</td><td data-l="VTR">${pct(x.vtr)}</td><td class="hidem">${spark(x.wk, r)}</td></tr>`).join('');
   $$('#rtB tbody tr').forEach(tr => tr.addEventListener('click', () => setFilter('p', +tr.dataset.key, tr.firstChild)));
   const tot = rows.reduce((s, x) => s + x.n, 0), topR = [...rows].sort((a, b) => b.reach - a.reach)[0];
   const allR = rows.reduce((s, x) => s + x.reach, 0); head($('#rtT'), tot ? `${topR.name} concentra ${Math.round(topR.reach / allR * 100)}% del alcance de ${fmt(tot)} publicaciones` : 'Sin publicaciones en el periodo');
   const [dn, dv] = DIM[exD], m = MET[exM], l = poolSkip(r, exD), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
-  let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: S.flt[exD] === +k, color: exD === 'p' ? PCOL[k] : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
+  let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), mx = Math.max(...(ok.length ? ok : items).map(x => x.v), 1) * 1.08;
   bars($('#exB'), items, { id: 'ex' + exD + exM, max: mx, fmt: m[2], pick: FL[exD] ? (i, b) => setFilter(exD, i.id, b) : null });
-  head($('#exT'), ok.length ? `${ok[0].label} tiene el mayor ${m[0].toLowerCase()}${S.flt.p != null && exD !== 'p' ? ' en ' + PL[S.flt.p] : ''}: ${m[2](ok[0].v)}${more > 0 ? ` · primeros 10 de ${items.length + more}` : ''}` : items.length ? 'Pocas publicaciones por grupo: aún no hay lectura' : 'Sin datos para esta consulta');
+  head($('#exT'), ok.length ? `${ok[0].label} tiene el mayor ${m[0].toLowerCase()}${fOnly('p') != null && exD !== 'p' ? ' en ' + PL[fOnly('p')] : ''}: ${m[2](ok[0].v)}${more > 0 ? ` · primeros 10 de ${items.length + more}` : ''}` : items.length ? 'Pocas publicaciones por grupo: aún no hay lectura' : 'Sin datos para esta consulta');
   /* Calendario: semana por día */
   const all = pool(r), wd = o => o.wd, cnt = {}; let mxc = 1;
   all.forEach(o => { const k = o.w + '-' + wd(o); cnt[k] = (cnt[k] || 0) + 1; mxc = Math.max(mxc, cnt[k]); });
@@ -290,7 +306,7 @@ function go(s) { if (S.space === s) return; S.space = s; setSpace(s); scrollTo({
 
 /* ---- Buscador unificado (Ctrl K) ---- */
 function palette() { if ($('.pal')) return; const el = h('<div class="pal"><div><input placeholder="Busca una red, formato, campaña, producto, semana o acción" aria-label="Buscar"><div id="palL"></div></div></div>'); document.body.appendChild(el); const inp = $('input', el); inp.focus(); let sel = 0, res = [];
-  const items = [...[['hoy', 'Hoy'], ['res', 'Resultados'], ['cre', 'Creatividad'], ['ctl', 'Control']].map(x => ({ t: x[1], k: 'Espacio', f: () => go(x[0]) })), ...Object.keys(FL).flatMap(k => FL[k][1].map((n, i) => ({ t: n, k: FL[k][0], f: () => { S.flt[k] = i; update(); } })).filter(x => x.t && x.t !== 'NA')),
+  const items = [...[['hoy', 'Hoy'], ['res', 'Resultados'], ['cre', 'Creatividad'], ['ctl', 'Control']].map(x => ({ t: x[1], k: 'Espacio', f: () => go(x[0]) })), ...Object.keys(FL).flatMap(k => FL[k][1].map((n, i) => ({ t: n, k: FL[k][0], f: () => { S.flt[k] = [i]; update(); } })).filter(x => x.t && x.t !== 'NA')),
     ...Array.from({ length: LAST }, (_, i) => ({ t: 'Semana ' + (LAST - i), k: 'Periodo', f: () => { S.end = LAST - i; S.pt = 'w'; setPer('w'); update(); } })), { t: 'Cambiar tema claro u oscuro', k: 'Acción', f: theme }, { t: 'Modo presentación', k: 'Acción', f: () => present() }, { t: 'Actualizar datos de la BDD', k: 'Acción', f: () => smxRefresh() }, { t: 'Cerrar sesión', k: 'Acción', f: () => smxSignOut() }, { t: 'Quitar todos los filtros', k: 'Acción', f: () => { S.flt = {}; update(); } }, { t: 'Solo orgánico', k: 'Pauta', f: () => { S.pauta = 'org'; setPauta('org'); update(); } }];
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), draw = () => { const q = norm(inp.value.trim().replace(/^s(\d+)$/i, 'semana $1')); res = items.filter(x => !q || norm(x.t).includes(q)).slice(0, 8); sel = Math.min(sel, Math.max(0, res.length - 1)); $('#palL').innerHTML = res.map((x, i) => `<button class="${i === sel ? 'on' : ''}" data-i="${i}"><span>${esc(x.t)}</span><small>${x.k}</small></button>`).join('') || '<div class="note" style="padding:16px 20px">Sin coincidencias.</div>'; };
   const close = () => el.remove(), run = i => { const x = res[i]; close(); x && x.f(); };
@@ -319,7 +335,7 @@ $('#bPresent').addEventListener('click', () => present());
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return palette(); } if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'Escape') { if ($('.pal')) $('.pal').remove(); else if (SH) closeSheet(); else if (PR) endPresent(); untip(); return; }
   if (PR) { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); focusTile(PR.i + 1); } if (e.key === 'ArrowLeft') focusTile(PR.i - 1); return; } if (SH) { if (e.key === 'Tab') { const f = $$('button,a,[tabindex="0"]', SH.el).filter(x => x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } } return; }
-  if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); const sp = ['hoy', 'res', 'cre', 'ctl'][+e.key - 1]; if (sp) go(sp); if (e.key === 't') theme(); if (e.key === 'p') present(); if (e.key === '/') { e.preventDefault(); palette(); } });
+  if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); const sp = ['hoy', 'res', 'cre', 'ctl'][+e.key - 1]; if (sp) go(sp); if (e.key === 'f') openFilters($('#bFlt')); if (e.key === 't') theme(); if (e.key === 'p') present(); if (e.key === '/') { e.preventDefault(); palette(); } });
 let tx = null; main.addEventListener('touchstart', e => { tx = e.target.closest('.chart,.scroll,svg') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
 main.addEventListener('touchend', e => { if (!tx || SH || PR) return; const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; if (Math.abs(dx) > 70 && Math.abs(dy) < 40) step(dx < 0 ? 1 : -1); tx = null; }, { passive: true });
 
