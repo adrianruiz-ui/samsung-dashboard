@@ -137,7 +137,7 @@ function wireTable(root) { $$('tr[data-i]', root).forEach(tr => tr.addEventListe
 const xTxt = x => (x >= 10 ? Math.round(x) : x.toFixed(x >= 2 ? 1 : 2)) + '×';
 function openPost(o, from) { const bld = body => {
   const s = SEG[o.p + '|' + o.f], inCmp = S.cmp.includes(o.i), other = S.cmp.find(i => i !== o.i), cp = cpOf(o), camp = DB.c[o.c] && DB.c[o.c] !== 'NA' ? DB.c[o.c] : 'Sin campaña', prod = DB.pr[o.pr] && DB.pr[o.pr] !== 'NA' ? DB.pr[o.pr] : '';
-  const vd = (x, noun, val, typ, nm) => x == null ? '' : `<div class="${x >= 1 ? 'ok' : 'lo'}"><b>${xTxt(x)}</b><span>lo normal en ${noun}</span><small>${nm} de ${pct(val)}; lo normal de ${PL[o.p]} · ${esc(FM[o.f])} es ${pct(typ)}</small></div>`;
+  const vd = (x, noun, val, typ, nm) => x == null ? '' : `<div class="fvg ${x >= 1 ? 'ok' : 'lo'}"><div class="fvq" data-x="${x}" data-n="${noun}"></div><small><b>${nm} de ${pct(val)}</b>Lo normal de ${PL[o.p]} · ${esc(FM[o.f])} es ${pct(typ)}${x > 4 ? '. La aguja llega al tope de la escala' : x < .25 ? '. La aguja queda en el inicio de la escala' : ''}</small></div>`;
   const kp = [isVid(o) ? [o.vtr >= META.vtr, `${o.vtr >= META.vtr ? 'Cumple' : 'Debajo de'} la meta de VTR de ${META.vtr}%`] : null, isFeed(o) ? [o.er >= META.er, `${o.er >= META.er ? 'Cumple' : 'Debajo de'} la meta de ER de ${META.er}%`] : null].filter(Boolean);
   const stats = [['Alcance', fmt(o.reach)], ['Interacciones básicas', fmt(o.basic)], ['ER básico', pct(o.er)], ['VTR', pct(o.vtr)], ['Duración', o.dur ? o.dur + ' s' : '—'], ['Nuevos seguidores', o.nf == null ? '—' : fmt(o.nf)], ...(o.imp != null ? [['Impresiones', fmt(o.imp)]] : []), ...(o.views != null ? [['Reproducciones', fmt(o.views)]] : []), ...(o.p === IG && o.erv != null ? [[term('ER con views'), pct(o.erv)]] : []), ...(o.p === IG && o.erl != null ? [[term('ER LAO'), pct(o.erl)]] : [])];
   body.innerHTML = `<div class="fic"><aside class="ficL">${cvHTML(o, PL[o.p], FM[o.f] + ' · ' + o.d)}
@@ -149,6 +149,7 @@ function openPost(o, from) { const bld = body => {
     ${distHTML(o)}
     <div class="ficS"><div class="eyebrow">Decisiones creativas</div><div class="tags">${LABELS.map(L => { const k = DB.labs.indexOf(L.k), v = o.lab && o.lab[k]; return v ? `<span class="tag">${L.k}: ${esc(v)}</span>` : S.ej && !L.real && L.get(o) != null ? `<span class="tag">${L.k}: ${L.vals[L.get(o)]} (ejemplo)</span>` : `<span class="tag none">${L.k}: sin etiquetar</span>`; }).join('')}${o.inf ? '<span class="tag">Con influencer</span>' : ''}</div></div>
     ${cp ? `<div class="ficS"><div class="eyebrow">Copy · lectura automática del texto</div><blockquote class="fcp">${esc(cp.raw)}</blockquote><div class="tags">${cpChips(cp)}</div></div>` : ''}</div></div>`;
+  $$('.fvq', body).forEach(q => gaugeN(q, +q.dataset.x, { id: o.i + q.dataset.n, noun: q.dataset.n }));
   $('#addCmp', body).addEventListener('click', () => { if (inCmp) { S.cmp.splice(S.cmp.indexOf(o.i), 1); cmpTray(); drawSheet(); return; } S.cmp = other != null ? [other, o.i] : [o.i]; cmpTray(); S.cmp.length === 2 ? openCompare() : closeSheet(); });
   $('#ficLk', body).addEventListener('click', e => copyLink({ k: pKey(o) }, e.currentTarget));
 }; bld.pk = pKey(o); openSheet(from, bld, PL[o.p] + ' · ' + o.d, { w: 1040, h: 820 }); }
