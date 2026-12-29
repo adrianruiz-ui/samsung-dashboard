@@ -824,8 +824,9 @@ function side() { const el = $('#side'), ch = $$('.chap', main); sideInfo();
     $$('.sbd', b).forEach(d => { d.style.display = g ? '' : 'none'; if (g) { d.classList.toggle('ok', g[1]); $('.a', d).setAttribute('stroke-dasharray', `${(g[0] * 37.7).toFixed(1)} 38`); } });
     if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
-  if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; spyT || (spyT = requestAnimationFrame(() => { spyT = 0; spy(); })); }
-let spyT = 0;
+  if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; spyLater(); }
+/* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
+let spyT = 0; const spyLater = () => { spyT || (spyT = requestAnimationFrame(() => setTimeout(() => { spyT = 0; spy(); }, 0))); };
 function spy() { const bs = $$('#side .ssub.open button'); if (!bs.length) return; const ch = $$('.chap', main); let k = 0; const lim = Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) k = ch.length - 1; bs.forEach((b, i) => b.classList.toggle('on', i === k)); }
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') { /* Un solo acomodo de la página y después solo se desliza: el contenido no se recalcula en cada cuadro */
     const W = $('.wrap'), a = W.getBoundingClientRect(), m = document.body.classList.toggle('mini'); try { localStorage.setItem('smx-side', m ? 'mini' : ''); } catch (x) {}
@@ -858,21 +859,23 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
    Quien necesite el resultado en el mismo cuadro (por ejemplo, para animar un reacomodo) llama a su función con `true`. */
 let LZ = null, LZF = false, lzScr = 0; const LZB = 5;
 addEventListener('scroll', () => { lzScr = performance.now(); }, { passive: true });
-const lzTops = () => { const m = new Map(); [...main.children].forEach(e => m.set(e, e.getBoundingClientRect().top)); return m; };
-const lzNear = (tops, id) => { let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; const t = e && tops.get(e); return t == null || t < VH * 1.3; };
+/* Qué bloques de la página están a la vista (o arriba de ella) lo lleva un observador: preguntarle la posición a cada bloque obligaba a recalcular la página en cada cuadro.
+   Un bloque del que todavía no hay noticia (acaba de crearse) espera un cuadro. */
+const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => LZP.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '0px 0px 30% 0px' }) : null;
+const lzWatch = () => { if (lzIO) for (const c of main.children) lzIO.observe(c); };
+const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e ? LZP.get(e) : true; };
 const lzSig = () => $$('.chap', main).map(c => c.textContent).join('|');
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
-function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, far: -1, sig: lzSig() }; LZ = st;
+function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
   if (LZF && !RM) return lzPump(st);
-  const tops = LZF ? null : lzTops(); lzStep(st);
-  while (!st.done && LZ === st && tops && lzNear(tops, st.next) && (sync === true || performance.now() - st.t0 < LZB)) lzStep(st);
-  if (!st.done && LZ === st) lzPump(st); }
-function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; const t = performance.now(), tops = st.far !== lzScr ? lzTops() : null;
-  if (tops && lzNear(tops, st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(tops, st.next) && performance.now() - t < LZB); }
-  else if ((st.far = lzScr, !SP.size && now - lzScr > 160 && now - st.t0 > 420) || now - st.t0 > 3200) lzStep(st, true);
+  lzStep(st);
+  while (!st.done && LZ === st && lzNear(st.next) && (sync === true || performance.now() - st.t0 < LZB)) lzStep(st);
+  lzWatch(); if (!st.done && LZ === st) lzPump(st); }
+function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; const t = performance.now();
+  if (st.next == null || lzNear(st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < LZB); }
+  else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420) || now - st.t0 > 3200) lzStep(st, true);
   else return lzPump(st);
-  /* La posición de lo que sigue solo se vuelve a medir si algo se llenó o la página se desplazó */
-  st.far = -1; xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } if (LZ === st) lzPump(st); }); }
+  lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
 function lzFlush() { const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
 addEventListener('beforeprint', lzFlush);
 function update() { LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); sgDom(main); } side(); creWarmed || setTimeout(creWarm, 2400); }
@@ -931,6 +934,8 @@ $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
 function openAsk(q, pin) {
   (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
+/* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => requestIdleCallback(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ask.js']); askReady.catch(() => { askReady = null; }); }, { timeout: 8000 }), 5000); }; askWarm(3);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }

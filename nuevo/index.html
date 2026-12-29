@@ -88,7 +88,7 @@ h2 .wd{display:inline-block;white-space:pre}h2 .wd.chg{animation:word .45s var(-
 svg{display:block;max-width:100%;overflow:visible}
 .chart{position:relative;touch-action:pan-y;display:flex;flex-direction:column;gap:6px}
 .dot{fill:var(--dim);transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);transition:transform .5s var(--boing),fill .35s}
-.dot.v{transform:scale(1)}.col.on .dot{fill:var(--accent)}.col.thin .dot{fill:none;stroke:var(--dim);stroke-width:1.4}.col.thin.on .dot{stroke:var(--accent)}
+.dot.v{transform:scale(1)}.dy .dot{transform:none;transition:fill .35s}.dy .col{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .5s var(--boing)}.dy .col.v{transform:scale(1)}.col.on .dot{fill:var(--accent)}.col.thin .dot{fill:none;stroke:var(--dim);stroke-width:1.4}.col.thin.on .dot{stroke:var(--accent)}
 .col.lo .dot{fill:var(--mark)}
 .col.thin.lo .dot{fill:none;stroke:var(--mark)}
 .wax.ev{justify-content:stretch}

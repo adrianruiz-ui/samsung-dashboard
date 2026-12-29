@@ -134,7 +134,9 @@
   const CQ = []; let cqT = 0, cqScr = 0; addEventListener('scroll', () => { cqScr = performance.now(); }, { passive: true, capture: true });
   const cqRun = () => { cqT = 0; if (!CQ.length) return; const now = performance.now(), calm = now - cqScr > 180 && (!SP.size || now - CQ[0].t > 450) /* una hoja tarda unos 440 ms en llegar; lo que sigue vivo después son agujas y cifras, que no pesan */;
     if (calm || now - CQ[0].t > 2500) { const x = CQ.shift(); x.cv.isConnected && x.cv.parentNode !== PARK && queue(x.cv); } if (CQ.length) cqT = setTimeout(cqRun, calm ? 70 : 60); };
-  const ask = cv => { if (!CALM) return queue(cv); CQ.some(x => x.cv === cv) || CQ.push({ cv, t: performance.now() }); cqT || (cqT = setTimeout(cqRun, 40)); };
+  /* En computadora no esperan a que la página esté quieta, pero entran de uno por cuadro: diez marcos creados en el mismo instante (el muro de Creatividad) ocupaban un cuadro entero */
+  const DQ = []; let dqT = 0; const dqRun = () => { dqT = 0; let cv; while ((cv = DQ.shift()) && !(cv.isConnected && cv.parentNode !== PARK && !cv.querySelector('iframe'))); cv && queue(cv); if (DQ.length) dqT = requestAnimationFrame(dqRun); };
+  const ask = cv => { if (!CALM) { DQ.includes(cv) || DQ.push(cv); dqT || (dqT = requestAnimationFrame(dqRun)); return; } CQ.some(x => x.cv === cv) || CQ.push({ cv, t: performance.now() }); cqT || (cqT = setTimeout(cqRun, 40)); };
   const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); ask(e.target); } }), { rootMargin: '400px' }) : null;
   const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : ask(cv); }); };
   /* Concordancia de número en todo lo que se pinta ("1 videos" pasa a "1 video"), venga de donde venga */
