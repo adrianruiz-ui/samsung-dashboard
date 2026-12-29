@@ -35,7 +35,8 @@ function gaugeN(el, x, o) {
 }
 
 /* ===== Reporte semanal: las láminas de la semana contra la semana anterior =====
-   Usa todas las publicaciones de la semana (con y sin pauta, sin filtros), como el reporte que se entrega.
+   Obedece al centro de control: usa las publicaciones de la semana que pasan la pauta y los filtros elegidos, y lo dice en cada lámina.
+   Sin filtros es el reporte completo que se entrega.
    Cada lámina mide 1280 × 720 y se descarga o se copia como imagen de 1920 × 1080. */
 const rpSh = v => v == null ? '—' : v >= 1e6 ? (v / 1e6).toFixed(v >= 1e8 ? 0 : v >= 1e7 ? 1 : 2) + ' M' : v >= 1e4 ? fmt(v / 1e3) + ' mil' : fmt(v);
 const rpD = (a, b) => b ? (a - b) / b : null;
@@ -44,7 +45,9 @@ const rpPts = d => d == null ? 'sin semana anterior' : `${d >= 0 ? '+' : '−'}$
 const rpShareT = (a, t) => { const x = rpShare(a, t); return x === 'casi todo' ? 'casi todo el alcance' : x + ' del alcance'; };
 const rpShare = (a, t) => { const p = a / Math.max(1, t) * 100; return p >= 99.5 ? 'casi todo' : p < 1 ? 'menos de 1%' : Math.round(p) + '%'; };
 const rpWeek = () => S.pt === 'w' ? S.end : range()[1];
-const rpList = w => P.filter(o => o.w === w);
+const rpList = w => P.filter(o => o.w === w && passF(o) && passA(o));
+/* Lo que acota el reporte, en palabras: vacío cuando van todas las publicaciones */
+const rpScope = () => [...Object.keys(S.flt).filter(k => FL[k]).map(k => S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : `${S.flt[k].length} ${FL[k][0].toLowerCase()}s`), S.pauta === 'org' ? 'solo orgánico' : S.pauta === 'paid' ? 'solo pauta' : ''].filter(Boolean).join(' · ');
 const rpAgg = l => ({ n: l.length, reach: l.reduce((a, o) => a + (o.reach || 0), 0), it: l.reduce((a, o) => a + (o.it ?? o.basic ?? 0), 0) });
 const rpVtrAll = l => mean(l.filter(o => o.f !== STORIES && o.vtr != null).map(o => o.vtr));
 const RPL = [['Resultados de la semana', 'resultados'], ['KPIs de cuenta', 'kpis'], ['Seguidores', 'seguidores'], ['Las piezas de la semana', 'piezas'], ['Campañas de la semana', 'campanas'], ['Notas de la semana', 'notas']];
@@ -52,7 +55,7 @@ let rpFol = null, rpFolErr = '', rpRO = null;
 const rpNoteKey = w => `smx-nota-${YEAR}-${w}`;
 function buildRep() {
   main.className = 'grid rep'; main.innerHTML = `
-  <section class="tile s12" data-noxp="1"><div class="hd"><div><div class="eyebrow">Reporte semanal · la semana contra la anterior · todas las publicaciones, con y sin pauta, sin filtros</div><h2 id="rpT"></h2></div>
+  <section class="tile s12" data-noxp="1"><div class="hd"><div><div class="eyebrow" id="rpEy"></div><h2 id="rpT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="pstep"><button class="ib" id="rpPv" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button><span class="rpw" id="rpW"></span><button class="ib" id="rpNx" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button></div>
       <button class="btn ghost" id="rpV">Resumen para teléfono</button><button class="btn ghost" id="rpAll">Láminas en imagen</button><button class="btn" id="rpX">Descargar PowerPoint</button></div></div>
     <p class="crp" id="rpP"></p></section>` + RPL.map((x, i) => `
@@ -92,7 +95,8 @@ function updRep() {
   $('#rpW').innerHTML = `Semana ${w}<small>${wkDates(w)}</small>`; $('#rpPv').disabled = w <= 1; $('#rpNx').disabled = w >= LAST;
   head($('#rpT'), `Reporte de la semana ${w}: ${fmt(A.n)} publicaciones, lista en ${RPL.length} láminas`);
   $('#rpP').textContent = (S.pt === 'w' ? '' : `Arriba está elegido ${S.pt === 'y' ? 'el año completo' : rangeTxt(range())}: el reporte toma su última semana. `) + `El PowerPoint baja las ${RPL.length} láminas editables: textos, tablas y gráficas se pueden cambiar. Cada lámina también se copia o se descarga como imagen. Las cifras de la semana ${w} se comparan contra ${pw === 'S' + (w - 1) ? 'la semana ' + (w - 1) : pw}.`;
-  $$('.rpH', main).forEach(e => e.textContent = `Reporte semanal · Semana ${w} · ${wkDates(w)} de ${YEAR}`);
+  const sc = rpScope(); $('#rpEy').textContent = 'Reporte semanal · la semana contra la anterior · ' + (sc ? 'acotado por el centro de control: ' + sc : 'todas las publicaciones, con y sin pauta');
+  $$('.rpH', main).forEach(e => e.textContent = `Reporte semanal · Semana ${w} · ${wkDates(w)} de ${YEAR}${sc ? ' · Filtro: ' + sc : ''}`);
   /* 1. Resultados de la semana */
   { const mxR = Math.max(1, ...D.nets.map(x => x.a.reach)), mxT = Math.max(1, ...D.trend.map(x => x.reach)), top = [...D.nets].sort((a, b) => b.a.reach - a.a.reach)[0];
     head($('#rp0T'), !A.n ? `La semana ${w} todavía no tiene publicaciones registradas` : dR == null ? `La semana ${w} sumó ${rpSh(A.reach)} de alcance con ${fmt(A.n)} publicaciones` : `La semana ${w} sumó ${rpSh(A.reach)} de alcance, ${Math.abs(dR * 100) < 1 ? 'casi igual que' : fmt(Math.abs(dR * 100)) + '% ' + (dR >= 0 ? 'más que' : 'menos que')} la semana anterior`);
@@ -138,7 +142,7 @@ function rpPhone(from) { const w = rpWeek(), D = rpData(w), { A, B, hasPrev, pw 
       <div class="vgg"><div id="vG1"></div><div id="vG2"></div></div>
       <div class="lsg">${st('Publicaciones', fmt(A.n), rpDt(hasPrev ? rpD(A.n, B.n) : null))}${st('Alcance', rpSh(A.reach), rpDt(hasPrev ? rpD(A.reach, B.reach) : null))}${st('Interacciones', rpSh(A.it), rpDt(hasPrev ? rpD(A.it, B.it) : null))}${st('Seguidores', D.fol ? rpSh(D.fol.tot) : '—', D.fol && D.fol.d != null ? `<em class="dl ${D.fol.d >= 0 ? 'up' : 'dn'}">${D.fol.d >= 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(D.fol.d))}</em>` : '<em class="dl na">sin captura</em>')}</div>
       ${b ? `<div class="vpc"><span>La pieza de la semana</span><b><i class="pdot" style="background:${PCOL[b.p]}"></i>${PL[b.p]} · ${esc(FM[b.f])} · ${b.d}</b>${cp ? `<p>${esc(cp.raw.slice(0, 150))}${cp.raw.length > 150 ? '…' : ''}</p>` : `<p>${esc(DB.c[b.c] && DB.c[b.c] !== 'NA' ? DB.c[b.c] : DB.t[b.t] || '')}</p>`}<small>${isE ? `${b.ix >= 10 ? Math.round(b.ix) : b.ix.toFixed(1)}× lo normal de su red y formato · ER básico ${pct(b.er)}` : `VTR ${pct(b.vtr, 1)}`} · alcance ${rpSh(b.reach)}</small></div>` : ''}
-      <div class="lmf"><span>Comparado contra ${pw === 'S' + (w - 1) ? 'la semana ' + (w - 1) : pw}</span><span>Fuente: BDD Samsung MX · corte ${esc(DB.cut || '')}</span></div></div></div></div>
+      <div class="lmf"><span>Comparado contra ${pw === 'S' + (w - 1) ? 'la semana ' + (w - 1) : pw}</span><span>Fuente: BDD Samsung MX · corte ${esc(DB.cut || '')}${rpScope() ? ' · solo ' + esc(rpScope().replace(/^solo /, '')) : ''}</span></div></div></div></div>
     <div class="vsx"><div class="eyebrow">Resumen para teléfono · imagen vertical de 1080 × 1920</div><h2>La semana ${w} en una sola imagen</h2><p>Los dos KPIs de la cuenta contra su meta, los resultados contra la semana anterior y la pieza de la semana. Pensada para mandarse por WhatsApp o verse en el teléfono sin abrir el tablero.</p>
       <div class="vsb">${xpCanShare() ? '<button class="btn" id="vSh">Compartir</button>' : ''}<button class="btn${xpCanShare() ? ' ghost' : ''}" id="vDl">Descargar imagen</button><button class="btn ghost" id="vCp">Copiar imagen</button></div></div></div>`;
     gauge($('#vG1', body), D.v.v, { id: 'pv', meta: META.vtr, max: 50, dec: 1, label: 'VTR · videos de 0 a 30 s', na: 'Sin videos de 0 a 30 s' }); gauge($('#vG2', body), D.e.v, { id: 'pe', meta: META.er, max: 10, label: 'ER básico · feed de Instagram', na: 'Sin feed de Instagram' });
