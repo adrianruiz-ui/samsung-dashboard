@@ -95,3 +95,22 @@ function openCompare() { openSheet(null, body => { const [a, b] = S.cmp.map(i =>
   body.innerHTML = `<h2>Dos publicaciones, lado a lado</h2><div class="two">${[a, b].map(o => `<div><div class="eyebrow">${PL[o.p]} · ${FM[o.f]} · ${o.d}${o.paid ? ' · pauta' : ''}</div><b>${esc(DB.c[o.c] || '')}</b></div>`).join('')}</div>
   ${rows.map(r => { const va = r[1](a), vb = r[1](b), mx = Math.max(va || 0, vb || 0) || 1; return `<div><div class="eyebrow">${r[0]}</div><div class="two" style="gap:14px">${[va, vb].map(v => `<div><b style="font:500 18px var(--display)">${v == null ? '—' : r[2](v)}</b><div class="track" style="margin-top:6px"><span class="fill" style="width:${(v || 0) / mx * 100}%;background:${v === mx ? 'var(--accent)' : 'var(--ink3)'}"></span></div></div>`).join('')}</div></div>`; }).join('')}
   <div class="note">Si una lleva pauta y la otra no, el alcance no es comparable.</div>`; }, 'Comparación'); }
+
+/* Barras por semana con la línea del año anterior encima; al pasar el cursor, línea vertical y cifras de las dos series */
+function weekChart(el, cur, prev, o) {
+  const W = Math.max(320, el.clientWidth || 900), H = 230, L = 46, B = 24, T0 = 10, n = cur.length, mx = Math.max(1, ...cur, ...prev.map(x => x || 0)) * 1.08, bw = (W - L) / n, X = i => L + i * bw + bw / 2, Y = v => T0 + (H - T0 - B) * (1 - v / mx);
+  const sh = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)), ticks = [0, .5, 1].map(t => mx / 1.08 * t);
+  let d = ''; prev.forEach((v, i) => { if (v != null) d += (d && prev[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); });
+  el.innerHTML = `<div class="wkc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${ticks.map(t => `<line class="gl" x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 3.5}" text-anchor="end">${sh(t)}</text>`).join('')}
+    ${cur.map((v, i) => `<rect class="wb${i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''}" data-i="${i}" x="${(X(i) - bw * .34).toFixed(1)}" width="${(bw * .68).toFixed(1)}" y="${H - B}" height="0" rx="${Math.min(4, bw * .2)}"/>`).join('')}
+    <path class="pl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="vl" y1="${T0}" y2="${H - B}"/><circle class="pd" r="4"/>
+    ${cur.map((v, i) => (i === 0 || (i + 1) % (n > 30 ? 13 : 4) === 0) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">S${i + 1}</text>` : '').join('')}</svg></div>`;
+  const svg = $('svg', el), rs = $$('.wb', el), vl = $('.vl', el), pd = $('.pd', el), pl = $('.pl', el);
+  rs.forEach((rc, i) => spring(kobj('wk' + o.id + i), cur[i], v => { const y = Y(Math.max(0, v)); rc.setAttribute('y', y); rc.setAttribute('height', Math.max(0, H - B - y)); }, { from: 0, delay: T.chart + i * 8 }));
+  spring(kobj('wkl' + o.id), 0, v => pl.setAttribute('stroke-dashoffset', Math.max(0, v)), { from: 1, delay: T.chart + 200 });
+  const mv = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - b.left) / b.width * W - L) / bw))); rs.forEach((x, k) => x.classList.toggle('hov', k === i)); vl.setAttribute('x1', X(i)); vl.setAttribute('x2', X(i)); vl.style.opacity = 1;
+    if (prev[i] != null) { pd.setAttribute('cx', X(i)); pd.setAttribute('cy', Y(prev[i])); pd.style.opacity = 1; } else pd.style.opacity = 0;
+    tip(`<b>Semana ${i + 1}</b><small>${o.year}: ${o.fmt(cur[i])}</small><small>${o.year - 1}: ${prev[i] == null ? 'sin dato' : o.fmt(prev[i])}</small>`, b.left + X(i) / W * b.width, b.top + Y(Math.max(cur[i], prev[i] || 0)) / H * b.height); };
+  svg.addEventListener('pointermove', mv); svg.addEventListener('pointerleave', () => { untip(); vl.style.opacity = 0; pd.style.opacity = 0; rs.forEach(x => x.classList.remove('hov')); });
+  svg.addEventListener('click', e => { const b = svg.getBoundingClientRect(), i = Math.floor(((e.clientX - b.left) / b.width * W - L) / bw); i >= 0 && i < n && o.pick && o.pick(i + 1); });
+}
