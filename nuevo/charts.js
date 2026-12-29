@@ -95,10 +95,36 @@ function sparkS(vals, w = 64, hh = 20) { const v = vals.filter(x => x != null); 
 /* Barritas por semana del año para una fila: cuándo hubo actividad; en acento, el periodo elegido */
 function miniBars(arr, r) { const n = arr.length, mx = Math.max(1, ...arr); return `<svg class="mbs" viewBox="0 0 ${n * 3} 18" preserveAspectRatio="none" aria-hidden="true">${arr.map((v, i) => v ? `<rect class="${i + 1 >= r[0] && i + 1 <= r[1] ? 'in' : ''}" x="${i * 3}" y="${(18 - Math.max(2, v / mx * 18)).toFixed(1)}" width="2" height="${Math.max(2, v / mx * 18).toFixed(1)}"/>` : `<rect class="z" x="${i * 3}" y="17" width="2" height="1"/>`).join('')}</svg>`; }
 
+/* ===== Cifra que viaja =====
+   La cifra que se tocó vuela de la tarjeta o del renglón a su lugar en la hoja, para que se vea que es la misma. Solo se mueve una copia con transform;
+   la de la hoja aparece al aterrizar. Se empareja por texto idéntico, así que nunca viaja una cifra a un dato distinto */
+const FIGRX = /^[+−-]?\d[\d.,]*\s?(%|×|pts|M|K|s)?$/;
+const figTxt = e => (e.matches('.big') ? [...e.childNodes].map(n => n.nodeType === 1 && n.classList.contains('roll') ? n.getAttribute('aria-label') || '' : n.textContent).join('') : e.textContent).replace(/\s+/g, ' ').trim();
+function figList(root) { const out = $$('.big', root); const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT); let n, k = 0;
+  while ((n = w.nextNode()) && k++ < 1500) if (!n.children.length && !(n instanceof SVGElement) && !n.closest('.big,svg,button.ib') && FIGRX.test(n.textContent.trim())) out.push(n); return out; }
+function figSrc(from) { if (RM || !from || !from.isConnected || from.nodeType !== 1) return null; const vh = innerHeight, vw = innerWidth;
+  const l = figList(from).map(e => { const t = figTxt(e), r = e.getBoundingClientRect(); return { t, r, fs: parseFloat(getComputedStyle(e).fontSize) || 14 }; })
+    .filter(x => (x.t.length >= 3 || /[%×]/.test(x.t)) && x.r.width > 4 && x.r.bottom > 0 && x.r.top < vh && x.r.right > 0 && x.r.left < vw);
+  return l.length ? l.sort((a, b) => b.fs - a.fs).slice(0, 8) : null; }
+function figGo(src) { if (!src || !SH) return; const el = SH.el, shw = SH.shw, body = SH.body, tf = [el.style.transform, shw.style.transform];
+  const dl = figList(body); if (!dl.length) return; let s = null, d = null;
+  for (const x of src) { const m = dl.filter(e => figTxt(e) === x.t); if (m.length) { s = x; d = m.sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0]; break; } }
+  if (!d) return;
+  /* El destino se mide con la hoja en reposo (sin su entrada) y enseguida se regresa a donde iba */
+  el.style.transform = 'none'; shw.style.transform = 'none'; body.classList.add('figm'); const r = d.getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(d), fs = parseFloat(cs.fontSize) || 14;
+  body.classList.remove('figm'); el.style.transform = tf[0]; shw.style.transform = tf[1];
+  if (r.width < 4 || r.top < b.top || r.bottom > b.bottom || r.left < b.left - 2 || r.right > b.right + 2) return;
+  const f = document.createElement('span'); f.className = 'figf'; f.textContent = s.t; f.setAttribute('aria-hidden', 'true');
+  Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle, fontVariantNumeric: cs.fontVariantNumeric, letterSpacing: cs.letterSpacing, color: cs.color, lineHeight: r.height + 'px', textAlign: cs.textAlign });
+  const k = Math.max(.4, Math.min(4, s.fs / fs)), dx = s.r.left + s.r.width / 2 - (r.left + r.width / 2), dy = s.r.top + s.r.height / 2 - (r.top + r.height / 2);
+  document.body.appendChild(f); d.style.opacity = '0';
+  const end = () => { d.style.opacity = ''; d.classList.add('figl'); f.remove(); setTimeout(() => d.classList.remove('figl'), 700); };
+  try { const a = f.animate([{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: Math.max(420, Math.min(720, 380 + Math.hypot(dx, dy) * .45)), delay: 50, easing: 'cubic-bezier(.3,.9,.25,1)', fill: 'backwards' }); a.onfinish = end; a.oncancel = end; } catch (e) { end(); } }
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
 function openSheet(from, build, crumb, opt = {}) {
-  if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); return; }
+  const fg = figSrc(from);
+  if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); figGo(fg); return; }
   const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button></div><div class="in"></div></div></div>');
   const w = Math.min(opt.w || 880, innerWidth - 32), hh = Math.min(innerHeight * .9, opt.h || 760); Object.assign(el.style, { left: (innerWidth - w) / 2 + 'px', top: (innerHeight - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
   document.body.append(scrim, el); requestAnimationFrame(() => scrim.style.opacity = 1);
@@ -114,12 +140,12 @@ function openSheet(from, build, crumb, opt = {}) {
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
   const rest = () => { if (!SH || SH.el !== el) return; el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
   SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
-  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); $('.ib', el).focus({ preventScroll: true });
+  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); figGo(fg); $('.ib', el).focus({ preventScroll: true });
 }
 function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.body.scrollTop = 0;
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
   $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); LK.k = top.build.pk || null; save(); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 /* Miniatura de un renglón: la portada real cuando la red la da sin reproductor (YouTube, capturas de Stories); si no, el formato dibujado con el color de la red.
@@ -186,6 +212,22 @@ function ctxSvg(cx, lay, X, H, L, bw) { const y0 = H + 15, yp = y0 + lay.nr * 17
   return (lay.nr ? `<text class="xl" x="${L - 8}" y="${y0 + 3.5}" text-anchor="end">Hitos</text>` : '') + lay.put.map(p => { const y = y0 + p.r * 17; return `<path class="xd${p.t ? '' : ' o'}" d="M${p.x.toFixed(1)} ${y - 4.5}l4.5 4.5-4.5 4.5-4.5-4.5z"/>` + (p.t ? `<text class="xt" x="${(p.x + p.side * 9).toFixed(1)}" y="${y + 3.6}" text-anchor="${p.side > 0 ? 'start' : 'end'}">${esc(p.t)}</text>` : ''); }).join('')
     + (cx.pa.length ? `<text class="xl" x="${L - 8}" y="${yp + 6}" text-anchor="end">Pauta</text>` + cx.pa.map(s => `<rect class="xp" x="${(X(s[0]) - hw).toFixed(1)}" width="${(X(s[1]) - X(s[0]) + hw * 2).toFixed(1)}" y="${yp}" height="5" rx="2.5"/>`).join('') : ''); }
 
+/* ===== Gráfica que se transforma =====
+   Al cambiar de periodo la gráfica de tiempo no se corta: si el periodo nuevo está dentro del anterior (año a mes, mes a semana) la gráfica se acerca hasta ese tramo;
+   si lo contiene, se aleja; si es el periodo de junto, se desliza hacia ese lado. La gráfica anterior queda un instante encima como fantasma. Solo transform y opacity */
+function wkMorph(el, g, A, B) { const nw = el.firstElementChild; if (!nw || !A.dom || !B.dom) return;
+  const [a0, a1] = A.dom, [b0, b1] = B.dom, la = a1 - a0, lb = b1 - b0, ov = Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)), zin = lb < la * .8 && ov >= lb * .5, zout = la < lb * .8 && ov >= la * .5, MINS = .1;
+  let n0 = 'none', g1 = 'none';
+  if (zin) { const x0 = A.L + (b0 - a0) / la * A.PW, x1 = A.L + (b1 - a0) / la * A.PW, c = (x0 + x1) / 2, s = Math.max(MINS, (x1 - x0) / B.PW), k = 1 / s;
+    n0 = `translateX(${(c - s * B.PW / 2 - B.L).toFixed(1)}px) scaleX(${s.toFixed(4)})`; g1 = `translateX(${(B.L + B.PW / 2 - A.L - (c - A.L) * k).toFixed(1)}px) scaleX(${k.toFixed(3)})`; }
+  else if (zout) { const y0 = B.L + (a0 - b0) / lb * B.PW, y1 = B.L + (a1 - b0) / lb * B.PW, c = (y0 + y1) / 2, s = Math.max(MINS, (y1 - y0) / A.PW), k = 1 / s;
+    g1 = `translateX(${(c - s * A.PW / 2 - A.L).toFixed(1)}px) scaleX(${s.toFixed(4)})`; n0 = `translateX(${(A.L + A.PW / 2 - B.L - (c - B.L) * k).toFixed(1)}px) scaleX(${k.toFixed(3)})`; }
+  else if (Math.abs(b0 - a0) > .5) { const d = b0 > a0 ? 1 : -1; n0 = `translateX(${d * 56}px)`; g1 = `translateX(${-d * 56}px)`; }
+  g.classList.add('wkg'); g.setAttribute('aria-hidden', 'true'); g.style.top = (B.T0 - A.T0) + 'px'; g.style.transformOrigin = A.L + 'px 50%'; nw.style.transformOrigin = B.L + 'px 50%'; el.appendChild(g); el.classList.add('wkmo'); (zin || zout) && el.classList.add('wkz');
+  const opt = { duration: 620, easing: 'cubic-bezier(.3,.85,.25,1)', fill: 'both' }, zoom = zin || zout; let done = 0;
+  const end = () => { if (done++) return; g.remove(); el.classList.remove('wkmo', 'wkz'); nw.style.transformOrigin = ''; an && an.cancel(); el._g = null; };
+  let an = null; try { g.animate([{ transform: 'none', opacity: 1 }, { opacity: 0, offset: zoom ? .55 : .8 }, { transform: g1, opacity: 0 }], opt);
+    an = nw.animate([{ transform: n0, opacity: 0 }, { opacity: zoom ? .15 : 0, offset: .25 }, { transform: 'none', opacity: 1 }], opt); an.onfinish = end; an.oncancel = end; el._g = end; } catch (e) { end(); } }
 /* Barras por semana con la línea del año anterior encima; al pasar el cursor, línea vertical y cifras de las dos series */
 function weekChart(el, cur, prev, o) {
   const W = Math.max(320, el.clientWidth || 900), nts = W >= 680 ? [...(o.notes || [])].sort((a, b) => a.i - b.i) : [], T0 = nts.length ? 106 : 10, H = 220 + T0, L = 46, B = 24, Rp = o.meta != null ? 66 : 0, n = cur.length, mx = (o.cap ? Math.max(o.floor || 1, ...cur.map(x => x || 0)) : Math.max(o.floor || 1, ...cur.map(x => x || 0), ...prev.map(x => x || 0))) * 1.08, bw = (W - L - Rp) / n, wB = Math.min(bw * .68, o.maxBar || 1e9), PH = H - T0 - B, X = i => L + i * bw + bw / 2, YF = f => T0 + PH * (1 - f), Y = v => YF(v / mx);
@@ -194,7 +236,7 @@ function weekChart(el, cur, prev, o) {
   nts.forEach((t, k) => { const x = X(t.i), nx = nts[k + 1], pv = nts[k - 1]; t.rt = x > W - 250 || (nx && X(nx.i) - x < 250 && x >= 250 + L) ? 1 : 0; if (pv && !pv.rt && x - X(pv.i) < 250 && x <= W - 250) t.rt = 0; });
   /* El esqueleto se arma una sola vez por tamaño; después solo se mueven las marcas: al cambiar de indicador, periodo o filtro cada barra viaja de su altura anterior a la nueva */
   const sig = [W, n, T0, Rp, o.lsig || '', o.vals ? 1 : 0, wB.toFixed(1), cx ? cx.sig : '', nts.map(t => t.i + '|' + t.rt + '|' + t.t + '|' + t.s).join('~')].join('#'), fresh = el.dataset.sig !== sig;
-  if (fresh) { el.dataset.sig = sig;
+  if (fresh) { el.dataset.sig = sig; const A = el._s, g = !RM && A && A.o.dom && o.dom && A.o.year === o.year && el.firstElementChild && el.firstElementChild.classList.contains('wkc') && el.clientWidth ? el.firstElementChild : null; g && g.remove(); el._g && el._g(); const B0 = { dom: o.dom, L, PW: W - L - Rp, T0 };
     el.innerHTML = `<div class="wkc"><svg viewBox="0 0 ${W} ${HT}" role="img">${ticks.map(t => `<line class="gl" x1="${L}" x2="${W - Rp}" y1="${Y(t)}" y2="${Y(t)}"/><text class="gt" x="${L - 8}" y="${Y(t) + 3.5}" text-anchor="end"></text>`).join('')}
     ${cur.map((v, i) => `<rect class="wb" data-i="${i}" x="${(X(i) - wB / 2).toFixed(1)}" width="${wB.toFixed(1)}" y="${H - B}" height="0" rx="${Math.min(wB > 30 ? 8 : 4, bw * .2)}"/>`).join('')}${o.vals ? cur.map((v, i) => `<text class="bv" data-i="${i}" x="${X(i)}" y="${H - B - 6}" text-anchor="middle"></text>`).join('') : ''}
     ${o.meta != null ? `<line class="ml" x1="${L}" x2="${W - Rp + 4}"/><text class="mlt" x="${W}" text-anchor="end"></text>` : ''}<path class="pl" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="vl" y1="${T0}" y2="${H - B}"/><circle class="pd" r="4"/>
@@ -204,9 +246,10 @@ function weekChart(el, cur, prev, o) {
       if (s.prev[i] != null) { pd.setAttribute('cx', s.X(i)); pd.setAttribute('cy', s.Y(Math.min(s.prev[i], s.mx))); pd.style.opacity = 1; } else pd.style.opacity = 0;
       tip(`<b>${q.tipT ? esc(q.tipT(i)) : 'Semana ' + (i + 1)}</b><small>${q.names ? esc(q.names[0]) : q.year}: ${q.last && i >= q.last ? 'todavía no ocurre' : s.cur[i] == null ? 'sin dato' : q.fmt(s.cur[i]) + (q.cnt ? ' · ' + sg1(fmt(q.cnt[i]) + ' ' + q.unit) : '')}</small>${q.names && !q.names[1] ? '' : `<small>${q.names ? esc(q.names[1]) : q.year - 1}: ${s.prev[i] == null ? 'sin dato' : q.fmt(s.prev[i])}</small>`}${(q.ctx && q.ctx.tip[i] || []).map(t => `<small class="tcx">${esc(t)}</small>`).join('')}`, b.left + s.X(i) / s.W * b.width, b.top + s.Y(Math.min(s.mx, Math.max(s.cur[i] || 0, s.prev[i] || 0))) / s.H * b.height); });
     svg.addEventListener('pointerleave', () => { untip(); vl.style.opacity = 0; pd.style.opacity = 0; el._s.rs.forEach(x => x.classList.remove('hov')); });
-    svg.addEventListener('click', e => { const s = el._s, i = at(e)[0]; i >= 0 && i < s.n && s.o.pick && s.o.pick(i + 1); }); }
+    svg.addEventListener('click', e => { const s = el._s, i = at(e)[0]; i >= 0 && i < s.n && s.o.pick && s.o.pick(i + 1); });
+    g && wkMorph(el, g, { dom: A.o.dom, L: A.L, PW: A.PW, T0: A.T0 }, B0); }
   const svg = $('svg', el), rs = $$('.wb', el), bvs = $$('.bv', el), pl = $('.pl', el), nl = {}, nd = {}, up = o.vals ? 32 : 12; $$('.nl', el).forEach(x => nl[x.dataset.n] = x); $$('.nd', el).forEach(x => nd[x.dataset.n] = x);
-  el._s = { cur, prev, o, mx, n, W, H: HT, L, bw, X, Y, rs }; svg.setAttribute('aria-label', o.aria); $$('.gt', el).forEach((t, k) => t.textContent = sh(ticks[k]));
+  el._s = { cur, prev, o, mx, n, W, H: HT, L, bw, X, Y, rs, PW: W - L - Rp, T0 }; svg.setAttribute('aria-label', o.aria); $$('.gt', el).forEach((t, k) => t.textContent = sh(ticks[k]));
   rs.forEach((rc, i) => { const v = cur[i]; if (bvs[i]) bvs[i].textContent = v == null || (!v && !(o.cnt && o.cnt[i])) ? '' : sh(v); rc.setAttribute('class', 'wb' + (o.meta != null ? (v != null && v >= o.meta ? ' ok' : ' lo') + (i + 1 >= o.r[0] && i + 1 <= o.r[1] ? '' : ' out') : i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''));
     spring(kobj('wkb' + i), Math.min(1, (v || 0) / mx), f => { const y = YF(Math.max(0, f)); rc.setAttribute('y', y.toFixed(1)); rc.setAttribute('height', Math.max(0, H - B - y).toFixed(1)); if (bvs[i]) bvs[i].setAttribute('y', (y - 7).toFixed(1)); if (nl[i]) { nl[i].setAttribute('y2', Math.max(T0 - up, y - up).toFixed(1)); nd[i].setAttribute('cy', Math.max(T0 - up + 4, y - up + 4).toFixed(1)); } }, { from: 0, delay: T.chart + i * 8 }); });
   if (o.meta != null) { const ml = $('.ml', el), mt = $('.mlt', el); mt.textContent = 'Meta ' + o.meta + '%'; spring(kobj('wkm'), Math.min(1, o.meta / mx), f => { const y = YF(f).toFixed(1); ml.setAttribute('y1', y); ml.setAttribute('y2', y); mt.setAttribute('y', (+y + 3.5).toFixed(1)); }); }
