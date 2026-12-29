@@ -3,7 +3,7 @@ const DB = window.DB, PL = DB.plats, FM = DB.f;
 const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', '#8D94A1'];
 const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
-  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10] }))(r[25] || []) }));
+  er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10], ctr: x[11], trec: x[12], tcon: x[13], rf: x[14], rnf: x[15], rp: x[16] }))(r[25] || []) }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
@@ -152,6 +152,8 @@ const GLOS = {
   'ER básico': 'En simple: de cada 100 personas que vieron la publicación, cuántas reaccionaron, comentaron, compartieron o guardaron. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
   'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
   'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
+  'ER con views': 'En simple: la respuesta más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Aquí se muestra lo típico (la mediana), porque unas cuantas piezas con pauta disparan el promedio.',
+  'ER LAO': 'En simple: la respuesta más el crecimiento. Cálculo de la base: (interacciones básicas + seguidores ganados) ÷ alcance. Solo existe en Instagram y no tiene meta; sirve para ver si una pieza, además de gustar, sumó comunidad.',
   'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso las comparaciones creativas se hacen solo con orgánico.',
 };
 const term = t => `<span class="term" data-term="${t}" tabindex="0">${t}</span>`;

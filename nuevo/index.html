@@ -775,6 +775,29 @@ body.present .xb{display:none}
 .bnav button span{display:none;white-space:nowrap}.bnav button[aria-pressed="true"] span{display:inline}
 @media (max-width:1020px){.main.rep .hdr .btn,.rep .hdr .btn{font-size:12.5px;padding:8px 13px}}
 @media (max-width:640px){.lamh{flex-direction:column;align-items:flex-start;gap:6px}.rep .tile>.hd{flex-direction:column;align-items:flex-start}.vsh{grid-template-columns:1fr;justify-items:center}.vsx{order:-1;max-width:none;justify-self:stretch}.vrz{zoom:.54}}
+/* ---- Tacómetro compacto en los KPIs de Hoy ---- */
+.row:has(>.kg){align-items:center;flex-wrap:nowrap}
+.kg{flex:none;width:184px;margin:-30px 4px -8px 0}.kg:empty{display:none}
+.gg.mini .ggc{top:39%}.gg.mini .ggc b{font-size:13cqw;letter-spacing:-.01em}.gg.mini .ggc span{font-size:max(9.5px,5.2cqw);font-weight:500;color:var(--ink2);margin-top:1px}
+.gg.mini .gml{font-size:12px}.gg.mini .ge{font-size:11px}
+@media (max-width:640px){.kg{width:150px;margin-top:-10px}}
+/* ---- Señales de distribución en la ficha ---- */
+.dsg{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.dsh{font:600 15px/1.3 var(--display)}
+.dsr>div{display:grid;grid-template-columns:118px 150px minmax(60px,1fr) 118px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.dsr>div:first-child{border-top:0}
+.dsr span{color:var(--ink2)}.dsr b{font:600 14px var(--display);white-space:nowrap}.dsr b small{display:block;font:500 11px var(--body);color:var(--ink3)}
+.dst{position:relative;height:6px;border-radius:3px;background:var(--soft)}.dst i{display:block;height:100%;border-radius:3px;background:var(--dim)}.dsr .ok .dst i{background:var(--accent)}
+.dst u{position:absolute;left:33.33%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}.dsr .na .dst u{opacity:.25}
+.dsr em{font:600 12px var(--body);font-style:normal;text-align:right;color:var(--ink2);white-space:nowrap}.dsr .ok em{color:var(--accent)}.dsr .na em{font-weight:500;color:var(--ink3)}
+.dsc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.dsc>div{background:var(--soft);border-radius:var(--r3);padding:10px 12px}.dsc span{display:block;font-size:11.5px;color:var(--ink2)}.dsc b{font:600 14.5px var(--display)}.dsc small{display:block;font-size:11px;color:var(--ink3)}
+@media (max-width:640px){.dsr>div{grid-template-columns:1fr auto;gap:4px 10px}.dsr .dst{grid-column:1/-1;order:3}.dsr em{order:2}}
+/* ---- Promedios por red y formato ---- */
+.avt th{cursor:default}.avt td{vertical-align:middle;line-height:1.25}.avt td small{display:block;font:500 11px var(--body);color:var(--ink3)}.avt td small.ok{color:var(--accent)}
+.avt td:first-child b{font:600 13.5px var(--display)}.avt tr.few td{color:var(--ink2)}
+.avt tbody tr.on,.avt tbody tr.on:hover{background:var(--accent-soft)}.avt tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.avt tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.avb{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:110px}.avb i{display:block;height:4px;border-radius:2px;background:var(--ink);min-width:2px;align-self:flex-start}.avt tr.few .avb i{background:var(--dim)}
+#av .pills{align-self:flex-start}
 </style>
 </head>
 <body>

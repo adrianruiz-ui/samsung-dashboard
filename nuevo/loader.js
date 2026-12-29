@@ -5,10 +5,10 @@
   const TABS = [['Facebook', '📘 Facebook'], ['Instagram', '📷 Instagram'], ['YouTube', '▶️ YouTube'], ['TikTok', '🎵 TikTok'], ['X', '𝕏 X'], ['LinkedIn', '💼 LinkedIn'], ['Threads', '🧵 Threads']];
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
   /* Medidas de apoyo: no son KPI, sirven para el reporte semanal, los promedios y la ficha de cada pieza */
-  const XTRA = ['Impresiones', 'Views', 'Inter. Totales', 'Reacciones', 'Comentarios', 'Compartidos', 'Guardados', 'Clics', 'T. Prom. Vista', 'ER Views %', 'ER LAO %'];
+  const XTRA = ['Impresiones', 'Views', 'Inter. Totales', 'Reacciones', 'Comentarios', 'Compartidos', 'Guardados', 'Clics', 'T. Prom. Vista', 'ER Views %', 'ER LAO %', 'CTR %', 'Tasa de recomendación %', 'Tasa de conversación %', 'Alcance Seguidores', 'Alcance No Seguidores', 'Repost'];
   const CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com', DOMAIN = 'ganem.mx';
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
-  const AUTH_KEY = 'smx-auth', CACHE_KEY = 'smx-nuevo-cache-5', CACHE_MS = 10 * 60e3;
+  const AUTH_KEY = 'smx-auth', CACHE_KEY = 'smx-nuevo-cache-6', CACHE_MS = 10 * 60e3;
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const say = (t, showBtn) => { gate.hidden = false; msg.textContent = t; btn.hidden = !showBtn; };
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -92,7 +92,7 @@
       if (!all) { say('Leyendo la BDD…'); all = await fetchAll(); try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows: all })); } catch (e) {} }
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
+      window.DB = build(all, y); for (const f of ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }

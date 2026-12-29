@@ -112,8 +112,8 @@ function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '')
 function buildHoy() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
-  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
-  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
+  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
+  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
   <section class="tile s12" id="gr"><div class="hd"><div><div class="eyebrow" id="grEy"></div><h2 id="grT"></h2></div></div><div class="wfs" id="grB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Dónde se gana y dónde se pierde la meta?</h3>
   <section class="tile s6" id="fm">${tileHd(term('ER básico') + ' por formato · Instagram', 'fm')}<div class="bars" id="fmB"></div><div class="legend"><span><i style="background:var(--accent)"></i>Cumple la meta</span><span><i style="background:var(--ink3)"></i>Debajo de la meta</span><span><i style="background:var(--ink);width:2px"></i>Meta</span></div><div class="find" id="fmF"></div></section>
@@ -150,17 +150,18 @@ function story(items, meta, one, many, none) { if (!items.length) return none; c
 function kpi(id, o) {
   const el = $('#' + id), r = range(), pr = prevRange(), cur = o.of(pool(r)), prev = pr ? o.of(pool(pr)) : null, yr = poolSkip([1, LAST], '_'), wk = {};
   for (let w = 1; w <= LAST; w++) { const x = o.of(yr.filter(p => p.w === w)); wk[w] = { v: x.v, n: x.n }; }
-  if (o.need && !o.need()) { $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.gap', el).textContent = ''; return; }
+  if (o.need && !o.need()) { $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.gap', el).textContent = ''; $('.kg', el).innerHTML = ''; $('.kg', el).dataset.g = ''; return; }
   const ok = cur.v != null && cur.v >= o.meta, st = cur.v == null ? 'na' : ok ? 'good' : 'warn', pill = $('.pill', el);
   if (cur.v == null) { $('.roll', el).dataset.len = ''; $('.roll', el).textContent = '—'; } else roll($('.roll', el), cur.v.toFixed(2));
   pill.className = 'pill ' + (st === 'na' ? 'flat' : st) + (lastStatus[id] && lastStatus[id] !== st && st !== 'na' ? ' cross' : ''); lastStatus[id] = st;
   pill.textContent = st === 'na' ? 'Sin publicaciones' : ok ? '✓ Meta cumplida' : '! Debajo de la meta';
+  gauge($('.kg', el), cur.v, { id: id + 'g', meta: o.meta, max: o.meta * 2, mini: 1, label: o.aria });
   const diff = cur.v == null ? 0 : cur.v - o.meta;
   head($('#' + id + 'T'), cur.v == null ? `Sin ${o.unit} en ${rangeTxt(r)}` : ok ? `${Math.abs(diff).toFixed(1)} puntos arriba de la meta de ${o.meta}%` : `${Math.abs(diff).toFixed(2)} puntos debajo de la meta de ${o.meta}%`);
   dotChart($('.chart', el), wk, { sig: id + JSON.stringify(S.flt) + S.pauta, meta: o.meta, max: o.max, unit: o.unit, aria: o.aria, pick: w => { S.end = w; S.pt = 'w'; setPer('w'); update(); } });
   const hit = cur.a.filter(v => v >= o.meta).length, wks = []; for (let w = Math.max(1, r[1] - 11); w <= r[1]; w++) wks.push(!wk[w] || wk[w].v == null ? null : wk[w].v >= o.meta);
   const d = prev && prev.v != null && cur.v != null ? cur.v - prev.v : null;
-  $('.stats', el).innerHTML = `<div class="stat"><span>${o.unit[0].toUpperCase() + o.unit.slice(1)}</span><b>${fmt(cur.n)}</b></div>${o.extra ? (x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`)(o.extra(pool(r))) : ''}
+  $('.stats', el).innerHTML = `<div class="stat"><span>${o.unit[0].toUpperCase() + o.unit.slice(1)}</span><b>${fmt(cur.n)}</b></div>${o.extra ? (x => (Array.isArray(x[0]) ? x : [x]).map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''))(o.extra(pool(r))) : ''}
    <div class="stat"><span>${pr ? 'Contra ' + rangeTxt(pr) : 'Periodo anterior'}</span><b>${d == null ? '—' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + ' pts'}</b></div>
    <div class="ringw"><span class="rg0"></span><div class="stat"><span>Llegan solos a la meta</span><b>${cur.n ? Math.round(hit / cur.n * 100) + '%' : '—'}</b></div></div>
    <div class="stat"><span>Últimas 12 semanas</span><div class="streak" role="img" aria-label="${wks.filter(x => x).length} de ${wks.length} semanas con meta cumplida">${wks.map(x => `<i class="${x ? 'y' : ''}" style="${x == null ? 'opacity:.3' : ''}"></i>`).join('')}<span>${wks.filter(x => x).length} de ${wks.length} con meta</span></div></div>`;
@@ -170,7 +171,7 @@ function kpi(id, o) {
 function updHoy() {
   const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
   kpi('kV', { of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
-  kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram' });
+  kpi('kE', { of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
   { /* De cada 100 publicaciones, cuántas llegan a la meta: una cuadrícula de 100 puntos por indicador */
     const igOk = !S.flt.p || fHas('p', IG), per = rangeTxt(r), cs = [];
     const half = (k, ttl, list, get, meta, unit, typ) => { const vals = list.map(get), n = vals.length; if (!n) return `<div class="wf"><div class="empty"><b>${ttl}</b>${k === 'kE' && !igOk ? 'La respuesta se mide solo en el feed de Instagram. Quita el filtro de red para verla.' : 'Sin ' + unit + ' en ' + per + '.'}</div></div>`;
@@ -260,6 +261,7 @@ function buildRes() {
   <h3 class="chap s12"><b>2</b>¿Cómo le fue a cada red?</h3>
   <section class="tile s12" id="rt"><div class="hd"><div><div class="eyebrow">Por red</div><h2 id="rtT"></h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="bDense"></button><button class="more" data-menu="rt" aria-label="Más opciones">⋯</button></div></div><div class="sgb" id="rtS"></div><div class="scroll" style="max-height:none"><table class="tbl cards" id="rtB"><thead><tr>${[['name', 'Red'], ['n', 'Posts'], ['reach', 'Alcance'], ['basic', 'Inter. básicas'], ['er', 'ER básico'], ['vtr', 'VTR 0 a 30 s']].map(c => `<th data-k="${c[0]}" tabindex="0">${c[1]} <span></span></th>`).join('')}<th>ER por semana</th></tr></thead><tbody></tbody></table></div></section>
   <h3 class="chap s12"><b>3</b>¿Cuánto rinde en promedio cada formato, red o campaña?</h3>
+  ${avTile()}
   <section class="tile s12" id="ex"><div class="hd"><div><div class="eyebrow">Consulta rápida</div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para filtrar.</div></section>
   <section class="tile s12" id="hm">${tileHd('Formato por red · usa el indicador elegido arriba', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span><i style="background:var(--accent);opacity:.12;box-shadow:inset 0 0 0 1px var(--dim)"></i>Lo más bajo</span><span><i style="background:var(--accent)"></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
   <h3 class="chap s12"><b>4</b>¿Cómo le fue a cada campaña?</h3>
@@ -267,7 +269,7 @@ function buildRes() {
   <h3 class="chap s12"><b>5</b>¿Cuándo publicamos?</h3>
   <section class="tile s5" id="cd">${tileHd('Publicaciones por día de la semana', 'cd')}<div class="bars" id="cdB"></div></section>
   <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend"><span><i style="background:var(--soft)"></i>Sin posts</span><span><i style="background:var(--accent);opacity:.35"></i>Pocos</span><span><i style="background:var(--accent)"></i>Muchos</span></div></section>`;
-  $('#exM').value = exM; $('#exD').value = exD;
+  $('#exM').value = exM; $('#exD').value = exD; avWire();
   $('#pzS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pzS = b.dataset.s; pzN = 10; updRes(); });
   $('#pzMore').addEventListener('click', () => { pzN += 10; updRes(); });
   $('#pzAll').addEventListener('click', e => openDetail('pz', e.target));
@@ -347,6 +349,7 @@ function updRes() {
     $$('#rtS button').forEach(b => { const x = rows.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => setFilter('p', x.p, b)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${x.name} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rows.reduce((s, x) => s + x.n, 0), topR = [...rows].sort((a, b) => b.reach - a.reach)[0];
   const allR = rows.reduce((s, x) => s + x.reach, 0); head($('#rtT'), tot ? `${topR.name} concentra ${Math.round(topR.reach / allR * 100)}% del alcance de ${fmt(tot)} publicaciones` : 'Sin publicaciones en el periodo');
+  updAv();
   const [dn, dv] = DIM[exD], m = MET[exM], l = poolSkip(r, exD), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
   let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), mx = Math.max(...(ok.length ? ok : items).map(x => x.v), 1) * 1.08;
