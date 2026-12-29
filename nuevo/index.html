@@ -829,6 +829,21 @@ body.present .xb{display:none}
 .vwo{flex:1;min-width:0;display:grid;gap:2px;text-align:left;padding:9px 12px;margin-left:-12px;border-radius:12px}.vwo:hover{background:var(--soft)}.vwo b{font:600 14px var(--body)}.vwo small{font:500 12px/1.35 var(--body);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vwx{color:var(--ink2)}
 .pal button.pz span{display:flex;align-items:center;min-width:0}.pal button.pz span i{flex:none}.pal button.pz span b{font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pal button small{flex:none}
 @media(prefers-reduced-motion:reduce){.tile.lkh{animation:none;box-shadow:0 0 0 2px var(--accent),var(--shadow)}}
+/* Muro de piezas */
+.wlf{display:flex;flex-wrap:wrap;gap:8px}.wlf[hidden]{display:none}
+.wlf button{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:999px;font:500 12.5px var(--body);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s,box-shadow .2s}
+.wlf button:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--mark)}.wlf button[aria-pressed="true"]{background:var(--ink);color:var(--card);box-shadow:none}
+.wlf button small{font:600 11.5px var(--body);color:var(--accent)}.wlf button[aria-pressed="true"] small{color:inherit;opacity:.8}
+.wlg{row-gap:22px}.wlg .cc>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc .cl a,.cc .cl button{display:inline-flex;align-items:center;padding:0}
+/* Miniatura de renglón y su vista previa */
+.tbl td.rtd{display:flex;align-items:center;gap:10px}.tbl td.rtd>span:last-child{min-width:0}
+.rth{flex:none;width:30px;height:40px;border-radius:7px;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--pc) 13%,var(--card));color:var(--pc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 24%,transparent)}
+.rth svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.rth img{width:100%;height:100%;object-fit:cover;display:block}.rth.im{background:var(--soft);box-shadow:none}
+.rth.tx{font:600 5.5px/1.25 var(--body);color:var(--ink2);padding:4px 3px;place-items:start;text-align:left;word-break:break-word;background:var(--soft);box-shadow:inset 0 2px 0 var(--pc)}
+.tbl.dense .rth{width:21px;height:28px;border-radius:5px}.tbl.dense .rth svg{width:13px;height:13px}.tbl.dense .rth.tx{font-size:4px}
+.rpv{position:fixed;z-index:70;width:204px;padding:8px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 24px 48px -18px rgba(8,10,30,.45);opacity:0;transform:translateX(-6px) scale(.97);transition:opacity .16s,transform .22s var(--ease);pointer-events:none;display:grid;gap:6px}
+.rpv.in{opacity:1;transform:none}.rpv small{font:500 11px var(--body);color:var(--ink2);padding:0 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.tbl td.rtd{display:flex}.wlf{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.wlf button{flex:none}}
 /* Conteo del año por tipo de contenido */
 .tcw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px;align-items:center}
 .tcg{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;align-items:flex-start}

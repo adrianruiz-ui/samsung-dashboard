@@ -481,26 +481,51 @@ function decide(D, list, key, salt) { const g = grp(D, list, key), rows = Object
   const ok = rows.filter(r => r.x.n >= MINN), weak = rows.filter(r => r.x.n < MINN), by = [...ok].sort((a, b) => b.x.med - a.x.med);
   return { D, rows, ok, weak, by, best: by[0], worst: by[by.length - 1], spread: by.length > 1 ? by[0].x.med - by[by.length - 1].x.med : 0, n: ok.reduce((a, r) => a + r.x.n, 0) }; }
 
+
+/* ===== Muro de piezas: lo que mejor (o menos) rindió, a la vista =====
+   Mismas piezas y misma medida que el resto de la guía (orgánico, contra lo normal de su red y formato). Las pastillas son los patrones claros de la guía:
+   al tocar uno, el muro enseña las piezas que tomaron esa decisión. Quedan fuera los datos raros (ER o VTR mayor a 100%). */
+let wlLow = false, wlPat = null, wlN = 10, wlPats = [];
+function updWall(list, key, ups, dns, where) { const B = $('#wlB'); if (!B) return; const raw = creRaw(), noun = creNoun(), sane = o => o[key] != null && (key === 'ix' ? o.er <= 100 : o.vtr <= 100);
+  wlPats = (wlLow ? dns : ups).slice(0, 8); let pat = wlPats.find(x => x.D.k + ':' + x.v === wlPat) || null; if (!pat) wlPat = null;
+  const base = (pat ? pat.posts : list).filter(sane).sort((a, b) => wlLow ? a[key] - b[key] : b[key] - a[key]), show = base.slice(0, wlN);
+  $$('#wlS button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === wlLow));
+  $('#wlF').innerHTML = wlPats.length ? `<button data-k="" aria-pressed="${!pat}">Todas las piezas</button>` + wlPats.map(x => `<button data-k="${esc(x.D.k + ':' + x.v)}" aria-pressed="${pat === x}">${esc(valName(x.D, x.v))}<small>${eff(x.x.med)}</small></button>`).join('') : ''; $('#wlF').hidden = !wlPats.length;
+  const g = {}; show.forEach(o => { const k = o.p + '|' + o.f; g[k] = (g[k] || 0) + 1; }); const dom = Object.keys(g).sort((a, b) => g[b] - g[a])[0], dn = dom ? g[dom] : 0, [dp, df] = dom ? dom.split('|') : [], kind = wlLow ? 'menos' : 'más';
+  $('#wlEy').textContent = `Muro de piezas · ${where} · orgánico · ${noun} contra lo normal de su red y formato`;
+  head($('#wlT'), !show.length ? `Todavía no hay piezas orgánicas con ${raw[1]} para armar el muro` : pat ? `${valName(pat.D, pat.v)}: así se ven sus piezas con ${kind} ${noun} (${eff(pat.x.med)} contra lo normal, ${fmt(pat.x.n)} piezas)` : dn >= 3 && show.length >= 5 ? `Entre las ${show.length} piezas con ${kind} ${noun}, lo que más se repite es ${esc(FM[df])} de ${PL[dp]}: ${dn} piezas` : `Las ${show.length} piezas con ${kind} ${noun} de ${where}`);
+  const sig = show.map(o => o.i).join(',') + '|' + key; if (B.dataset.sig !== sig) { B.dataset.sig = sig;
+    setH(B, show.map((o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<div class="cmv"><span class="crk">${i + 1}</span><b>${o[key] >= 10 ? Math.round(o[key]) : o[key].toFixed(1)}×</b><span>lo normal · ${raw[1]} ${pct(o[raw[0]], key === 'ix' ? 2 : 1)}</span></div><small>${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}${DB.c[o.c] && DB.c[o.c] !== 'NA' ? ' · ' + esc(DB.c[o.c]) : ''}</small><div class="cl">${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${PL[o.p]}">Abrir ↗</a>` : ''}<button data-ficha="1">Ver datos</button></div></article>`).join('')); }
+  $('#wlN').textContent = show.length ? `${show.length} de ${fmt(base.length)} piezas${pat ? ' con esta decisión' : ''}. ${wlPats.length ? 'Las pastillas son los patrones claros de la guía: toca uno para ver sus piezas.' : ''}` : ''; $('#wlMore').hidden = show.length >= base.length || wlN >= 30; }
+
 function buildCre() {
   main.className = 'grid cre'; main.innerHTML = `
   <section class="tile s12 creh"><div class="hd"><div><div class="eyebrow" id="crEy"></div><h2 id="crT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="creScope" role="group" aria-label="Qué publicaciones leer"><span class="thumb"></span><button data-v="1"></button><button data-v="0"></button></div><div class="seg" id="varSeg" role="group" aria-label="Qué medir"><span class="thumb"></span><button data-v="er" aria-pressed="${S.vara === 'er'}">Interacción (ER)</button><button data-v="vtr" aria-pressed="${S.vara === 'vtr'}">Retención (VTR)</button></div></div></div>
     <p class="crp">Esta guía compara cada publicación ${term('orgánico').replace('>orgánico<', '>orgánica<')} con ${term('lo típico')} de su misma red y formato, y dice qué decisiones creativas suelen rendir más. Son patrones para decidir mejor, no garantías: toca cualquiera para ver las piezas que lo respaldan.</p><div class="crb" id="crBase" hidden></div>
     <div class="insg" id="crI"></div></section>
-  <h3 class="chap s12"><b>1</b>¿Qué conviene repetir y qué conviene repensar?</h3>
+  <h3 class="chap s12"><b>1</b>¿Cómo se ven las piezas que mejor rinden?</h3>
+  <section class="tile s12" id="wl"><div class="hd"><div><div class="eyebrow" id="wlEy"></div><h2 id="wlT"></h2></div><div class="hdr"><div class="pills" id="wlS" role="group" aria-label="Qué piezas ver"><button data-v="0">Las que más rinden</button><button data-v="1">Las que menos</button></div></div></div>
+    <div class="wlf" id="wlF" role="group" aria-label="Ver las piezas de un patrón"></div><div class="ccs wlg" id="wlB"></div>
+    <div class="pzf"><span class="note" id="wlN" style="margin:0"></span><span style="flex:1"></span><button class="btn ghost" id="wlMore">Mostrar más piezas</button></div></section>
+  <h3 class="chap s12"><b>2</b>¿Qué conviene repetir y qué conviene repensar?</h3>
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow">Haz más de esto · rinde arriba de lo normal</div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
   <section class="tile s6" id="cw"><div class="hd"><div><div class="eyebrow">Piénsalo dos veces · rinde debajo de lo normal</div><h2 id="cwT"></h2></div></div><div id="cwB"></div></section>
-  <h3 class="chap s12"><b>2</b>¿Qué dice la data de cada decisión creativa?</h3>
+  <h3 class="chap s12"><b>3</b>¿Qué dice la data de cada decisión creativa?</h3>
   <div class="s12 dcp" id="dcP"><div class="pills" id="dcS" role="group" aria-label="Qué decisiones ver"><button data-v="p">La pieza</button><button data-v="t">El texto</button></div><span id="dcPn"></span></div>
   <div class="s12 dcg" id="dcB"></div>
   <div class="s12 note" id="dcN" style="margin:0"></div>
-  <h3 class="chap s12"><b>3</b>¿Qué combinación funciona mejor?</h3>
+  <h3 class="chap s12"><b>4</b>¿Qué combinación funciona mejor?</h3>
   <section class="tile s12" id="cx"><div class="hd"><div><div class="eyebrow">Cruza dos decisiones y mira dónde se juntan los mejores resultados</div><h2 id="cxT"></h2></div><div class="hdr cxs"><span>Cruzar</span><select id="cxA" aria-label="Primera decisión"></select><span>con</span><select id="cxB" aria-label="Segunda decisión"></select></div></div>
     <div class="scroll" style="max-height:none"><div class="hmx dvg" id="cxG"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba de lo normal</span><span><i style="background:var(--mark);opacity:.45"></i>Debajo de lo normal</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
-  <h3 class="chap s12"><b>4</b>¿Cuál es la receta de cada red?</h3>
-  <div class="s12 rcg" id="rcB"></div>` + copyHTML(5);
+  <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red?</h3>
+  <div class="s12 rcg" id="rcB"></div>` + copyHTML(6);
+  $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
+  $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
+  $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
+  $('#wlB').addEventListener('click', e => { const c = e.target.closest('.cc'); if (c && e.target.closest('[data-ficha]')) openPost(P[+c.dataset.i], c); });
   wireCopy(); $('#dcS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; crPart = b.dataset.v; updCre(); });
   seg($('#varSeg'), b => { S.vara = b.dataset.v; updCre(); });
   setCreScope = seg($('#creScope'), b => { creAll = b.dataset.v === '1'; updCre(); });
@@ -525,6 +550,7 @@ function updCre() {
   const say = (D, v) => valName(D, v), ex = (el, row) => openEx(el, `${say(row.D, row.v)}: ${eff(row.x.med)} de ${noun} contra lo normal`, row.posts, key, `Este grupo tiene ${fmt(row.x.n)} publicaciones. Su resultado típico es ${eff(row.x.med)} frente a lo normal de su red y formato (${lvlTxt(row.x)}). Mira las piezas antes de volverlo regla: puede haber una campaña o un tema detrás.`);
   const decs = CDEC.filter(D => !D.x).map(D => decide(D, list, key)), live = decs.filter(d => d.ok.length >= 2), all = live.flatMap(d => d.ok);
   const ups = all.filter(x => x.x.clear && x.x.med > 1).sort((a, b) => (b.x.lvl - a.x.lvl) || b.x.med - a.x.med), dns = all.filter(x => x.x.clear && x.x.med < 1).sort((a, b) => (b.x.lvl - a.x.lvl) || a.x.med - b.x.med);
+  updWall(list, key, ups, dns, where);
   /* Titular y tres hallazgos generales */
   const empty = has.length < MINN; const scoped = !creAll && S.pt !== 'y' && !creBase(), thinMsg = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} tiene ${fmt(has.length)} ${has.length === 1 ? 'publicación orgánica' : 'publicaciones orgánicas'} con ${raw[1]}: son pocas para leer patrones. Cambia a «Todo ${YEAR}» para ver la guía completa`;
   head($('#crT'), empty ? (S.pauta === 'paid' ? 'Creatividad lee solo publicaciones orgánicas: cambia Pauta a Todo u Orgánico' : scoped ? thinMsg : `Aún no hay suficientes publicaciones orgánicas con ${raw[1]} para leer patrones`) : ups.length || dns.length ? `${ups.length + dns.length} ${ups.length + dns.length === 1 ? 'patrón claro' : 'patrones claros'} en ${noun}: ${ups.length} para repetir y ${dns.length} para repensar` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de lo normal en ${noun}: la data todavía no marca diferencias`);
@@ -718,6 +744,14 @@ function palette() { if ($('.pal')) return; const el = h('<div class="pal"><div>
   inp.addEventListener('input', () => { sel = 0; draw(); }); inp.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { sel = Math.min(res.length - (inp.value.trim().length >= 3 ? 0 : 1), sel + 1); draw(); e.preventDefault(); } if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); } if (e.key === 'Enter') run(sel); if (e.key === 'Escape') close(); e.stopPropagation(); });
   el.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); b ? run(+b.dataset.i) : e.target === el && close(); }); draw(); }
 $('#bSearch').addEventListener('click', palette);
+/* ---- Vista previa al pasar por la miniatura de un renglón: la pieza en su marco de siempre, sin abrir la ficha ---- */
+{ let pvT = null, pvEl = null, pvRow = null; const off = () => { clearTimeout(pvT); pvRow = null; if (pvEl) { const e = pvEl; pvEl = null; e.classList.remove('in'); setTimeout(() => { window.cvPark && cvPark(e); e.remove(); }, 180); } };
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const th = e.target.closest && e.target.closest('tr[data-i] .rth'); if (!th) return; const tr = th.closest('tr'); if (tr === pvRow) return; off(); pvRow = tr;
+    pvT = setTimeout(() => { if (pvRow !== tr || !tr.isConnected) return; const o = P[+tr.dataset.i]; if (!o) return; const r = th.getBoundingClientRect(), w = 204, hh = w * 16 / 9 + 34, el = h(`<div class="rpv" role="tooltip">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<small>${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}</small></div>`);
+      el.style.left = (r.left - w - 28 >= 8 ? r.left - w - 28 : Math.max(8, Math.min(innerWidth - w - 8, r.right + 12))) + 'px'; el.style.top = Math.max(8, Math.min(innerHeight - hh - 8, r.top + r.height / 2 - hh / 2)) + 'px'; document.body.appendChild(el); pvEl = el; requestAnimationFrame(() => el.classList.add('in')); }, 320); });
+  document.addEventListener('pointerout', e => { const th = e.target.closest && e.target.closest('tr[data-i] .rth'); if (!th) return; const to = e.relatedTarget; if (to && to.closest && (to.closest('.rth') === th)) return; off(); });
+  addEventListener('scroll', off, { passive: true, capture: true }); document.addEventListener('pointerdown', off, true); }
+
 /* Buscar una pieza por su texto, por el ID que trae su liga o por su fecha (dd/mm). Primero las del año, de la más reciente a la más antigua */
 let palIx = null;
 function palPosts(q, norm) { if (!q || q.length < 3) return []; palIx ||= P.map(o => ({ o, s: norm((o.copy || '') + ' ' + (o.link || '') + ' ' + o.d) })).sort((a, b) => b.o.w - a.o.w || b.o.i - a.o.i);
