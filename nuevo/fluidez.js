@@ -4,7 +4,7 @@
    No envía nada a ningún lado: el resultado se queda en pantalla y se puede copiar.
    Se carga solo cuando se pide (Ctrl K, «Prueba de fluidez», o la liga al pie de la página). */
 (() => {
-  const CSS = `.flz{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;width:min(560px,calc(100vw - 24px));max-height:min(72vh,640px);display:flex;flex-direction:column;background:var(--over,var(--card));color:var(--ink);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--oshadow,var(--shadow));font:400 13px var(--body);overflow:hidden}
+  const CSS = `.flz{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;width:min(560px,calc(100*var(--vw) - 24px));max-height:min(calc(72*var(--vh)),640px);display:flex;flex-direction:column;background:var(--over,var(--card));color:var(--ink);border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--oshadow,var(--shadow));font:400 13px var(--body);overflow:hidden}
 .flz header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px}
 .flz header small{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
 .flz header b{font:600 16px/1.25 var(--display)}

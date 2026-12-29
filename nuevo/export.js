@@ -25,6 +25,8 @@ async function xpPrep(src, clone) {
 async function xpRender(host, w, hgt, scale) {
   const els = [host, ...$$('*', host)], css = els.map(e => xpCss(getComputedStyle(e))), ps = [];
   els.forEach(e => ['::before', '::after'].forEach(k => { const c = getComputedStyle(e, k), ct = c.content; if (!ct || ct === 'none' || ct === 'normal') return; ps.push([e, k, xpCss(c), /^"/.test(ct) ? ct.slice(1, -1).replace(/\\"/g, '"') : '']); }));
+  /* Con la ampliación de pantallas anchas el texto mide una fracción distinta que en la imagen: lo que cabía en un renglón se queda en un renglón */
+  if (window.smxZoom && smxZoom() !== 1) els.forEach((e, i) => { if (e instanceof SVGElement || e.children.length || !e.textContent.trim()) return; const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.5; if (e.offsetHeight && e.offsetHeight < lh * 1.6) css[i] += 'white-space:nowrap;'; });
   /* Los degradados de los tacómetros se citan por id: se conserva ese id y la cita se deja local al dibujo */
   els.forEach((e, i) => { e.setAttribute('style', css[i].replace(/url\("[^"#]*#([\w-]+)"\)/g, 'url(#$1)')); e.removeAttribute('class'); if (e.tagName !== 'linearGradient') e.removeAttribute('id'); });
   ps.forEach(([e, k, st, txt]) => { if (e instanceof SVGElement) return; const s = document.createElement('span'); s.setAttribute('style', st); s.textContent = txt; k === '::before' ? e.insertBefore(s, e.firstChild) : e.appendChild(s); });
