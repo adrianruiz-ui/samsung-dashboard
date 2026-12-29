@@ -83,7 +83,7 @@
     const lastRows = cur.filter(r => r[2] === last).map(r => r[3]).sort((a, b) => a.slice(3) + a.slice(0, 2) < b.slice(3) + b.slice(0, 2) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
     return { plats: TABS.map(t => t[0]), ...dic, rows, year, years, last, prevLast, n: cur.length, labs: LABS, cut: cd ? +cd.slice(0, 2) + ' ' + MES[+cd.slice(3) - 1] : '', email: auth && auth.email };
   }
-  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); });
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src + '?v=' + (window.SMXV || Date.now().toString(36)); s.onload = res; s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); });
   async function start() {
     try {
       let all = null; try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); if (c && Date.now() - c.at < CACHE_MS) all = c.rows; } catch (e) {}
@@ -95,5 +95,8 @@
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
   btn.onclick = login;
+  /* Si el navegador abrió una copia guardada de la página y en el servidor ya hay una más nueva, se recarga sola una vez. */
+  (async () => { try { const r = await fetch(location.pathname + '?v=' + (window.SMXV || Date.now()), { method: 'HEAD', cache: 'no-store' }), lm = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+    if (r.ok && lm && mine && lm - mine > 2000 && sessionStorage.getItem('smx-fresh') !== String(lm)) { sessionStorage.setItem('smx-fresh', String(lm)); location.reload(); } } catch (e) {} })();
   if (authLoad()) start(); else say('Entra con tu cuenta @' + DOMAIN + ' para ver el tablero. Es el mismo acceso del dashboard actual y solo lee la base.', true);
 })();

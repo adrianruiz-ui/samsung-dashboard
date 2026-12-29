@@ -68,6 +68,14 @@ Cambios pedidos por Adrian sobre el tablero en vivo.
 - **Resultados por campaña**: una fila por campaña con VTR y ER contra su meta y cuántos posts orgánicos superan lo normal de su red y formato.
 - **Desplegables**: todos los `<select>` se sustituyen por un menú propio (`fx.js`), con teclado y lectores de pantalla; el `<select>` sigue guardando el valor.
 - **Capas flotantes**: hojas, menús, paleta y Pregúntale usan superficie propia (`--over`), borde y un fondo atenuado y desenfocado (`--scrim`).
-- **Marca**: `brand.js` trae los logos vectoriales de Samsung y Ganem (los mismos trazos del tablero anterior) y el nombre del equipo, Data & Planning.
+- **Marca**: `brand.js` trae los logos vectoriales de Ganem y Samsung, en ese orden de izquierda a derecha (los mismos trazos del tablero anterior) y el nombre del equipo, Data & Planning.
 - **Seguidores**: son seguidores nuevos del periodo, no se atribuyen a publicaciones. Las metas usan una barra delgada.
 
+## Ajustes del 29-dic (segunda tanda) en `nuevo/`
+
+- **Archivos siempre vigentes**: `index.html` pide `loader.js` y el resto de los archivos con un sello nuevo en cada carga (`?v=`), así el navegador no puede mezclar una página nueva con lógica vieja guardada. Además, si la página abierta es más vieja que la del servidor (`Last-Modified`), se recarga sola una vez. No hay número de versión que mantener a mano.
+- **Periodo**: el orden es año, parte del año (Semana, Mes, Año completo) y cuál. En Semana se elige la semana viendo sus fechas; en Mes, uno o varios meses (`S.mons`; los rangos llevan `r.ms`). Varios meses seguidos se comparan contra el mismo número de meses anteriores; salteados no llevan comparación. En Año completo no hay selector: el año se elige con los botones de la izquierda.
+- **Centro de control**: una fila con solo controles (tiempo a la izquierda, pauta y filtros a la derecha). El estado de la base pasa junto al título de la página.
+- **Instagram**: el reproductor se recorta para dejar solo la pieza (sin cabecera ni pie), usando el alto que el propio reproductor avisa (`MEASURE`). Un Reel llena la tarjeta; fotos y carruseles se ven completos sobre fondo oscuro. Si la publicación ya no existe, se dice.
+- **Mapa de calor**: el color sigue el lugar de cada combinación (de la más baja a la más alta) y las tres mejores llevan su número.
+- **Resultados, piezas de la selección**: resumen (publicaciones, alcance, interacciones, VTR y ER contra sus metas) y cada publicación con su contenido y sus cifras. Con 20 piezas o menos va como primer capítulo; con más, al final, con orden elegible y tabla completa.

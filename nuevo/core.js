@@ -53,27 +53,33 @@ LABELS.forEach((L, li) => { const k = DB.labs.indexOf(L.k), cnt = {}; P.forEach(
 const MES = [, 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const W1 = (() => { const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay()); return d.getTime(); })(), wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
 const mo = o => o.w >= 1 && o.w <= 2 && o.m === 12 ? 1 : o.m;
-const monRange = M => { const r = [Math.max(1, wkOf(new Date(YEAR, M - 1, 1).getTime())), Math.min(LAST, wkOf(new Date(YEAR, M, 0).getTime()))]; r.m = M; return r; };
+const monRange = M => { const r = [Math.max(1, wkOf(new Date(YEAR, M - 1, 1).getTime())), Math.min(LAST, wkOf(new Date(YEAR, M, 0).getTime()))]; r.m = M; r.ms = [M]; return r; };
+/* Varios meses: el rango cubre del primero al último y r.ms dice cuáles cuentan (pueden ir salteados) */
+const monsRange = ms => { if (ms.length === 1) return monRange(ms[0]); const r = [monRange(ms[0])[0], monRange(ms[ms.length - 1])[1]]; r.ms = ms; return r; };
+const monTxt = ms => { const n = ms.length; return n === 1 ? MES[ms[0]] : ms[n - 1] - ms[0] === n - 1 ? MES[ms[0]] + ' a ' + MES[ms[n - 1]] : n <= 3 ? ms.slice(0, -1).map(m => MES[m]).join(', ') + ' y ' + MES[ms[n - 1]] : n + ' meses'; };
 const monOfWeek = w => { const d = new Date(W1 + (w - 1) * 6048e5 + 3 * 864e5); return d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1; };
 const MLAST = P.reduce((a, o) => o.w >= 1 && mo(o) > a ? mo(o) : a, 1);
 /* ===== Estado ===== */
 const S = { space: 'hoy', pt: EMPTY || LAST < 4 ? 'w' : 'm', end: LAST, mon: MLAST, pauta: 'all', flt: {}, vara: 'er', dense: false, ej: false, pin: {}, cmp: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem('smx-proto') || '{}')); S.flt = {}; S.pin = {}; S.cmp = []; S.ej = false; } catch (e) {}
-if (!(S.end >= 1 && S.end <= LAST) || S.yr !== YEAR) S.end = LAST; if (!(S.mon >= 1 && S.mon <= MLAST) || S.yr !== YEAR) S.mon = MLAST; S.yr = YEAR;
+if (!(S.end >= 1 && S.end <= LAST) || S.yr !== YEAR) S.end = LAST; const normMons = a => { const s = [...new Set((Array.isArray(a) ? a : [a]).map(Number).filter(m => m >= 1 && m <= MLAST))].sort((x, y) => x - y); return s.length ? s : [MLAST]; };
+S.mons = S.yr !== YEAR ? [MLAST] : normMons(S.mons || S.mon); delete S.mon; S.yr = YEAR;
+/* S.mon sigue existiendo para elegir un solo mes; S.mons es la lista completa */
+Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v => { S.mons = normMons(v); } });
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
-const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mon: S.mon, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
-  const hs = [S.space, S.pt, 's' + S.end + 'm' + S.mon, S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
-(() => { const m = location.hash.slice(1).match(/^(hoy|res|cre|map|ctl)-(w|m|y)-s(\d+)(?:m(\d+))?-(all|org|paid)$/); if (m) Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), mon: m[4] ? Math.min(MLAST, Math.max(1, +m[4])) : S.mon, pauta: m[5] }); })();
-/* El periodo es una semana, un mes o el año. Un rango de mes lleva además el mes (r.m) para contar solo sus publicaciones. */
-const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monRange(S.mon) : [S.end, S.end];
-const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { if (S.mon > 1) return monRange(S.mon - 1); if (MINW > 0) return null; const r = [MINW, 0]; r.m = 12; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
+const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mons: S.mons, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
+  const hs = [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
+(() => { const m = location.hash.slice(1).match(/^(hoy|res|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
+/* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
+const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
+const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
 /* Filtros: cada dimensión guarda una lista de valores elegidos; vacío = todos */
 const passF = o => { for (const k in S.flt) if (!S.flt[k].includes(o[k])) return false; return true; };
 const fHas = (k, v) => !!S.flt[k] && S.flt[k].includes(v), fOnly = k => S.flt[k] && S.flt[k].length === 1 ? S.flt[k][0] : null;
 const passA = o => S.pauta === 'all' || (S.pauta === 'org') === !o.paid;
-const pool = (r, extra) => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.m || mo(o) === r.m) && passF(o) && passA(o) && (!extra || extra(o)));
+const pool = (r, extra) => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))) && passF(o) && passA(o) && (!extra || extra(o)));
 const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
-const rangeTxt = r => r.m ? MES[r.m] + (r[1] < 1 ? ' de ' + (YEAR - 1) : '') : r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
+const rangeTxt = r => r.ms ? monTxt(r.ms) + (r[1] < 1 ? ' de ' + (YEAR - 1) : '') : r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
 const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1); };
 
 /* ===== Muelles: posición y velocidad por valor; una interrupción conserva la inercia ===== */

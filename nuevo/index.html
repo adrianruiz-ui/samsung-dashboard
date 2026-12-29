@@ -482,6 +482,69 @@ select.ddn{display:none!important}
 .sheet,.askp,.pal>div,.menu,.ddm{--card:var(--over);--soft:var(--over-soft);background:var(--over);box-shadow:var(--oshadow)}
 .menu,.ddm{box-shadow:var(--oshadow),0 0 0 4px color-mix(in srgb,var(--accent) 8%,transparent)}
 .sheet .fpN{background:color-mix(in srgb,var(--over-soft) 60%,transparent)}
+/* Centro de control en una sola fila: controles a la izquierda, estado de la base al extremo derecho */
+.ctx>*{order:0}.ctx .brk{display:none}.ctx .ctxl{order:0;flex:none;padding:0 2px 0 6px}.ctx .ctxl span{display:none}.ctx .state{order:9;margin-left:auto;white-space:nowrap}
+@media (min-width:1560px){.ctx .ctxl span{display:inline}.ctx .ctxl{padding-right:8px}}
+.ctx.small .ctxl,.ctx.small .state{display:none}
+.pstep{display:inline-flex;align-items:center;gap:4px}.pstep[hidden]{display:none}
+.pstep .ib{width:32px;height:32px}.pstep .ib svg,.ib svg{display:block}.pstep .ib:disabled{opacity:.35;cursor:default}
+.pstep .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#perBtn{min-width:132px;justify-content:space-between}#perBtn[aria-expanded="true"]{box-shadow:0 0 0 2px var(--accent)}#perBtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+#perBtn small{color:var(--ink2);font-size:12px;font-weight:400;margin-left:6px}
+/* Selector de periodo: semanas con sus fechas o meses para elegir uno o varios */
+.perp{position:fixed;z-index:2000;width:min(340px,calc(100vw - 16px));padding:10px;background:var(--over,var(--card));border-radius:18px;box-shadow:var(--oshadow,0 0 0 1px var(--line),0 18px 40px -12px rgba(10,16,50,.28));opacity:0;transform:translateY(-6px) scale(.98);transform-origin:30% 0;transition:opacity .16s,transform .22s var(--ease);--soft:var(--over-soft,var(--soft))}
+.perp.in{opacity:1;transform:none}
+.perp .pph{font:600 10.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:10px 10px 4px}
+.perp .ppl{max-height:min(360px,56vh);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px}
+.perp .ppw{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;min-height:36px;padding:0 10px;border-radius:10px;text-align:left;font:500 13px var(--body);color:var(--ink)}
+.perp .ppw span{color:var(--ink2);font-size:12.5px}.perp .ppw em{font-style:normal;font-size:11.5px;color:var(--ink3)}
+.perp .ppw:hover,.perp .ppw:focus-visible,.perp .ppm:hover,.perp .ppm:focus-visible{background:var(--soft);outline:0}
+.perp .ppw[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}.perp .ppw[aria-pressed="true"] span{color:var(--accent)}
+.perp .ppt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 10px}.perp .ppt b{font:600 13.5px var(--display);padding-left:8px}
+.perp .ppg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.perp .ppm{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:52px;padding:8px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);font:500 13px var(--body);color:var(--ink);text-align:left;transition:background .15s,box-shadow .15s,transform .25s var(--boing)}
+.perp .ppm small{font-size:11px;color:var(--ink3)}.perp .ppm:disabled{opacity:.35;cursor:default;background:none}
+.perp .ppm[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:none;font-weight:600}.perp .ppm[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+:root[data-theme="dark"] .perp .ppm[aria-pressed="true"]{color:#0B0F24}:root[data-theme="dark"] .perp .ppm[aria-pressed="true"] small{color:rgba(11,15,36,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .perp .ppm[aria-pressed="true"]{color:#0B0F24}:root:not([data-theme="light"]) .perp .ppm[aria-pressed="true"] small{color:rgba(11,15,36,.7)}}
+.perp .ppm:active{transform:scale(.96)}
+.perp .ppf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px 10px;font-size:12.5px;color:var(--ink2)}
+/* Marca: Ganem, luego Samsung; el nombre del equipo debajo y el botón de contraer en su propia fila */
+.sbrand{flex-direction:column;align-items:stretch;gap:12px;padding:6px 4px 16px}
+.sbrand .sbl{display:block}.sbrand .sbt{display:flex;align-items:center;gap:10px}.sbrand .sbt>div{flex:1;min-width:0;display:block}
+.sbrand button{display:grid;place-items:center;flex:none}.sbrand button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lgs{gap:12px;margin:0}.lgs .lgG{height:25px}.lgs .lgS{height:11.5px;margin-bottom:6px}.lgs .lgd{flex:none;width:1px;height:24px;background:var(--dim)}
+body.mini .sbrand{align-items:center}body.mini .sbrand .sbl,body.mini .sbrand .sbt>div{display:none}body.mini .sbrand .sbt{display:flex}
+#gate b .lgs{margin-bottom:14px}#gate b .lgs .lgG{height:38px}#gate b .lgs .lgS{height:17px;margin-bottom:9px}#gate b .lgs .lgd{height:34px}
+.brand b .lgs{margin:2px 0 6px}.brand b .lgs .lgG{height:30px}.brand b .lgs .lgS{height:13.5px;margin-bottom:7px}
+/* Instagram dentro del mismo marco oscuro que las demás redes */
+.cv.dk{background:#0c0d12}.cv .cvw{position:absolute;overflow:hidden;background:#0c0d12}.cv.dk .cph{color:#8d93a6}.cv.dk .cph b{color:#e9ebf2}
+.cv.gone .cvw{display:none}.cv.gone.ld .cph{animation:none}
+/* Mapa de calor: el color va de lo más bajo a lo más alto y las tres mejores llevan su lugar */
+.hmx button{box-shadow:inset 0 0 0 1px var(--line)}.hmx button.d{box-shadow:none}
+.hmx button em{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--display);font-style:normal;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.hmx button.t1{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink);z-index:1}.hmx button.t1 em{background:var(--ink);color:var(--card);box-shadow:none}
+.hmx button.top b{font-size:15px}
+.legend i.rk{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font:600 10px var(--display);font-style:normal;background:var(--ink);color:var(--card);vertical-align:-3px}
+/* Centro de control: solo controles. A la izquierda el tiempo (año, parte del año y cuál), a la derecha qué se ve (pauta y filtros). Los filtros activos van en su propia línea. */
+.ctx #pautaSeg{margin-left:auto}.ctx .chips{flex-basis:100%;order:10}.ctx .chips:empty{display:none}
+.ctx .seg button{padding:6px 12px}#perBtn{max-width:230px}
+.brand .subl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.brand .state{order:0;margin:0;font-size:12.5px}
+@media (max-width:1540px){.ctx .cmpv,#perBtn small{display:none}}
+@media (max-width:1400px){.ctx .ctxl{display:none}}
+@media (max-width:640px){.ctx #pautaSeg{margin-left:0}.ctx .chips{flex-basis:auto}}
+/* Resultados: resumen de la selección y cada pieza con su contenido y sus cifras */
+.ovs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ov{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:var(--r2);background:var(--soft);min-width:0}
+.ov span{font-size:11.5px;color:var(--ink2)}.ov b{font:600 24px var(--display);letter-spacing:-.01em;line-height:1.15}.ov small{font-size:11.5px;color:var(--ink2);line-height:1.35}
+.ov.ok b{color:var(--accent)}.ov.ok small{color:var(--ink)}.ov.lo b{color:var(--ink2)}
+.pzg{margin-top:4px}.pzm{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:4px 0 0}
+.pzm div{min-width:0}.pzm span{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pzm b{font:600 15px var(--display);letter-spacing:-.01em}
+.pzm .ok b{color:var(--accent)}.pzm .lo b{color:var(--ink2)}
+.cc p.pzk{font-size:11.5px;color:var(--ink2);font-weight:500}
+.pzf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:1240px){.ovs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.ovs{grid-template-columns:1fr 1fr}.ov b{font-size:20px}#pz .hd{flex-direction:column;align-items:flex-start;gap:10px}}
 </style>
 </head>
 <body>
@@ -489,7 +552,7 @@ select.ddn{display:none!important}
 <aside class="side" id="side" aria-label="Navegación"></aside>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><b>Samsung MX · Performance</b><span id="sub"></span></div>
+    <div class="brand"><b>Samsung MX · Performance</b><span class="subl"><span id="sub"></span><span class="state" id="state"></span></span></div>
     <div class="seg" id="spaceSeg" role="group" aria-label="Espacio"><span class="thumb"></span>
       <button data-s="hoy" aria-pressed="true">Hoy</button><button data-s="res" aria-pressed="false">Resultados</button><button data-s="cre" aria-pressed="false">Creatividad</button><button data-s="map" aria-pressed="false">Mapa</button><button data-s="ctl" aria-pressed="false">Control</button></div>
     <div style="display:flex;gap:8px">
@@ -501,25 +564,27 @@ select.ddn{display:none!important}
     </div>
   </div>
   <div class="ctx" id="ctx">
-    <span class="ctxl"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Centro de control</span><i class="brk"></i>
+    <span class="ctxl" title="Centro de control: lo que elijas aquí cambia todo el tablero"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Centro de control</span></span><i class="brk"></i>
     <div class="seg" id="yearSeg" role="group" aria-label="Año"><span class="thumb"></span></div>
-    <button class="ib" id="bPrev" aria-label="Periodo anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <select id="selWeek" aria-label="Semana o mes"></select>
-    <button class="ib" id="bNext" aria-label="Periodo siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <div class="seg" id="perSeg" role="group" aria-label="Tipo de periodo"><span class="thumb"></span>
-      <button data-p="w" aria-pressed="false">Semana</button><button data-p="m" aria-pressed="false">Mes</button><button data-p="y" aria-pressed="true">Año</button></div>
+    <div class="seg" id="perSeg" role="group" aria-label="Qué parte del año ver"><span class="thumb"></span>
+      <button data-p="w" aria-pressed="false">Semana</button><button data-p="m" aria-pressed="false">Mes</button><button data-p="y" aria-pressed="true">Año completo</button></div>
+    <div class="pstep" id="pstep">
+      <button class="ib" id="bPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button>
+      <button class="dd" id="perBtn" aria-haspopup="dialog" aria-expanded="false"><span id="perTxt"></span><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
+      <button class="ib" id="bNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    </div>
     <span class="cmpv" id="cmpv"></span>
     <div class="seg" id="pautaSeg" role="group" aria-label="Tipo de pauta"><span class="thumb"></span>
       <button data-a="all" aria-pressed="true">Todo</button><button data-a="org" aria-pressed="false">Orgánico</button><button data-a="paid" aria-pressed="false">Pauta</button></div>
     <button class="btn ghost" id="bFlt" style="display:inline-flex;gap:7px;align-items:center">Filtros</button>
     <div class="chips" id="chips"></div>
-    <span class="sp"></span><span class="state" id="state"></span>
   </div>
   <main id="main"></main>
   <div class="note">Lee en vivo la BDD de Samsung MX (solo consulta). VTR y ER son promedio por publicación, como en el dashboard actual. <span id="who"></span> · <button id="bOut" style="min-height:0;text-decoration:underline;color:inherit">Cerrar sesión</button> · <a href="../" style="color:inherit">Dashboard anterior</a></div>
 </div>
 <nav class="bnav" id="bnav" aria-label="Espacios"><button data-s="hoy">Hoy</button><button data-s="res">Resultados</button><button data-s="cre">Creatividad</button><button data-s="map">Mapa</button><button data-s="ctl">Control</button></nav>
 <div id="tip" role="status"></div>
-<script src="loader.js"></script>
+<script>/* Cada carga pide los archivos con un sello nuevo: el navegador nunca mezcla una página nueva con lógica vieja guardada. */
+window.SMXV = Date.now().toString(36); (function () { var s = document.createElement('script'); s.src = 'loader.js?v=' + window.SMXV; document.body.appendChild(s); })();</script>
 </body>
 </html>
