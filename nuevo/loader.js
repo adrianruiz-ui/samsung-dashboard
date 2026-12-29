@@ -127,7 +127,7 @@
      Si la base cambió, guarda la lectura nueva y se actualiza solo en cuanto no estorba: con la pestaña oculta o tras unos segundos sin uso y sin nada abierto.
      Mientras tanto avisa junto al título, y un clic ahí actualiza de inmediato. Lo mismo cuando se publica una versión nueva del tablero. ---- */
   let syncAt = 0, syncing = false, pend = '', act = Date.now(), softT = 0, liveSt = 'ok', liveEl = null;
-  const busy = () => !!document.querySelector('.ask,.sheet,.pal,.perp,.menu,.scrim') || document.body.classList.contains('present') || /^(IFRAME|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || [...document.querySelectorAll('textarea,input[type="text"],input[type="search"],input:not([type])')].some(x => x.value);
+  const busy = () => !!document.querySelector('.ask,.sheet,.pal,.perp,.menu,.scrim') || (document.body.classList.contains('present') && !document.body.classList.contains('tv')) || /^(IFRAME|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || [...document.querySelectorAll('textarea,input[type="text"],input[type="search"],input:not([type])')].some(x => x.value);
   const soft = () => { try { sessionStorage.setItem('smx-soft', JSON.stringify({ y: scrollY, code: pend === 'code' })); sessionStorage.setItem('smx-softAt', String(Date.now())); } catch (e) {} location.reload(); };
   const trySoft = () => { clearTimeout(softT); if (!pend) return; let last = 0; try { last = +sessionStorage.getItem('smx-softAt') || 0; } catch (e) {} if (Date.now() - last > SOFT_GAP && (document.hidden || (Date.now() - act > IDLE_MS && !busy()))) return soft(); softT = setTimeout(trySoft, 2000); };
   const pill = st => { if (st) liveSt = st; const host = document.getElementById('state'); if (!host) return;

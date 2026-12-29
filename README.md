@@ -137,3 +137,38 @@ Revisión en vivo de Adrian (PR 27 a 32). Todo sigue corriendo en el navegador, 
 - **Reporte semanal en PowerPoint editable** (`nuevo/pptx.js`, se carga solo al pedirlo): botón «Descargar PowerPoint». Portada y seis láminas con textos, tablas y gráficas nativas (se editan en PowerPoint, Keynote o Google Slides), tacómetros armados con formas, ligas a cada publicación, notas del orador con la fuente y las definiciones, y tema con Poppins y Montserrat y la paleta del tablero. Las láminas en imagen siguen disponibles.
   - Usa [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 3.12.0 (licencia MIT), copiada en `nuevo/vendor/pptxgen.bundle.js` para no depender de un CDN. El archivo se arma en el navegador.
   - Las tipografías no van incrustadas: quien abra el archivo necesita Poppins y Montserrat instaladas (o PowerPoint las sustituye).
+
+## Siguiente nivel (29-dic, séptima tanda) en `nuevo/`
+
+Las 21 mejoras que Adrian aprobó de la lista de 40, el conteo por tipo de contenido y lo que pidió revisando en vivo (PR 33 a 58). Todo sigue corriendo en el navegador, sin enviar datos fuera.
+
+**Regla general de esta tanda:** cualquier gráfica, lectura o frase obedece al periodo, la pauta y los filtros del centro de control.
+
+- **Conteo por tipo de contenido** (`tcTile` en `more.js`): capítulo de Resultados con un tacómetro por tipo. No hay meta por tipo; el arco es la parte del total.
+- **Buscar, ligas y vistas** (`core.js`, `views.js`): Ctrl K busca por copy o por el ID dentro de la liga; la dirección lleva la vista completa (espacio, periodo, pauta, filtros, tarjeta o pieza); las vistas se guardan en este navegador (`smx-vistas`). El cambio de año siempre pasa por `goYear`.
+- **Muro de piezas y miniaturas** (`updWall`, `rowThumb`): portada real solo donde la red la da sin reproductor (YouTube, capturas de Stories); en las demás, el formato dibujado.
+- **Contexto en la línea de tiempo y etiquetas directas** (`ctxLay` en `charts.js`): hitos de campaña y semanas de pauta fuerte bajo la gráfica de tiempo; leyendas redundantes fuera.
+- **Intención y Signal** (`sigHTML` en `more.js`) y **bitácora de aprendizajes** (`hypHTML`): capítulos de Creatividad. La bitácora vive en este navegador.
+- **Previsualizaciones** (`views.js`, `fx.js`): mismo marco en todas las redes, sin huecos claros ni franjas (`scrolling=no`, tarjeta centrada, reintento único si la red no avisa su alto).
+- **Detalle con un clic**: un clic en zona libre de la tarjeta abre su detalle; los tres puntos quedan para lo demás.
+- **Carga y sincronización en vivo** (`loader.js`): arranca de una copia local (IndexedDB `smx-bdd`), lee la hoja en una sola llamada y la compara cada 60 s; si cambió, recarga sola cuando nadie está usando el tablero. Sheets no avisa cambios, por eso es sondeo. La sesión de Google dura una hora.
+- **Tacómetros** (`ggKit` en `report.js`): una sola carátula para KPIs, reporte, ficha (contra lo normal) y conteo por tipo.
+- **Nitidez**: láminas a 3840×2160, tarjetas exportadas a escala 3, lienzo del mapa a la densidad real, favicon vectorial.
+- **Logos de redes** (`pIc` en `brand.js`; glifos de Simple Icons 11, CC0) junto al nombre de cada red.
+- **Pregúntale con gráfica y fijar en Hoy** (`ask.js`): se guarda solo la pregunta (`smx-fijadas`), nunca la respuesta; cada tarjeta fijada hereda periodo y filtros.
+- **Mapa con buscador y minimapa** (`mapFind`, `mapMini` en `mapa.js`).
+- **Estudio de copy con dos versiones** (`cpCmp` en `copy.js`).
+- **Un solo juego de iconos** (`GI`, `giDom` en `core.js`): los signos que no existen en Poppins ni Montserrat (✓ ▲ ▼ → ✕ ⋯ ▶ ★ y otros) se cambian por trazos propios al pintarse. Al escribir código se puede seguir poniendo el signo en el texto.
+- **Tema oscuro con dirección propia**: variables oscuras con tinte azul, luz tenue fija de fondo y filo de luz en las tarjetas.
+- **Pantallas anchas** (bloque en línea al final de `<head>`): desde 1,800 puntos de ancho el tablero crece con `zoom` de CSS. Se apaga con `?ancho=0`.
+  - **Trampa para código nuevo:** con zoom, el bloque redefine `getBoundingClientRect`, `clientX/Y`, `pageX/Y`, `innerWidth/Height`, `scrollX/Y`, `scrollTo`, `elementFromPoint` y `devicePixelRatio` para que todo esté en puntos de diseño. No cubre `getClientRects`, `offsetX/Y`, `visualViewport` ni el `rootMargin` de IntersectionObserver. En CSS se usa `calc(N*var(--vw))` y `calc(N*var(--vh))`, no `vw` ni `vh` directos.
+- **Movimiento** (solo `transform` y `opacity`; nada corre con movimiento reducido):
+  - *Cifra que viaja* (`figSrc`, `figGo` en `charts.js`): al abrir un detalle, la cifra tocada vuela a su lugar en la hoja. Se empareja por texto idéntico.
+  - *Gráfica que se transforma* (`wkMorph`): la gráfica de tiempo se acerca, se aleja o se desliza al cambiar de periodo. Una gráfica de tiempo nueva que quiera el efecto pasa `dom` (días desde el 1 de enero) a `weekChart`.
+  - *Entrada coreografiada* (`fx.js`, clase `cho`): título, tarjetas y luego sus marcas.
+- **Hoy como relato continuo** (`relato` en `views.js`): párrafo «El periodo en una lectura» (cada frase baja a su capítulo; «Copiar relato») y una frase puente bajo cada pregunta. Sale de las mismas cifras de las tarjetas.
+- **Gestos en teléfono** (`views.js`): deslizar de lado cambia de periodo y una pastilla dice a dónde se va; la hoja de detalle se cierra arrastrándola hacia abajo; mantener el dedo sobre una tarjeta abre su menú. Lo que ya se desliza de lado (carruseles, filas de botones) conserva su gesto.
+- **Pantalla de oficina** (`tvStart` en `views.js`): botón de presentación, tecla O, Ctrl K o `?tv=1` en la dirección. Rota sola cada 20 s por las tarjetas de Hoy y Resultados con el periodo y los filtros puestos, dice arriba la pregunta que contesta cada tarjeta, pide pantalla completa, mantiene la pantalla despierta y se reanuda sola tras la recarga automática por datos nuevos. Esc para salir.
+  - Límite: la sesión de Google dura una hora; al vencer, la pantalla sigue rotando con los últimos datos y lo dice arriba a la derecha hasta que alguien vuelva a entrar.
+
+Probado en Chromium simulado (escritorio, teléfono con eventos táctiles, 2,560 de ancho, tema claro y oscuro). Falta verlo en teléfonos reales, Safari, Firefox y con una sesión real.
