@@ -72,14 +72,14 @@ const cpLow = s => s[0].toLowerCase() + s.slice(1);
 /* Las decisiones de copy entran a Creatividad igual que las demás: qué repetir, qué repensar y cruces */
 const CPDEC = [
   { f: 'open', n: 'Apertura del copy', s: 'Abre con', q: '¿Con qué conviene abrir el texto?', say: v => 'Abrir el copy con ' + ['una pregunta', 'formato de meme o lista', 'un dato o cifra', 'primera persona', 'una invitación directa', 'una afirmación'][v] },
-  { f: 'goal', n: 'Propósito del copy', s: 'Busca', q: '¿Qué busca el texto que mejor responde?', say: v => 'Copy para ' + cpLow(CPV.goal[v]) },
+  { f: 'goal', n: 'Propósito del copy', s: 'Busca', q: '¿Qué busca el texto que mejor rinde?', say: v => 'Copy para ' + cpLow(CPV.goal[v]) },
   { f: 'voz', n: 'Voz del copy', s: 'Voz', q: '¿Hablar como marca o como persona?', say: v => ['Copy con voz de marca', 'Copy con voz de persona'][v] },
   { f: 'cta', n: 'Llamado a la acción', s: 'Pide', q: '¿Qué conviene pedir en el texto?', say: v => 'Copy que ' + cpLow(CPV.cta[v]) },
   { f: 'len', n: 'Largo del copy', s: 'Largo', q: '¿Qué tan largo debe ser el texto?', ord: 1, say: v => 'Copy de ' + cpLow(CPV.len[v]) + (v ? ' caracteres' : '') },
   { f: 'hash', n: 'Hashtags', s: 'Hashtags', q: '¿Cuántos hashtags convienen?', ord: 1, say: v => v ? 'Copy con ' + cpLow(CPV.hash[v]) + ' hashtags' : 'Copy sin hashtags' },
   { f: 'emo', n: 'Emojis', s: 'Emojis', q: '¿Ayudan los emojis?', ord: 1, say: v => v ? 'Copy con ' + cpLow(CPV.emo[v]) + ' emojis' : 'Copy sin emojis' },
   { f: 'prod', n: 'Producto en el copy', s: 'Producto', q: '¿Dónde conviene nombrar el producto?', say: v => v ? 'Nombrar el producto ' + cpLow(CPV.prod[v]) + ' del copy' : 'Copy que no nombra el producto' },
-  { f: 'tema', n: 'Tema del copy', s: 'Habla de', q: '¿De qué habla el texto que mejor responde?', say: v => 'Copy sobre ' + cpLow(CPV.tema[v]) },
+  { f: 'tema', n: 'Tema del copy', s: 'Habla de', q: '¿De qué habla el texto que mejor rinde?', say: v => 'Copy sobre ' + cpLow(CPV.tema[v]) },
 ].map(D => ({ ...D, k: 'cp' + D.f, vals: CPV[D.f], cp: 1, pre: '', get: o => { const c = cpOf(o); return c ? c[D.f] : null; } }));
 const cpChips = c => CPDEC.map(D => `<span class="tag">${D.s}: ${cpLow(CPV[D.f][c[D.f]])}</span>`).join('');
 
@@ -120,17 +120,17 @@ const cpQuote = (o, key, extra) => { const c = cpOf(o), raw = key === 'ix' ? ['e
   return `<article class="kqc" data-i="${o.i}"><div class="kqh"><span><i class="pdot" style="background:${PCOL[o.p]}"></i>${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}</span><b class="${v >= 1 ? 'up' : ''}">${cpX(v)}</b></div><blockquote>${esc(c.raw)}</blockquote>${extra || ''}<small>${raw[1]} ${pct(o[raw[0]], raw[2])} · ${v >= 1 ? 'arriba' : 'debajo'} de lo normal de su red y formato</small><div class="tags">${[0, 4, 3].map(i => { const D = CPDEC[i]; return `<span class="tag">${D.s}: ${cpLow(CPV[D.f][c[D.f]])}</span>`; }).join('')}</div><div class="cl"><button data-use="1">Usar como base</button><button data-ficha="1">Ver datos</button>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : ''}</div></article>`; };
 const cpWireQ = root => $$('.kqc', root).forEach(c => { const o = P[+c.dataset.i]; $('[data-ficha]', c).addEventListener('click', () => openPost(o, c)); $('[data-use]', c).addEventListener('click', () => { cpLoad(cpOf(o).raw); $('#ks').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); $('#ksA').focus({ preventScroll: true }); }); });
 /* Historia: todo lo orgánico con copy que hay en la base (el año elegido y el anterior), por red. Se calcula una vez por indicador */
-function cpHist(key) { if (cpH && cpH.key === key) return cpH; const all = P.filter(o => !o.paid && o.f !== STORIES && o[key] != null && cpOf(o)), by = {}, tot = PL.map((n, p) => P.filter(o => o.p === p && !o.paid && o.f !== STORIES).length), cps = PL.map((n, p) => P.filter(o => o.p === p && !o.paid && o.f !== STORIES && cpOf(o)).length);
+function cpHist(key) { const rg = creRange(), sig = key + '|' + JSON.stringify([rg, rg.ms || 0, S.flt, S.pauta]); if (cpH && cpH.sig === sig) return cpH; const src = creList(), all = src.filter(o => o[key] != null && cpOf(o)), by = {}, tot = PL.map((n, p) => src.filter(o => o.p === p).length), cps = PL.map((n, p) => src.filter(o => o.p === p && cpOf(o)).length);
   PL.forEach((n, p) => { const l = all.filter(o => o.p === p); if (l.length < MINN) return; const decs = CPDEC.map(D => decide(D, l, key, 'h' + p)), words = new Map(); l.forEach(o => cpOf(o).words.forEach(w => { let a = words.get(w); if (!a) words.set(w, a = []); a.push(o); }));
     const sp = decs.map(d => { const f = d.by.filter(r => r.x.n >= 20); return f.length > 1 ? { D: d.D, best: f[0], worst: f[f.length - 1], spread: f[0].x.med - f[f.length - 1].x.med } : null; }).filter(Boolean).sort((a, b) => b.spread - a.spread)[0]; by[p] = { p, l, decs, words, top: sp, s: sp ? sp.spread : 0 }; });
-  return cpH = { key, all, by, tot, cps, nets: Object.keys(by).map(Number) }; }
+  return cpH = { key, sig, all, by, tot, cps, nets: Object.keys(by).map(Number) }; }
 
 function updCopy(ctx) {
   if (ctx) cpCtx = ctx; if (!cpCtx || !$('#ks')) return; const { key, raw } = cpCtx, H = cpHist(key);
   if (!H.nets.includes(cpS.p)) cpS.p = H.nets[0] ?? -1;
   $('#ksN').innerHTML = H.nets.map(p => `<button data-p="${p}" aria-pressed="${cpS.p === p}"><i class="pdot" style="background:${PCOL[p]}"></i>${PL[p]}</button>`).join(''); $('#ksN').hidden = H.nets.length < 2;
   const miss = PL.filter((n, p) => H.tot[p] && !H.cps[p]);
-  $('#ksE').textContent = `Estudio de copy · contra ${fmt(H.all.length)} copys orgánicos con ${raw[1]} de toda la base${miss.length ? ` · ${miss.join(', ')} ${miss.length === 1 ? 'entra' : 'entran'} en cuanto la base registre su copy` : ''}`;
+  $('#ksE').textContent = `Estudio de copy · contra ${fmt(H.all.length)} copys orgánicos con ${raw[1]} de ${cpCtx.where || 'toda la base'}${Object.keys(S.flt).length ? ' · con los filtros elegidos' : ''}${miss.length ? ` · ${miss.join(', ')} ${miss.length === 1 ? 'entra' : 'entran'} en cuanto la base registre su copy` : ''}`;
   $('.ksg').classList.toggle('wide', H.nets.length > 4); cpEdit(); cpRead2(); cpLib();
 }
 /* Lectura del texto escrito: una fila por decisión, una columna por red */
