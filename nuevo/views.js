@@ -540,7 +540,7 @@ function buildCre() {
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba de lo normal</span><span><i style="background:var(--mark);opacity:.45"></i>Debajo de lo normal</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
   <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red?</h3>
-  <div class="s12 rcg" id="rcB"></div>` + copyHTML(6);
+  <div class="s12 rcg" id="rcB"></div>` + sigHTML(6) + copyHTML(7);
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
@@ -626,6 +626,7 @@ function updCre() {
       return { p, n: l.length, lines }; });
     $('#rcB').innerHTML = recs.map((R, i) => `<section class="tile rcp"><h4><i class="pdot" style="background:${PCOL[R.p]}"></i>${PL[R.p]}<small>${fmt(R.n)} publicaciones</small></h4>${R.lines.map((x, j) => x.b ? `<button class="rcl${x.ok ? '' : ' wk'}" data-k="${i}|${j}"><span>${x.l}</span><b>${esc(x.b)}</b><em>${x.e}${x.ok ? '' : ' · por confirmar'}</em></button>` : `<div class="rcl no"><span>${x.l}</span><b>Sin lectura todavía</b><em></em></div>`).join('')}</section>`).join('') || `<div class="empty" style="grid-column:1/-1"><b>Sin recetas todavía</b>Ninguna red junta ${MINN} publicaciones orgánicas con ${raw[1]} en ${where}.</div>`;
     $$('#rcB .rcl[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra lo normal` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
+  updSig(list, key, where);
   updCopy({ key, noun, raw, where });
 }
 /* ---- Control ---- */
