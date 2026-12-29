@@ -68,8 +68,22 @@ S.mons = S.yr !== YEAR ? [MLAST] : normMons(S.mons || S.mon); delete S.mon; S.yr
 Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v => { S.mons = normMons(v); } });
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
 const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mons: S.mons, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
-  const hs = [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-'); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
-(() => { const m = location.hash.slice(1).match(/^(hoy|res|rep|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)$/); if (m) { Object.assign(S, { space: m[1], pt: m[2], end: Math.min(LAST, Math.max(1, +m[3])), pauta: m[5] }); if (m[4]) S.mons = normMons(m[4].split('.')); } })();
+  if (LK.lock) return; const hs = linkBase() + '?' + linkQ(); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
+/* ===== Ligas: la dirección lleva la vista completa (espacio, periodo, pauta, año, filtros y, si hay, la pieza abierta) =====
+   Los filtros viajan por nombre, no por posición, para que la liga siga sirviendo cuando la base crece. */
+const LK = { k: null, q0: null, lock: false };
+const h36 = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); };
+const pKey = o => o._k || (o._k = h36(o.p + '|' + o.w + '|' + o.d + '|' + (o.link || o.f + '|' + o.reach + '|' + o.basic)));
+const linkBase = () => [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-');
+const linkQ = (x = {}) => { const q = ['y=' + YEAR], fk = typeof FL === 'undefined' ? [] : Object.keys(S.flt).filter(k => FL[k] && S.flt[k] && S.flt[k].length);
+  if (fk.length) q.push('f=' + fk.map(k => k + ':' + S.flt[k].map(i => encodeURIComponent(FL[k][1][i])).join(',')).join(';')); const k = x.k || LK.k; if (k) q.push('k=' + k); if (x.t) q.push('t=' + x.t); return q.join('&'); };
+const linkURL = x => location.origin + location.pathname + '#' + linkBase() + '?' + linkQ(x);
+const linkParse = hs => { const m = String(hs || '').replace(/^#/, '').match(/^(hoy|res|rep|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)(?:\?(.*))?$/); if (!m) return null; const q = {}; (m[6] || '').split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
+  return { space: m[1], pt: m[2], end: +m[3], mons: m[4] ? m[4].split('.') : null, pauta: m[5], q }; };
+const linkState = L => { Object.assign(S, { space: L.space, pt: L.pt, end: Math.min(LAST, Math.max(1, L.end)), pauta: L.pauta }); if (L.mons) S.mons = normMons(L.mons); };
+/* Cambiar de año recarga la página: la liga se queda sin año para que no regrese al anterior */
+const goYear = (y, wait) => { LK.lock = true; try { localStorage.setItem('smx-year', y); } catch (e) {} history.replaceState(null, '', '#' + linkBase()); setTimeout(() => location.reload(), wait || 0); };
+(() => { const L = linkParse(location.hash); if (L) { linkState(L); LK.q0 = L.q; } })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
 const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
 const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
