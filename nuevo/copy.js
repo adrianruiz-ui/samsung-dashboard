@@ -84,28 +84,32 @@ const CPDEC = [
 const cpChips = c => CPDEC.map(D => `<span class="tag">${D.s}: ${cpLow(CPV[D.f][c[D.f]])}</span>`).join('');
 
 /* ---- Estudio de copy (capítulo de Creatividad): se escribe un texto y el tablero lo lee contra la historia de cada red ---- */
-const cpS = { p: -1, txt: '', tab: 'top' }; let cpCtx = null, cpT = 0, cpH = null;
+const cpS = { p: -1, txt: '', txtB: '', two: false, cur: 'a', view: 'cmp', tab: 'top' }; let cpCtx = null, cpT = 0, cpH = null;
 function copyHTML(n) { return `
   <h3 class="chap s12"><b>${n}</b>¿Cómo le iría a tu copy en cada red?</h3>
   <section class="tile s12" id="ks"><div class="hd"><div><div class="eyebrow" id="ksE"></div><h2 id="ksT"></h2></div><div class="hdr"><div class="pills" id="ksN" role="group" aria-label="Red donde se va a publicar"></div></div></div>
     <div class="ksg"><div class="ksl">
+        <div class="pills kvs" id="ksV" role="group" aria-label="Versión del copy" hidden><button data-v="a">Versión A</button><button data-v="b">Versión B</button></div>
         <div class="ked"><div class="kbk" id="ksK" aria-hidden="true"></div><textarea id="ksA" class="kta" maxlength="2200" spellcheck="true" placeholder="Escribe o pega aquí el copy que piensas publicar…" aria-label="Copy a revisar"></textarea></div>
-        <div class="ksm"><span id="ksC"></span><button class="klk" id="ksX" hidden>Limpiar</button></div>
+        <div class="ksm"><span id="ksC"></span><span class="ksb"><button class="klk" id="ksX" hidden>Limpiar</button><button class="klk" id="ks2">Comparar con otra versión</button></span></div>
         <div class="ksk"><span class="o">Apertura</span><span class="h">Hashtag</span><span class="p">Producto</span><span class="c">Llamado</span></div>
         <div class="kss" id="ksS"></div>
         <div class="note" style="margin:0">El texto se lee solo en tu navegador: no se guarda ni se envía a ningún lado.</div></div>
       <div class="ksr" id="ksR"></div></div></section>
   <section class="tile s12" id="kl"><div class="hd"><div><div class="eyebrow" id="klE"></div><h2 id="klT"></h2></div><div class="hdr"><div class="pills" id="klS" role="group" aria-label="Qué ver de la biblioteca"></div></div></div><div id="klB"></div></section>`; }
 function wireCopy() {
-  const ta = $('#ksA'); ta.value = cpS.txt;
+  const ta = $('#ksA'); ta.value = cpTxt(cpS.cur);
   const pickNet = e => { const b = e.target.closest('[data-p]'); if (!b) return; cpS.p = +b.dataset.p; updCopy(); };
   $('#ksN').addEventListener('click', pickNet);
-  ta.addEventListener('input', () => { cpS.txt = ta.value; cpEdit(); clearTimeout(cpT); cpT = setTimeout(cpRead2, 240); });
+  ta.addEventListener('input', () => { cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = ta.value; cpEdit(); clearTimeout(cpT); cpT = setTimeout(cpRead2, 240); });
   $('#ksX').addEventListener('click', () => { cpLoad(''); ta.focus(); });
   $('#klS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cpS.tab = b.dataset.t; cpLib(); });
+  /* Dos versiones: la B nace como copia de la A para ajustarla; al quitar la comparación se queda el texto que está a la vista */
+  $('#ks2').addEventListener('click', () => { if (cpS.two) { if (cpS.cur === 'b') cpS.txt = cpS.txtB; cpS.two = false; cpS.cur = 'a'; } else { cpS.two = true; if (!cpClean(cpS.txtB)) cpS.txtB = cpS.txt; cpS.cur = 'b'; } cpS.view = 'cmp'; cpVer(true); });
+  $('#ksV').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cpS.cur = b.dataset.v; if (cpS.view !== 'cmp') cpS.view = cpS.cur; cpVer(true); });
   addEventListener('resize', () => $('#ksA') && cpEdit());
 }
-const cpLoad = t => { const ta = $('#ksA'); ta.value = cpS.txt = t; cpEdit(); cpRead2(); };
+const cpLoad = t => { const ta = $('#ksA'); ta.value = cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = t; cpEdit(); cpRead2(); };
 /* Marcas sobre el texto: la apertura, los hashtags, dónde aparece el producto y el llamado */
 function cpMarks(v) { const cls = new Array(v.length).fill(''), put = (a, b, c) => { for (let i = Math.max(0, a); i < Math.min(v.length, b); i++) cls[i] = c; };
   const lead = v.match(/^\s*/)[0].length, body = v.slice(lead), fm = body.match(/^[^\n]*?[.!?…]+(?=\s|$)/) || body.match(/^[^\n]*/); if (fm && fm[0]) put(lead, lead + Math.min(140, fm[0].length), 'o');
@@ -131,14 +135,15 @@ function updCopy(ctx) {
   $('#ksN').innerHTML = H.nets.map(p => `<button data-p="${p}" aria-pressed="${cpS.p === p}">${pIc(p)}${PL[p]}</button>`).join(''); $('#ksN').hidden = H.nets.length < 2;
   const miss = PL.filter((n, p) => H.tot[p] && !H.cps[p]);
   $('#ksE').textContent = `Estudio de copy · contra ${fmt(H.all.length)} copys orgánicos con ${raw[1]} de ${cpCtx.where || 'toda la base'}${Object.keys(S.flt).length ? ' · con los filtros elegidos' : ''}${miss.length ? ` · ${miss.join(', ')} ${miss.length === 1 ? 'entra' : 'entran'} en cuanto la base registre su copy` : ''}`;
-  $('.ksg').classList.toggle('wide', H.nets.length > 4); cpEdit(); cpRead2(); cpLib();
+  $('.ksg').classList.toggle('wide', H.nets.length > 4); { const V = $('#ksV'); V.hidden = !cpS.two; $$('button', V).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cpS.cur)); $('#ks2').textContent = cpS.two ? 'Quitar la comparación' : 'Comparar con otra versión'; } cpEdit(); cpRead2(); cpLib();
 }
 /* Lectura del texto escrito: una fila por decisión, una columna por red */
 function cpRead2() {
-  if (!cpCtx || !$('#ks')) return; const { key, noun } = cpCtx, H = cpHist(key), R = $('#ksR'), p = cpS.p, c = cpRead(cpS.txt);
+  if (!cpCtx || !$('#ks')) return; const { key, noun } = cpCtx, H = cpHist(key), R = $('#ksR'), p = cpS.p, oth = cpS.cur === 'a' ? 'b' : 'a', ver = !cpS.two ? 'a' : cpS.view !== 'cmp' ? cpS.view : !cpRead(cpTxt(cpS.cur)) && cpRead(cpTxt(oth)) ? oth : cpS.cur, c = cpRead(cpTxt(ver));
   /* Ejemplos para empezar: los tres copys que mejor rindieron en la red elegida */
   { const b = H.by[p], tops = b ? b.l.filter(o => !(key === 'ix' && o.er > 100)).sort((x, y) => y[key] - x[key]).slice(0, 3) : []; $('#ksS').innerHTML = tops.length ? `<span>Empieza con uno que funcionó en ${PL[p]}</span>` + tops.map(o => `<button data-i="${o.i}"><b>${cpX(o[key])}</b>${esc(cpOf(o).raw.slice(0, 64))}${cpOf(o).raw.length > 64 ? '…' : ''}</button>`).join('') : ''; $$('#ksS button').forEach(x => x.addEventListener('click', () => cpLoad(cpOf(P[+x.dataset.i]).raw))); }
   if (p < 0) { head($('#ksT'), 'Aún no hay historia de copys para comparar'); R.innerHTML = `<div class="empty"><b>Hace falta historia</b>El estudio se activa cuando una red junta ${MINN} publicaciones orgánicas con copy.</div>`; return; }
+  if (cpS.two && p >= 0) { const cA = cpRead(cpS.txt), cB = cpRead(cpS.txtB); if (cA && cB && cpS.view === 'cmp') return cpCmp(H, cA, cB); }
   if (!c) { const pw = H.nets.map(q => H.by[q]).sort((a, b) => b.s - a.s), mx = Math.max(.3, ...pw.map(x => x.s)), top = pw[0], low = pw.filter(x => x.top).pop();
     head($('#ksT'), top.top ? (pw.filter(x => x.top).length > 1 ? `El texto pesa más en ${PL[top.p]}: ${Math.round(top.s * 100)} puntos entre su mejor y su peor decisión de copy` : `En ${PL[top.p]} hay ${Math.round(top.s * 100)} puntos entre la mejor y la peor decisión de copy`) : 'Escribe un copy para leerlo contra lo que ya publicamos');
     R.innerHTML = `<div class="eyebrow">Antes de escribir · cuánto cambia el resultado según el texto, red por red</div><div>${pw.map(x => `<button class="knr${p === x.p ? ' on' : ''}" data-p="${x.p}"><div><b>${pIc(x.p)}${PL[x.p]}</b><small>${fmt(x.l.length)} copys</small></div><div class="rb"><i class="${x.s >= .3 ? '' : 'lo'}" style="width:${(x.s / mx * 100).toFixed(1)}%"></i></div><div class="rvl"><b>${x.top ? Math.round(x.s * 100) + ' puntos' : '—'}</b><small>${x.top ? (x.s >= .5 ? 'el texto cambia el resultado' : x.s >= .3 ? 'el texto ayuda' : 'el texto mueve poco') : 'sin lectura todavía'}</small></div></button>`).join('')}</div>
@@ -154,7 +159,8 @@ function cpRead2() {
   /* Parecidos y palabras con historia */
   const mineW = new Set(c.words), sim = B.l.map(o => { const w = cpOf(o).words, sh = w.filter(x => mineW.has(x)); return { o, sh, s: sh.length / Math.sqrt(Math.max(1, w.length) * Math.max(1, mineW.size)) }; }).filter(x => x.sh.length >= 2 && x.s >= .15).sort((a, b) => b.s - a.s).slice(0, 3), simMed = sim.length ? median(sim.map(x => x.o[key])) : null;
   const wds = c.words.map(w => ({ w, posts: B.words.get(w) || [] })).filter(x => x.posts.length >= MINN).map(x => ({ ...x, med: median(x.posts.map(o => o[key])) })).sort((a, b) => b.med - a.med).slice(0, 8);
-  R.innerHTML = `<div class="scroll" style="max-height:none"><div class="kmx" style="grid-template-columns:minmax(150px,1.5fr) repeat(${H.nets.length},minmax(${H.nets.length > 4 ? 118 : 96}px,1fr))">
+  const other = ver === 'a' ? 'b' : 'a', abTop = !cpS.two ? '' : cpRead(cpTxt(other)) ? `<div class="kact"><button class="btn ghost" data-back="1">← Volver a la comparación</button><span class="note" style="margin:0">Lectura completa de la versión ${ver.toUpperCase()}</span></div>` : `<div class="note" style="margin:0">Esta es la lectura de la versión ${ver.toUpperCase()}. Escribe la versión ${other.toUpperCase()} para compararlas.</div>`;
+  R.innerHTML = abTop + `<div class="scroll" style="max-height:none"><div class="kmx" style="grid-template-columns:minmax(150px,1.5fr) repeat(${H.nets.length},minmax(${H.nets.length > 4 ? 118 : 96}px,1fr))">
       <span class="kmh">Tu copy</span>${fit.map(x => `<button class="kmn${x.p === p ? ' on' : ''}" data-p="${x.p}"><b>${pIc(x.p)}${PL[x.p]}</b><small>${x.up} ${x.up === 1 ? 'suma' : 'suman'} · ${x.dn} ${x.dn === 1 ? 'resta' : 'restan'}</small></button>`).join('')}
       ${grid.map((g, gi) => `<div class="kml"><small>${g.D.s}</small><b>${esc(cpLow(CPV[g.D.f][c[g.D.f]]))}</b></div>` + g.cs.map((x, i) => x.ok ? `<button class="kmc ${x.st}${H.nets[i] === p ? ' on' : ''}" data-g="${gi}" data-n="${i}"><b>${eff(x.r.x.med)}</b><small>${fmt(x.r.x.n)} pub.</small></button>` : `<span class="kmc no${H.nets[i] === p ? ' on' : ''}"><small>${x.r ? x.r.x.n + ' pub. · pocas' : 'sin historia'}</small></span>`).join('')).join('')}</div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Suele rendir arriba de lo normal</span><span><i style="background:var(--mark);opacity:.55"></i>Suele rendir debajo</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1px var(--dim)"></i>Igual que lo normal</span><span>Toca una celda para leer esos copys</span></div>
@@ -163,10 +169,58 @@ function cpRead2() {
     <div class="tbh"><i>≈</i><b>Copys publicados en ${PL[p]} que más se le parecen</b><span>${sim.length ? `su resultado típico: ${eff(simMed)} de ${noun}` : ''}</span></div>
     ${sim.length ? `<div class="kqg">${sim.map(x => cpQuote(x.o, key, `<p class="kqs">Comparte: ${x.sh.slice(0, 5).map(w => esc(CPW.get(w) || w)).join(', ')}</p>`)).join('')}</div>` : `<div class="note" style="margin:0">Ningún copy publicado en ${PL[p]} comparte palabras suficientes con este: es un texto nuevo para la cuenta.</div>`}
     <div class="note" style="margin:0">Es historia, no pronóstico: dice cómo les fue a textos que tomaron las mismas decisiones. La pieza, el tema y el día también cuentan.</div>`;
+  { const bk = $('[data-back]', R); bk && bk.addEventListener('click', () => { cpS.view = 'cmp'; cpRead2(); }); }
   $$('.kmn', R).forEach(b => b.addEventListener('click', () => { cpS.p = +b.dataset.p; updCopy(); }));
   $$('button.kmc', R).forEach(b => { const g = grid[+b.dataset.g], x = g.cs[+b.dataset.n], q = H.nets[+b.dataset.n]; b.addEventListener('click', () => openEx(b, `${g.D.say(c[g.D.f])} en ${PL[q]}: ${eff(x.r.x.med)} de ${noun} contra lo normal`, x.r.posts, key, `Son las ${fmt(x.r.x.n)} publicaciones orgánicas de ${PL[q]} cuyo copy toma la misma decisión que el tuyo (${lvlTxt(x.r.x)}).`)); });
   $$('.kwb', R).forEach(b => { const x = wds[+b.dataset.w], wd = CPW.get(x.w) || x.w; b.addEventListener('click', () => openEx(b, `Copys de ${PL[p]} con «${wd}»: ${eff(x.med)} de ${noun} contra lo normal`, x.posts, key, `Una palabra suele venir con un tema o una campaña: léelo como pista de qué conversación funciona, no como palabra mágica.`)); });
   cpWireQ(R);
+}
+/* ---- Dos versiones: el mismo estudio para una versión A y una B, lado a lado. Nada se guarda ni se envía ---- */
+const cpTxt = v => v === 'b' ? cpS.txtB : cpS.txt;
+/* Sincroniza el editor con la versión a la vista */
+function cpVer(focus) { const ta = $('#ksA'); if (!ta) return; const two = cpS.two, V = $('#ksV'); V.hidden = !two; $$('button', V).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cpS.cur));
+  ta.value = cpTxt(cpS.cur); ta.placeholder = two ? `Escribe o pega aquí la versión ${cpS.cur.toUpperCase()}…` : 'Escribe o pega aquí el copy que piensas publicar…'; ta.setAttribute('aria-label', two ? `Copy a revisar, versión ${cpS.cur.toUpperCase()}` : 'Copy a revisar');
+  $('#ks2').textContent = two ? 'Quitar la comparación' : 'Comparar con otra versión'; cpEdit(); cpRead2(); focus && ta.focus({ preventScroll: true }); }
+/* Palabras que cambian entre dos textos (subsecuencia común más larga, por palabras) */
+function cpDiff(a, b) { const sp = t => t.split(/(\s+)/), A = sp(a), B = sp(b), wa = A.filter((x, i) => !(i & 1)), wb = B.filter((x, i) => !(i & 1)), n = wa.length, m = wb.length; if (n * m > 360000) return null;
+  const W = m + 1, dp = new Uint16Array((n + 1) * W); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i * W + j] = wa[i] === wb[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+  const ka = new Uint8Array(n), kb = new Uint8Array(m); let i = 0, j = 0; while (i < n && j < m) { if (wa[i] === wb[j]) { ka[i++] = 1; kb[j++] = 1; } else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) i++; else j++; }
+  const out = (P2, keep) => P2.map((x, k) => k & 1 ? esc(x) : x && !keep[k >> 1] ? `<mark>${esc(x)}</mark>` : esc(x)).join('').replace(/<\/mark>(\s+)<mark>/g, '$1');
+  return [out(A, ka), out(B, kb), n - ka.reduce((t, x) => t + x, 0), m - kb.reduce((t, x) => t + x, 0)]; }
+/* Comparación: qué decisiones cambian entre A y B y cómo le ha ido a cada una en la red elegida */
+function cpCmp(H, cA, cB) {
+  const { key, noun } = cpCtx, R = $('#ksR'), p = cpS.p, B = H.by[p], cs = { a: cA, b: cB };
+  const cell = (c, D, q) => { const r = H.by[q].decs.find(d => d.D === D).rows.find(x => x.v === c[D.f]); return { r, ok: !!r && r.x.n >= MINN, st: !r || r.x.n < MINN ? 'no' : r.x.clear ? (r.x.med > 1 ? 'up' : 'dn') : 'eq' }; };
+  const fitOf = (c, q) => { const l = CPDEC.map(D => cell(c, D, q).st); return { up: l.filter(s => s === 'up').length, dn: l.filter(s => s === 'dn').length }; };
+  const nets = H.nets.map(q => { const a = fitOf(cA, q), b = fitOf(cB, q), d = (b.up - b.dn) - (a.up - a.dn); return { q, a, b, win: d > 0 ? 'b' : d < 0 ? 'a' : '' }; }), me = nets.find(x => x.q === p);
+  const rows = CPDEC.map(D => ({ D, a: cell(cA, D, p), b: cell(cB, D, p), same: cA[D.f] === cB[D.f] })), diff = rows.filter(r => !r.same), su = n => `${n} ${n === 1 ? 'decisión suma' : 'decisiones suman'}`, re = n => `${n} ${n === 1 ? 'resta' : 'restan'}`;
+  head($('#ksT'), !diff.length ? `Las dos versiones toman las mismas decisiones de copy: para la historia de ${PL[p]} son el mismo texto`
+    : !me.win ? `En ${PL[p]} la historia no separa a las dos versiones: ${diff.length === 1 ? 'cambia una decisión' : 'cambian ' + diff.length + ' decisiones'} y el saldo queda igual`
+    : `En ${PL[p]}, la versión ${me.win.toUpperCase()} va más con lo que ha rendido: ${su(me[me.win].up)} y ${re(me[me.win].dn)}, contra ${me[me.win === 'a' ? 'b' : 'a'].up} y ${me[me.win === 'a' ? 'b' : 'a'].dn} de la ${me.win === 'a' ? 'B' : 'A'}`);
+  const df = cpDiff(cA.raw, cB.raw), card = (v, c, html, n) => `<button class="kabc${cpS.cur === v ? ' on' : ''}" data-v="${v}" aria-label="Editar la versión ${v.toUpperCase()}"><span>Versión ${v.toUpperCase()}<em>${fmt(c.raw.length)} caracteres${df ? ` · ${n === 0 ? 'sin palabras propias' : n === 1 ? '1 palabra propia' : n + ' palabras propias'}` : ''}</em></span><p>${html}</p></button>`;
+  const cellH = (x, c, D, v, gi) => x.ok ? `<button class="kmc on ${x.st}" data-g="${gi}" data-v="${v}"><em>${esc(CPV[D.f][c[D.f]])}</em><b>${eff(x.r.x.med)}</b><small>${fmt(x.r.x.n)} pub.</small></button>` : `<span class="kmc on no"><em>${esc(CPV[D.f][c[D.f]])}</em><small>${x.r ? x.r.x.n + ' pub. · pocas' : 'sin historia'}</small></span>`;
+  /* Dónde se separan: solo decisiones distintas con historia suficiente de un lado al menos */
+  const gaps = diff.map(r => { const ma = r.a.ok ? r.a.r.x.med : null, mb = r.b.ok ? r.b.r.x.med : null, d = ma != null && mb != null ? mb - ma : null, w = r.a.st === 'up' && r.b.st !== 'up' || r.b.st === 'dn' && r.a.st !== 'dn' ? 'a' : r.b.st === 'up' && r.a.st !== 'up' || r.a.st === 'dn' && r.b.st !== 'dn' ? 'b' : ''; return { ...r, ma, mb, d, w }; }).filter(r => r.a.ok || r.b.ok).sort((x, y) => (y.w ? 1 : 0) - (x.w ? 1 : 0) || Math.abs(y.d || 0) - Math.abs(x.d || 0)).slice(0, 4);
+  const anyW = gaps.some(r => r.w), side = (x, c, D) => `${esc(cpLow(CPV[D.f][c[D.f]]))} (${x.ok ? eff(x.r.x.med) + ', ' + fmt(x.r.x.n) + ' pub.' : 'sin historia suficiente'})`;
+  /* Palabras que solo trae una versión y que ya tienen historia en la red */
+  const wA = new Set(cA.words), wB = new Set(cB.words), only = (c, o) => c.words.filter(w => !o.has(w)).map(w => ({ w, posts: B.words.get(w) || [] })).filter(x => x.posts.length >= MINN).map(x => ({ ...x, med: median(x.posts.map(z => z[key])) })).sort((x, y) => Math.abs(y.med - 1) - Math.abs(x.med - 1)).slice(0, 5), oa = only(cA, wB), ob = only(cB, wA);
+  const chip = (x, v, i) => `<button class="kwb ${x.med >= 1.15 ? 'up' : x.med <= .87 ? 'dn' : ''}" data-w="${v}${i}"><b>${esc(CPW.get(x.w) || x.w)}</b><span>${eff(x.med)} · ${fmt(x.posts.length)}</span></button>`;
+  R.innerHTML = `<div class="eyebrow">Comparación de dos versiones · contra la historia de ${PL[p]}</div>
+    <div class="kab">${card('a', cA, df ? df[0] : esc(cA.raw), df ? df[2] : 0)}${card('b', cB, df ? df[1] : esc(cB.raw), df ? df[3] : 0)}</div>
+    ${H.nets.length > 1 ? `<div class="kabn">${nets.map(x => `<button class="kmn${x.q === p ? ' on' : ''}" data-p="${x.q}"><b>${pIc(x.q)}${PL[x.q]}</b><small>${x.win ? 'Va más con la ' + x.win.toUpperCase() : 'Sin diferencia'}</small></button>`).join('')}</div>` : ''}
+    <div class="scroll" style="max-height:none"><div class="kmx ab"><span class="kmh">Decisión</span><span class="kmh">Versión A</span><span class="kmh">Versión B</span>
+      ${rows.map((r, gi) => `<div class="kml"><small>${r.D.s}</small><b>${r.same ? esc(cpLow(CPV[r.D.f][cA[r.D.f]])) : 'Cambia'}</b></div>` + (r.same ? `<span class="kmsame">${r.a.ok ? `Igual en las dos · ${eff(r.a.r.x.med)} en ${fmt(r.a.r.x.n)} pub.` : 'Igual en las dos · sin historia suficiente'}</span>` : cellH(r.a, cA, r.D, 'a', gi) + cellH(r.b, cB, r.D, 'b', gi))).join('')}</div></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Suele rendir arriba de lo normal</span><span><i style="background:var(--mark);opacity:.55"></i>Suele rendir debajo</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1px var(--dim)"></i>Igual que lo normal</span><span>Toca una celda para leer esos copys</span></div>
+    ${gaps.length ? `<div class="find"><b>${anyW ? 'Dónde se separan' : 'Lo que cambia entre la A y la B'} en ${PL[p]}</b><ul class="kvt">${gaps.map(r => `<li>${r.D.s}: la A, ${side(r.a, cA, r.D)}; la B, ${side(r.b, cB, r.D)}.${r.w ? ` Aquí la historia va con la ${r.w.toUpperCase()}.` : anyW ? ' Sin diferencia clara.' : ''}</li>`).join('')}</ul>${anyW ? '' : `<p class="kvn">Ninguno de estos cambios ha movido el resultado de forma clara en ${PL[p]}: aquí pesa más la pieza que elegir entre estas dos versiones.</p>`}</div>` : diff.length ? `<div class="note" style="margin:0">Las decisiones que cambian todavía no juntan ${MINN} publicaciones en ${PL[p]}: no hay historia para separarlas.</div>` : `<div class="note" style="margin:0">Cambian palabras, pero no las decisiones que el estudio lee (apertura, propósito, voz, llamado, largo, hashtags, emojis, producto y tema).</div>`}
+    ${oa.length || ob.length ? `<div class="kwg"><div><div class="eyebrow" style="margin-bottom:8px">Palabras con historia que solo trae la A</div><div class="kwc">${oa.map((x, i) => chip(x, 'a', i)).join('') || '<span class="note" style="margin:0">Ninguna.</span>'}</div></div><div><div class="eyebrow" style="margin-bottom:8px">Solo la B</div><div class="kwc">${ob.map((x, i) => chip(x, 'b', i)).join('') || '<span class="note" style="margin:0">Ninguna.</span>'}</div></div></div>` : ''}
+    <div class="kact"><button class="btn ghost" data-full="a">Lectura completa de la A</button><button class="btn ghost" data-full="b">Lectura completa de la B</button><button class="klk" data-keep="a">Seguir solo con la A</button><button class="klk" data-keep="b">Seguir solo con la B</button></div>
+    <div class="note" style="margin:0">Es historia, no pronóstico: dice cómo les fue a textos que tomaron las mismas decisiones. La pieza, el tema y el día también cuentan.</div>`;
+  $$('.kabc', R).forEach(b => b.addEventListener('click', () => { cpS.cur = b.dataset.v; cpVer(true); }));
+  $$('.kmn', R).forEach(b => b.addEventListener('click', () => { cpS.p = +b.dataset.p; updCopy(); }));
+  $$('button.kmc', R).forEach(b => { const r = rows[+b.dataset.g], v = b.dataset.v, x = r[v], c = cs[v]; b.addEventListener('click', () => openEx(b, `${r.D.say(c[r.D.f])} en ${PL[p]}: ${eff(x.r.x.med)} de ${noun} contra lo normal`, x.r.posts, key, `Son las ${fmt(x.r.x.n)} publicaciones orgánicas de ${PL[p]} cuyo copy toma la misma decisión que la versión ${v.toUpperCase()} (${lvlTxt(x.r.x)}).`)); });
+  $$('.kwb', R).forEach(b => { const x = (b.dataset.w[0] === 'a' ? oa : ob)[+b.dataset.w.slice(1)], wd = CPW.get(x.w) || x.w; b.addEventListener('click', () => openEx(b, `Copys de ${PL[p]} con «${wd}»: ${eff(x.med)} de ${noun} contra lo normal`, x.posts, key, `Una palabra suele venir con un tema o una campaña: léelo como pista de qué conversación funciona, no como palabra mágica.`)); });
+  $$('[data-full]', R).forEach(b => b.addEventListener('click', () => { cpS.view = cpS.cur = b.dataset.full; cpVer(); }));
+  $$('[data-keep]', R).forEach(b => b.addEventListener('click', () => { if (b.dataset.keep === 'b') cpS.txt = cpS.txtB; cpS.two = false; cpS.cur = 'a'; cpS.view = 'cmp'; cpVer(true); }));
 }
 /* Biblioteca: los textos de la red elegida, sus palabras y el mismo copy publicado en varias redes */
 function cpLib() {
