@@ -130,9 +130,9 @@ function fly(txt, fromEl, toEl) { if (RM || !fromEl || !toEl) return; const a = 
   const k = {}; spring(k, 1, t => { f.style.transform = `translate(${a.left + (b.left - a.left) * t}px,${a.top + (b.top - a.top) * t}px) scale(${1 - .15 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)))})`; f.style.opacity = t > .85 ? (1 - t) / .15 : 1; }, { from: 0, k: 140, c: 20, done: () => f.remove() }); }
 /* Glosario */
 const GLOS = {
-  'ER básico': 'Interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
-  'VTR': 'La columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
-  'lo típico': 'La mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
+  'ER básico': 'En simple: de cada 100 personas que vieron la publicación, cuántas reaccionaron, comentaron, compartieron o guardaron. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
+  'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
+  'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
   'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso las comparaciones creativas se hacen solo con orgánico.',
 };
 const term = t => `<span class="term" data-term="${t}" tabindex="0">${t}</span>`;

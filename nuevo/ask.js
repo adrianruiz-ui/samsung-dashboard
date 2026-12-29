@@ -116,7 +116,7 @@
       if (d.hp) return pick(res.headline.post); if (d.post) return pick(res.list[+d.post]);
       if (q.trim().length >= 3) A.askRecentAdd(q.trim());
       if (d.do === 'dash') { const m = applyDash(spec); if (m && el) $('#askMsg', el).textContent = m; }
-      if (d.do === 'copy') navigator.clipboard.writeText(A.askCopyText(res).replace('— Samsung MX Performance Brief', '— Samsung MX · Performance')).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar respuesta', 1600); }).catch(() => {});
+      if (d.do === 'copy') navigator.clipboard.writeText(A.askCopyText(res).replace('— Samsung MX Performance Brief', '— Samsung MX · Performance')).then(() => { b.textContent = '✓ Copiado'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copiar respuesta'; b.classList.remove('done'); }, 1600); }).catch(() => {});
       if (d.do === 'csv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([A.askCsv(res.posts)], { type: 'text/csv;charset=utf-8' })); a.download = `consulta_samsung_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); } });
     run(); if (!POSTS) load().then(() => el && run()).catch(e => { if (el) $('.askb', el).innerHTML = `<div class="abox"><b>No se pudo leer la base</b><div class="note">${x(e.message || '')}</div></div>`; });
   };
