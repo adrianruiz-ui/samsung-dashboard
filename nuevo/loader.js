@@ -90,7 +90,7 @@
       if (!all) { say('Leyendo la BDD…'); all = await fetchAll(); try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows: all })); } catch (e) {} }
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); for (const f of ['core.js', 'charts.js', 'mapa.js', 'views.js']) await loadScript(f); gate.hidden = true;
+      window.DB = build(all, y); for (const f of ['core.js', 'charts.js', 'mapa.js', 'views.js', 'fx.js']) await loadScript(f); gate.hidden = true;
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
