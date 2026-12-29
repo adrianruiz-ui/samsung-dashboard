@@ -56,3 +56,18 @@ Adrian compartió 11 referencias y pidió aplicarlas todas. Quedaron así:
 - **Tema**: el icono pasa de sol a luna y el cambio se abre en círculo desde el botón (View Transitions cuando el navegador lo permite).
 
 Se conserva la regla de color de las metas (acento cumple, gris debajo). Nada de esto usa librerías ni manda datos fuera.
+
+## Ajustes del 29-dic (madrugada) en `nuevo/`
+
+Cambios pedidos por Adrian sobre el tablero en vivo.
+
+- **Periodo**: el centro de control solo ofrece Semana, Mes y Año. El mes es mes calendario: un rango de mes lleva el mes (`r.m`) y `pool()` cuenta solo sus publicaciones; las fechas de fines de diciembre que caen en las semanas 1 o 2 cuentan para enero, igual que cuentan para el año. El mes se compara contra el mes anterior (enero contra diciembre del año previo). El filtro "Mes" salió del panel de filtros porque ahora es un periodo.
+- **KPIs de Data**: VTR con meta de 25% en videos de 0 a 30 s (el VTR total, con todos los videos, se muestra como contexto y sin meta) y ER básico con meta de 5% solo en el feed de Instagram, sin Stories. La gráfica semanal de Resultados permite ver los tres, con línea de meta y barras de color según cumplan.
+- **Hoy**: el orden del relato es metas, dónde se gana y se pierde, qué cambió, qué piezas lo explican y, al final, qué atender. La tarjeta de distribución se cuenta como "de cada 100, cuántas llegan a la meta" (cuadrícula de 100 puntos); la distribución completa sigue en "Ver cada publicación".
+- **Contenidos**: en el top y bottom y en Pregúntale, el reproductor oficial de cada red se monta solo cuando la tarjeta se acerca a la pantalla (`cvHTML` en `views.js`, montaje en `fx.js`). Instagram, TikTok, X, Threads, LinkedIn y Facebook se dibujan a su ancho natural y se escalan al de la tarjeta. YouTube muestra la portada con botón de salida, porque el canal no permite reproducir fuera de YouTube. Las publicaciones con ER mayor a 100% quedan fuera del ranking y la nota lo dice.
+- **Resultados por campaña**: una fila por campaña con VTR y ER contra su meta y cuántos posts orgánicos superan lo normal de su red y formato.
+- **Desplegables**: todos los `<select>` se sustituyen por un menú propio (`fx.js`), con teclado y lectores de pantalla; el `<select>` sigue guardando el valor.
+- **Capas flotantes**: hojas, menús, paleta y Pregúntale usan superficie propia (`--over`), borde y un fondo atenuado y desenfocado (`--scrim`).
+- **Marca**: `brand.js` trae los logos vectoriales de Samsung y Ganem (los mismos trazos del tablero anterior) y el nombre del equipo, Data & Planning.
+- **Seguidores**: son seguidores nuevos del periodo, no se atribuyen a publicaciones. Las metas usan una barra delgada.
+

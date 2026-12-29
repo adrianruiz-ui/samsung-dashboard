@@ -31,7 +31,7 @@
   const IC = { ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', flt: '<path d="M4 6h16M7 12h10M10 18h4"/>', per: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>', pau: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>', sp: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' };
   const opt = (list, cur, f) => list.map(x => ({ t: x[1], on: cur() === x[0], f: () => f(x[0]) }));
   const TOOLS = [{ k: 'ask', t: 'Preguntar a la base', f: () => openAsk() }, { k: 'flt', t: 'Filtros', f: () => openFilters(fab) },
-    { k: 'per', t: 'Periodo', subs: () => opt([['w', 'Semana'], ['4', '4 semanas'], ['q', 'Trimestre'], ['y', 'Año']], () => S.pt, v => { S.pt = v; setPer(v); update(); }) },
+    { k: 'per', t: 'Periodo', subs: () => opt([['w', 'Semana'], ['m', 'Mes'], ['y', 'Año']], () => S.pt, v => setPt(v)) },
     { k: 'pau', t: 'Pauta', subs: () => opt([['all', 'Todo'], ['org', 'Orgánico'], ['paid', 'Con pauta']], () => S.pauta, v => { S.pauta = v; setPauta(v); update(); }) },
     { k: 'sp', t: 'Ir a', subs: () => opt(Object.keys(SNAME).map(k => [k, SNAME[k]]), () => S.space, v => go(v)) }];
   const R = 118, ANG = i => 180 + i * 22.5, rad = h(`<div class="rad" data-noprint><div class="rcol" role="group"></div>${TOOLS.map((t, i) => { const a = ANG(i) * Math.PI / 180; return `<button class="rt" data-i="${i}" aria-label="${t.t}" tabindex="-1" style="--x:${(R * Math.cos(a)).toFixed(1)}px;--y:${(R * Math.sin(a)).toFixed(1)}px;--d:${i * 28}ms"><svg viewBox="0 0 24 24">${IC[t.k]}</svg></button>`; }).join('')}<button class="rfab" aria-label="Acciones rápidas" aria-expanded="false" title="Acciones rápidas: arrastra hacia una acción"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`);
@@ -52,4 +52,39 @@
   rts.forEach((b, i) => { b.addEventListener('pointerenter', () => open && !drag && setAct(i)); b.addEventListener('focus', () => open && setAct(i)); b.addEventListener('click', () => { if (!TOOLS[i].subs) return run(TOOLS[i].f); setAct(i); const f = $('.rs', col); f && f.focus(); }); });
   col.addEventListener('click', e => { const s = e.target.closest('.rs'); s && subs[+s.dataset.k] && run(subs[+s.dataset.k].f); });
   document.addEventListener('pointerdown', e => { if (open && !rad.contains(e.target)) show(false); }); document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { show(false); fab.focus(); } });
+
+  /* 6. Desplegables propios: el <select> guarda el valor, pero lo que se ve y se abre es del tablero */
+  const vDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'); let ddOpen = null;
+  const ddClose = () => { if (!ddOpen) return; const { m, b } = ddOpen; ddOpen = null; b.setAttribute('aria-expanded', 'false'); m.classList.remove('in'); setTimeout(() => m.remove(), 180); };
+  const dd = sel => { if (sel.dataset.dd) return; sel.dataset.dd = 1; const lab = sel.getAttribute('aria-label') || '';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dd'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; sel.after(b); sel.classList.add('ddn'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    const sync = () => { const o = sel.options[sel.selectedIndex], t = o ? o.textContent : ''; b.firstChild.textContent = t; b.setAttribute('aria-label', lab ? lab + ': ' + t : t); b.style.display = sel.style.display; };
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return vDesc.get.call(sel); }, set(v) { vDesc.set.call(sel, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, attributes: true, attributeFilter: ['style'] }); sel.addEventListener('change', sync); sync();
+    const open = () => { ddClose(); const m = document.createElement('div'), cur = sel.selectedIndex; m.className = 'ddm'; m.setAttribute('role', 'listbox'); lab && m.setAttribute('aria-label', lab);
+      m.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === cur}"><span>${esc(o.textContent)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
+      document.body.appendChild(m); const r = b.getBoundingClientRect(), mh = Math.min(m.scrollHeight + 12, 336), up = r.bottom + mh + 12 > innerHeight && r.top - mh - 12 > 0;
+      m.style.minWidth = Math.max(r.width, 176) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = (up ? r.top - mh - 6 : r.bottom + 6) + 'px'; m.classList.toggle('up', up);
+      const its = [...m.children], pick = i => { ddClose(); if (i !== sel.selectedIndex) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } b.focus({ preventScroll: true }); };
+      if (its[cur]) m.scrollTop = its[cur].offsetTop - mh / 2 + 17; (its[cur] || its[0]) && (its[cur] || its[0]).focus({ preventScroll: true });
+      requestAnimationFrame(() => m.classList.add('in')); b.setAttribute('aria-expanded', 'true'); ddOpen = { m, b };
+      m.addEventListener('click', e => { const t = e.target.closest('button'); t && pick(+t.dataset.i); });
+      m.addEventListener('keydown', e => { const k = its.indexOf(document.activeElement), to = n => { const t = its[Math.max(0, Math.min(its.length - 1, n))]; t && t.focus(); };
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); to(k + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); to(e.key === 'Home' ? 0 : its.length - 1); }
+        else if (e.key === 'Escape') { e.stopPropagation(); ddClose(); b.focus({ preventScroll: true }); } else if (e.key === 'Tab') ddClose();
+        else if (e.key.length === 1 && e.key !== ' ') { const c = e.key.toLowerCase(), hit = (x, j) => x.textContent.trim().toLowerCase().startsWith(c); let n = its.findIndex((x, j) => j > k && hit(x)); if (n < 0) n = its.findIndex(hit); n >= 0 && to(n); } }); };
+    b.addEventListener('click', () => ddOpen && ddOpen.b === b ? ddClose() : open());
+    b.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } }); };
+  document.addEventListener('pointerdown', e => { if (ddOpen && !ddOpen.m.contains(e.target) && !ddOpen.b.contains(e.target)) ddClose(); }, true);
+  addEventListener('scroll', e => { if (!ddOpen || e.target === ddOpen.m) return; const r = ddOpen.b.getBoundingClientRect(), m = ddOpen.m; if (r.bottom < 0 || r.top > innerHeight) return ddClose(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = (m.classList.contains('up') ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px'; }, true); addEventListener('resize', ddClose);
+
+  /* 7. Contenidos que se ven solos: el reproductor oficial se monta cuando su tarjeta se acerca a la pantalla. Los que piden un ancho fijo (Instagram, X, LinkedIn…) se escalan al ancho de la tarjeta */
+  const fit = cv => cv.style.setProperty('--s', (cv.clientWidth / +cv.dataset.fw).toFixed(4)), ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  const mount = cv => { if (!cv.dataset.src || cv.querySelector('iframe')) return; const f = document.createElement('iframe'); f.title = cv.dataset.ttl || 'Contenido'; f.allow = 'autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    if (cv.dataset.fw) { f.className = 'sc'; cv.style.setProperty('--fw', cv.dataset.fw + 'px'); cv.style.setProperty('--ft', (cv.dataset.ft || 0) + 'px'); fit(cv); ro && ro.observe(cv); }
+    f.addEventListener('load', () => cv.classList.add('on')); cv.classList.add('ld'); f.src = cv.dataset.src; cv.appendChild(f); };
+  const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); mount(e.target); } }), { rootMargin: '400px' }) : null;
+  const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); (n.matches('.cv.au') ? [n] : n.querySelectorAll('.cv.au')).forEach(cv => eio ? eio.observe(cv) : mount(cv)); };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { subtree: true, childList: true }); scan(document.body);
 })();

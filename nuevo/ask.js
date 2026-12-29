@@ -66,7 +66,7 @@
     if (f.weeks && f.weeks.length === 1) { st.pt = 'w'; st.end = f.weeks[0] % 100; } else if (f.weeks && f.weeks.length > 1) miss.push('Varias semanas');
     const yr = typeof f.year === 'number' ? f.year : YEAR;
     if (yr !== YEAR) { if (!DB.years.includes(yr)) return 'La base no tiene publicaciones de ' + yr + '.'; try { sessionStorage.setItem('smx-ask-apply', JSON.stringify({ st, names: { p: f.platforms, f: f.formats, c: f.campaigns, sc: f.subcampaigns, pr: f.products, t: f.contentTypes, e: f.stages } })); localStorage.setItem('smx-year', yr); } catch (e) {} location.reload(); return ''; }
-    S.flt = flt; S.pauta = st.pauta; setPauta(st.pauta); S.pt = st.pt; setPer(st.pt); if (st.end) S.end = Math.min(LAST, st.end); close(); go('res'); update(); scrollTo({ top: 0 });
+    S.flt = flt; S.pauta = st.pauta; setPauta(st.pauta); S.pt = st.pt; if (st.end) S.end = Math.min(LAST, st.end); fixPt(); setPer(S.pt); close(); go('res'); update(); scrollTo({ top: 0 });
     return '';
   }
   const skippedTxt = spec => { const s = A.askToDashFilters(spec, POSTS).skipped; return s.length ? `El tablero no filtra por: ${s.join(', ').toLowerCase()}.` : ''; };
@@ -165,8 +165,8 @@
   }
   /* Tarjetas con el contenido visible para los primeros lugares de un ranking */
   function cards(list, mk, ttl) { const m = M[mk] || M.ber, top = list.slice(0, 12).filter(p => /^https:\/\//.test(p.link || '')).slice(0, 5); if (!top.length) return '';
-    return `<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">Toca «Ver contenido» para verlo aquí mismo</span></div><div class="ccs acc">${top.map(p => { const i = list.indexOf(p), em = embedOf(p), v = A.askPV(m, p);
-      return `<article class="cc"><div class="cv"><div class="cph"><b>${x(p.platform)}</b>${x(p.format || '')} · ${x(A.dateShort(p.date))}</div>${em.thumb ? `<img src="${em.thumb}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="crk">${i + 1}</span><button class="cplay" data-play="${i}">▶ Ver contenido</button></div><div class="cmv"><b>${v == null ? '—' : x(m.fmt(v))}</b><span>${x(m.label)}</span></div><small>${x(p.platform)} · ${x(p.format || '')}${p.campaign ? ' · ' + x(p.campaign) : ''}</small><div class="cl"><a href="${x(p.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${x(p.platform)}">Abrir ↗</a><button data-post="${i}">Ver datos</button></div></article>`; }).join('')}</div>`; }
+    return `<div class="alh"><span class="aey">${x(ttl)}</span></div><div class="ccs acc">${top.map(p => { const i = list.indexOf(p), em = embedOf(p), v = A.askPV(m, p);
+      return `<article class="cc">${cvHTML(p, p.platform, (p.format || '') + ' · ' + A.dateShort(p.date))}<div class="cmv"><span class="crk">${i + 1}</span><b>${v == null ? '—' : x(m.fmt(v))}</b><span>${x(m.label)}</span></div><small>${x(p.platform)} · ${x(p.format || '')}${p.campaign ? ' · ' + x(p.campaign) : ''}</small><div class="cl"><a href="${x(p.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${x(p.platform)}">Abrir ↗</a><button data-post="${i}">Ver datos</button></div></article>`; }).join('')}</div>`; }
   /* Preguntas para seguir: cada una continúa la respuesta que está en pantalla */
   function suggest(r) { const sp = r.spec, k = r.kind, o = []; if (!sp || ['help', 'caps', 'define', 'empty', 'loading', 'notice', 'labempty'].includes(k)) return o;
     if (sp.intent === 'fol') { if (!sp.folGoal) o.push('¿y la meta?'); if (sp.group !== 'month' && !sp.folGoal) o.push('¿y por mes?'); if (!sp.folGrowth && !sp.periods.length && !sp.folGoal) o.push('¿y cuántos ganamos?'); if (!sp.dims.platforms) o.push('¿y en Instagram?'); return o; }
