@@ -279,7 +279,7 @@ body.y2027 .ctx>*:not(#yearSeg):not(.sp){opacity:.3;pointer-events:none}
   .side{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:232px;padding:16px 12px;background:var(--card);box-shadow:1px 0 0 var(--line);z-index:25;overflow:hidden auto;align-items:flex-start;transition:width .34s var(--ease)}
   body.mini .side{width:68px}
   #spaceSeg{display:none}.brand b{font-size:22px}
-  body.present{padding-left:0}body.present .side{display:none}
+  body.present,body.tv{padding-left:0}body.present .side,body.tv .side{display:none}
 }
 .sbrand{display:flex;align-items:center;gap:10px;padding:2px 4px 14px}.sbrand i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--card);display:grid;place-items:center;font:600 14px var(--display);font-style:normal}
 .sbrand div{min-width:0;flex:1}.sbrand b{display:block;font:600 14px var(--display);white-space:nowrap}.sbrand small{color:var(--ink3);font-size:11.5px}
@@ -481,16 +481,30 @@ body.y2027 .ctx>*:not(#yearSeg):not(.sp){opacity:.3;pointer-events:none}
 .cho .cc:nth-child(2){animation-delay:calc(var(--cd,0ms) + 250ms)}.cho .cc:nth-child(3){animation-delay:calc(var(--cd,0ms) + 320ms)}.cho .cc:nth-child(4){animation-delay:calc(var(--cd,0ms) + 390ms)}.cho .cc:nth-child(n+5){animation-delay:calc(var(--cd,0ms) + 460ms)}
 .cho .tbl tbody tr{animation:choR .45s var(--ease) backwards;animation-delay:calc(var(--cd,0ms) + 220ms)}
 .cho .tbl tbody tr:nth-child(2){animation-delay:calc(var(--cd,0ms) + 260ms)}.cho .tbl tbody tr:nth-child(3){animation-delay:calc(var(--cd,0ms) + 300ms)}.cho .tbl tbody tr:nth-child(4){animation-delay:calc(var(--cd,0ms) + 340ms)}.cho .tbl tbody tr:nth-child(5){animation-delay:calc(var(--cd,0ms) + 380ms)}.cho .tbl tbody tr:nth-child(6){animation-delay:calc(var(--cd,0ms) + 420ms)}.cho .tbl tbody tr:nth-child(n+7){animation-delay:calc(var(--cd,0ms) + 460ms)}
+/* Gestos en teléfono: pastilla que dice a qué periodo se va al deslizar */
+.swh{position:fixed;top:50%;z-index:60;pointer-events:none;opacity:0;will-change:transform,opacity;max-width:calc(72*var(--vw))}.swh.l{left:10px}.swh.r{right:10px}
+.swh span{display:block;background:var(--over);color:var(--ink);box-shadow:var(--oshadow);border-radius:999px;padding:11px 16px;font:600 13px var(--display);transition:background .15s var(--ease),color .15s var(--ease)}
+.swh.go span{background:var(--accent);color:#fff}.swh.no span{color:var(--ink2);font-weight:500}
+@media (max-width:640px){.sheet .in{overscroll-behavior:contain}}@media (hover:none){.tile{-webkit-touch-callout:none}}
+/* Modo pantalla de oficina */
+body.tv{overflow:hidden;cursor:none}body.tv.tvm{cursor:auto}body.tv .ctx,body.tv .top,body.tv .bnav{opacity:0;pointer-events:none}body.tv .rad,body.tv .xb{display:none}body.tv .rv{opacity:1;transform:none}
+body.tv #phud{opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}body.tv.tvm #phud{opacity:1;pointer-events:auto}
+#tvh{position:fixed;left:0;right:0;top:0;z-index:90;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:28px;padding:18px 32px 30px;pointer-events:none;background:linear-gradient(var(--bg) 58%,transparent)}
+#tvh .tvl{display:flex;align-items:center;gap:22px;min-width:0;font:500 13px var(--body);color:var(--ink2)}#tvh .tvl .lgs{margin:0;flex:none}#tvh .tvl>div{display:flex;flex-direction:column;gap:2px;min-width:0;padding-left:22px;border-left:1px solid var(--line)}#tvh .tvl b{font:600 17px var(--display);color:var(--ink)}#tvh .tvl>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tv.present #main>*{opacity:.12}body.tv.present #main>.chap,body.tv.present #main>.brg,body.tv.present #main>.rel{opacity:0}
+#tvh .tvq{font:600 24px/1.2 var(--display);letter-spacing:-.015em;text-align:center;max-width:calc(56*var(--vw))}
+#tvh .tvr{justify-self:end;display:flex;gap:16px;align-items:baseline;font:500 13px var(--body);color:var(--ink2);white-space:nowrap}#tvh .tvr b{font:500 24px var(--display);color:var(--ink)}
+#tvp{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:90;background:var(--line)}#tvp i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 /* Hoy como relato continuo: el periodo en un párrafo y una frase puente bajo cada pregunta */
 .rel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:start;padding:2px 2px 4px}
-.rel .eyebrow{grid-column:1}.rel .lnk{grid-column:2;grid-row:1;align-self:center;min-height:0;white-space:nowrap}
-.relp{grid-column:1/-1;margin:0;max-width:1040px;font:400 17.5px/1.66 var(--display);letter-spacing:-.008em;color:var(--ink2);text-wrap:pretty}
+.rel .eyebrow{grid-column:1;grid-row:1}#rlC{grid-column:2;grid-row:1;align-self:center;min-height:0;white-space:nowrap}
+.relp{grid-column:1/-1;grid-row:2;margin:0;max-width:1040px;font:400 17.5px/1.66 var(--display);letter-spacing:-.008em;color:var(--ink2);text-wrap:pretty}
 .relp b{font-weight:600;color:var(--ink)}.relp a{color:inherit;cursor:pointer;border-radius:4px;transition:color .2s var(--ease)}.relp a:hover,.relp a:focus-visible{color:var(--ink)}
 .relp a>span{white-space:nowrap}.relp a i{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--card);font:600 10.5px/1 var(--display);margin-right:7px;vertical-align:.16em;transition:background .2s var(--ease)}
 .relp a:hover i,.relp a:focus-visible i{background:var(--accent);color:#fff}
 .brg{margin:-8px 0 0 34px;max-width:880px;font-size:13px;line-height:1.5;color:var(--ink2)}.brg:empty{display:none}
 #rlM{display:none}
-@media (max-width:760px){.relp{font-size:15.5px;line-height:1.58}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
+@media (max-width:760px){.relp{font-size:15.5px;line-height:1.58}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
 .rv{opacity:0;transform:translateY(28px) scale(.985);animation:none!important}.rv.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .75s var(--ease)}
 body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv.in b{transform:none;transition:transform .6s var(--boing) .15s}
 /* Orbe de Pregúntale */
@@ -1149,7 +1163,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
       <button class="ib" id="bRefresh" aria-label="Actualizar datos de la BDD" title="Actualizar datos"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="askbtn" id="bAsk" title="Pregúntale a la base · tecla ?"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Pregúntale a la base</span></button>
       <button class="ib" id="bSearch" aria-label="Buscar (Ctrl K)" title="Buscar · Ctrl K"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
-      <button class="ib" id="bPresent" aria-label="Modo presentación" title="Modo presentación"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      <button class="ib" id="bPresent" aria-label="Presentar o dejar en pantalla de oficina" title="Presentar o dejar en pantalla de oficina"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
       <button class="ib" id="bTheme" aria-label="Cambiar tema claro u oscuro" title="Tema"><svg class="thm" viewBox="0 0 24 24"><mask id="thmM"><rect width="24" height="24" fill="#fff"/><circle class="tm" cx="29" cy="3" r="7.5" fill="#000"/></mask><circle class="tc" cx="12" cy="12" r="4.6" mask="url(#thmM)"/><g class="tr"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
     </div>
   </div>
