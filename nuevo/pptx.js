@@ -40,8 +40,8 @@
     pres.layout = 'LAYOUT_WIDE'; pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
     pres.title = `Reporte semanal · Semana ${w} de ${YEAR}`; pres.subject = 'Samsung MX · Performance'; pres.author = TEAM; pres.company = 'Ganem Group';
     const [gD, sD, gL, sL] = await Promise.all([logo(LOGO_G, K.ink, 26, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, '1428A0', 13), logo(LOGO_G, 'FFFFFF', 34, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, 'FFFFFF', 17)]);
-    const hdr = `Reporte semanal · Semana ${w} · ${dates} de ${YEAR}`, foot = `${TEAM} · Performance · Samsung MX`;
-    const notes = `Fuente: BDD Samsung MX, corte ${cutD || 'sin fecha'}. Semana ${w} (${dates} de ${YEAR}) comparada contra ${sem(pw)}. Incluye todas las publicaciones, con y sin pauta, sin filtros. VTR: videos de 0 a 30 segundos, meta ${META.vtr}%. ER básico: publicaciones de feed de Instagram, meta ${META.er}%.`;
+    const hdr = `Reporte semanal · Semana ${w} · ${dates} de ${YEAR}`, foot = `${TEAM} · Performance · Samsung MX${rpScope() ? ' · Filtro: ' + rpScope() : ''}`;
+    const notes = `Fuente: BDD Samsung MX, corte ${cutD || 'sin fecha'}. Semana ${w} (${dates} de ${YEAR}) comparada contra ${sem(pw)}. ${rpScope() ? 'Acotado con los filtros del tablero: ' + rpScope() + '.' : 'Incluye todas las publicaciones, con y sin pauta, sin filtros.'} VTR: videos de 0 a 30 segundos, meta ${META.vtr}%. ER básico: publicaciones de feed de Instagram, meta ${META.er}%.`;
 
     /* --- Dos diseños: portada y lámina. Encabezado, logos, pie y número de lámina viven en el diseño, no en cada lámina --- */
     pres.defineSlideMaster({ title: 'PORTADA', background: { color: K.night }, objects: [
