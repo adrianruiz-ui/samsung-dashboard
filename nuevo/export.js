@@ -25,7 +25,8 @@ async function xpPrep(src, clone) {
 async function xpRender(host, w, hgt, scale) {
   const els = [host, ...$$('*', host)], css = els.map(e => xpCss(getComputedStyle(e))), ps = [];
   els.forEach(e => ['::before', '::after'].forEach(k => { const c = getComputedStyle(e, k), ct = c.content; if (!ct || ct === 'none' || ct === 'normal') return; ps.push([e, k, xpCss(c), /^"/.test(ct) ? ct.slice(1, -1).replace(/\\"/g, '"') : '']); }));
-  els.forEach((e, i) => { e.setAttribute('style', css[i]); e.removeAttribute('class'); e.removeAttribute('id'); });
+  /* Los degradados de los tacómetros se citan por id: se conserva ese id y la cita se deja local al dibujo */
+  els.forEach((e, i) => { e.setAttribute('style', css[i].replace(/url\("[^"#]*#([\w-]+)"\)/g, 'url(#$1)')); e.removeAttribute('class'); if (e.tagName !== 'linearGradient') e.removeAttribute('id'); });
   ps.forEach(([e, k, st, txt]) => { if (e instanceof SVGElement) return; const s = document.createElement('span'); s.setAttribute('style', st); s.textContent = txt; k === '::before' ? e.insertBefore(s, e.firstChild) : e.appendChild(s); });
   host.style.position = 'static'; host.style.left = '0'; host.style.margin = '0';
   const xml = new XMLSerializer().serializeToString(host), fonts = await xpFonts();

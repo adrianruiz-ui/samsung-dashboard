@@ -1,34 +1,42 @@
-/* ===== Tacómetro: un solo indicador contra su meta =====
-   Solo se usa donde hay una cifra con meta fija (VTR y ER de cuenta). La meta queda arriba, al centro:
-   la aguja a la derecha de la marca quiere decir meta cumplida. Color: acento si cumple, gris si queda debajo. */
+/* ===== Tacómetros =====
+   Una sola carátula para todos (ggKit): banda ancha con degradado y brillo suave, escala fina que se enciende hasta donde llega la lectura,
+   marca de referencia con muesca y triángulo, y un botón de lectura en la punta del arco. Color: acento si cumple, gris si queda debajo.
+   Los trazos finos no se escalan con el tamaño (siempre 1.5 px reales) para que nunca se vean borrosos. */
+const GG = { cx: 110, cy: 106, r: 86, A0: 150, SW: 240, N: 40 };
+function ggKit() { const { cx, cy, r, A0, SW, N } = GG, cl = t => Math.max(0, Math.min(1, t)), rad = t => (A0 + SW * cl(t)) * Math.PI / 180, pt = (t, rr) => [cx + rr * Math.cos(rad(t)), cy + rr * Math.sin(rad(t))], f = v => v.toFixed(2);
+  const arc = (t0, t1) => { const [x0, y0] = pt(t0, r), [x1, y1] = pt(t1, r); return `M${f(x0)} ${f(y0)}A${r} ${r} 0 ${(cl(t1) - cl(t0)) * SW > 180 ? 1 : 0} 1 ${f(x1)} ${f(y1)}`; };
+  /* o: id, mark (posición 0 a 1 de la referencia), markTxt, e0 y e1 (rótulos de los extremos), mid (rótulos intermedios [[t, texto]]) */
+  const face = o => { const id = 'gg' + String(o.id).replace(/[^\w-]/g, ''), tk = []; for (let i = 0; i <= N; i++) { const t = i / N, big = i % (N / 4) === 0, [x0, y0] = pt(t, r - 10.5), [x1, y1] = pt(t, r - (big ? 17 : 13.5)); tk.push(`<line${big ? ' class="b"' : ''} x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/>`); }
+    let mk = ''; if (o.mark != null) { const [n0x, n0y] = pt(o.mark, r - 7.5), [n1x, n1y] = pt(o.mark, r + 7.5), a = rad(o.mark), [tx, ty] = pt(o.mark, r + 9.5), bx = cx + (r + 17) * Math.cos(a), by = cy + (r + 17) * Math.sin(a), px = -Math.sin(a) * 4.2, py = Math.cos(a) * 4.2, [lx, ly] = pt(o.mark, r + 27);
+      mk = `<line class="gmc" x1="${f(n0x)}" y1="${f(n0y)}" x2="${f(n1x)}" y2="${f(n1y)}"/><path class="gm" d="M${f(tx)} ${f(ty)}L${f(bx + px)} ${f(by + py)}L${f(bx - px)} ${f(by - py)}Z"/><text class="gml" x="${f(lx)}" y="${f(ly + 3.5)}" text-anchor="middle">${o.markTxt}</text>`; }
+    const [e0x, e0y] = pt(0, r + 1), [e1x, e1y] = pt(1, r + 1), mid = (o.mid || []).map(([t, s]) => { const [x, y] = pt(t, r + 17); return `<text class="ge" x="${f(x)}" y="${f(y + 3.5)}" text-anchor="middle">${s}</text>`; }).join('');
+    return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${cx - r}" y1="0" x2="${cx + r}" y2="0"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs><path class="gt" d="${arc(0, 1)}"/><g class="gk">${tk.join('')}</g><path class="gv" d="${o.dash ? arc(0, 1) : ''}"${o.dash ? ' pathLength="1"' : ''} stroke="url(#${id})"/>${mk}${mid}<text class="ge" x="${f(e0x)}" y="${f(e0y + 20)}" text-anchor="middle">${o.e0 ?? ''}</text><text class="ge" x="${f(e1x)}" y="${f(e1y + 20)}" text-anchor="middle">${o.e1 ?? ''}</text><g class="gn"><circle class="gnh" cx="${cx + r}" cy="${cy}" r="9"/><circle class="gnd" cx="${cx + r}" cy="${cy}" r="5.4"/></g>`; };
+  /* Pinta la lectura: arco de a hasta b, botón en «at» y escala encendida entre a y b */
+  const paint = (el, a, b, at) => { const gv = el.querySelector('.gv'), gn = el.querySelector('.gn'); gv.setAttribute('d', b - a > .004 ? arc(a, b) : ''); gn.setAttribute('transform', `rotate(${(A0 + SW * cl(at)).toFixed(2)} ${cx} ${cy})`);
+    const i0 = Math.ceil(cl(a) * N - .001), i1 = Math.floor(cl(b) * N + .001), key = i0 + ':' + i1; if (el._gk !== key) { el._gk = key; const ls = el.querySelectorAll('.gk line'); for (let i = 0; i < ls.length; i++) ls[i].classList.toggle('on', b - a > .004 && i >= i0 && i <= i1); } };
+  return { arc, face, paint, cl }; }
+const GGK = ggKit(), GGV = '0 -26 220 198';
+
+/* Un indicador contra su meta. Solo se usa donde hay una cifra con meta fija (VTR y ER de cuenta). */
 function gauge(el, v, o) {
-  const cx = 110, cy = 106, r = 88, A0 = 150, SW = 240, max = o.max || o.meta * 2, cl = t => Math.max(0, Math.min(1, t)), rad = t => (A0 + SW * cl(t)) * Math.PI / 180, pt = (t, rr) => [cx + rr * Math.cos(rad(t)), cy + rr * Math.sin(rad(t))];
-  const arc = (t0, t1) => { const [x0, y0] = pt(t0, r), [x1, y1] = pt(t1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${(cl(t1) - cl(t0)) * SW > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
-  if (el.dataset.g !== o.id) { el.dataset.g = o.id; const tm = o.meta / max, tk = []; for (let i = 0; i <= 24; i++) { const t = i / 24, big = i % 6 === 0, [x0, y0] = pt(t, r - 13), [x1, y1] = pt(t, r - (big ? 21 : 17)); tk.push(`<line class="${big ? 'b' : ''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`); }
-    const [mx0, my0] = pt(tm, r - 9), [mx1, my1] = pt(tm, r + 9), [lx, ly] = pt(tm, r + 21), [ex0, ey0] = pt(0, r + 1), [ex1, ey1] = pt(1, r + 1);
-    el.innerHTML = `<div class="gg"><svg viewBox="0 -14 220 184" role="img"><path class="gt" d="${arc(0, 1)}"/><path class="gv" d=""/><g class="gk">${tk.join('')}</g><line class="gm" x1="${mx0.toFixed(1)}" y1="${my0.toFixed(1)}" x2="${mx1.toFixed(1)}" y2="${my1.toFixed(1)}"/><text class="gml" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">Meta ${o.meta}%</text><text class="ge" x="${ex0.toFixed(1)}" y="${(ey0 + 15).toFixed(1)}" text-anchor="middle">0</text><text class="ge" x="${ex1.toFixed(1)}" y="${(ey1 + 15).toFixed(1)}" text-anchor="middle">${max}%</text><g class="gn"><line x1="${cx + r - 17}" y1="${cy}" x2="${cx + r + 8}" y2="${cy}"/><circle cx="${cx + r + 8}" cy="${cy}" r="3.2"/></g></svg><div class="ggc"><b></b><span></span><small></small></div></div>`; }
+  const max = o.max || o.meta * 2;
+  if (el.dataset.g !== o.id) { el.dataset.g = o.id; el.innerHTML = `<div class="gg"><svg viewBox="${GGV}" role="img">${GGK.face({ id: o.id, mark: o.meta / max, markTxt: `Meta ${o.meta}%`, e0: '0', e1: max + '%' })}</svg><div class="ggc"><b></b><span></span><small></small></div></div>`; }
   const dl = x => (x - o.meta >= 0 ? '+' : '−') + Math.abs(x - o.meta).toFixed(Math.abs(x - o.meta) >= 10 ? 1 : 2);
-  const ok = v != null && v >= o.meta, g = $('.gg', el), gv = $('.gv', el), gn = $('.gn', el), num = $('.ggc b', el), t = v == null ? 0 : v / max;
+  const ok = v != null && v >= o.meta, g = $('.gg', el), num = $('.ggc b', el), t = v == null ? 0 : v / max;
   g.className = 'gg ' + (v == null ? 'na' : ok ? 'ok' : 'lo') + (o.mini ? ' mini' : ''); $('svg', el).setAttribute('aria-label', `${o.label}: ${v == null ? 'sin dato' : pct(v, o.dec ?? 2)}, meta ${o.meta}%`);
   $('.ggc span', el).textContent = o.mini ? (v == null ? '' : 'puntos contra la meta') : o.label; $('.ggc small', el).textContent = o.mini ? '' : v == null ? (o.na || 'Sin publicaciones') : ok ? `${(v - o.meta).toFixed(1)} puntos arriba de la meta` : `${(o.meta - v).toFixed(2)} puntos debajo de la meta`;
-  const draw = x => { gv.setAttribute('d', x > .004 ? arc(0, x) : ''); gn.setAttribute('transform', `rotate(${(A0 + SW * cl(x)).toFixed(2)} ${cx} ${cy})`); };
-  const say = x => o.mini ? dl(x) : pct(Math.max(0, x), o.dec ?? 2);
+  const draw = x => GGK.paint(g, 0, x, x), say = x => o.mini ? dl(x) : pct(Math.max(0, x), o.dec ?? 2);
   if (o.still) { draw(t); num.textContent = v == null ? '—' : say(v); return; }
   spring(kobj('gg' + o.id), t, draw, { from: 0, k: 90, c: 13, delay: T.chart });
   if (v == null) num.textContent = '—'; else spring(kobj('ggn' + o.id), v, x => num.textContent = say(x), { from: 0, delay: T.num });
 }
 
-/* ===== Tacómetro contra lo normal (ficha de la pieza) =====
-   La marca del centro es lo normal de su red y formato (1×). La escala va en veces, de ¼× a 4×, pareja hacia los dos lados:
-   el doble y la mitad quedan a la misma distancia. El arco se llena desde lo normal hasta la aguja; lo que pasa de 4× llena el lado derecho y la cifra dice cuánto. */
+/* Tacómetro contra lo normal (ficha de la pieza). La marca del centro es lo normal de su red y formato (1×). La escala va en veces, de ¼× a 4×,
+   pareja hacia los dos lados: el doble y la mitad quedan a la misma distancia. El arco se llena desde lo normal hasta la lectura; lo que pasa de 4× llena el lado derecho y la cifra dice cuánto. */
 function gaugeN(el, x, o) {
-  const cx = 110, cy = 106, r = 88, A0 = 150, SW = 240, cl = t => Math.max(0, Math.min(1, t)), rad = t => (A0 + SW * cl(t)) * Math.PI / 180, pt = (t, rr) => [cx + rr * Math.cos(rad(t)), cy + rr * Math.sin(rad(t))];
-  const arc = (t0, t1) => { const [x0, y0] = pt(t0, r), [x1, y1] = pt(t1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${(cl(t1) - cl(t0)) * SW > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
-  const tOf = v => cl((Math.log2(Math.max(v, .001)) + 2) / 4), t = tOf(x), ok = x >= 1, tk = [], lab = (tt, txt, d) => { const [lx, ly] = pt(tt, r + d); return `<text class="ge" x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle">${txt}</text>`; };
-  for (let i = 0; i <= 24; i++) { const tt = i / 24, big = i % 6 === 0, [x0, y0] = pt(tt, r - 13), [x1, y1] = pt(tt, r - (big ? 21 : 17)); tk.push(`<line class="${big ? 'b' : ''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`); }
-  const [mx0, my0] = pt(.5, r - 9), [mx1, my1] = pt(.5, r + 9), [lx, ly] = pt(.5, r + 21), [ex0, ey0] = pt(0, r + 1), [ex1, ey1] = pt(1, r + 1);
-  el.innerHTML = `<div class="gg gx ${ok ? 'ok' : 'lo'}"><svg viewBox="-8 -14 236 184" role="img" aria-label="${esc(xTxt(x))} lo normal en ${esc(o.noun)}${x > 4 || x < .25 ? ', fuera de la escala del tacómetro' : ''}"><path class="gt" d="${arc(0, 1)}"/><path class="gv" d=""/><g class="gk">${tk.join('')}</g><line class="gm" x1="${mx0.toFixed(1)}" y1="${my0.toFixed(1)}" x2="${mx1.toFixed(1)}" y2="${my1.toFixed(1)}"/><text class="gml" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle">Lo normal</text>${lab(.25, '½×', 15)}${lab(.75, '2×', 15)}<text class="ge" x="${ex0.toFixed(1)}" y="${(ey0 + 19).toFixed(1)}" text-anchor="middle">¼×</text><text class="ge" x="${ex1.toFixed(1)}" y="${(ey1 + 19).toFixed(1)}" text-anchor="middle">${x > 4 ? '4× o más' : '4×'}</text><g class="gn"><line x1="${cx + r - 17}" y1="${cy}" x2="${cx + r + 8}" y2="${cy}"/><circle cx="${cx + r + 8}" cy="${cy}" r="3.2"/></g></svg><div class="ggc"><b></b><span>lo normal en ${esc(o.noun)}</span></div></div>`;
-  const gv = $('.gv', el), gn = $('.gn', el), num = $('.ggc b', el), draw = tt => { const a = Math.min(.5, tt), b = Math.max(.5, tt); gv.setAttribute('d', b - a > .004 ? arc(a, b) : ''); gn.setAttribute('transform', `rotate(${(A0 + SW * cl(tt)).toFixed(2)} ${cx} ${cy})`); };
+  const tOf = v => GGK.cl((Math.log2(Math.max(v, .001)) + 2) / 4), t = tOf(x), ok = x >= 1;
+  el.innerHTML = `<div class="gg gx ${ok ? 'ok' : 'lo'}"><svg viewBox="-8 -26 236 198" role="img" aria-label="${esc(xTxt(x))} lo normal en ${esc(o.noun)}${x > 4 || x < .25 ? ', fuera de la escala del tacómetro' : ''}">${GGK.face({ id: 'x' + o.id, mark: .5, markTxt: 'Lo normal', e0: '¼×', e1: x > 4 ? '4× o más' : '4×', mid: [[.25, '½×'], [.75, '2×']] })}</svg><div class="ggc"><b></b><span>lo normal en ${esc(o.noun)}</span></div></div>`;
+  const g = $('.gg', el), num = $('.ggc b', el), cap = 6 / (GG.r * GG.SW * Math.PI / 180), draw = tt => tt >= .5 ? GGK.paint(g, .5 + cap, Math.max(.5 + cap, tt), tt) : GGK.paint(g, Math.min(.5 - cap, tt), .5 - cap, tt);
   if (RM) { draw(t); num.textContent = xTxt(x); return; }
   draw(.5); num.textContent = xTxt(1); spring(kobj('gx' + o.id), t, draw, { from: .5, k: 90, c: 13, delay: T.chart });
   spring(kobj('gxn' + o.id), x, v => num.textContent = xTxt(Math.max(0, v)), { from: 1, delay: T.num });
