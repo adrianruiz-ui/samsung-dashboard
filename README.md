@@ -363,3 +363,7 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Mapa en ER básico: el 5% es meta solo del feed de Instagram; en las demás redes la lista dice "arriba/debajo de 5%" como referencia.
 - El detalle de las tarjetas con meta (`goDet` en `views.js`) abre la ventana de contenidos de `punto.js`; "Ver datos en tabla" abre solo la tabla. La gráfica de granos ya no existe.
 - Reporte con un filtro que deja la semana vacía: lo dice en el titular y ofrece ir a la última semana con publicaciones de esa selección.
+
+### Botón de acciones que no tapa cifras (PR 94)
+
+El botón flotante de acciones rápidas se aparta al bajar (clase `aw` en `.rad`, solo opacidad y escala) y vuelve al subir, al llegar al final de la página, al recibir el foco del teclado o al acercar el puntero a su esquina. Antes quedaba encima de las cifras del borde derecho en pantallas de 1470 px.
