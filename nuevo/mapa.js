@@ -19,12 +19,13 @@ function buildMap() {
       <div class="pills" id="mpK" role="group" aria-label="Color"><button data-k="meta">Color: cumple la meta</button><button data-k="p">Color: red</button></div>
       <div class="pills" id="mpV" role="group" aria-label="Vista"><button data-v="p">Perspectiva</button><button data-v="t">Desde arriba</button></div>
       </div>
-    <div class="mwrap" id="mpW"><canvas id="mpC" role="img" aria-label="Árbol de publicaciones por rama contra la meta"></canvas><div class="mlab" id="mpL"></div><button class="mlb mpk" id="mpPk" tabindex="-1" style="pointer-events:none"></button><div class="mmini" id="mpMn"><canvas id="mpMc" role="img" aria-label="Minimapa: el árbol visto desde arriba. Toca una rama para abrirla o arrastra para girar la vista."></canvas></div><div class="msr" id="mpS"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mpQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar una rama o una pieza" aria-label="Buscar una rama o una pieza en el árbol" role="combobox" aria-expanded="false" aria-controls="mpQl" aria-autocomplete="list"><button class="msx" id="mpQx" aria-label="Borrar la búsqueda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="msm" id="mpQl" role="listbox" aria-label="Resultados en el árbol"></div></div><div class="mzoom"><button class="btn ghost" id="mpAll" hidden>← Ver todo el árbol</button><button class="ib" id="mpZo" aria-label="Alejar">−</button><button class="ib" id="mpZi" aria-label="Acercar">+</button></div><div class="mhint" id="mpHint">Arrastra para girar · toca una rama para abrirla · toca una hoja para ver la publicación</div></div>
-    <div class="mtime" id="mpTm"><button class="ib" id="mpPlay" aria-label="Reproducir semana a semana">▶</button><input type="range" id="mpR" aria-label="Hasta qué semana"><span class="note" id="mpRt"></span></div>
+    <div class="mwrap" id="mpW"><canvas id="mpC" role="img" aria-label="Árbol de publicaciones por rama contra la meta"></canvas><div class="mlab" id="mpL"></div><button class="mlb mpk" id="mpPk" tabindex="-1" style="pointer-events:none"></button><div class="mmini" id="mpMn"><canvas id="mpMc" role="img" aria-label="Minimapa: el árbol visto desde arriba. Toca una rama para abrirla o arrastra para girar la vista."></canvas></div><div class="msr" id="mpS"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mpQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar una rama o una pieza" aria-label="Buscar una rama o una pieza en el árbol" role="combobox" aria-expanded="false" aria-controls="mpQl" aria-autocomplete="list"><button class="msx" id="mpQx" aria-label="Borrar la búsqueda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="msm" id="mpQl" role="listbox" aria-label="Resultados en el árbol"></div></div><div class="mzoom"><button class="btn ghost" id="mpAll" hidden>← Ver todo el árbol</button><button class="ib" id="mpZo" aria-label="Alejar">−</button><button class="ib" id="mpZi" aria-label="Acercar">+</button></div>${brHud}<div class="mhint" id="mpHint">Arrastra para girar · toca una rama para abrirla · toca una hoja para ver la publicación</div></div>
+    ${brHTML()}
     <div class="legend" id="mpLg"></div></section>
   <section class="tile s4" id="mk"><div class="hd"><div><div class="eyebrow" id="mkE"></div><h2 id="mkT"></h2></div></div>
     <div class="row"><div class="big" style="font-size:44px"><span id="mkN">0</span></div><span class="pill flat" id="mkP"></span></div><div class="note" id="mkS"></div>
     <div id="mkF"></div><div class="eyebrow" id="mkBe" style="margin-top:4px">Por red</div><div class="mnet" id="mkB"></div></section>
+  ${czHTML()}
   <section class="tile s12" id="mi"><div class="hd"><div><div class="eyebrow" id="miE"></div><h2 id="miT"></h2></div></div><div class="mfx" id="miF"></div><div class="insg" id="miB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Cómo queda cada rama contra la meta?</h3>
   <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>
@@ -40,9 +41,7 @@ function buildMap() {
   $('#mpH').addEventListener('change', e => { MP.hier = e.target.value; MP.focus = null; updMap(); });
   $('#mpZi').addEventListener('click', () => MP.to.zoom = Math.min(2.4, MP.to.zoom * 1.25)); $('#mpZo').addEventListener('click', () => MP.to.zoom = Math.max(.6, MP.to.zoom / 1.25));
   $('#mpAll').addEventListener('click', () => mapFocus(null));
-  $('#mpR').addEventListener('input', e => { mapStop(); MP.upto = +e.target.value; updMap(); });
-  $('#mpPlay').addEventListener('click', () => { if (MP.play) return mapStop(); const r = range(); if (MP.upto == null || MP.upto >= r[1]) MP.upto = r[0]; else MP.upto++; $('#mpPlay').textContent = '❚❚'; updMap();
-    MP.play = setInterval(() => { if (S.space !== 'map' || MP.upto >= range()[1]) return mapStop(); MP.upto++; updMap(); }, 420); });
+  brWire();
   /* Girar, acercar y elegir */
   cv.addEventListener('pointerdown', e => { MP.drag = { x: e.clientX, y: e.clientY, mv: 0 }; MP.auto = false; $('#mpHint').classList.add('gone'); cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { const d = MP.drag; if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; d.mv += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; MP.to.yaw += dx * .008; if (e.pointerType !== 'touch') MP.to.pitch = Math.max(-.05, Math.min(1.45, MP.to.pitch + dy * .005)); untip(); return; }
@@ -55,7 +54,6 @@ function buildMap() {
   new ResizeObserver(() => mapSize()).observe(W); MP.off = false; new IntersectionObserver(e => { MP.off = !e[e.length - 1].isIntersecting; }).observe(W); mapTools(); MP.mark = MP.mk = MP.mh = null;
   MP.sig = ''; MP.tree = null; MP.grow = RM ? 1 : 0; MP.auto = !RM; MP.w = 0;
 }
-function mapStop() { const was = MP.play; clearInterval(MP.play); MP.play = 0; const b = $('#mpPlay'); if (b) b.textContent = '▶'; was && S.space === 'map' && mapCards(); }
 function mapPills() { $$('#mpM button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === MP.mode)); $$('#mpK button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === MP.color)); $$('#mpV button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 't') === (MP.to.pitch > 1))); }
 function mapSize() { const cv = $('#mpC'), W = $('#mpW'); if (!cv || !W) return; MP.w = W.clientWidth; MP.h = W.clientHeight; const d = Math.max(1, Math.min(4, devicePixelRatio || 1, Math.sqrt(20e6 / Math.max(1, MP.w * MP.h)))); cv.width = Math.round(MP.w * d); cv.height = Math.round(MP.h * d); MP.d = d;
   const mn = $('#mpMn'), mc = $('#mpMc'); if (mn && mc) { MP.ms = mn.clientWidth; MP.md = Math.max(1, Math.min(4, devicePixelRatio || 1)); mc.width = mc.height = Math.round(MP.ms * MP.md); MP.mrect = [mn.offsetLeft, mn.offsetTop, MP.ms, MP.ms]; const sr = $('#mpS'); MP.srect = sr ? [sr.offsetLeft, sr.offsetTop, sr.offsetWidth, sr.offsetHeight] : null; } }
@@ -87,7 +85,7 @@ function mapMode() { const er = MP.mode === 'er', K = $('#mpK'); if (er) { if (M
   K.hidden = er; $$('#mpH option').forEach(o => { o.hidden = er && (o.value === 'p' || o.value === 'pc'); }); }
 function* updMapG() { mapMode();
   const r = range(), M = MAPM[MP.mode], H = MAPH[MP.hier], all = pool(r).filter(M.ok), sig = [r, S.pauta, JSON.stringify(S.flt), MP.mode, MP.hier].join('|');
-  if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig && !MP.play) MP.upto = r[1];
+  if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig) { mapStop(1); MP.upto = r[1]; }
   if (sig !== MP.sig) { MP.sig = sig;
     /* Viaje entre jerarquías, indicadores y periodos: cada publicación que sigue a la vista sale de donde estaba y viaja a su nueva rama; solo las nuevas brotan */
     const was = new Map(); if (MP.tree && !RM) MP.tree.leaves.forEach(l => { if (l.k > .3 && l.cx != null) was.set(l.o.i, l); });
@@ -105,7 +103,7 @@ function* updMapG() { mapMode();
     MP.mgone = MP.to.pitch > 1 || !T.leaves.length; $('#mpMn').classList.toggle('gone', MP.mgone); }
   $('#mpL2').innerHTML = fn ? MP.l2.map((s, j) => `<button class="mlb sub" data-sub="1" data-j="${j}"><i></i><span>${esc(s.name)}</span><b></b></button>`).join('') : '';
   /* Controles de tiempo */
-  const tm = $('#mpTm'); tm.hidden = r[0] === r[1]; const R = $('#mpR'); R.min = r[0]; R.max = r[1]; R.value = MP.upto; $('#mpRt').textContent = MP.upto >= r[1] ? `Periodo completo: ${rangeTxt(r)}` : `Hasta ${wkTxt(MP.upto)} · así iba el árbol esa semana`;
+  { const R = $('#mpR'); R.min = r[0]; R.max = r[1]; R.value = MP.upto; brDraw(T, r); }
   $('#mpAll').hidden = !fn; $('#mpHint').textContent = MP.to.pitch > 1 ? 'Desde arriba se ve cuántas publicaciones tiene cada rama; el color dice si cumplen' : 'Arrastra para girar · toca una rama para abrirla · toca una hoja para ver la publicación';
   $('#mpLg').innerHTML = (MP.color === 'meta' ? `<span><i class="lf" style="background:var(--accent)"></i>Cumple la meta de ${M.meta}%</span><span><i class="lf" style="background:var(--mark)"></i>Debajo de la meta</span>` : PL.map((n, p) => all.some(o => o.p === p) ? `<span>${pIc(p)}${n}</span>` : '').join('')) + `<span><i style="border:1.5px dashed var(--ink2);border-radius:50%;background:none"></i>Aro de la meta</span><span>Hoja más grande = más alcance</span>`;
   /* Al entrar al espacio, el lienzo se mide al empezar el siguiente cuadro (junto con el acomodo que el navegador ya iba a hacer); después se mide al momento */
@@ -131,6 +129,8 @@ function* updMapG() { mapMode();
   $$('#mkB [data-p]').forEach(b => b.onclick = () => qpEnt(b, er ? 'f' : 'p', +b.dataset.p, { ids: pi.map(x => x.id), m: MP.mode, use: QPU[MP.mode], src: f => vis.filter(f), prv: null, per: `${rangeTxt(r)}${fn ? ' · ' + fn.name : ''}` }));
   const allVis = all.filter(o => o.w <= MP.upto), aAvg = mean(allVis.map(M.get)), N = allVis.length, mi = $('#mi');
   if (fn && avg != null && avg < M.meta && N > vals.length && vals.length * (M.meta - avg) / N >= (MP.mode === 'vtr' ? .3 : .05)) $('#mkF').insertAdjacentHTML('afterbegin', `<div class="find"><b>Qué pasaría si llega a la meta</b>El promedio de todo el árbol pasaría de ${M.f(aAvg)} a ${M.f(aAvg + vals.length * (M.meta - avg) / N)}.</div>`);
+  yield 'cz';
+  czDraw(fn, H, r);
   yield 'mi';
   /* Lo que cuenta el árbol: lectura general de TODO lo publicado en el periodo (no solo del indicador a la vista).
      Cuántas publicaciones y cuánto alcance, dónde se concentran, y cómo va cada rama contra las dos metas. Ramas con 8 o más para opinar */
@@ -170,7 +170,7 @@ function* updMapG() { mapMode();
     if (id < 0) return tree(); qpEnt(b, H[1], id, { ids: items.map(x => H[3]().indexOf(x.label)).filter(x => x >= 0), name: x => H[3]()[x], m: MP.mode, use: QPU[MP.mode], acts: x => x === id ? [['Ver su rama en el árbol', tree]] : [] }); } });
   head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
   yield 'mc';
-  if (!MP.play) mapCards();
+  mapCards();
 }
 /* Las piezas que explican la rama abierta (o todo el árbol): el contenido se ve aquí mismo. Solo se vuelven a armar cuando cambia la selección */
 function mapCards() { const c = MP.cx; if (!c || !$('#mcB')) return; const { vis, M, H, fn } = c, get = M.get, pl = vis.filter(o => (o.link || o.copy) && (MP.mode === 'er' ? o.er <= 100 : !(o.vtr > 100))), top = MP.cs === 'top', list = [...pl].sort((a, b) => top ? get(b) - get(a) : get(a) - get(b)).slice(0, 5), where = fn ? fn.name : 'todo el árbol';
@@ -215,11 +215,11 @@ function mpLimb(g, P0, P1, P2, w0, w1, t1, c0, c1, lt, dk, min) {
 function mapFrame() {
   const cv = $('#mpC'); if (S.space !== 'map' || !cv || !MP.tree) { MP.raf = 0; return; } MP.raf = requestAnimationFrame(mapFrame); if (MP.off) return; if (!(MP.w && MP.h)) { mapSize(); if (!(MP.w && MP.h)) return; }
   /* En teléfono, con el árbol ya quieto, basta un cuadro sí y uno no: el giro lento se ve igual y el equipo descansa */
-  if (TCH && !MP.drag && MP.grow > .985 && Math.abs(MP.to.yaw - MP.cam.yaw) < .03 && Math.abs(MP.to.zoom - MP.cam.zoom) < .01 && (MP.odd = !MP.odd)) return;
+  brStep(); if (TCH && !MP.play && !MP.drag && MP.grow > .985 && Math.abs(MP.to.yaw - MP.cam.yaw) < .03 && Math.abs(MP.to.zoom - MP.cam.zoom) < .01 && (MP.odd = !MP.odd)) return;
   const T = MP.tree, M = MAPM[MP.mode], c = MP.cam, to = MP.to, C = MP.col, g = cv.getContext('2d'), d = MP.d || 1, e = RM ? 1 : .12;
-  if (MP.auto && !MP.drag) to.yaw += .0014; c.yaw += (to.yaw - c.yaw) * e; c.pitch += (to.pitch - c.pitch) * e; c.zoom += (to.zoom - c.zoom) * e; c.tx += (to.tx - c.tx) * e; c.tz += (to.tz - c.tz) * e; MP.grow += (1 - MP.grow) * (RM ? 1 : .035);
+  if (MP.auto && !MP.drag) to.yaw += MP.play ? .0036 : .0014; c.yaw += (to.yaw - c.yaw) * e; c.pitch += (to.pitch - c.pitch) * e; c.zoom += (to.zoom - c.zoom) * e; c.tx += (to.tx - c.tx) * e; c.tz += (to.tz - c.tz) * e; MP.grow += (1 - MP.grow) * (RM ? 1 : .035);
   const top = Math.max(0, Math.min(1, (c.pitch - .3) / 1.1)); MP.sc = Math.min(MP.w * (MP.w < 520 ? .5 : .37), MP.h * (.47 - .03 * top)); const G = MP.grow, gb = Math.min(1, G * 1.7), foc = MP.focus;
-  T.L1.forEach(x => { x.y += (x.ty - x.y) * e; x.fd = (x.fd ?? 1) + ((foc == null || String(x.id) === foc ? 1 : .08) - (x.fd ?? 1)) * e; x.subs.forEach(s => s.y += (s.ty - s.y) * e); });
+  T.L1.forEach(x => { x.g = x.g == null || RM ? +!!x.n : x.g + (+!!x.n - x.g) * .075; x.y += (x.ty - x.y) * e; x.fd = (x.fd ?? 1) + ((foc == null || String(x.id) === foc ? 1 : .08) - (x.fd ?? 1)) * e; x.subs.forEach(s => s.y += (s.ty - s.y) * e); });
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, MP.w, MP.h); g.lineCap = 'round'; g.lineJoin = 'round';
   /* El aro se parte en dos: la mitad de atrás se dibuja antes que el árbol y la de enfrente después */
   const ring = (y, rad, dash, col, lw, side) => { const z0 = mapP(0, y, 0)[2]; let pen = 0; g.beginPath(); for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2, p = mapP(Math.cos(a) * rad, y, Math.sin(a) * rad), ok = side == null || (p[2] >= z0) === (side > 0); if (!ok) { pen = 0; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = 1; } g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); g.setLineDash([]); };
@@ -233,9 +233,9 @@ function mapFrame() {
   /* Madera: el tronco sube hasta donde llegan sus ramas y cada rama nace a la altura que le toca */
   const bark = MP.bark, lt = MP.barkL, dk2 = MP.barkD, live = T.L1.filter(x => x.n), topY = MP.tY = (MP.tY || .5) + (Math.min(1.06, Math.max(.4, ...live.map(x => x.ty - .13))) - (MP.tY || .5)) * e, tw0 = .05 + Math.min(.035, .0009 * Math.sqrt(T.leaves.length) * 1.1), tz = mapP(0, .4, 0)[2];
   const bx = y => .022 * Math.sin(y * 5.2), bz = y => .018 * Math.sin(y * 3.7 + 1), tone = n => MP.color === 'meta' && n.v != null && n.v >= M.meta ? C.accent : C.mark;
-  const limbs = side => T.L1.forEach(x => { if (!x.n || (mapP(x.x, x.y, x.z)[2] >= tz) !== (side > 0)) return; const y0 = Math.max(.1, Math.min(topY * .97, x.y - .16 - .1 * (x.y > .5 ? 1 : .4))), w0 = Math.min(.034, .009 + .0032 * Math.sqrt(x.n)), w1 = w0 * .5, tn = mpMix(bark, tone(x), .7); g.globalAlpha = x.fd;
-    mpLimb(g, [bx(y0), y0, bz(y0)], [x.x * .5, y0 + (x.y - y0) * .28, x.z * .5], [x.x, x.y, x.z], w0, w1, gb, bark, tn, lt, dk2, .9);
-    if (G > .4) x.subs.forEach(s => { if (!s.n) return; mpLimb(g, [x.x, x.y, x.z], [x.x + (s.x - x.x) * .58 - s.sg * (s.z - x.z) * .22, s.y < x.y ? x.y + .05 : x.y + (s.y - x.y) * .28, x.z + (s.z - x.z) * .58 + s.sg * (s.x - x.x) * .22], [s.x, s.y, s.z], Math.min(w1, .005 + .002 * Math.sqrt(s.n)), .0032, Math.min(1, (G - .4) * 2.5), tn, mpMix(bark, tone(s), .85), lt, dk2, .7); }); });
+  const limbs = side => T.L1.forEach(x => { if (x.g < .02 || (mapP(x.x, x.y, x.z)[2] >= tz) !== (side > 0)) return; const y0 = Math.max(.1, Math.min(topY * .97, x.y - .16 - .1 * (x.y > .5 ? 1 : .4))), w0 = Math.min(.034, .009 + .0032 * Math.sqrt(x.n)), w1 = w0 * .5, tn = mpMix(bark, tone(x), .7); g.globalAlpha = x.fd;
+    mpLimb(g, [bx(y0), y0, bz(y0)], [x.x * .5, y0 + (x.y - y0) * .28, x.z * .5], [x.x, x.y, x.z], w0 * (.4 + .6 * x.g), w1 * (.4 + .6 * x.g), gb * x.g, bark, tn, lt, dk2, .9);
+    if (G > .4 && x.g > .45) x.subs.forEach(s => { if (!s.n) return; mpLimb(g, [x.x, x.y, x.z], [x.x + (s.x - x.x) * .58 - s.sg * (s.z - x.z) * .22, s.y < x.y ? x.y + .05 : x.y + (s.y - x.y) * .28, x.z + (s.z - x.z) * .58 + s.sg * (s.x - x.x) * .22], [s.x, s.y, s.z], Math.min(w1, .005 + .002 * Math.sqrt(s.n)), .0032, Math.min(1, (G - .4) * 2.5, (x.g - .45) * 1.9), tn, mpMix(bark, tone(s), .85), lt, dk2, .7); }); });
   const trunk = () => { const f = MP.tf = (MP.tf || 0) + ((foc == null ? 0 : .55) - (MP.tf || 0)) * e, tk = f > .01 ? mpMix0(MP.bark, C.card, f) : MP.bark, lt = f > .01 ? mpMix0(MP.barkL, C.card, f) : MP.barkL, dk2 = f > .01 ? mpMix0(MP.barkD, C.card, f) : MP.barkD, bark = tk; g.globalAlpha = 1; for (let i = 0; i < 7; i++) { const a = i * .8976 + .3, r = .1 + .05 * ((i * 7) % 3) / 2; mpLimb(g, [Math.cos(a) * tw0 * .2, .055, Math.sin(a) * tw0 * .2], [Math.cos(a) * r * .45, .008, Math.sin(a) * r * .45], [Math.cos(a) * r, 0, Math.sin(a) * r], tw0 * .62, .005, Math.min(1, gb * 1.4), bark, mpMix(bark, C.card, .25), lt, dk2, .8); }
     const H = topY * gb, seg = 5, W = y => { const t = y / topY; return tw0 * (1 + .75 * Math.exp(-t * 9)) * (1 - .93 * Math.pow(Math.min(1, t), 1.15)); }; for (let i = 0; i < seg; i++) { const a = H * i / seg, b = H * (i + 1.04) / seg, m = (a + b) / 2; mpLimb(g, [bx(a), a, bz(a)], [bx(m), m, bz(m)], [bx(b), b, bz(b)], W(a), W(Math.min(H, b)), 1, bark, bark, lt, dk2, 1); }
     if (top < .7) { const A = g.globalAlpha; g.lineWidth = .8; g.strokeStyle = dk2; for (let j = -2; j <= 2; j++) { g.globalAlpha = A * .22 * (1 - top); g.beginPath(); for (let i = 0; i <= 16; i++) { const y = H * .9 * i / 16, p = mapP(bx(y), y, bz(y)), o = W(y) * MP.sc * p[3] / 2 * (j * .32 + .09 * Math.sin(y * 34 + j * 2.1)); i ? g.lineTo(p[0] + o, p[1]) : g.moveTo(p[0] + o, p[1]); } g.stroke(); } } g.globalAlpha = 1; };
@@ -251,6 +251,8 @@ function mapFrame() {
       const an = (far ? Math.atan2(dy, dx * 1.5) : -1.2) + (l.h1 - .5) * 1.5 + sway * .1 * Math.sin(now * 1.25 + l.h2 * 6.28 + l.x * 2), L = rr * 4.1, W = L * (.66 + .34 * Math.sin(l.h2 * 6.28 + sway * now * .5)), ca = Math.cos(an) * d, sa = Math.sin(an) * d;
       g.globalAlpha = Math.min(1, l.fade + .02) * (.66 + .34 * Math.min(1, 1.2 - l.sz * .35)); g.setTransform(ca * L, sa * L, -sa * W, ca * W, l.sx * d, l.sy * d); g.drawImage(mpLeaf(MP.color === 'meta' ? (l.v >= M.meta ? C.accent : C.mark) : PCOL[l.o.p], l.sz > tz + .25 ? 0 : l.h1 > .55 ? 2 : 1, L * d), -.5, -.5, 1, 1); } g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; };
   limbs(1); stems(1); leaves(1); trunk(); limbs(-1); stems(-1); leaves(-1); g.globalAlpha = 1; ring(ym, 1.12, [5, 5], C.ink2, 1.2, -1);
+  /* Brote: un pulso en la punta de la rama que acaba de nacer */
+  T.L1.forEach(x => { if (!x.born) return; const t = (performance.now() - x.born) / 1300; if (t > 1 || RM) { x.born = 0; return; } const p = mapP(x.x, x.y, x.z); g.globalAlpha = (1 - t) * .8; g.beginPath(); g.arc(p[0], p[1], 5 + t * 26, 0, 6.2832); g.strokeStyle = C.accent; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; });
   if (MP.hover && MP.hover.k > .5) { const l = MP.hover; g.globalAlpha = 1; g.beginPath(); g.arc(l.sx, l.sy, l.rad * l.sk * Math.sqrt(c.zoom) + 4, 0, 6.2832); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); }
   const mk = MP.mk, ml = mk && mk.leaf && mk.leaf.k > .5 ? mk.leaf : null;
   if (ml) { const t = RM ? .4 : (performance.now() % 1700) / 1700, r0 = ml.rad * ml.sk * Math.sqrt(c.zoom); g.globalAlpha = 1; g.strokeStyle = C.ink; g.beginPath(); g.arc(ml.sx, ml.sy, r0 + 4.5, 0, 6.2832); g.lineWidth = 2; g.stroke(); g.globalAlpha = (1 - t) * .5; g.beginPath(); g.arc(ml.sx, ml.sy, r0 + 5 + t * 17, 0, 6.2832); g.lineWidth = 1.5; g.stroke(); }
@@ -300,7 +302,7 @@ function mapTools() {
     L.innerHTML = out.map((x, i) => `<button type="button" role="option" id="mpQo${i}" data-i="${i}" class="${x.k}" aria-selected="${i === MP.qi}"><span class="msi">${x.k === 'p' ? pIc(x.o.p) : `<i class="${x.n.v >= M.meta ? 'ok' : ''}"></i>`}</span><span class="mst"><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><em>${x.k === 'b' ? kn[0] : x.k === 's' ? kn[1] : 'Pieza'}</em></button>`).join('') + (note ? `<div class="msn">${note}</div>` : '');
     L.classList.add('in'); inp.setAttribute('aria-expanded', 'true'); out.length ? inp.setAttribute('aria-activedescendant', 'mpQo' + MP.qi) : inp.removeAttribute('aria-activedescendant'); };
   const pick = i => { const x = MP.qr[i]; if (!x) return; MP.mark = x.k === 'b' ? null : x.k === 's' ? { b: String(x.b), s: String(x.s) } : { b: String(x.b), o: x.o.i };
-    if (x.k === 'p' && x.o.w > MP.upto) { mapStop(); MP.upto = range()[1]; } if (x.k !== 'p') inp.value = x.t; X.hidden = !inp.value; shut(); inp.blur(); $('#mpHint').classList.add('gone'); mapFocus(x.b, true); };
+    if (x.k === 'p' && x.o.w > MP.upto) { mapStop(1); MP.upto = range()[1]; } if (x.k !== 'p') inp.value = x.t; X.hidden = !inp.value; shut(); inp.blur(); $('#mpHint').classList.add('gone'); mapFocus(x.b, true); };
   const clear = () => { inp.value = ''; X.hidden = true; shut(); if (MP.mark) { MP.mark = null; updMap(); } };
   inp.addEventListener('input', () => { MP.qi = 0; draw(); }); inp.addEventListener('focus', () => { inp.value.trim() && draw(); }); inp.addEventListener('blur', () => setTimeout(shut, 160));
   inp.addEventListener('keydown', e => { const n = MP.qr.length;

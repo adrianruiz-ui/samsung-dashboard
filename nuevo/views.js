@@ -790,12 +790,10 @@ function* updCreG() {
   updWall(list, key, ups, dns, where);
   yield 'cu';
   /* Reglas: qué repetir y qué repensar */
-  const mxE = Math.min(.6, Math.max(.25, ...ups.concat(dns).map(x => Math.abs(x.x.med - 1))));
-  const rule = (x, i, up) => `<button class="rul ${up ? 'up' : 'dn'}${x.x.lvl === 1 ? ' sig' : ''}" data-k="${i}"><div><small>${esc(x.D.n)}</small><b>${esc(String(x.name))}</b></div><div class="rb"><i data-w="${Math.max(4, Math.min(100, Math.abs(x.x.med - 1) / mxE * 100)).toFixed(1)}"></i></div><div class="rvl"><b>${eff(x.x.med)}</b><small>${fmt(x.x.n)} pub. · ${lvlTxt(x.x)}</small></div></button>`;
   const near = up => empty ? [] : all.filter(x => !x.x.clear && (up ? x.x.med > 1.04 : x.x.med < .96)).sort((a, b) => up ? b.x.med - a.x.med : a.x.med - b.x.med).slice(0, 4);
   const fill = (id, arr, up) => { const el = $('#' + id + 'B'), ap = arr.length ? [] : near(up), show = arr.length ? arr.slice(0, 6) : ap; el.classList.toggle('apx', !!ap.length);
-    el.innerHTML = (ap.length ? `<div class="note" style="margin:0 0 6px">${up ? 'Esto es lo que más se acerca, pero con estas piezas todavía puede ser casualidad.' : 'Esto es lo que más abajo queda, pero con estas piezas todavía puede ser casualidad.'}</div>` : '') + show.map((x, i) => rule(x, i, up)).join('') || `<div class="empty"><b>${empty ? 'Sin lectura todavía' : up ? 'Nada destaca hacia arriba todavía' : 'Nada queda claramente debajo'}</b>${empty ? 'Hacen falta al menos 8 publicaciones' + paA() + '.' : 'Las diferencias que hay caben dentro de lo normal. Con más publicaciones se irán aclarando.'}</div>`;
-    $$('.rul', el).forEach(b => b.addEventListener('click', () => ex(b, show[+b.dataset.k]))); $$('.rb i', el).forEach((i, k) => spring(kobj(id + 'r' + k), +i.dataset.w, v => i.style.width = Math.max(0, Math.min(100, v)) + '%', { from: 0, delay: T.chart + k * 50 })); };
+    el.innerHTML = (ap.length ? `<div class="note" style="margin:0 0 6px">${up ? 'Esto es lo que más se acerca, pero con estas piezas todavía puede ser casualidad.' : 'Esto es lo que más abajo queda, pero con estas piezas todavía puede ser casualidad.'}</div>` : '') + show.map((x, i) => evRow(x, i, up, key, K)).join('') || `<div class="empty"><b>${empty ? 'Sin lectura todavía' : up ? 'Nada destaca hacia arriba todavía' : 'Nada queda claramente debajo'}</b>${empty ? 'Hacen falta al menos 8 publicaciones' + paA() + '.' : 'Las diferencias que hay caben dentro de lo normal. Con más publicaciones se irán aclarando.'}</div>`;
+    evWire(el, show, ex); };
   $('#cuE').textContent = `Haz más de esto · rinde arriba de ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · rinde debajo de ${vs.t}`;
   fill('cu', ups, 1); fill('cw', dns, 0);
   head($('#cuT'), ups.length ? `${say(ups[0].D, ups[0].v)} es lo que más ayuda: ${eff(ups[0].x.med)} de ${noun}` : 'Todavía no hay una opción que gane con claridad');
@@ -1067,10 +1065,10 @@ const xlsGo = from => (window.xlsReady || (window.xlsReady = smxLoad('xlsx.js'))
 $('#bXls').addEventListener('click', e => xlsGo(e.currentTarget));
 /* ---- Vista previa al pasar por la miniatura de un renglón: la pieza en su marco de siempre, sin abrir la ficha ---- */
 { let pvT = null, pvEl = null, pvRow = null; const off = () => { clearTimeout(pvT); pvRow = null; if (pvEl) { const e = pvEl; pvEl = null; e.classList.remove('in'); setTimeout(() => { window.cvPark && cvPark(e); e.remove(); }, 180); } };
-  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const th = e.target.closest && e.target.closest('tr[data-i] .rth'); if (!th) return; const tr = th.closest('tr'); if (tr === pvRow) return; off(); pvRow = tr;
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const th = e.target.closest && e.target.closest('tr[data-i] .rth,.evt[data-i] .rth'); if (!th) return; const tr = th.closest('[data-i]'); if (tr === pvRow) return; off(); pvRow = tr;
     pvT = setTimeout(() => { if (pvRow !== tr || !tr.isConnected) return; const o = P[+tr.dataset.i]; if (!o) return; const r = th.getBoundingClientRect(), w = 204, hh = w * 16 / 9 + 34, el = h(`<div class="rpv" role="tooltip">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<small>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}</small></div>`);
       el.style.left = (r.left - w - 28 >= 8 ? r.left - w - 28 : Math.max(8, Math.min(innerWidth - w - 8, r.right + 12))) + 'px'; el.style.top = Math.max(8, Math.min(innerHeight - hh - 8, r.top + r.height / 2 - hh / 2)) + 'px'; document.body.appendChild(el); pvEl = el; requestAnimationFrame(() => el.classList.add('in')); }, 320); });
-  document.addEventListener('pointerout', e => { const th = e.target.closest && e.target.closest('tr[data-i] .rth'); if (!th) return; const to = e.relatedTarget; if (to && to.closest && (to.closest('.rth') === th)) return; off(); });
+  document.addEventListener('pointerout', e => { const th = e.target.closest && e.target.closest('tr[data-i] .rth,.evt[data-i] .rth'); if (!th) return; const to = e.relatedTarget; if (to && to.closest && (to.closest('.rth') === th)) return; off(); });
   addEventListener('scroll', off, { passive: true, capture: true }); document.addEventListener('pointerdown', off, true); }
 
 /* Buscar una pieza por su texto, por el ID que trae su liga o por su fecha (dd/mm). Primero las del año, de la más reciente a la más antigua */
