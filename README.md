@@ -588,3 +588,18 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada
 - Historias en teléfono: la escena en 3D se dibuja a toda la nitidez de la pantalla en cuanto queda quieta.
 - Textos sobre tarjetas celestes con más contraste en oscuro, cuadritos de leyenda parejos y comparaciones extremas escritas con palabras ("más de 10 veces").
 - En Historias, "la marca de 5%" se llama igual que en el resto del tablero: "la meta de 5%".
+
+### Imágenes limpias y nitidez pareja (PR 118)
+
+- Las imágenes que se descargan ya no llevan botones, flechas, ligas ni ayudas de "Toca…": de cada selector queda escrito lo que estaba elegido, y las piezas de TikTok, X y demás salen con su portada en lugar de un recuadro vacío.
+- Hoy, comparativo contra el periodo anterior: los cambios muy grandes se escriben cortos (">99%", "12×") y ya no tapan la cifra de al lado; en teléfono la columna tiene más aire.
+- Historias en 3D se dibuja a los pixeles exactos de la pantalla también en monitores anchos, donde antes trabajaba de más.
+
+### Previews inmediatas (PR 119)
+
+- TikTok: su reproductor revisa el navegador de cada visita y, después de una revisión, no hace otra en unos 10 segundos; lo que se pide en ese rato queda en blanco. El tablero los pedía por goteo, así que casi todos caían ahí. Ahora salen en grupos: todos los de la pantalla más los más vistos del periodo, juntos, en cerca de un segundo.
+- Los reproductores y portadas que abre cada espacio se preparan con la página quieta, empezando por el espacio donde se está, con las mismas reglas con que cada uno elige sus piezas. En computadora también quedan listas las portadas de Semana, Mes y Año.
+- `sw.js` (nuevo) guarda en el navegador solo las portadas de Instagram y YouTube ya vistas: en la siguiente visita salen al instante. No guarda datos de la base ni nada del inicio de sesión.
+- La ficha y la vista previa de los renglones reciben el video que ya estaba cargado en la tarjeta, sin pedirlo otra vez, y lo regresan al cerrar.
+- Un reproductor nunca se ve hasta que está listo: mientras, queda su cubierta con red, texto y formato.
+- En teléfono las previews arrancan antes al dejar de desplazarse y al abrir una ficha.
