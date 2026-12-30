@@ -442,3 +442,10 @@ Pruebas: antes y después de los siete espacios a 1470, más 1714, 2560, 1024 y 
 - **Textos.** «Facebook e Instagram» en todas las listas; las barras muy bajas de la gráfica semanal ya no se ven como mancha.
 
 Probado en contenedor con Chromium: S1 de 2027 simulada en los tres periodos y siete espacios, 48 combinaciones de filtros, sincronización en vivo, computadora y teléfono, claro y oscuro. Sin probar en iPhone ni en la sesión real.
+
+### Abrir siempre en la última semana con datos (PR 106)
+
+- Antes recuperaba el último periodo que se había dejado abierto (guardado en el navegador o en la dirección que el navegador completa solo), por eso parecía abrir en una semana cualquiera.
+- Ahora abre en el último año con datos y su última semana, sin filtros ni pauta elegida, en el espacio donde se quedó.
+- La vista se respeta solo cuando debe: actualización automática del tablero, cambio de año, y ligas copiadas con «Copiar liga» (llevan `l=1`).
+- Comprobado: dirección vieja con mes y filtros, recarga, liga copiada, cambio de año, y base con 2027 en su semana 2.
