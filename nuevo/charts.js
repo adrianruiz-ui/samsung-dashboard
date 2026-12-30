@@ -157,7 +157,7 @@ function sheetGo(s, to, done, v = 0) { const x0 = sheetAt(s), fr = [x0]; let x =
 /* En dónde va la hoja (1 = arriba): si se está moviendo, se lee de la pantalla */
 function sheetAt(s) { if (!s.mv) return s.t == null ? 1 : s.t; const m = new DOMMatrixReadOnly(getComputedStyle(s.el).transform); return 1 - m.m42 / (s.el.offsetHeight || 1); }
 let shOff = null;
-function closeSheet() { if (!SH) return; const s = SH; SH = null; stir(500); s.dk && dkMain(false); s.body._st = null; untip(); $$('.figf').forEach(x => x.remove()); s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; 
+function closeSheet() { if (!SH) return; const s = SH; SH = null; stir(500); TCH && window.cvDrop && cvDrop(s.el); s.dk && dkMain(false); s.body._st = null; untip(); $$('.figf').forEach(x => x.remove()); s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; 
   /* Lo pesado (guardar el reproductor, devolver el foco, desmontar la hoja) espera a que la hoja ya no se mueva, así el cierre no pierde cuadros */
   const off = () => { if (!shOff) return; shOff = null; window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); }, bye = () => { s.el.style.visibility = s.scrim.style.visibility = 'hidden'; if (LK.k && !SH) { LK.k = null; save(); } if (!SH && s.prevFocus && s.prevFocus.isConnected && s.prevFocus.focus) s.prevFocus.focus({ preventScroll: true }); shOff && shOff(); shOff = off; setTimeout(() => shOff === off && off(), 160); }; if (VW <= 640 && !RM) sheetGo(s, 0, bye); else spring(s.k, 0, s.ap, { k: 280, c: 31, done: bye }); }
 
