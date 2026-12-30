@@ -200,3 +200,15 @@ Revisión de 53 pasos en escritorio (los 17 de la prueba más periodo, filtros, 
 - **Reproductores en computadora** (`fx.js`, `DQ`/`dqRun`): entran de uno por cuadro en vez de todos en el mismo instante.
 
 Resultado en la traza (Chromium, 1,440×900): las tareas de más de 10 ms en toda la secuencia bajaron de 106 a unas 70, y pasar a año completo de 35 a 4. Lo que queda por encima de un cuadro es de una sola vez por acción: restilar toda la página al cambiar de tema (unos 20 ms), entrar y salir de presentación (20 a 30 ms) y el primer cuadro al entrar a un espacio (20 a 25 ms con la traza encendida, 8 a 12 sin ella).
+
+## Exportar a Excel (30-dic, novena tanda) en `nuevo/`
+
+El tablero anterior exportaba a Excel y el nuevo no. Regresa, con un libro que ya trae formato.
+
+- **Dónde**: botón de descarga en la barra de arriba (`#bXls`) y la acción «Exportar a Excel» en el buscador (Ctrl K). El archivo `nuevo/xlsx.js` se lee hasta que se pide.
+- **Qué respeta**: el periodo que se está viendo (o todo el año, a elección), la pauta y los filtros del centro de control. El diálogo lo dice antes de descargar y el libro lo repite en su primera pestaña y en el nombre del archivo.
+- **Pestañas** (cada una se puede quitar): Resumen contra las metas de Data, Por red, Por formato, Por campaña, Por mes y Por semana (solo si el periodo tiene más de uno), y Publicaciones, una por renglón, con 17 columnas esenciales o las 48 completas (medidas de apoyo, etiquetas creativas y los primeros 700 caracteres del copy, que es lo que el tablero guarda).
+- **Cifras**: salen de las mismas funciones del tablero (`pool`, `vtrOf`, `erOf`), así que coinciden con las tarjetas. VTR = promedio de los videos de 0 a 30 s; ER básico = promedio del feed de Instagram; el VTR total va como contexto, sin meta.
+- **Formato**: Poppins en títulos y Montserrat en celdas, encabezado oscuro fijo, filtros puestos, anchos de columna, porcentajes y fechas como números de verdad (se ordenan, se filtran y sirven en fórmulas), azul para lo que cumple la meta y gris para lo que queda debajo, liga a cada publicación y hoja lista para imprimir a lo ancho.
+- **Cómo se arma**: el `.xlsx` se escribe a mano (XML + JSZip, que ya viene dentro de `vendor/pptxgen.bundle.js`); no se agregó ninguna librería ni se pide nada a otro servidor. Los datos no salen del navegador.
+- **Fecha de cada pieza**: la base guarda día y mes; el año se deduce de la semana (la semana 1 puede empezar en diciembre del año anterior).
