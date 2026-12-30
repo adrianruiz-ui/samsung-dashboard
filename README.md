@@ -625,3 +625,11 @@ Para quien edite: `nuevo/grafica.js` (`XLG`) decide la gráfica, la dibuja en SV
 Corregido de paso: «sin gráfica» se entiende, «alcance promedio» ya no toma otra medida cercana, los totales largos no se cortan y elegir con Enter en el buscador ya no cierra la ventana recién abierta.
 
 Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del libro contra un cálculo aparte y cada punto de gráfica contra su celda. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
+
+### Acomodo en laptop y teléfono, y previews que se preparan sin verse (PR 122)
+
+- En pantallas de laptop los títulos ya no se aprietan contra los controles: si no caben, los controles bajan a su propio renglón y el menú se queda en la esquina.
+- Hoy: el tacómetro ya no toca el título, las cuentas de seguidores no se enciman con su línea y la comparación por red se ve completa, también en teléfono.
+- Resultados: las cinco cifras y las tarjetas de influencer llenan su renglón; los tres tacómetros miden lo mismo en teléfono; la tabla de promedios se lee sin deslizar.
+- Mapa: la etiqueta de la meta cabe en su columna.
+- Los reproductores que se preparan antes de verse usan una rendija de 2 puntos; así nunca se nota un cuadro gris en la esquina.
