@@ -387,3 +387,12 @@ Cuatro lecturas nuevas en Resultados. Obedecen a periodo, pauta y filtros, y cad
 - **Tacómetro que se arrastra** (`kgSim`, tarjetas de meta de Hoy). La aguja se lleva con el dedo, el ratón o las flechas hasta la cifra buscada y la tarjeta dice cuántas piezas harían falta y con qué nivel: lo que promedia el mejor formato o red, el inicio del 25% más alto y el del 10% más alto. Es la cuenta `n · |T − v| / |q − T|` con las publicaciones de la selección (con menos de 20, las del año). «Volver» regresa a la lectura real y cualquier cambio en el centro de control también.
 - **Selector que viaja** (`wkStrip`, Hoy en Semana y Mes). La pastilla va de una semana o mes a otro con `transform`; `barWas` y `barGo` hacen que las barras nuevas salgan de la altura que tenían.
 - **Elegir arrastrando** (`brush`) en las gráficas de tiempo de Hoy y Resultados: abre la ventana de contenidos del tramo con lo que dejó en promedio cada día o semana. Una gráfica nueva lo recibe con la opción `span: { tip, done }`. Un toque simple sigue abriendo ese punto.
+
+### Contenidos a un lado, abanico y tablas que se reacomodan (PR 100)
+
+- **Contenidos a un lado (87).** Desde 1,500 px de ancho, la ventana de contenidos se acomoda a la derecha y el tablero se recorre para hacerle lugar. La gráfica sigue viva: tocar otro punto cambia lo que se ve al lado. Un botón la lleva al centro y la preferencia se recuerda.
+- **Abanico de piezas (88).** En el Mapa, las piezas que explican el resultado se abren como cartas; la que se elige pasa al frente y su lectura queda a un lado. En teléfono siguen como tira.
+- **Tablas que se reacomodan (93).** Los encabezados ordenan y cada renglón viaja a su nuevo lugar. Las listas ordenan por todas las publicaciones, no solo por las que se ven. Las tarjetas de la ventana también viajan al cambiar el orden.
+- Las gráficas se vuelven a dibujar a su ancho nuevo para que sus textos no se encojan, y las marcas de las notas quedan en su sitio tras ese cambio.
+
+Todo se mueve solo con transform y opacity.

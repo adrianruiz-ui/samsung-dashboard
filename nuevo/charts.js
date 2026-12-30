@@ -121,15 +121,19 @@ function figGo(src) { if (!src || !SH) return; const el = SH.el, shw = SH.shw, b
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
 function openSheet(from, build, crumb, opt = {}) {
+  const own = SH && from && from.nodeType && SH.el.contains(from);
+  /* Contenidos a un lado (acomodo.js): lo que se toca en el tablero cambia lo que está al lado; lo demás abre su propia ventana */
+  if (SH && SH.dk && !own) { if (opt.dk) return dkSwap(build, crumb); closeSheet(); }
+  if (!SH && opt.dk === 1 && dkPref === '1' && dkFit()) return dkOpen(from, [{ build, crumb }]);
   const phone = VW <= 640, fg = phone ? null : figSrc(from); stir(650);
   if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); figGo(fg); return; }
-  const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button></div><div class="in"></div></div></div>');
+  const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button>' + (opt.dk && dkFit() ? dkBtn(false) : '') + '</div><div class="in"></div></div></div>');
   const w = Math.min(opt.w || 880, VW - 32), hh = Math.min(VH * .9, opt.h || 760); Object.assign(el.style, { left: (VW - w) / 2 + 'px', top: (VH - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
   document.body.append(scrim, el); requestAnimationFrame(() => scrim.style.opacity = 1);
   /* La hoja nace del elemento que se tocó: el marco crece desde su lugar y el contenido no se deforma (se compensa la escala por dentro y en las esquinas) */
   /* En teléfono la hoja sube desde abajo y no hace falta medir nada; en pantallas grandes nace del elemento tocado y sí se miden origen y destino */
   const a0 = from && !phone && from.isConnected ? from.getBoundingClientRect() : null, a = a0 && a0.width > 8 && a0.height > 8 && a0.bottom > 0 && a0.top < VH ? a0 : null, b = a ? el.getBoundingClientRect() : null, shw = $('.shw', el), R = a ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22 : 22;
-  SH = { el, scrim, body: $('.in', el), stack: [{ build, crumb }], a, b, prevFocus: document.activeElement, k: {} };
+  SH = { el, scrim, body: $('.in', el), stack: opt.st || [{ build, crumb }], a, b, prevFocus: document.activeElement, k: {} };
   el.style.transformOrigin = a ? '0 0' : '50% 55%';
   const cl = x => Math.max(0, Math.min(1, x)), ap = t => {
     if (phone) el.style.transform = `translateY(${(1 - t) * 100}%)`;
@@ -139,7 +143,7 @@ function openSheet(from, build, crumb, opt = {}) {
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
   const rest = () => { if (!SH || SH.el !== el) return; if (phone && !el.contains(document.activeElement)) { el.tabIndex = -1; el.style.outline = 'none'; el.focus({ preventScroll: true }); } el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
   SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); if (phone && !RM) { SH.t = 0; sheetGo(SH, 1, rest); } else spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
-  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); 
+  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); { const d = $('.dkb', el); d && d.addEventListener('click', () => dkFlip(true)); }
   /* En teléfono el primer cuadro solo carga con la hoja vacía; el contenido entra en el siguiente, y el foco cuando ya llegó arriba */
   if (phone && !RM) { drawSheet(1); return; } drawSheet(); figGo(fg); $('.ib', el).focus({ preventScroll: true });
 }
@@ -152,7 +156,7 @@ function sheetGo(s, to, done, v = 0) { const x0 = sheetAt(s), fr = [x0]; let x =
   a.onfinish = () => { if (s.mv !== a) return; s.mv = null; s.ap(to); done && done(); a.cancel(); }; }
 /* En dónde va la hoja (1 = arriba): si se está moviendo, se lee de la pantalla */
 function sheetAt(s) { if (!s.mv) return s.t == null ? 1 : s.t; const m = new DOMMatrixReadOnly(getComputedStyle(s.el).transform); return 1 - m.m42 / (s.el.offsetHeight || 1); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; stir(500); s.body._st = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; const bye = () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); }; if (VW <= 640 && !RM) sheetGo(s, 0, bye); else spring(s.k, 0, s.ap, { k: 280, c: 31, done: bye }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; stir(500); s.dk && dkMain(false); s.body._st = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; const bye = () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); }; if (VW <= 640 && !RM) sheetGo(s, 0, bye); else spring(s.k, 0, s.ap, { k: 280, c: 31, done: bye }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 /* Miniatura de un renglón: el contenido real. YouTube, Instagram y las capturas de Stories dan su portada como imagen; TikTok, Facebook, X, Threads y LinkedIn no,
@@ -165,8 +169,10 @@ function rowThumb(o) { const em = embedOf(o), f = String(FM[o.f] || '').toLowerC
   if (em.thumb) return `<span class="rth im" style="--pc:${PCOL[o.p]}"><img src="${esc(em.thumb)}"${em.alt ? ` data-alt="${esc(em.alt)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){const a=this.dataset.alt;this.removeAttribute('data-alt');this.src=a}else{this.parentNode.classList.remove('im');this.remove()}">${sv}</span>`;
   if (cp && /^texto$/.test(f)) return `<span class="rth tx" style="--pc:${PCOL[o.p]}">${esc(cp.slice(0, 44))}</span>`;
   return `<span class="rth" style="--pc:${PCOL[o.p]}"${em.src ? ` data-mini="${esc(em.src.replace('controls=1', 'controls=0'))}" data-mk="${em.cls === 'tk' ? 'tk' : /\/video\.php/.test(em.src) ? 'fv' : 'pc'}"` : ''}>${sv}</span>`; }
-function postTable(list, lim = 60) { return `<div class="scroll"><table class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Inter. básicas</th><th>ER básico</th><th>Alcance</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(o => `<tr data-i="${o.i}"><td class="rtd"><div>${rowThumb(o)}<span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</span></div></td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Inter. básicas">${o.basic == null ? '—' : fmt(o.basic)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix >= 10 ? 'más de 10×' : o.ix.toFixed(2) + '×'}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }
-function wireTable(root) { $$('tr[data-i]', root).forEach(tr => tr.addEventListener('click', () => openPost(P[+tr.dataset.i], tr))); }
+const ptRow = o => `<tr data-i="${o.i}"><td class="rtd"><div>${rowThumb(o)}<span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</span></div></td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Inter. básicas">${o.basic == null ? '—' : fmt(o.basic)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix >= 10 ? 'más de 10×' : o.ix.toFixed(2) + '×'}</td></tr>`;
+function postTable(list, lim = 60) { return `<div class="scroll"><table data-pt="${tbKeep(list)}" class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Inter. básicas</th><th>ER básico</th><th>Alcance</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(ptRow).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }
+const wireRow = tr => tr.addEventListener('click', () => openPost(P[+tr.dataset.i], tr));
+function wireTable(root) { $$('tr[data-i]', root).forEach(wireRow); $$('table[data-pt]', root).forEach(tbRe); }
 
 /* Ficha de la publicación: a la izquierda la pieza tal como se publicó; a la derecha, su veredicto, sus cifras, cómo viajó y sus decisiones creativas */
 const xTxt = x => (x >= 10 ? Math.round(x) : x.toFixed(x >= 2 ? 1 : 2)) + '×';
@@ -188,7 +194,7 @@ function openPost(o, from) { const bld = body => {
   $('#addCmp', body).addEventListener('click', () => { if (inCmp) { S.cmp.splice(S.cmp.indexOf(o.i), 1); cmpTray(); drawSheet(); return; } S.cmp = other != null ? [other, o.i] : [o.i]; cmpTray(); S.cmp.length === 2 ? openCompare() : closeSheet(); });
   $('#ficLk', body).addEventListener('click', e => copyLink({ k: pKey(o) }, e.currentTarget));
   $('#ficFol', body).addEventListener('click', () => { const on = FOL === o; folSet(on ? null : o); on ? drawSheet() : closeSheet(); });
-}; bld.pk = pKey(o); openSheet(from, bld, PL[o.p] + ' · ' + o.d, { w: 1040, h: 820 }); }
+}; bld.pk = pKey(o); openSheet(from, bld, PL[o.p] + ' · ' + o.d, { w: 1040, h: 820, dk: SH && SH.dk ? 1 : 0 }); }
 /* Bandeja de comparación: con una pieza elegida, queda a la vista hasta elegir la segunda */
 function cmpTray() { let t = $('.ctray'); const n = S.cmp.length; if (n !== 1) { if (t) { t.classList.remove('in'); setTimeout(() => t.remove(), 260); } return; }
   const o = P[S.cmp[0]]; if (!t) { t = h('<div class="ctray" role="status"><span></span><button class="klk" data-a="v">Ver</button><button data-a="x" aria-label="Quitar de la comparación">✕</button></div>'); document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('in'));
@@ -265,7 +271,7 @@ function weekChart(el, cur, prev, o) {
     svg.addEventListener('click', e => { const s = el._s, i = at(e)[0]; i >= 0 && i < s.n && s.o.pick && s.o.pick(i + 1); });
     o.span && brush(svg, { at: e => Math.max(0, Math.min((el._s.o.last || el._s.n) - 1, at(e)[0])), x: i => { const s = el._s; return [s.L + i * s.bw, s.L + (i + 1) * s.bw]; }, y: () => [el._s.T0 - 6, H - B], tip: (a, b) => el._s.o.span.tip(a, b), done: (a, b) => el._s.o.span.done(a, b) });
     g && wkMorph(el, g, { dom: A.o.dom, L: A.L, PW: A.PW, T0: A.T0 }, B0); }
-  const svg = $('svg', el), rs = $$('.wb', el), bvs = $$('.bv', el), pl = $('.pl', el), nl = {}, nd = {}, up = o.vals ? 32 : 12; $$('.nl', el).forEach(x => nl[x.dataset.n] = x); $$('.nd', el).forEach(x => nd[x.dataset.n] = x);
+  const svg = $('svg', el), rs = $$('.wb', el), bvs = $$('.bv', el), pl = $('.pl', el), nl = {}, nd = {}, up = o.vals ? 32 : 12; $$('.nl', svg).forEach(x => nl[x.dataset.n] = x); $$('.nd', svg).forEach(x => nd[x.dataset.n] = x);
   el._s = { cur, prev, o, mx, n, W, H: HT, L, bw, X, Y, rs, PW: W - L - Rp, T0 }; svg.setAttribute('aria-label', o.aria); $$('.gt', el).forEach((t, k) => t.textContent = sh(ticks[k]));
   rs.forEach((rc, i) => { const v = cur[i]; if (bvs[i]) bvs[i].textContent = v == null || (!v && !(o.cnt && o.cnt[i])) ? '' : !o.sh && v < 1e4 ? fmt(v) : sh(v); rc.setAttribute('class', 'wb' + (o.meta != null ? (v != null && v >= o.meta ? ' ok' : ' lo') + (i + 1 >= o.r[0] && i + 1 <= o.r[1] ? '' : ' out') : i + 1 >= o.r[0] && i + 1 <= o.r[1] ? ' in' : ''));
     spring(kobj('wkb' + i), Math.min(1, (v || 0) / mx), f => { const y = YF(Math.max(0, f)); rc.setAttribute('y', y.toFixed(1)); rc.setAttribute('height', Math.max(0, H - B - y).toFixed(1)); if (bvs[i]) bvs[i].setAttribute('y', (y - 7).toFixed(1)); if (nl[i]) { nl[i].setAttribute('y2', Math.max(T0 - up, y - up).toFixed(1)); nd[i].setAttribute('cy', Math.max(T0 - up + 4, y - up + 4).toFixed(1)); } }, { from: 0, delay: T.chart + i * 8 }); });
