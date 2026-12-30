@@ -1408,7 +1408,7 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
 #qpM{align-self:center}.qpt .scroll{max-height:none}.qpt{min-width:0}#dTb .scroll{max-height:max(420px,calc(min(90*var(--vh),760px) - 210px))}
 @media (max-width:1180px){.qpg{grid-template-columns:repeat(4,minmax(0,1fr))}.qpR{padding-right:46px}.qf{padding:0 12px}.qf b{font-size:21px}.qf.on b{font-size:25px}}
 @media (max-width:900px){.qpq{flex-wrap:wrap}.qpR{flex-basis:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:0;flex-wrap:wrap}.qpo{grid-template-columns:1fr 1fr;gap:16px 0}.qf:nth-child(odd){padding-left:0;border-left:0}.qpg{grid-template-columns:repeat(3,minmax(0,1fr))}.qpd{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.qpS::before{position:absolute;z-index:4;left:50%;margin:8px 0 0 -20px!important;background:rgba(255,255,255,.35)!important}.qph,.qp1.qpS .qph{padding:28px 16px 20px}.qpq{gap:12px}.qpi{width:44px;height:44px;border-radius:14px}.qpt0{padding-right:44px}.qph h2{font-size:22px}.qpm{padding:16px 14px 24px}.qpg{grid-template-columns:1fr 1fr;gap:12px 10px}.qpb h3{flex-basis:100%}.qpb #qpS{flex:1;min-width:0}.qpd .sgk{flex-direction:column;gap:0}.qpd .sgk button span{flex:1;text-align:left}.qpc{gap:2px}.qpa{justify-content:flex-start;gap:0 16px}.qpa button{min-height:32px!important;padding:0!important}}
+@media (max-width:640px){.qpS::before{position:absolute;z-index:4;left:50%;margin:8px 0 0 -20px!important;background:rgba(255,255,255,.35)!important}.qph,.qp1.qpS .qph{padding:28px 16px 20px}.qpq{gap:12px}.qpi{width:44px;height:44px;border-radius:14px}.qpt0{padding-right:44px}.qph h2{font-size:22px}.qpm{padding:16px 16px 24px}.sheet:has(.fp) .bar0{padding-left:16px}.qpg{grid-template-columns:1fr 1fr;gap:12px 10px}.qpb h3{flex-basis:100%}.qpb #qpS{flex:1;min-width:0}.qpd .sgk{flex-direction:column;gap:0}.qpd .sgk button span{flex:1;text-align:left}.qpc{gap:2px}.qpa{justify-content:flex-start;gap:0 16px}.qpa button{min-height:32px!important;padding:0!important}}
 .rtc{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:10px;vertical-align:0}.sgk .rtc{margin:0}.rtz{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.rtz:empty{display:none}#rtD[hidden]{display:none}
 /* Aviso de versión nueva */
 #nv{position:fixed;left:50%;bottom:22px;z-index:70;display:flex;align-items:center;gap:12px;height:52px;padding:0 6px 0 16px;border-radius:99px;color:#FFF6EE;font:500 13px var(--body);white-space:nowrap;background:linear-gradient(180deg,#302E87,#201F5C);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 18px 40px -14px rgba(0,0,0,.55);transform:translate(-50%,80px);opacity:0;transition:transform .5s var(--ease),opacity .3s}#nv.on{transform:translate(-50%,0);opacity:1}
@@ -1575,6 +1575,19 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 @container (max-width:560px){.cmnt .wd{display:none}.cmnt .nw{display:inline}.cmnt td,.cmnt th{padding-left:6px;padding-right:6px}.cmnt td:first-child,.cmnt th:first-child{padding-left:0}.cmnt td:last-child,.cmnt th:last-child{padding-right:0}.cmnt td b{font-size:13px}}
 .fan .cmv>span:last-child{white-space:nowrap}@media (max-width:1320px){.fan .cmv>span:last-child{display:none}}
 @media (max-width:640px){.tbl.avt.cards tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:12px 10px;margin:0 -10px}.tbl.avt.cards td,.tbl.avt.cards td small{white-space:normal}.tbl.avt.cards td:nth-child(5){grid-column:span 2}.tbl.avt.cards tbody tr.on{border-radius:10px;border-top-color:transparent}.tbl.avt.cards tbody tr.on td:first-child{box-shadow:none}.tile .scroll:has(>.avt){margin:0 -10px;padding:0 10px}}
+/* Cifras clave de la ventana de contenidos: en columnas angostas, la base va en su propio renglón y sin punto suelto */
+.qf{container-type:inline-size}.qu{white-space:nowrap}
+@container (max-width:215px){.qf .qn{display:none}.qf .qu{display:block}}
+/* Respuestas de Pregúntale en teléfono: la tabla de grupos cabe completa, con la barra debajo de su cifra */
+@media(max-width:640px){
+.atb:has(.agb) th,.atb:has(.agb) td{padding-left:6px;padding-right:6px}
+.atb:has(.agb) th:first-child,.atb:has(.agb) td:first-child{padding-left:12px}
+.atb:has(.agb) th:last-child,.atb:has(.agb) td:last-child{padding-right:12px}
+.atb:has(.agb) th{white-space:normal;letter-spacing:.03em;vertical-align:bottom;line-height:1.3}
+.atb .agb{min-width:58px;flex-direction:column-reverse;align-items:stretch;gap:5px}
+.atb .agb i{flex:none;height:5px}
+.atb .agb span{min-width:0;text-align:left}
+}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.

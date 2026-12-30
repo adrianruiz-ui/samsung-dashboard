@@ -633,3 +633,10 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del li
 - Resultados: las cinco cifras y las tarjetas de influencer llenan su renglón; los tres tacómetros miden lo mismo en teléfono; la tabla de promedios se lee sin deslizar.
 - Mapa: la etiqueta de la meta cabe en su columna.
 - Los reproductores que se preparan antes de verse usan una rendija de 2 puntos; así nunca se nota un cuadro gris en la esquina.
+
+### Textos y ventanas al detalle en laptop y teléfono (PR 123)
+
+- Ningún renglón empieza con un punto separador, y una cifra ya no se queda separada de su unidad al cambiar de renglón. Aplica a todo el tablero, también a lo que se arma después.
+- Pregúntale en teléfono: la tabla de respuesta cabe completa, con la barra debajo de su cifra; antes se cortaban las columnas de la derecha. La pregunta se lee desde el inicio.
+- Ventana de contenidos: en columnas angostas, la base de cada meta va en su propio renglón.
+- Filtros y contenidos en teléfono: todo alineado al mismo margen.

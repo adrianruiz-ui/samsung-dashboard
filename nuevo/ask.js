@@ -343,7 +343,7 @@
   window.askOpen = function (first, pin) {
     if (el) return; pend = pin && pin.chain && pin.chain.length ? pin : null; q = pend ? pend.chain[pend.chain.length - 1] : (first || ''); removed = []; limit = 12; res = null; BASE = null; noFollow = '';
     el = h(`<div class="ask" role="dialog" aria-modal="true" aria-label="Pregúntale a la base"><div class="askp"><div class="askh"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Pregunta lo que sea: «¿cuánto dura en promedio un Stay & Play en TikTok?»" aria-label="Escribe tu pregunta"><button class="askx" aria-label="Borrar pregunta" hidden>×</button><button class="askesc" aria-label="Cerrar">Esc</button></div><div class="askb"></div></div></div>`);
-    document.body.appendChild(el); document.body.style.overflow = 'hidden'; const inp = $('input', el); inp.value = q; inp.focus();
+    document.body.appendChild(el); document.body.style.overflow = 'hidden'; const inp = $('input', el); inp.value = q; inp.focus(); if (q) requestAnimationFrame(() => { inp.scrollLeft = 0; });
     inp.addEventListener('input', () => { q = inp.value; removed = []; limit = 12; clearTimeout(timer); timer = setTimeout(run, 160); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); run(); commit(); if (q.trim().length >= 3 && !(res && res.follow)) A.askRecentAdd(q.trim()); } if (e.key === 'Escape') close(); e.stopPropagation(); });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.post || e.target.dataset.gr)) e.target.click(); e.stopPropagation(); });
