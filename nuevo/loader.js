@@ -160,7 +160,7 @@
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'views.js', 'fx.js'], warmed = {};
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'punto.js', 'views.js', 'fx.js'], warmed = {};
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   window.smxLoad = list => { list = [].concat(list); return Promise.all(list.map(warm)).then(() => new Promise((res, rej) => { let left = list.length;
     list.forEach(src => { const s = document.createElement('script'); s.src = src + '?v=' + V; s.async = false; s.onload = () => { --left || res(); }; s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); }); })); };

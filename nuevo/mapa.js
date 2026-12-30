@@ -119,7 +119,7 @@ function* updMapG() {
   const pi = PL.map((n, p) => { const a = vis.filter(o => o.p === p).map(M.get); return { key: n, id: p, label: n, color: PCOL[p], pi: p, v: mean(a), n: a.length, sel: fHas('p', p) }; }).filter(x => x.n).sort((a, b) => b.v - a.v);
   const pmx = Math.max(M.meta * 1.25, ...pi.map(x => x.v));
   $('#mkB').innerHTML = pi.map(x => { const few = x.n < MINN, okk = x.v >= M.meta; return `<button data-p="${x.id}" aria-pressed="${x.sel}"><span class="mn1">${pIc(x.id)}${x.label}</span><b>${M.f(x.v)}</b><small class="mn3">${fmt(x.n)} ${M.unit}</small><span class="mn2 ${few ? '' : okk ? 'ok' : 'no'}">${few ? 'Pocos datos' : okk ? '✓ Cumple' : 'Debajo'}</span><span class="mtr"><u style="width:${Math.min(100, x.v / pmx * 100).toFixed(1)}%;background:${few ? 'var(--dim)' : okk ? 'var(--accent)' : 'var(--ink3)'}"></u><em style="left:${(M.meta / pmx * 100).toFixed(1)}%"></em></span></button>`; }).join('') || '<div class="note">Sin datos en este corte.</div>';
-  $$('#mkB button').forEach(b => b.onclick = () => setFilter('p', +b.dataset.p, b));
+  $$('#mkB button').forEach(b => b.onclick = () => qpEnt(b, 'p', +b.dataset.p, { ids: pi.map(x => x.id), m: MP.mode, use: QPU[MP.mode], src: f => vis.filter(f), prv: null, per: `${rangeTxt(r)}${fn ? ' · ' + fn.name : ''}` }));
   const allVis = all.filter(o => o.w <= MP.upto), aAvg = mean(allVis.map(M.get)), N = allVis.length, mi = $('#mi');
   if (fn && avg != null && avg < M.meta && N > vals.length && vals.length * (M.meta - avg) / N >= (MP.mode === 'vtr' ? .3 : .05)) $('#mkF').insertAdjacentHTML('afterbegin', `<div class="find"><b>Qué pasaría si llega a la meta</b>El promedio de todo el árbol pasaría de ${M.f(aAvg)} a ${M.f(aAvg + vals.length * (M.meta - avg) / N)}.</div>`);
   yield 'mi';
@@ -154,7 +154,8 @@ function* updMapG() {
       small && add('Poca apuesta, buen resultado', small, `Con solo ${fmt(small.n)} publicaciones ${small.both ? 'cumple las dos metas' : small.vh ? 'retiene arriba de la meta' : 'interactúa arriba de la meta'}. Vale probarla con más piezas antes de darla por segura.`);
       setH($('#miB'), cards.map(c => { const can = inTree.has(c[1].key); return `<${can ? 'button' : 'div'} class="ins"${can ? ` data-id="${esc(c[1].key)}"` : ''}><span>${c[0]}</span><b>${esc(c[1].label)}</b><p>${c[2]}</p>${row(c[1])}${can ? '<em>Ver esta rama en el árbol ↑</em>' : ''}</${can ? 'button' : 'div'}>`; }).join('')); } }
   yield 'mr';
-  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, pick: i => { mapFocus(MP.focus === i.key ? null : i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); } });
+  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, pick: (i, b) => { const id = H[3]().indexOf(i.label), tree = () => { MP.focus === i.key || mapFocus(i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); };
+    if (id < 0) return tree(); qpEnt(b, H[1], id, { ids: items.map(x => H[3]().indexOf(x.label)).filter(x => x >= 0), name: x => H[3]()[x], m: MP.mode, use: QPU[MP.mode], acts: x => x === id ? [['Ver su rama en el árbol', tree]] : [] }); } });
   head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
   yield 'mc';
   if (!MP.play) mapCards();

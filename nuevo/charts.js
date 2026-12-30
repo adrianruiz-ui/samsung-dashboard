@@ -36,7 +36,7 @@ function dotChart(el, wk, o) {
     svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });
     svg.addEventListener('pointerdown', show);
     svg.addEventListener('pointerleave', () => { untip(); $$('.col.off', svg).forEach(c => c.classList.remove('off')); });
-    svg.addEventListener('click', e => { const w = at(e); w >= 1 && o.pick(w); });
+    svg.addEventListener('click', e => { const w = at(e); o.pick(w); });
   }
   el._wk = wk;
 }
@@ -158,7 +158,7 @@ function openSheet(from, build, crumb, opt = {}) {
 function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.body.scrollTop = 0;
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
   $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); LK.k = top.build.pk || null; save(); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 /* Miniatura de un renglón: el contenido real. YouTube, Instagram y las capturas de Stories dan su portada como imagen; TikTok, Facebook, X, Threads y LinkedIn no,
@@ -171,7 +171,7 @@ function rowThumb(o) { const em = embedOf(o), f = String(FM[o.f] || '').toLowerC
   if (em.thumb) return `<span class="rth im" style="--pc:${PCOL[o.p]}"><img src="${esc(em.thumb)}"${em.alt ? ` data-alt="${esc(em.alt)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){const a=this.dataset.alt;this.removeAttribute('data-alt');this.src=a}else{this.parentNode.classList.remove('im');this.remove()}">${sv}</span>`;
   if (cp && /^texto$/.test(f)) return `<span class="rth tx" style="--pc:${PCOL[o.p]}">${esc(cp.slice(0, 44))}</span>`;
   return `<span class="rth" style="--pc:${PCOL[o.p]}"${em.src ? ` data-mini="${esc(em.src.replace('controls=1', 'controls=0'))}" data-mk="${em.cls === 'tk' ? 'tk' : /\/video\.php/.test(em.src) ? 'fv' : 'pc'}"` : ''}>${sv}</span>`; }
-function postTable(list, lim = 60) { return `<div class="scroll"><table class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Alcance</th><th>ER básico</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(o => `<tr data-i="${o.i}"><td class="rtd"><div>${rowThumb(o)}<span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</span></div></td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix >= 10 ? 'más de 10×' : o.ix.toFixed(2) + '×'}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }
+function postTable(list, lim = 60) { return `<div class="scroll"><table class="tbl cards${S.dense ? ' dense' : ''}"><thead><tr><th>Publicación</th><th>Fecha</th><th>Inter. básicas</th><th>ER básico</th><th>Alcance</th><th>VTR</th><th>Contra lo típico</th></tr></thead><tbody>${list.slice(0, lim).map(o => `<tr data-i="${o.i}"><td class="rtd"><div>${rowThumb(o)}<span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])}${o.paid ? ' · pauta' : ''}</span></div></td><td data-l="Fecha">${o.d} · ${wkTxt(o.w)}</td><td data-l="Inter. básicas">${o.basic == null ? '—' : fmt(o.basic)}</td><td data-l="ER básico">${pct(o.er)}</td><td data-l="Alcance">${fmt(o.reach)}</td><td data-l="VTR">${pct(o.vtr)}</td><td data-l="Contra lo típico" class="${o.ix == null ? 'muted' : ''}">${o.ix == null ? 'sin base' : o.ix >= 10 ? 'más de 10×' : o.ix.toFixed(2) + '×'}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? `<div class="note">Se muestran ${lim} de ${fmt(list.length)}.</div>` : ''}`; }
 function wireTable(root) { $$('tr[data-i]', root).forEach(tr => tr.addEventListener('click', () => openPost(P[+tr.dataset.i], tr))); }
 
 /* Ficha de la publicación: a la izquierda la pieza tal como se publicó; a la derecha, su veredicto, sus cifras, cómo viajó y sus decisiones creativas */
