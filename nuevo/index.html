@@ -695,8 +695,8 @@ button.rcl:hover{background:var(--soft)}
 .rcl span{font-size:11.5px;color:var(--ink3)}.rcl b{font:600 13.5px/1.3 var(--display);color:var(--ink);min-width:0;overflow-wrap:anywhere}.rcl em{font:600 12px var(--display);font-style:normal;color:var(--accent);white-space:nowrap}
 .rcl.wk em{color:var(--ink2);font-weight:500}.rcl.no b{font-weight:400;font-family:var(--body);font-size:12.5px;color:var(--ink3)}
 .ccs.c3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}
-/* Donde esperan los reproductores que se preparan: dentro de la pantalla pero sin verse, porque el navegador deja en pausa lo que está fuera o escondido y ahí TikTok no termina de cargar. Al quedar listos se esconden (zz) y ya no cuestan nada */
-#cvPark{position:fixed;left:0;top:0;width:190px;height:338px;overflow:hidden;opacity:.001;z-index:-1;pointer-events:none;contain:strict}
+/* Donde esperan los reproductores que se preparan: una rendija de 2 puntos dentro de la pantalla, porque el navegador deja en pausa lo que está fuera o escondido y ahí TikTok no termina de cargar. Con la rendija basta para que se pinten y no se ve nada mientras llegan. Al quedar listos se esconden (zz) y ya no cuestan nada */
+#cvPark{position:fixed;left:0;top:0;width:190px;height:2px;overflow:hidden;opacity:.001;z-index:-1;pointer-events:none;contain:strict}
 #cvPark .cv{position:absolute;left:0;top:0;width:190px;margin:0}
 #cvPark .cph{display:none}
 #cvPark .cv.zz{visibility:hidden}
@@ -1555,6 +1555,26 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 @media (min-width:641px){.sheet .in>#dTb{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.sheet .in>#dTb>.scroll{max-height:none;min-height:0;flex:0 1 auto}.sheet .in>#dTb>:not(.scroll){flex:none}}
 /* Dentro del tablero las tablas se ven completas; el desplazamiento interno queda para las ventanas con listas largas */
 .tile .scroll{max-height:none}
+.tile .tbl th{position:static;background:none}
+/* Encabezado de tarjeta: si los controles dejan el título angosto, bajan a su propio renglón; el menú de la tarjeta se queda en la esquina */
+@media (min-width:761px){.tile>.hd{flex-wrap:wrap;row-gap:12px}.tile>.hd>div:first-child{flex:1 1 280px;min-width:0}.tile>.hd>.hdr{flex:0 1 auto;max-width:100%}.creh>.hd>div:first-child{flex-basis:420px}}
+@media (min-width:761px) and (max-width:1240px){.tile{position:relative}.tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:14px;right:12px}.tile>.hd>.hdr:has(>:not(.more,.xb,[hidden]))>:is(.more,.xb){top:18px}.tile>.hd>.hdr:has(>.more,>.xb){margin-right:36px}.tile>.hd:has(>.hdr>.more,>.hdr>.xb)>div:first-child{padding-right:28px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,[hidden]))){display:contents}.tile>.hd>.hdr{flex-wrap:wrap}}
+@media (max-width:760px){.creh>.hd>.hdr{justify-content:flex-start!important}}
+@media (max-width:1100px){.cpr>:first-child,.cpr>:first-child *{white-space:normal;overflow-wrap:anywhere}}
+/* Tarjetas que llenan su renglón: sin una suelta ni huecos a la derecha */
+@media (min-width:641px) and (max-width:1240px){.ovs{grid-template-columns:repeat(6,minmax(0,1fr))}.ovs>*{grid-column:span 2}.ovs>:nth-child(n+4){grid-column:span 3}}
+@media (max-width:640px){.ovs>:last-child:nth-child(odd){grid-column:1/-1}}
+.mzc:has(>:nth-child(2):last-child),.mzc:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.mzc:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+@media (max-width:560px){.tcx{flex:0 1 calc(50% - 5px);max-width:none}}
+/* Metas: entre 761 y 1320 el tacómetro baja para no tocar el título */
+@media (min-width:761px) and (max-width:1320px){.kg{margin-top:-6px}.srow{gap:16px 20px}}
+@media (min-width:761px) and (max-width:1100px){.kg{width:150px;margin-right:0}}
+/* Seguidores y comparación por red: se acomodan al ancho de su tarjeta, no al de la pantalla */
+#sgL,#cmN{container-type:inline-size}
+@container (max-width:400px){.sgl>div:not(.sgm):not(.note){grid-template-columns:minmax(0,1fr) auto}.sgl>div:not(.sgm) .sps{display:none}.sgl>div:not(.sgm)>small{grid-column:1/-1;text-align:left;margin-top:-6px}.sgg>div:first-child{flex-wrap:wrap}}
+@container (max-width:560px){.cmnt .wd{display:none}.cmnt .nw{display:inline}.cmnt td,.cmnt th{padding-left:6px;padding-right:6px}.cmnt td:first-child,.cmnt th:first-child{padding-left:0}.cmnt td:last-child,.cmnt th:last-child{padding-right:0}.cmnt td b{font-size:13px}}
+.fan .cmv>span:last-child{white-space:nowrap}@media (max-width:1320px){.fan .cmv>span:last-child{display:none}}
+@media (max-width:640px){.tbl.avt.cards tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:12px 10px;margin:0 -10px}.tbl.avt.cards td,.tbl.avt.cards td small{white-space:normal}.tbl.avt.cards td:nth-child(5){grid-column:span 2}.tbl.avt.cards tbody tr.on{border-radius:10px;border-top-color:transparent}.tbl.avt.cards tbody tr.on td:first-child{box-shadow:none}.tile .scroll:has(>.avt){margin:0 -10px;padding:0 10px}}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
