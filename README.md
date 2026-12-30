@@ -305,3 +305,14 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Pregúntale parte del centro de control (`scopeOf` en `ask.js`), dice qué tomó y ofrece usar toda la base.
 - Única excepción a propósito: el Reporte semanal muestra la última semana del periodo elegido, y «Cómo se calcula» son definiciones.
 - Barra lateral: sin anillos de avance; la sección que se está viendo queda iluminada.
+
+### Centro de control con tipo de contenido (30-dic)
+
+- Orden: Periodo, Pauta, Tipo de contenido (Todo, Local, Global, Regional) y «Red, campaña y más» (panel de filtros). El año es un desplegable propio.
+- Pastilla blanca: no restringe. Pastilla azul (`.seg.on`): sí restringe. `setTipo` y `tipoSync` en `views.js` escriben y leen `S.flt.t`, el mismo filtro del panel.
+- En teléfono se resume en un renglón y se abre como panel (`.ctx.open`), solo con transform y opacity.
+
+### Barras en blanco (30-dic): causa y regla
+
+- `.bars` es el contenedor de las barras horizontales (`div.bars > div.bar`) y también la clase del SVG de columnas de las tarjetas de meta. Los estilos del SVG (`transform:scaleY(0)` hasta recibir `.v`) dejaban las horizontales en altura cero.
+- Los estilos del SVG van siempre como `svg.bars`. Una animación de entrada nunca debe escribirse con un selector que alcance a otra gráfica.

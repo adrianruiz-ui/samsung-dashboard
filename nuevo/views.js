@@ -13,7 +13,7 @@ const tileHd = (eyebrow, id) => `<div class="hd"><div><div class="eyebrow">${eye
 const sum = (id, txt, tone) => { const e = $('#' + id + 'P'); if (!e) return; e.hidden = !txt; e.textContent = txt || ''; e.className = 'pill sum ' + (tone || 'flat'); };
 const find = (id, ttl, txt) => { const e = $('#' + id + 'F'); if (e) e.innerHTML = ttl ? `<b>${esc(ttl)}</b>${esc(txt || '')}` : ''; };
 function toggleF(k, v) { const a = S.flt[k] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); if (a.length) S.flt[k] = a; else delete S.flt[k]; return i < 0; }
-function setFilter(k, v, fromEl) { if (toggleF(k, v)) fly(FL[k][1][v], fromEl, $('#chips')); update(); }
+function setFilter(k, v, fromEl) { if (toggleF(k, v)) fly(FL[k][1][v], fromEl, k === 't' ? $('#tipoSeg') : $('#chips')); update(); }
 
 /* ---- Barra de contexto ---- */
 const setSpace = seg($('#spaceSeg'), b => go(b.dataset.s));
@@ -22,8 +22,28 @@ function syncPt(p) { if (p === 'm' && S.pt === 'w') S.mon = Math.min(MLAST, monO
 const setPer = seg($('#perSeg'), b => { syncPt(b.dataset.p); update(); });
 function setPt(p) { syncPt(p); setPer(p); update(); }
 const setPauta = seg($('#pautaSeg'), b => { S.pauta = b.dataset.a; update(); });
-$('#yearSeg').insertAdjacentHTML('beforeend', [...new Set([...DB.years, YEAR, 2027])].sort().map(y => `<button data-y="${y}" aria-pressed="${y === YEAR}">${y}</button>`).join(''));
-const setYear = seg($('#yearSeg'), b => { if (+b.dataset.y === YEAR) return; goYear(b.dataset.y, 260); });
+/* Tipo de contenido: uno de los filtros principales. Tocar el que ya está elegido lo suelta; con dos o más (desde el panel de filtros) quedan marcados todos */
+const TIPOS = DB.t.map((n, i) => [n, i]).filter(x => x[0] && !/^(na|n\/a|-)$/i.test(x[0])).sort((a, b) => { const o = ['local', 'global', 'regional'], f = x => { const k = o.indexOf(x[0].toLowerCase()); return k < 0 ? 9 : k; }; return f(a) - f(b); });
+$('#tipoG').hidden = !TIPOS.length; $('#tipoSeg').insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true">Todo</button>` + TIPOS.map(x => `<button data-t="${x[1]}" aria-pressed="false">${esc(x[0])}</button>`).join(''));
+let tipoV = 'all';
+const setTipo = seg($('#tipoSeg'), b => { const v = b.dataset.t, one = tipoV === v && v !== 'all'; if (v === 'all' || one) delete S.flt.t; else S.flt.t = [+v]; tipoV = one ? '' : v; update(); });
+function tipoSync() { const a = S.flt.t || [], v = !a.length ? 'all' : a.length === 1 ? String(a[0]) : a.join('+'), el = $('#tipoSeg'); if (v !== tipoV) { tipoV = v; setTipo(a.length > 1 ? String(a[0]) : v); }
+  el.classList.toggle('on', v !== 'all'); el.classList.toggle('mul', a.length > 1); if (a.length > 1) $$('button', el).forEach(b => b.setAttribute('aria-pressed', a.includes(+b.dataset.t))); }
+/* Año: menú corto; cambiar de año vuelve a leer la base */
+let yrEl = null;
+{ const btn = $('#yearBtn'); $('span', btn).textContent = YEAR;
+  const close = () => { if (!yrEl) return; const m = yrEl; yrEl = null; m.classList.remove('in'); btn.setAttribute('aria-expanded', 'false'); setTimeout(() => m.remove(), 180); removeEventListener('pointerdown', out, true); removeEventListener('keydown', key, true); removeEventListener('scroll', close, true); };
+  const out = e => { if (yrEl && !yrEl.contains(e.target) && !btn.contains(e.target)) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); } if (yrEl && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); const l = $$('button', yrEl), i = l.indexOf(document.activeElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); } };
+  btn.addEventListener('click', () => { if (yrEl) return close(); const r = btn.getBoundingClientRect(); yrEl = h(`<div class="ddm" role="listbox" aria-label="Año">${[...new Set([...DB.years, YEAR, 2027])].sort().map(y => `<button type="button" role="option" data-y="${y}" aria-selected="${y === YEAR}"><span>${y}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>`); document.body.appendChild(yrEl);
+    yrEl.style.minWidth = Math.max(132, r.width) + 'px'; yrEl.style.left = r.left + 'px'; yrEl.style.top = r.bottom + 8 + 'px'; btn.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => yrEl && yrEl.classList.add('in'));
+    yrEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const y = b.dataset.y; close(); if (+y !== YEAR) goYear(y, 260); });
+    addEventListener('pointerdown', out, true); addEventListener('keydown', key, true); addEventListener('scroll', close, true); }); }
+/* Teléfono: el renglón resumen abre y cierra el tablero */
+{ const c = $('#ctx'), b = $('#ctxS'), set = v => { c.classList.toggle('open', v); b.setAttribute('aria-expanded', v); if (v) dispatchEvent(new Event('resize')); };
+  b.addEventListener('click', () => set(!c.classList.contains('open')));
+  document.addEventListener('pointerdown', e => { if (c.classList.contains('open') && !c.contains(e.target) && !e.target.closest('.perp,.ddm,.sheet,.scrim')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && c.classList.contains('open') && !perEl && !yrEl) set(false); });
+  $('#bFlt').addEventListener('click', () => set(false)); }
 /* Selector de periodo: en Semana se elige la semana viendo sus fechas; en Mes, uno o varios meses. En Año completo no hay nada que elegir: el año son los botones de la izquierda. */
 const wkDay = (w, k) => { const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay() + (w - 1) * 7 + k); return d; };
 /* Contexto de la línea de tiempo. Sale de la base con los filtros puestos (menos el de pauta): hitos = primer posteo de una etapa (Unpacked, Launch) o de una campaña; pauta fuerte = semanas con al menos el doble del alcance pagado de una semana típica con pauta */
@@ -76,14 +96,18 @@ $('#bPrev').addEventListener('click', () => step(-1)); $('#bNext').addEventListe
 $('#bnav').addEventListener('click', e => { const b = e.target.closest('button'); b && go(b.dataset.s); });
 function ctx() {
   const r = range(), pr = prevRange(), n = pool(r).length;
-  const isY = S.pt === 'y', isM = S.pt === 'm'; $('#pstep').hidden = isY; if (isY && perEl) perClose();
-  $('#perTxt').innerHTML = isM ? esc(capT(r)) : `Semana ${S.end}<small>${wkDates(S.end).replace(/ de /g, ' ')}</small>`;
+  const isY = S.pt === 'y', isM = S.pt === 'm'; $('#pstep').classList.toggle('yy', isY); $('#perBtn').tabIndex = isY ? -1 : 0; if (isY && perEl) perClose();
+  $('#perTxt').textContent = isY ? `Semanas 1 a ${LAST}` : isM ? capT(r) : `Semana ${S.end}`;
   if (!isY) { const nx = isM ? monStep(1) : [S.end + 1], pv = isM ? monStep(-1) : [S.end - 1], top = isM ? MLAST : LAST; $('#bNext').disabled = nx[nx.length - 1] > top; $('#bPrev').disabled = pv[0] < 1; }
   $('#sub').textContent = isY ? `Año ${YEAR} completo, semanas 1 a ${LAST}` : isM ? `${capT(r)} de ${YEAR}` : `Semana ${r[0]} de ${YEAR} · ${wkDates(r[0])}`;
-  $('#cmpv').textContent = pr ? 'vs ' + rangeTxt(pr) : isY ? '' : isM && S.mons.length > 1 ? 'sin comparación' : 'sin periodo anterior'; $('#cmpv').hidden = isY;
-  const nfl = Object.keys(S.flt).length; $('#bFlt').innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Filtros${nfl ? ' · ' + nfl : ''}`;
-  $('#chips').innerHTML = Object.keys(S.flt).map(k => `<button class="fchip" data-k="${k}" aria-label="Quitar filtro ${FL[k][0]}"><span>${FL[k][0]}: <b>${S.flt[k].length === 1 ? esc(FL[k][1][S.flt[k][0]]) : S.flt[k].length + ' elegidos'}</b></span><i>✕</i></button>`).join('');
-  $$('#chips button').forEach(b => b.addEventListener('click', e => { if (e.target.closest('i')) { delete S.flt[b.dataset.k]; update(); } else openFilters(b, b.dataset.k); }));
+  $('#cmpv').textContent = S.pt === 'w' ? wkDates(S.end) : pr ? 'contra ' + rangeTxt(pr) : '';
+  $('#pautaSeg').classList.toggle('on', S.pauta !== 'all'); tipoSync();
+  /* Cada opción dice cuántas publicaciones tiene con lo demás que está elegido; las que no tienen quedan tenues */
+  { const c = {}; let all = 0; poolSkip(r, 't').forEach(o => { c[o.t] = (c[o.t] || 0) + 1; all++; }); $$('#tipoSeg button').forEach(b => { const v = b.dataset.t, k = v === 'all' ? all : c[v] || 0; b.classList.toggle('z', !k); b.title = `${b.textContent}: ${fmt(k)} ${k === 1 ? 'publicación' : 'publicaciones'}`; }); }
+  const fk = Object.keys(S.flt).filter(k => k !== 't'), nfl = fk.length; $('#bFlt').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtros</span>${nfl ? `<i>${nfl}</i>` : ''}`;
+  $('#chips').innerHTML = fk.map(k => `<button class="fchip" data-k="${k}" aria-label="Quitar filtro ${FL[k][0]}"><span>${FL[k][0]}: <b>${S.flt[k].length === 1 ? esc(FL[k][1][S.flt[k][0]]) : S.flt[k].length + ' elegidos'}</b></span><i>✕</i></button>`).join('') + (nfl > 1 ? '<button class="fall">Quitar todos</button>' : '');
+  $$('#chips button').forEach(b => b.addEventListener('click', e => { if (b.className === 'fall') { fk.forEach(k => delete S.flt[k]); update(); } else if (e.target.closest('i')) { delete S.flt[b.dataset.k]; update(); } else openFilters(b, b.dataset.k); }));
+  { const x = [S.pauta === 'org' ? 'Orgánico' : S.pauta === 'paid' ? 'Pauta' : '', (S.flt.t || []).map(i => FL.t[1][i]).join(' y '), nfl ? `${nfl} ${nfl === 1 ? 'filtro' : 'filtros'}` : ''].filter(Boolean); $('#ctsA').textContent = isY ? `Año ${YEAR}` : isM ? `${capT(r)} de ${YEAR}` : `Semana ${S.end} · ${wkDates(S.end)}`; const s = $('#ctsB'); s.textContent = x.length ? x.join(' · ') : 'Todo el contenido, con y sin pauta'; s.classList.toggle('on', !!x.length); }
   $('#state').textContent = `En vivo · corte ${DB.cut} · ${fmt(n)} posts`;
   $$('#bnav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.space));
 }
@@ -101,7 +125,7 @@ function openFilters(from, key) { if (key && key !== 'm') fK = key; openSheet(fr
     $('#fpU', body).textContent = `${ids.length} ${ids.length === 1 ? 'opción' : 'opciones'}${S.flt[fK] ? ' · ' + S.flt[fK].length + (S.flt[fK].length === 1 ? ' elegida' : ' elegidas') : ''}`; $('#fpX', body).hidden = !S.flt[fK]; };
   const nav = () => { $('.fpN', body).innerHTML = FGRP.map(g => `<div class="sg">${g[0]}</div>` + g[1].map(k => `<button data-k="${k}" aria-pressed="${k === fK}"><span>${FL[k][0]}</span>${S.flt[k] ? `<em>${S.flt[k].length}</em>` : `<small>${opts(k).ids.length}</small>`}</button>`).join('')).join(''); $('#fpN', body).textContent = fmt(pool(r).length); };
   const pane = () => { $('.fpT', body).innerHTML = `<b>${FL[fK][0]}</b><span class="unit" id="fpU"></span><button class="lnk" id="fpX" hidden style="min-height:28px">Quitar selección</button>${fK === 'm' ? '' : `<div class="mini" role="group" aria-label="Orden"><button data-s="n" aria-pressed="${fSort === 'n'}">Más publicaciones</button><button data-s="az" aria-pressed="${fSort === 'az'}">A a Z</button></div>`}<input type="search" placeholder="Buscar ${FL[fK][0].toLowerCase()}" aria-label="Buscar ${FL[fK][0]}">`; q = ''; list(); };
-  body.innerHTML = `<div class="fp"><div class="fpH"><div><div class="eyebrow">Filtros · ${capT(r)}</div><h2><span id="fpN"></span> publicaciones con esta selección</h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="fClr">Limpiar todo</button><button class="btn" id="fOk">Ver resultados</button></div></div>
+  body.innerHTML = `<div class="fp"><div class="fpH"><div><div class="eyebrow">${capT(r)}</div><h2><span id="fpN"></span> publicaciones con esta selección</h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="fClr">Limpiar todo</button><button class="btn" id="fOk">Ver resultados</button></div></div>
     <div class="fpB"><nav class="fpN" aria-label="Grupos de filtro"></nav><div class="fpL"><div class="fpT"></div><div class="fpC"><span></span><span>Opción</span><span>Peso</span><span>Posts</span></div><div class="fpR"></div></div></div></div>`;
   nav(); pane();
   $('#fClr', body).addEventListener('click', () => { S.flt = {}; update(); nav(); list(); }); $('#fOk', body).addEventListener('click', closeSheet);
