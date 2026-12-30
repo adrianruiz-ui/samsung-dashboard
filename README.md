@@ -481,7 +481,16 @@ Medido en un navegador real desde la dirección del tablero: la portada de Insta
 - Toda la carta abre la ficha: dentro del abanico se quitaron los botones «Ver aquí» y «Ver completo», que hacían otra cosa bajo el mismo cursor.
 - **Hoy, «¿Qué piezas lo explican?»**: las 5 más altas y las 5 más bajas quedan frente a frente, cada grupo en su abanico y con su lectura debajo. La sección mide casi la mitad. En teléfono y ventanas angostas se queda la rejilla de siempre.
 
-### Paleta nueva en todo el tablero (PR 110)
+### Gráfica de líneas más limpia y escala que no aplasta la semana (PR 110)
+
+- La línea del periodo anterior es una curva suave con un área ligera debajo. Pasa por cada dato y entre dos puntos no sube ni baja más que ellos, así que no inventa picos.
+- La escala es la del periodo que se está leyendo. Cuando el periodo anterior tuvo un pico de más de 2.5 veces, la línea sale por arriba y se escribe cuánto fue, en vez de aplastar las barras.
+- La etiqueta del pico se aparta de la nota y de su línea punteada.
+- La misma curva en la ruta del año y en las mini tendencias de las tablas.
+
+Probado con 120 series de prueba en 1470 y 390 px (sin textos encimados), en claro, oscuro y teléfono, y al descargar la tarjeta como imagen.
+
+### Paleta nueva en todo el tablero (PR 111)
 
 Marino, melocotón, crema y celeste, en claro y en oscuro. Regla: **un color hace un solo trabajo**.
 
