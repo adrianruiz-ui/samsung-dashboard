@@ -110,19 +110,23 @@
     { const s = slide(1, `KPIs de cuenta de la semana ${w}`), sc = 1.2, gw = 220 * sc, x2 = M + gw + 28, yF = 172 + 184 * sc + 14;
       gauge(s, x2, 170, sc, D.v.v, { meta: META.vtr, max: 50, dec: 1, label: 'VTR · videos de 0 a 30 s', na: 'Sin videos de 0 a 30 s' }); gauge(s, M, 170, sc, D.e.v, { meta: META.er, max: 10, label: 'ER básico · feed de Instagram', na: 'Sin feed de Instagram' });
       const facts = (x, rows) => s.addTable(rows.map(r => [{ text: r[0], options: { fontSize: 9.5, color: K.ink2, valign: 'middle', margin: [3, 4, 3, 0], border: brd(1) } }, { text: r[1], options: { fontSize: 9.5, bold: true, color: K.ink, align: 'right', valign: 'middle', margin: [3, 0, 3, 4], border: brd(1) } }]), { x: I(x), y: I(yF), w: I(gw), colW: [I(gw * .66), I(gw * .34)], rowH: I(28), fontFace: BODY, autoPage: false });
-      facts(x2, [['Videos de 0 a 30 s', fmt(D.v.n)], ['Contra ' + pw, rpPts(D.v.v != null && D.vp.v != null ? D.v.v - D.vp.v : null)], ['VTR de todos los videos', pct(D.vt, 1)], ['Llegan solos a la meta', D.v.n ? Math.round(D.v.a.filter(x => x >= META.vtr).length / D.v.n * 100) + '%' : '—']]);
-      facts(M, [['Publicaciones de feed', fmt(D.e.n)], ['Contra ' + pw, rpPts(D.e.v != null && D.ep.v != null ? D.e.v - D.ep.v : null)], ['ER con views · lo típico', pct(D.e3[0], 0)], ['ER LAO', pct(D.e3[1])]]);
+      facts(x2, [['Videos de 0 a 30 s', fmt(D.v.n)], ['Llegan a la meta', rpHit(D.v, META.vtr)], ['Contra ' + pw, rpPts(D.v.v != null && D.vp.v != null ? D.v.v - D.vp.v : null)], ['VTR de todos los videos', pct(D.vt, 1)]]);
+      facts(M, [['Publicaciones de feed', fmt(D.e.n)], ['Llegan a la meta', rpHit(D.e, META.er)], ['Contra ' + pw, rpPts(D.e.v != null && D.ep.v != null ? D.e.v - D.ep.v : null)], ['ER con views · lo típico', pct(D.e3[0], 0)], ['ER LAO', pct(D.e3[1])]]);
       const xr = 688, wr = 1280 - M - xr, rows = D.nets.filter(x => x.vn).sort((a, b) => b.v - a.v), mxV = Math.max(50, ...D.nets.map(x => x.v || 0)) * 1.04, bx = xr + 118, bw = 232;
-      sub(s, `VTR por red · videos de 0 a 30 s · la línea marca la meta de ${META.vtr}%`, xr, 172, wr);
-      rows.forEach((x, i) => { const y = 204 + i * 44, ok = x.v >= META.vtr, wv = Math.max(8, Math.min(1, x.v / mxV) * bw), xm = bx + META.vtr / mxV * bw;
-        tx(s, [dot(x.p), { text: x.n }], xr, y, 114, 34, { fontSize: 10.5, valign: 'middle' });
-        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 13), w: I(bw), h: I(8), rectRadius: I(4), fill: { color: K.soft }, line: { type: 'none' } });
-        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 13), w: I(wv), h: I(8), rectRadius: I(4), fill: { color: ok ? K.accent : K.dim }, line: { type: 'none' } });
-        ln(s, xm, y + 7, xm, y + 27, K.ink, 1.5);
-        tx(s, pct(x.v, 1), bx + bw + 8, y, 60, 34, { fontFace: HEAD, fontSize: 11, bold: true, align: 'right', valign: 'middle' });
-        tx(s, `${ok ? 'cumple' : 'debajo'} · ${x.vn} ${x.vn === 1 ? 'video' : 'videos'}`, bx + bw + 78, y, wr - (bx - xr) - bw - 78, 34, { fontSize: 9, color: ok ? K.accent : K.ink2, valign: 'middle' });
-        if (i < rows.length - 1) ln(s, xr, y + 39, xr + wr, y + 39, K.line, .75); });
-      if (!rows.length) tx(s, 'Sin videos de 0 a 30 s en la semana.', xr, 204, wr, 30, { color: K.ink2 });
+      /* Mismo renglón para las dos lecturas: nombre, barra contra la meta, cifra y cuántas piezas lo sostienen */
+      const blk = (ttl, list, y0, mx, meta, name, val, dec, tail) => { sub(s, ttl, xr, y0, wr); list.forEach((x, i) => { const y = y0 + 26 + i * 35, v = val(x), ok = v >= meta, wv = Math.max(8, Math.min(1, v / mx) * bw), xm = bx + meta / mx * bw;
+        tx(s, name(x), xr, y, 114, 32, { fontSize: 10.5, valign: 'middle' });
+        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 12), w: I(bw), h: I(8), rectRadius: I(4), fill: { color: K.soft }, line: { type: 'none' } });
+        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 12), w: I(wv), h: I(8), rectRadius: I(4), fill: { color: ok ? K.accent : K.dim }, line: { type: 'none' } });
+        ln(s, xm, y + 6, xm, y + 26, K.ink, 1.5);
+        tx(s, pct(v, dec), bx + bw + 8, y, 60, 32, { fontFace: HEAD, fontSize: 11, bold: true, align: 'right', valign: 'middle' });
+        tx(s, `${ok ? 'cumple' : 'debajo'} · ${tail(x)}`, bx + bw + 78, y, wr - (bx - xr) - bw - 78, 32, { fontSize: 9, color: ok ? K.accent : K.ink2, valign: 'middle' });
+        if (i < list.length - 1) ln(s, xr, y + 34, xr + wr, y + 34, K.line, .75); }); };
+      const mxE = Math.max(META.er * 2, ...D.erf.map(x => x.v)) * 1.04, yV = 172 + 26 + Math.max(1, D.erf.length) * 35 + 14;
+      blk(`ER básico por formato · feed de Instagram · la línea es la meta de ${META.er}%`, D.erf, 172, mxE, META.er, x => x.n, x => x.v, 2, x => `${x.en} ${x.en === 1 ? 'post' : 'posts'}`);
+      if (!D.erf.length) tx(s, 'Sin feed de Instagram en la semana.', xr, 198, wr, 30, { color: K.ink2 });
+      blk(`VTR por red · videos de 0 a 30 s · la línea es la meta de ${META.vtr}%`, rows, yV, mxV, META.vtr, x => [dot(x.p), { text: x.n }], x => x.v, 1, x => `${x.vn} ${x.vn === 1 ? 'video' : 'videos'}`);
+      if (!rows.length) tx(s, 'Sin videos de 0 a 30 s en la semana.', xr, yV + 26, wr, 30, { color: K.ink2 });
       note(s, domT('#rp1B .lnt'), xr, 596, wr, 54); }
 
     /* --- 3. Seguidores --- */
@@ -131,7 +135,7 @@
       else { const rows = f.rows.slice(0, 8), any = rows.some(x => x.goal), hasCh = rows.some(x => x.d != null), c0 = any ? [176, 112, 132, 104, 196] : [220, 150, 170, 180], cols = hasCh ? c0 : c0.map(v => Math.round(v * W / c0.reduce((p, q) => p + q, 0)));
         table(s, [[th('Cuenta'), th('Seguidores'), th('Cambio en la semana'), th('En porcentaje'), ...(any ? [th(`Avance de la meta ${YEAR}`)] : [])],
           ...rows.map(x => { const p = x.pd == null ? { t: '—', c: K.ink3 } : Math.abs(x.pd * 100) < .005 ? { t: 'sin cambio', c: K.ink3 } : { t: `${x.pd >= 0 ? '▲' : '▼'} ${Math.abs(x.pd * 100).toFixed(2)}%`, c: x.pd >= 0 ? K.accent : K.ink2, b: true };
-            return [td(clean(x.n)), td(fmt(x.v), { bold: true }), td(x.d == null ? '—' : (x.d >= 0 ? '+' : '−') + fmt(Math.abs(x.d))), td(p.t, { color: p.c, bold: !!p.b, fontSize: 9.5 }), ...(any ? [td(x.goal ? `${Math.round(x.goal.p * 100)}% de la meta de +${rpSh(x.goal.goal)}` : 'sin meta', { fontSize: 9.5, color: x.goal ? (x.goal.p >= 1 ? K.accent : K.ink) : K.ink3 })] : [])]; })], M, 172, cols, 44);
+            return [td(clean(x.n)), td(fmt(x.v), { bold: true }), td(x.d == null ? '—' : !x.d ? '0' : (x.d > 0 ? '+' : '−') + fmt(Math.abs(x.d))), td(p.t, { color: p.c, bold: !!p.b, fontSize: 9.5 }), ...(any ? [td(x.goal ? `${Math.round(x.goal.p * 100)}% de la meta de +${rpSh(x.goal.goal)}` : 'sin meta', { fontSize: 9.5, color: x.goal ? (x.goal.p >= 1 ? K.accent : K.ink) : K.ink3 })] : [])]; })], M, 172, cols, 44);
         const xr = 820, wr = 1280 - M - xr, ch = rows.filter(x => x.d != null);
         if (ch.length) { sub(s, 'Cambio en la semana por cuenta', xr, 172, wr);
           s.addChart(pres.ChartType.bar, [{ name: 'Cambio en la semana', labels: ch.map(x => clean(x.n)), values: ch.map(x => x.d) }], { x: I(xr - 8), y: I(196), w: I(wr + 16), h: I(Math.min(396, 60 + ch.length * 42)), barDir: 'bar', barGapWidthPct: 55, catAxisOrientation: 'maxMin', catAxisLabelPos: 'low', chartColors: ch.length > 1 ? ch.map(x => x.d >= 0 ? K.accent : K.dim) : [ch[0].d >= 0 ? K.accent : K.dim], dataLabelPosition: 'outEnd', dataLabelFormatCode: '+#,##0;−#,##0;0', ...AX, ...(() => { const v = ch.map(x => x.d), mn = Math.min(0, ...v), mx = Math.max(0, ...v), sp = (mx - mn) || 1; return { valAxisMinVal: mn < 0 ? mn - sp * .2 : 0, valAxisMaxVal: mx > 0 ? mx + sp * .22 : 0 }; })() }); }
