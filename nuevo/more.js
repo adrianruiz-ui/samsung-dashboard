@@ -32,7 +32,7 @@ function avWire() { $('#avP').addEventListener('click', e => { const b = e.targe
   $('#avC').addEventListener('click', async e => { const x = avRows.find(q => q.f === avF); if (!x) return; const b = e.currentTarget; try { await navigator.clipboard.writeText(avSay(x, 1)); b.textContent = '✓ Copiada'; } catch (err) { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar respuesta', 1600); }); }
 const avPer = () => { const r = range(); return S.pt === 'y' ? `en ${YEAR}` : S.pt === 'm' ? `en ${capT(r).toLowerCase()} de ${YEAR}` : `en la semana ${r[0]} de ${YEAR}`; };
 const avSay = (x, full) => { const pa = S.pauta === 'org' ? ', solo orgánico' : S.pauta === 'paid' ? ', solo con pauta' : ', con y sin pauta';
-  let s = `${x.name}${avP >= 0 ? ' en ' + PL[avP] : ''}: en promedio alcanza ${fmt(x.reach)} personas y deja ${fmt(x.basic)} interacciones básicas`; if (!full) return s;
+  let s = `${x.name}${avP >= 0 ? ' en ' + PL[avP] : ''}: en promedio deja ${fmt(x.basic)} interacciones básicas y alcanza ${fmt(x.reach)} personas`; if (!full) return s;
   if (x.er != null) s += `, con ER básico de ${pct(x.er)}`; if (x.vtr != null) s += ` y VTR de ${pct(x.vtr, 1)} en videos de 0 a 30 s`; return s + ` (${fmt(x.n)} ${x.n === 1 ? 'publicación' : 'publicaciones'} ${avPer()}${pa}).`; };
 function updAv() { if (!$('#av')) return; const r = range(), kp = S.flt.p, kf = S.flt.f; delete S.flt.p; delete S.flt.f; const base = pool(r); if (kp != null) S.flt.p = kp; if (kf != null) S.flt.f = kf;
   const nets = PL.map((n, p) => p).filter(p => base.some(o => o.p === p)); if (avP == null) avP = fOnly('p') != null ? fOnly('p') : -1; if (avP >= 0 && !nets.includes(avP)) avP = -1;

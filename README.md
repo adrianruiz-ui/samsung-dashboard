@@ -238,6 +238,17 @@ Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al p
 
 Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
 
+## Interacciones básicas y ER básico primero (29-dic, noche) en `nuevo/`
+
+Regla de Adrian: «siempre vamos a priorizar interacciones básicas y el ER básico (aplica para todas las secciones)». En cualquier lugar donde haya que elegir qué indicador abre, cuál va primero o con cuál se titula, van las interacciones básicas y el ER básico; alcance y VTR siguen, pero después.
+
+- **Hoy**: la tarjeta de ER básico va antes que la de VTR (también en «De cada 100»); el relato abre con publicaciones, interacciones básicas y alcance, y nombra el ER básico antes que el VTR; «Qué cambió» lista primero interacciones básicas y ER básico.
+- **Resultados**: la gráfica en el tiempo abre en interacciones básicas (`wkM`), la consulta rápida y el cruce de formato por red en interacciones básicas promedio (`exM`), las piezas se ordenan por ER básico (`pzS`, con la opción nueva «Más interacciones básicas»); la tabla por red pone interacciones básicas y ER básico antes del alcance, se ordena por interacciones básicas y su reparto y titular usan esa cifra; en campañas la columna de interacción va antes que la de retención.
+- **Mapa de campañas**: abre en Interacción (ER básico) (`MP.mode`).
+- **Reporte semanal**: el titular de KPIs nombra primero el ER básico.
+- Los selectores dicen «Interacción (ER básico)» completo.
+- Pendiente con la misma regla: Historias, Pregúntale y el orden de columnas de las descargas.
+
 ## Cambio de tema sin saltos (29-dic, noche) en `nuevo/`
 
 Adrian: «cuando se cambia de claro a oscuro hay algo que salta». Causa medida: al cambiar el tema, más de cien piezas corrían su propia transición de color (200 a 400 ms, cada una a su ritmo) debajo del fundido general de 380 ms. `theme()` en `views.js` ahora:
