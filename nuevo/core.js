@@ -69,8 +69,11 @@ const monTxt = ms => { const n = ms.length; return n === 1 ? MES[ms[0]] : ms[n -
 const monOfWeek = w => { const d = new Date(W1 + (w - 1) * 6048e5 + 3 * 864e5); return d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1; };
 const MLAST = P.reduce((a, o) => o.w >= 1 && mo(o) > a ? mo(o) : a, 1);
 /* ===== Estado ===== */
+/* Al abrir, el tablero arranca siempre en la última semana con datos. La vista anterior solo se respeta si la recarga fue del propio tablero (datos nuevos, cambio de año) o si se abrió una liga copiada (lleva «l=1»). KEEP lo decide loader.js antes de elegir el año. */
+const KEEP = !!window.SMXKEEP;
 const S = { space: 'hoy', pt: EMPTY || LAST < 4 ? 'w' : 'm', end: LAST, mon: MLAST, pauta: 'all', flt: {}, vara: 'er', dense: false, ej: false, pin: {}, cmp: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem('smx-proto') || '{}')); S.flt = {}; S.pin = {}; S.cmp = []; S.ej = false; } catch (e) {}
+if (!KEEP) { Object.assign(S, { pt: 'w', end: LAST, mon: MLAST, pauta: 'all' }); delete S.mons; }
 if (!(S.end >= 1 && S.end <= LAST) || S.yr !== YEAR) S.end = LAST; const normMons = a => { const s = [...new Set((Array.isArray(a) ? a : [a]).map(Number).filter(m => m >= 1 && m <= MLAST))].sort((x, y) => x - y); return s.length ? s : [MLAST]; };
 S.mons = S.yr !== YEAR ? [MLAST] : normMons(S.mons || S.mon); delete S.mon; S.yr = YEAR;
 /* S.mon sigue existiendo para elegir un solo mes; S.mons es la lista completa */
@@ -86,13 +89,13 @@ const pKey = o => o._k || (o._k = h36(o.p + '|' + o.w + '|' + o.d + '|' + (o.lin
 const linkBase = () => [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.pauta].join('-');
 const linkQ = (x = {}) => { const q = ['y=' + YEAR], fk = typeof FL === 'undefined' ? [] : Object.keys(S.flt).filter(k => FL[k] && S.flt[k] && S.flt[k].length);
   if (fk.length) q.push('f=' + fk.map(k => k + ':' + S.flt[k].map(i => encodeURIComponent(FL[k][1][i])).join(',')).join(';')); const k = x.k || LK.k; if (k) q.push('k=' + k); if (x.t) q.push('t=' + x.t); return q.join('&'); };
-const linkURL = x => location.origin + location.pathname + '#' + linkBase() + '?' + linkQ(x);
+const linkURL = x => location.origin + location.pathname + '#' + linkBase() + '?' + linkQ(x) + '&l=1';
 const linkParse = hs => { const m = String(hs || '').replace(/^#/, '').match(/^(hoy|res|rep|cre|map|ctl|his)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)(?:\?(.*))?$/); if (!m) return null; const q = {}; (m[6] || '').split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
   return { space: m[1], pt: m[2], end: +m[3], mons: m[4] ? m[4].split('.') : null, pauta: m[5], q }; };
 const linkState = L => { Object.assign(S, { space: L.space, pt: L.pt, end: Math.min(LAST, Math.max(1, L.end)), pauta: L.pauta }); if (L.mons) S.mons = normMons(L.mons); };
 /* Cambiar de año recarga la página: la liga se queda sin año para que no regrese al anterior */
-const goYear = (y, wait) => { LK.lock = true; try { localStorage.setItem('smx-year', y); } catch (e) {} history.replaceState(null, '', '#' + linkBase()); setTimeout(() => location.reload(), wait || 0); };
-(() => { const L = linkParse(location.hash); if (L) { linkState(L); LK.q0 = L.q; } })();
+const goYear = (y, wait) => { LK.lock = true; try { localStorage.setItem('smx-year', y); sessionStorage.setItem('smx-keep', '1'); } catch (e) {} history.replaceState(null, '', '#' + linkBase()); setTimeout(() => location.reload(), wait || 0); };
+(() => { const L = linkParse(location.hash); if (!L) return; if (KEEP) { linkState(L); LK.q0 = L.q; } else S.space = L.space; })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
 const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
 const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };

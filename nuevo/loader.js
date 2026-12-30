@@ -39,7 +39,7 @@
       client.requestAccessToken({ prompt: needConsent ? 'consent' : '' }); });
   }
   window.smxSignOut = () => { const tk = auth && auth.token; try { sessionStorage.removeItem(AUTH_KEY); sessionStorage.removeItem('smx-soft'); } catch (e) {} try { tk && google.accounts.oauth2.revoke(tk, () => {}); } catch (e) {} let gone = false; const go = () => { if (!gone) { gone = true; location.reload(); } }; cDel().then(go, go); setTimeout(go, 1500); }; /* al cerrar sesión se borra la copia local de la base */
-  window.smxRefresh = () => { try { sessionStorage.setItem('smx-force', '1'); } catch (e) {} location.reload(); };
+  window.smxRefresh = () => { try { sessionStorage.setItem('smx-keep', '1'); sessionStorage.setItem('smx-force', '1'); } catch (e) {} location.reload(); };
 
   /* La lectura de las hojas vive en base.js, que corre en un trabajador aparte. call('sync') le pide algo y contesta cuando termina, sin ocupar este hilo */
   const NWK = { 2026: 53 }; /* 2026 cierra en la semana 53 */
@@ -93,8 +93,11 @@
       let c = force ? null : await cGet(); if (c && (c.v !== CV || c.email !== auth.email || !Array.isArray(c.rows) || !c.rows.length)) c = null;
       let fresh = false; if (!c) { say('Leyendo la base en vivo…'); const o = await call('open'); c = o.c; fresh = o.whole; }
       cur = c; folSeed = c.fol || null; const all = c.rows;
-      const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
-      { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
+      const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0;
+      /* ¿Se respeta la vista de la dirección? Solo tras una recarga del propio tablero o con una liga copiada; si no, se abre en el último año y la última semana con datos */
+      let kp = /[?&]l=1(?:&|$)/.test(location.hash); try { kp = kp || !!(sessionStorage.getItem('smx-keep') || sessionStorage.getItem('smx-soft') || sessionStorage.getItem('smx-ask-apply')); sessionStorage.removeItem('smx-keep'); } catch (e) {} window.SMXKEEP = kp;
+      if (kp) try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
+      if (kp) { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
       window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await brand; await window.smxLoad(FILES); gateGo(); live(fresh);
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
