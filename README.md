@@ -256,6 +256,8 @@ Regla de Adrian: «siempre vamos a priorizar interacciones básicas y el ER bás
 - **Historias**: la 4 (relieve) y la 5 (carrera de redes) cuentan interacciones básicas en lugar de alcance (`hsIb` arma la unidad); la 3 (ciudad) muestra primero el paso de interacciones y después el de alcance. La 1 sigue en alcance: es la equivalencia en estadios que pidió Adrian.
 - Pendiente con la misma regla: Pregúntale y el orden de columnas de las descargas.
 
+Reporte semanal y descargas (30-dic): `rpAgg` suma `basic`; la lámina 1 titula, compara, reparte por red y dibuja las 12 semanas con interacciones básicas (el alcance queda como columna); la lámina 2 pone primero el tacómetro de ER básico; la 4 abre el renglón de cada pieza con ER básico e interacciones básicas; la 5 ordena y titula campañas por interacciones básicas. `pptx.js` y el resumen para teléfono (`rpPhone`) siguen el mismo orden. En `xlsx.js` las hojas por grupo y la de publicaciones llevan interacciones básicas y ER básico antes de alcance y VTR, y los grupos se ordenan por interacciones básicas. El reporte ya no muestra interacciones totales.
+
 ## Cambio de tema sin saltos (29-dic, noche) en `nuevo/`
 
 Adrian: «cuando se cambia de claro a oscuro hay algo que salta». Causa medida: al cambiar el tema, más de cien piezas corrían su propia transición de color (200 a 400 ms, cada una a su ritmo) debajo del fundido general de 380 ms. `theme()` en `views.js` ahora:
