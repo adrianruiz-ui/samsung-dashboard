@@ -200,6 +200,8 @@
   const busy = () => !!document.querySelector('.ask,.sheet,.pal,.perp,.menu,.scrim') || (document.body.classList.contains('present') && !document.body.classList.contains('tv')) || /^(IFRAME|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || [...document.querySelectorAll('textarea,input[type="text"],input[type="search"],input:not([type])')].some(x => x.value);
   const soft = () => { try { sessionStorage.setItem('smx-soft', JSON.stringify({ y: scrollY, code: pend === 'code' })); sessionStorage.setItem('smx-softAt', String(Date.now())); } catch (e) {} location.reload(); };
   const trySoft = () => { clearTimeout(softT); if (!pend) return; let last = 0; try { last = +sessionStorage.getItem('smx-softAt') || 0; } catch (e) {} if (Date.now() - last > SOFT_GAP && (document.hidden || (Date.now() - act > IDLE_MS && !busy()))) return soft(); softT = setTimeout(trySoft, 2000); };
+  /* Versión nueva del tablero: aviso siempre a la vista, aunque la página esté más abajo o haya una ventana abierta. Un clic y sigue donde estaba, con los mismos filtros */
+  const newVer = () => { if (document.getElementById('nv')) return; const d = document.createElement('div'); d.id = 'nv'; d.setAttribute('role', 'status'); d.innerHTML = '<i></i><span>Hay una versión nueva del tablero</span><button type="button">Actualizar</button>'; d.querySelector('button').addEventListener('click', soft); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on'))); };
   const pill = st => { if (st) liveSt = st; const host = document.getElementById('state'); if (!host) return;
     if (!liveEl || !liveEl.isConnected) { liveEl = document.createElement('button'); liveEl.id = 'live'; liveEl.type = 'button'; host.after(liveEl); liveEl.addEventListener('click', async () => { if (liveSt === 'new') return soft(); if (liveSt === 'exp') { try { await signIn(); } catch (e) { return; } } sync(); }); }
     const hm = new Date(syncAt || Date.now()).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -211,7 +213,7 @@
     try { const q = await readAll(); await idle(); const rs = rawSig(q); raw = q; rawMem = null;
       if (rs !== cur.rawSig) { await idle(); const n = take(q); if (n.sig !== cur.sig) { await cPut(n); pend = 'data'; } else cur.rawSig = rs; }
       syncAt = Date.now(); if (!pend && await pageAge()) pend = 'code';
-      pill(pend ? 'new' : 'ok'); pend && trySoft();
+      pend === 'code' && newVer(); pill(pend ? 'new' : 'ok'); pend && trySoft();
     } catch (e) { pill(e.relogin ? 'exp' : 'err'); }
     syncing = false;
   }
