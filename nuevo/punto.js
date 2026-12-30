@@ -86,8 +86,9 @@ function qpOpen(from, q) { untip(); const want = q.items.find(x => x.k === q.at)
       /* Los contenidos */
       $('#qpH', body).innerHTML = n === 1 ? 'El contenido' : `Contenidos <span>${fmt(n)}</span>`; $$('#qpS button', body).forEach(b => { const on = b.dataset.s === sk; b.setAttribute('aria-pressed', on); b.dataset.o = on ? (st.asc ? 'a' : 'd') : ''; b.title = on ? (sk === 't' ? (st.asc ? 'De la más antigua a la más reciente' : 'De la más reciente a la más antigua') : st.asc ? 'De menor a mayor' : 'De mayor a menor') + ' · toca otra vez para invertir' : ''; }); $('#qpS', body).hidden = n < 2; $$('#qpV button', body).forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.v0 === st.tab));
       const kS = sk === 't' ? 'basic' : sk, mxS = Math.max(0, ...l.map(o => o[kS] || 0)), KY = qpKey[sk], ls = [...l].sort((p, o) => { const y = KY(o), z = KY(p); return !st.asc ? y - z : (z < 0) - (y < 0) || z - y; }), G = $('#qpG', body), Tb = $('#qpTb', body); G.hidden = st.tab; Tb.hidden = !st.tab;
-      if (st.tab) { setH(Tb, postTable(ls, 200)) && wireTable(Tb); $$('tr[data-i]', Tb).forEach(r => r.addEventListener('pointerdown', () => { st.y = box.scrollTop; })); }
+      const cards = () => { if (st.tab) { setH(Tb, postTable(ls, 200)) && wireTable(Tb); $$('tr[data-i]', Tb).forEach(r => r.addEventListener('pointerdown', () => { st.y = box.scrollTop; })); }
       else if (setH(G, ls.slice(0, st.lim).map((o, k) => qpCard(o, sk, mxS, k, q.ix)).join(''))) $$('.cc', G).forEach(k => k.addEventListener('pointerdown', () => { st.y = box.scrollTop; }));
+      }; first && !st.y ? stage(box, [cards]) : cards();
       G.style.setProperty('--n', n > 4 && n < 8 ? n : 6); const mb = $('#qpM', body); mb.hidden = st.tab || n <= st.lim; mb.textContent = `Mostrar ${fmt(Math.min(LM, n - st.lim))} más de ${fmt(n)}`;
       $('#qpA', body).hidden = !x.acts.length; $('#qpA', body).innerHTML = x.acts.map((y, i) => `<button data-a="${i}">${esc(typeof y[0] === 'function' ? y[0]() : y[0])}</button>`).join('');
       sgDom($('#qpL', body)); if (first) { first = false; if (st.y) { box.scrollTop = st.y; st.y = 0; } } };

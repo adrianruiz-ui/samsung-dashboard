@@ -123,6 +123,16 @@ const FONTS = document.fonts ? document.fonts.ready : Promise.resolve(); FONTS.t
 const RDQ = []; let rdT = 0;
 function rd(read) { RDQ.push(read); if (!rdT) rdT = requestAnimationFrame(() => { rdT = 0; const w = RDQ.splice(0).map(f => { try { return f(); } catch (e) { setTimeout(() => { throw e; }); } }); w.forEach(f => { if (typeof f === 'function') try { f(); } catch (e) { setTimeout(() => { throw e; }); } }); }); }
 const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0, LZOFF = false;
+/* Reposo. Safari no tiene requestIdleCallback y ahí el trabajo de fondo (dejar listas las lecturas de Creatividad, revisar gráficas, comparar la base) corría cada 60 ms aunque
+   la página se estuviera moviendo: de ahí salían los tropiezos en iPhone. restRun(fn) espera a que nadie haya tocado ni movido nada en un rato y entonces corre un solo pedacito.
+   stir(ms) avisa que algo va a estar en movimiento ese tiempo. */
+const TCH = VW <= 640 || matchMedia('(pointer: coarse)').matches; let MOVT = 0;
+const stir = ms => { MOVT = Math.max(MOVT, performance.now() + ms); }, resting = () => performance.now() > MOVT && !SP.size && !document.hidden;
+['scroll', 'touchstart', 'touchmove', 'pointerdown', 'wheel', 'keydown'].forEach(t => addEventListener(t, () => stir(TCH ? 1400 : 500), { passive: true, capture: true }));
+function restRun(fn, max = 20000) { const t0 = performance.now(), go = () => { if (!resting() && performance.now() - t0 < max) return void setTimeout(go, 160); window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : fn(null); }; setTimeout(go, 30); }
+/* Una ventana en teléfono se llena por partes, una por cuadro, mientras va subiendo: ningún cuadro carga con todo. En computadora entra completa, como siempre. */
+function stage(el, fns) { if (!TCH || RM) return fns.forEach(f => f()); const id = el._st = {}; let i = 0;
+  const n = () => { if (el._st !== id || !el.isConnected) return; const t = performance.now(); do fns[i++](); while (i < fns.length && performance.now() - t < 2.5); i < fns.length && requestAnimationFrame(n); }; requestAnimationFrame(n); }
 const KIND = { suave: { k: 120, c: 22 }, agil: { k: 260, c: 23 }, elastico: { k: 110, c: 15 } };
 function spring(key, to, apply, o = {}) {
   const kd = KIND[o.kind || 'suave']; let st = SP.get(key); const seen = !!st || REST.has(key);
