@@ -372,3 +372,12 @@ El botón flotante de acciones rápidas se aparta al bajar (clase `aw` en `.rad`
 - El ER básico y el VTR se siguen midiendo con el total. `opOf(lista, de)` (`views.js`) separa orgánico y con pauta solo cuando la selección mezcla las dos cosas; `opRow` lo dibuja bajo el número grande en Hoy y `opTxt` lo escribe en Resultados, la ventana de contenidos, el Reporte y el PowerPoint. Con el filtro de Pauta en Orgánico o Pauta, o si un grupo está vacío, no aparece.
 - Mapa en ER básico: el árbol, la lista y las tarjetas usan solo el feed de Instagram (`MAPM.er.ok = isFeed`). Como ahí no hay redes que comparar, `mapMode()` guarda las vistas por red y el color por red, ofrece «Formato y campaña» y las regresa al pasar a Retención. Si la selección no tiene feed de Instagram, lo dice y ofrece Retención.
 - En los selectores propios (`dd` en `fx.js`) una `<option hidden>` no se lista.
+
+### De qué está hecho el resultado (PR 98, `mezcla.js`)
+
+Cuatro lecturas nuevas en Resultados. Obedecen a periodo, pauta y filtros, y cada renglón abre sus contenidos.
+
+- `mzVol` (`#mzV`): lo que publicamos contra lo que rinde. ER básico por formato del feed de Instagram o VTR por red, separando orgánico y con pauta cuando la selección mezcla los dos. Debajo de 8 publicaciones, barras rayadas y sin conclusión.
+- `mzOut` (`#mzR`): seguidores y no seguidores en el alcance de Instagram (`rf`, `rnf`, que la base trae en porcentaje). Promedio simple por publicación; se omiten las que no suman entre 95 y 105. Si la selección no trae el dato, la tarjeta se guarda.
+- `mzInt` (`#mzI`): de qué están hechas las interacciones básicas. La suma de la base es reacciones, comentarios, compartidos y guardados; en Instagram incluye reposts y en Facebook, X y LinkedIn incluye clics (comprobado contra la columna de clics en las 285 publicaciones donde aplica).
+- `mzInf` (`#mzN`): con influencer contra propias, por separado orgánico y con pauta y solo en las redes donde hubo influencer. Las interacciones usan la mediana.

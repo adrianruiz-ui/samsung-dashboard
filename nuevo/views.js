@@ -468,18 +468,21 @@ function buildRes() {
   <section class="tile s12" id="wk"><div class="hd"><div><div class="eyebrow" id="wkEy"></div><h2 id="wkT"></h2></div><div class="hdr"><span class="pill flat sum" id="wkP" hidden></span></div></div><div class="wkm"><div class="pills" id="wkM" role="group" aria-label="Indicador"><button data-m="basic" aria-pressed="true">Interacciones<span class="hidem">&nbsp;básicas</span></button><button data-m="er" aria-pressed="false">ER básico</button><button data-m="reach" aria-pressed="false">Alcance</button><button data-m="n" aria-pressed="false">Publicaciones</button><button data-m="vtr" aria-pressed="false">VTR 0 a 30 s</button><button data-m="vt" aria-pressed="false">VTR total</button></div></div><div id="wkB"></div><div class="find" id="wkF"></div></section>
   <h3 class="chap s12"><b>3</b><span id="rtQ">¿Cómo le fue a cada red?</span></h3>
   <section class="tile s12" id="rt"><div class="hd"><div><div class="eyebrow" id="rtEy">Por red</div><h2 id="rtT"></h2></div><div class="hdr" style="display:flex;gap:8px;align-items:center"><div class="pills" id="rtD" role="group" aria-label="Comparar por"></div><button class="btn ghost" id="bDense"></button><button class="more" data-menu="rt" aria-label="Más opciones">⋯</button></div></div><div class="sgb" id="rtS"></div><div class="scroll" style="max-height:none"><table class="tbl cards" id="rtB"><thead><tr>${[['name', 'Red'], ['n', 'Posts'], ['basic', 'Inter. básicas'], ['er', 'ER básico'], ['reach', 'Alcance'], ['vtr', 'VTR 0 a 30 s']].map(c => `<th data-k="${c[0]}" tabindex="0">${c[1]} <span></span></th>`).join('')}<th id="rtW">ER por semana</th></tr></thead><tbody></tbody></table></div><div class="rtz" id="rtN"></div></section>
+  ${mzIT()}
   <h3 class="chap s12"><b>3</b>¿Cuánto rinde en promedio cada formato, red o campaña?</h3>
   ${avTile()}
   <section class="tile s12" id="ex"><div class="hd"><div><div class="eyebrow">Consulta rápida</div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para ver sus contenidos.</div></section>
   <section class="tile s12" id="hm">${tileHd('Formato por red · usa el indicador elegido arriba', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span class="lsc">Lo más bajo<i></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
+  ${mzVT()}
   <h3 class="chap s12"><b>4</b>¿Cómo le fue a cada campaña?</h3>
   <section class="tile s12" id="pgr">${tileHd('Las campañas con más interacciones básicas del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span>La marca vertical de cada barra es la meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para ver sus contenidos</span></div></section>
+  ${mzNT()}
   <h3 class="chap s12"><b>5</b>¿Cuándo publicamos?</h3>
   <section class="tile s5" id="cd">${tileHd('Publicaciones por día de la semana', 'cd')}<div class="bars" id="cdB"></div></section>
   <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend"><span><i style="background:var(--soft)"></i>Sin posts</span><span><i style="background:var(--accent);opacity:.35"></i>Pocos</span><span><i style="background:var(--accent)"></i>Muchos</span></div></section>
   <h3 class="chap s12"><b>6</b>¿Cuántas piezas llevamos por tipo de contenido?</h3>
   ${tcTile()}`;
-  $('#exM').value = exM; $('#exD').value = exD; avWire();
+  $('#exM').value = exM; $('#exD').value = exD; avWire(); mzWire();
   $('#pzAll').addEventListener('click', e => qpAll(e.currentTarget, 'basic'));
   $('#wkM').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wkM = b.dataset.m; $$('#wkM button').forEach(x => x.setAttribute('aria-pressed', x === b)); updRes(); });
   $('#exM').addEventListener('change', e => { exM = e.target.value; updRes(); }); $('#exD').addEventListener('change', e => { exD = e.target.value; updRes(); });
@@ -586,6 +589,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#rtS button[data-p]').forEach(b => { const x = sg.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => rtOpen(b, x.p)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${esc(x.name)} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rtL.length, topR = byR.find(x => x.p >= 0) || byR[0], allR = qpSum(rtL, 'basic');
   head($('#rtT'), sg1(!tot ? 'Sin publicaciones en el periodo' : !allR ? `${fmt(tot)} publicaciones sin interacciones básicas registradas` : rowsA.length < 2 ? `${fmt(tot)} publicaciones${wIn || (topR ? ' en ' + topR.name : '')} suman ${fmt(allR)} interacciones básicas` : `${topR.name} concentra ${topR.basic / allR >= .995 && topR.basic < allR ? 'casi todas las interacciones básicas' : Math.round(topR.basic / allR * 100) + '% de las interacciones básicas'} de ${fmt(tot)} publicaciones${wIn}`));
+  yield 'mzI'; mzInt();
   yield 'av'; updAv();
   yield 'ex';
   const [dn, dv] = DIM[exD], m = MET[exM], l = pool(r), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
@@ -604,6 +608,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#hmB button').forEach(b => { const [f, p] = b.dataset.k.split('|').map(Number), c = cell[b.dataset.k]; b.addEventListener('pointerenter', () => { const q = b.getBoundingClientRect(); tip(`<b>${esc(FM[f])} en ${PL[p]}</b><small>${m[0]}: ${m[2](val[b.dataset.k])} · ${fmt(c.length)} publicaciones${c.length < MINN ? ' · pocos datos' : ''}</small>`, q.left + q.width / 2, q.top); }); b.addEventListener('pointerleave', untip);
       b.addEventListener('click', () => qpEnt(b, 'f', f, { ids: fsv.filter(q => cell[q + '|' + p]), and: o => o.p === p, sub: ' en ' + PL[p], m: { vtr30: 'vtr', vt: 'vtr' }[exM] || exM, acts: () => qpFltAct('p', p).slice(0, 1) })); });
     head($('#hmT'), best ? `${FM[best.f]} en ${PL[best.p]} va al frente en ${lcm(m[0])}: ${m[2](best.v)}` : bw ? `${FM[bw.f]} en ${PL[bw.p]} va arriba: ${m[2](bw.v)}, con solo ${bw.n === 1 ? '1 publicación' : bw.n + ' publicaciones'}` : fs.length ? 'Sin este dato en las publicaciones del periodo' : 'Sin publicaciones en el periodo'); sum('hm', best ? `${fmt(best.n)} publicaciones` : ''); $$('#hm .legend>span').forEach((x, i) => { if (i < 2) x.hidden = !best; }); }
+  yield 'mzV'; mzVol(); yield 'mzR'; mzOut();
   yield 'pgr';
   { /* Una fila por campaña: interacción y retención contra su meta, y cuántos posts superan lo normal de su red y formato */
     const l = pool(r), by = {}, sB = a => a.reduce((s, o) => s + (o.basic || 0), 0); l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const cs = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => sB(by[b]) - sB(by[a]) || by[b].length - by[a].length).slice(0, 8), thin = cs.every(c => by[c].length < MINN); let okV = 0, nV = 0, okE = 0, nE = 0;
@@ -613,6 +618,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#pgB .cpr').forEach(b => b.addEventListener('click', () => qpEnt(b, 'c', +b.dataset.c, { ids: cs.map(Number), m: 'basic' })));
     head($('#pgrT'), nE ? `${nE === 1 ? (okE ? 'La única campaña con posts de feed suficientes cumple' : 'La única campaña con posts de feed suficientes no cumple') : `${okE} de ${nE} campañas ${okE === 1 ? 'cumple' : 'cumplen'}`} la meta de ER básico${nV ? ` y ${okV} de ${nV} ${okV === 1 ? 'cumple' : 'cumplen'} la de VTR` : ''}` : nV ? `${nV === 1 ? (okV ? 'La única campaña con videos suficientes cumple' : 'La única campaña con videos suficientes no cumple') : `${okV} de ${nV} campañas ${okV === 1 ? 'cumple' : 'cumplen'}`} la meta de VTR` : cs.length ? `${DB.c[cs[0]]} sumó ${shareTxt(sB(by[cs[0]]) / (sB(l) || 1))} de las interacciones básicas, con ${by[cs[0]].length === 1 ? '1 publicación' : fmt(by[cs[0]].length) + ' publicaciones'}` : 'Sin campañas en el periodo'); { const nT = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').length; sum('pgr', nT > cs.length ? `${cs.length} de ${nT} campañas` : ''); }
   }
+  yield 'mzN'; mzInf();
   yield 'cd';
   /* Calendario: semana por día */
   const all = pool(r), wd = o => o.wd, cnt = {}; let mxc = 1;
