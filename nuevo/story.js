@@ -53,7 +53,7 @@ function hsUnits(F, sym, us, H, label, extra) { const [w0, h0, d] = HS_SYM[sym],
   const svg = F.firstElementChild, gs = svg.querySelectorAll('.u'); svg.setAttribute('aria-label', label || '');
   const put = pre => us.forEach((u, i) => { const g = gs[i], k = u.cw * .84 / w0, x = u.x + u.cw * .08, y = u.y + (u.cw / w0 * h0) * .08;
     g.style.transitionDelay = pre || RM ? '0ms' : Math.min(i * 5, 520) + 'ms'; g.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(pre ? k * .35 : k * (u.big || 1)).toFixed(4)})`;
-    if (pre) return; g.style.color = u.col || 'var(--ink)'; g.className.baseVal = 'u' + (u.off ? ' off' : '') + (u.hid ? ' hid' : '') + (u.gh ? ' gh' : '') + (u.clk ? ' clk' : '') + (u.mk ? ' mkd' : '');
+    if (pre) return; g.style.color = u.col || 'var(--ink)'; u.di != null ? g.setAttribute('data-i', u.di) : g.removeAttribute('data-i'); g.className.baseVal = 'u' + (u.off ? ' off' : '') + (u.hid ? ' hid' : '') + (u.gh ? ' gh' : '') + (u.clk ? ' clk' : '') + (u.mk ? ' mkd' : '') + (FOL && u.di === FOL.i ? ' fol' : '');
     const f = g.children[1].firstChild; f.style.transitionDelay = g.style.transitionDelay; f.style.transform = `scale(${u.frac != null ? Math.max(.04, Math.min(1, u.frac)).toFixed(3) : 1},${u.lvl != null ? Math.max(0, Math.min(1, u.lvl)).toFixed(3) : 1})`; });
   if (fresh && !RM) { put(true); requestAnimationFrame(() => requestAnimationFrame(() => F.dataset.sig === sig && put(false))); } else put(false); }
 /* Rejilla que aprovecha el lienzo: prueba todas las columnas y se queda con la figura más grande que cabe */
@@ -126,9 +126,9 @@ function hisB(cur, r) { const H = 520, per = hsPer(r), vids = cur.filter(isVid).
   if (!n) return { ey: hsEy('VTR · videos de 0 a 30 s', r), key: '', src, steps: [{ t: 'Sin videos', num: '0', unit: 'videos de 0 a 30 s', say: `En ${per} no hay videos de 0 a 30 segundos con esta selección.`, draw: (F, G) => { G.innerHTML = ''; F.dataset.sig = ''; F.innerHTML = ''; } }] };
   const mult = [1, 2, 5, 10, 20, 50].find(m => n / m <= 200) || 50, one = mult === 1, U = Math.max(1, Math.round(n / mult));
   /* Con muchos videos cada pantalla junta varios de la misma red y del mismo lado de la meta, y se llena hasta su promedio */
-  const who = one ? vids.map(o => ({ o, p: o.p, ok: o.vtr >= META.vtr, lvl: o.vtr / 100 })) : (() => { const B = [], a = []; [1, 0].forEach(ok => PL.forEach((_, p) => { const l = vids.filter(o => o.p === p && (o.vtr >= META.vtr) === !!ok); l.length && B.push({ p, ok: !!ok, l, v: l.length }); }));
+  const who = one ? vids.map(o => ({ o, di: o.i, p: o.p, ok: o.vtr >= META.vtr, lvl: o.vtr / 100 })) : (() => { const B = [], a = []; [1, 0].forEach(ok => PL.forEach((_, p) => { const l = vids.filter(o => o.p === p && (o.vtr >= META.vtr) === !!ok); l.length && B.push({ p, ok: !!ok, l, v: l.length }); }));
     const cnt = hsSplit(B.map(b => b.v), U); B.forEach((b, i) => { for (let j = 0; j < cnt[i]; j++) { const sl = b.l.slice(Math.floor(j * b.v / cnt[i]), Math.max(Math.floor(j * b.v / cnt[i]) + 1, Math.floor((j + 1) * b.v / cnt[i]))); a.push({ p: b.p, ok: b.ok, lvl: mean(sl.map(o => o.vtr)) / 100 }); } }); return a.sort((x, y) => y.lvl - x.lvl); })();
-  const grid = hsGrid(U, .66, H, 60), base = f => who.map((b, i) => ({ ...grid(i), clk: one, lvl: b.lvl, ...f(b, i) })), lbl = `${n} videos de 0 a 30 segundos, ${okN} llegan a ${META.vtr}% de VTR`, steps = [];
+  const grid = hsGrid(U, .66, H, 60), base = f => who.map((b, i) => ({ ...grid(i), clk: one, di: b.di, lvl: b.lvl, ...f(b, i) })), lbl = `${n} videos de 0 a 30 segundos, ${okN} llegan a ${META.vtr}% de VTR`, steps = [];
   const wire = F => { if (!one || F._w) return; F._w = 1; const hit = e => { const g = e.target.closest && e.target.closest('.u'); return g && F._who ? F._who[[...g.parentNode.querySelectorAll('.u')].indexOf(g)] : null; };
     F.addEventListener('click', e => { const b = hit(e); if (b && b.o) { untip(); openPost(b.o, F); } });
     F.addEventListener('pointerover', e => { const b = hit(e); if (!b || !b.o) return untip(); const c = e.target.closest('.u').getBoundingClientRect(); tip(`<b>VTR ${pct(b.o.vtr)}</b><small>${PL[b.o.p]} · ${FM[b.o.f]} · ${b.o.d}</small>`, c.left + c.width / 2, c.top); });
@@ -141,7 +141,7 @@ function hisB(cur, r) { const H = 520, per = hsPer(r), vids = cur.filter(isVid).
   const nets = PL.map((name, p) => { const l = vids.filter(o => o.p === p); return { p, name, n: l.length, ok: l.filter(o => o.vtr >= META.vtr).length, u: who.filter(b => b.p === p).length }; }).filter(x => x.u > 0).sort((x, y) => y.n - x.n);
   if (nets.length > 1) { const L = hsCols(nets.map(x => x.u), .66, H, 50, 64), best = nets.filter(x => x.n >= 3).sort((x, y) => y.ok / y.n - x.ok / x.n || y.n - x.n)[0] || nets[0];
     steps.push({ t: 'Por red', num: fmt(best.ok), unit: `de ${fmt(best.n)} videos de ${best.name} pasan la marca`, say: `${best.name} es la red donde más videos pasan la marca: ${fmt(best.ok)} de ${fmt(best.n)}.`,
-      draw: (F, G) => { const seen = {}, ord = who.map(b => { const gi = nets.findIndex(x => x.p === b.p), j = seen[gi] = (seen[gi] || 0) + 1; return { ...L.at[gi][j - 1], clk: one, lvl: b.lvl, ...tone(b) }; });
+      draw: (F, G) => { const seen = {}, ord = who.map(b => { const gi = nets.findIndex(x => x.p === b.p), j = seen[gi] = (seen[gi] || 0) + 1; return { ...L.at[gi][j - 1], clk: one, di: b.di, lvl: b.lvl, ...tone(b) }; });
         F._who = one ? who : null; hsUnits(F, 'pan', ord, H, lbl); hsLab(G, H, L.heads, i => `${pIc(nets[i].p)}<b>${fmt(nets[i].ok)} de ${fmt(nets[i].n)}</b>`); wire(F); } }); }
   const sane = vids.filter(o => o.vtr <= 100), hi = sane[0], lo = sane[sane.length - 1];
   if (one && hi && lo && hi !== lo) steps.push({ t: 'Los extremos', num: hi.vtr.toFixed(2), unit: '% de VTR, el video más alto', say: `El más alto llegó a ${pct(hi.vtr)}: ${PL[hi.p]}, ${FM[hi.f]} del ${hi.d}. El más bajo quedó en ${pct(lo.vtr)}: ${PL[lo.p]}, ${FM[lo.f]} del ${lo.d}.`, act: ['Ver el video más alto', el => openPost(hi, el)],
@@ -205,7 +205,7 @@ function hisD(cur, r) { const H = 520, per = hsPer(r), B = hsBk(r), n = B.n, v =
   const flag = (i, k, open) => `<span class="hsfl${open ? ' on' : ''}${x(i) < 170 ? ' l' : x(i) > 830 ? ' r' : ''}" style="left:${(x(i) / 10).toFixed(2)}%;top:${(ys[i] / H * 100).toFixed(2)}%"><i>${k + 1}</i>${open ? `<b>${B.short(i)}</b><small>${hsSh(v[i])}</small>` : ''}</span>`;
   const axR = `<span class="hsax" style="left:${(xr(0) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(0)}</span><span class="hsax" style="left:${(xr(n - 1) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(n - 1)}</span>`;
   const set = (on, rid) => (F, G) => { build(F); F.classList.toggle('pk', on >= 0); F.classList.toggle('rid', !!rid); F.querySelectorAll('.ms').forEach((e, i) => e.classList.toggle('on', i === on));
-    G.innerHTML = rid ? nets.map((q, g) => `<span class="hsrl" style="top:${(yb(g) / H * 100).toFixed(2)}%">${pIc(q.p)}<b>${B.short(q.at)}</b><small>${hsSh(q.m)}</small></span>`).join('') + axR : pk.map((i, k) => flag(i, k, on === i)).join('') + ax; };
+    G.innerHTML = rid ? nets.map((q, g) => `<span class="hsrl" style="top:${(yb(g) / H * 100).toFixed(2)}%">${pIc(q.p)}<b>${B.short(q.at)}</b><small>${hsSh(q.m)}</small></span>`).join('') + axR : pk.map((i, k) => flag(i, k, on === i)).join('') + ax + (FOL && cur.includes(FOL) ? `<span class="hsfl fo" style="left:${(x(B.at(FOL)) / 10).toFixed(2)}%;top:${base / H * 100}%"><i>★</i><b>La pieza que sigues</b></span>` : ''); };
   const big = hsBig(tot), sh3 = pk.reduce((a, i) => a + v[i], 0) / tot * 100, steps = [];
   steps.push({ t: 'El relieve', num: big[0], unit: `${big[1]} de alcance en ${per}`.trim(), say: `El alcance de ${per}, ${B.u} por ${B.u}.${pk.length > 1 ? ` ${pk.length === 2 ? 'Dos' : 'Tres'} ${B.us} juntan ${hsShare(sh3)}% del total.` : ''}`, draw: set(-1) });
   pk.forEach((i, k) => { const t = by[i].slice().sort((a, b) => b.reach - a.reach)[0], b = hsBig(v[i]);
@@ -256,3 +256,24 @@ const SRC_OWN = { sg: 'Fuente: captura semanal de seguidores de la BDD · los se
 function srcBar() { if (S.space === 'his' || S.space === 'rep') return; const n = pool(range()).length, base = `Fuente: BDD Samsung MX · corte ${DB.cut || ''} · ${fmt(n)} ${n === 1 ? 'publicación' : 'publicaciones'} en la selección`;
   $$('#main .tile').forEach(t => { if (!t.id || SRC_NO[t.id] || t.classList.contains('lam') || t.classList.contains('hst') || t.parentNode !== main) return; let f = t.querySelector(':scope > .srcb'); if (!f) { f = document.createElement('div'); f.className = 'srcb'; t.appendChild(f); }
     const tx = SRC_OWN[t.id] || base + (SRC_M[t.id] ? ' · ' + SRC_M[t.id] : ''); f.textContent !== tx && (f.textContent = tx); }); }
+
+/* ===== Sigue una pieza =====
+   Se elige una pieza desde su ficha y queda señalada donde aparezca: tarjetas, tablas, la columna de su día en las tarjetas de meta,
+   su pantalla y su día en Historias. Una pastilla abajo dice a quién se sigue y en cuántos lugares de la vista está. Dura la sesión. */
+let FOL = null, folRaf = 0, folMO = null;
+try { const k = sessionStorage.getItem('smx-fol'); if (k) FOL = P.find(o => pKey(o) === k) || null; } catch (e) {}
+function folTargets() { if (!FOL) return []; const i = FOL.i, out = [...document.querySelectorAll(`#main .cc[data-i="${i}"], #main tr[data-i="${i}"], .sheet .cc[data-i="${i}"], .sheet tr[data-i="${i}"], #main .hsF .u[data-i="${i}"], #main .hsfl.fo`)];
+  /* Tarjetas de meta de Hoy: la columna del día o de la semana donde cuenta la pieza */
+  if (S.space === 'hoy' && S.pt !== 'y' && typeof perCols === 'function') { const r = range(); if (pool(r).includes(FOL)) { const ix = perCols(r).ix(FOL);
+    [['kV', isVid(FOL)], ['kE', isFeed(FOL)]].forEach(([id, ok]) => { const g = ok && document.querySelector(`#${id} .chart g.col[data-i="${ix}"]`); g && out.push(g); }); } }
+  return out; }
+function folMark() { folRaf = 0; const t = folTargets(); document.querySelectorAll('.fol').forEach(e => t.includes(e) || e.classList.remove('fol')); t.forEach(e => e.classList.contains('fol') || e.classList.add('fol'));
+  const n = document.getElementById('folN'); if (n && FOL) { const k = t.filter(e => !e.closest('.sheet')).length, tx = k ? `señalada en ${k} ${k === 1 ? 'lugar' : 'lugares'} de esta vista` : 'no aparece en esta vista'; n.textContent !== tx && (n.textContent = tx); } }
+const folLater = () => { if (FOL && !folRaf) folRaf = requestAnimationFrame(folMark); };
+function folChip() { let c = document.getElementById('folC'); if (!FOL) { c && c.remove(); folMO && folMO.disconnect(); folMO = null; return; }
+  if (!c) { c = document.createElement('div'); c.id = 'folC'; c.className = 'folc'; c.innerHTML = '<i></i><span id="folW"></span><small id="folN"></small><button class="lnk" data-a="o">Ver ficha</button><button class="folx" data-a="x" aria-label="Dejar de seguir esta pieza" title="Dejar de seguir">✕</button>';
+    c.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; a.dataset.a === 'x' ? folSet(null) : openPost(FOL, c); }); document.body.appendChild(c); }
+  document.getElementById('folW').innerHTML = `Sigues: ${pIc(FOL.p)}<b>${esc(PL[FOL.p])} · ${esc(FM[FOL.f])} · ${FOL.d}</b>`;
+  if (!folMO) { folMO = new MutationObserver(folLater); folMO.observe(document.body, { childList: true, subtree: true }); } }
+function folSet(o) { FOL = o || null; try { FOL ? sessionStorage.setItem('smx-fol', pKey(FOL)) : sessionStorage.removeItem('smx-fol'); } catch (e) {} folChip(); if (S.space === 'his') update(); folMark(); }
+if (FOL) setTimeout(() => { folChip(); folMark(); }, 0);

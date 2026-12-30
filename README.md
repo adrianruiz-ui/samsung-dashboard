@@ -233,3 +233,7 @@ Espacio nuevo, **Historias** (grupo Análisis de la barra lateral, tecla 7, busc
 ### Fuente y método al pie de cada tarjeta (misma tanda)
 
 Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al pie una línea con la fuente, el corte de la base, cuántas publicaciones tiene la selección y, donde aplica, cómo se calcula (`srcBar()` y `SRC_M` en `story.js`, llamada desde `update()`). Las imágenes que se descargan de una tarjeta llevan esa misma línea. Para agregar la nota de método de una tarjeta basta su id en `SRC_M`.
+
+### Sigue una pieza (misma tanda)
+
+Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
