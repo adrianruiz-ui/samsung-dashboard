@@ -480,3 +480,32 @@ Medido en un navegador real desde la dirección del tablero: la portada de Insta
 - **Regla nueva** (`fan` en `acomodo.js`): ninguna carta cambia de lugar ni de giro. Señalar una solo la pone encima y la agranda 5% desde su centro. Cruzar de paso no cambia nada (70 ms de espera) y la pieza se decide al presionar.
 - Toda la carta abre la ficha: dentro del abanico se quitaron los botones «Ver aquí» y «Ver completo», que hacían otra cosa bajo el mismo cursor.
 - **Hoy, «¿Qué piezas lo explican?»**: las 5 más altas y las 5 más bajas quedan frente a frente, cada grupo en su abanico y con su lectura debajo. La sección mide casi la mitad. En teléfono y ventanas angostas se queda la rejilla de siempre.
+
+### Paleta nueva en todo el tablero (PR 110)
+
+Marino, melocotón, crema y celeste, en claro y en oscuro. Regla: **un color hace un solo trabajo**.
+
+| Trabajo | Claro | Oscuro | Variable |
+|---|---|---|---|
+| Cumple la meta (y botones, ligas y selección) | marino | celeste | `--accent`, texto encima `--onac` |
+| Debajo de la meta, y nada más | melocotón con filo | melocotón | `--mark`, filo `--edge` |
+| Solo mide volumen, sin meta | celeste con filo | lavanda | `--vol`, filo `--vedge` |
+| No se juzga o hay pocas piezas | lila, con rayas | lila, con rayas | `--neu` |
+| Fondo | crema | tinta | `--bg` |
+
+- Subidas y bajadas contra el periodo anterior van en neutro con flecha: el color queda libre para la meta.
+- Mapas de calor: rampa de celeste a marino en claro y de marino a celeste en oscuro (`--hm0`).
+- Los colores de cada red y los logos no cambian.
+- La paleta llega también al árbol del Mapa, las Historias en 3D, el video, las imágenes, PowerPoint y Excel.
+- Todo color que dependa del tema va en una variable de la raíz y se declara en los dos bloques de oscuro (`data-theme="dark"` y el del sistema).
+
+Afinado en el camino:
+
+- **Historias**: en la carrera de redes los nombres ya no se salen de la pista, los logos no se enciman y la cifra se lee completa al pasar la meta. En teléfono los carriles son más anchos.
+- **Ficha**: la «tasa de recomendación» ya no se encima con su barra.
+- **Mapa** en ventanas medianas: el título va arriba de los botones.
+- **Barra del navegador**: toma el color del tema al cargar y al cambiarlo.
+- **Video**: el fondo ya no se ensucia de gris en los bordes.
+- **Creatividad**: la nota de lectura distingue «primera señal» (con rayas) de «puede ser casualidad» (lila claro).
+
+Probado en contenedor con Chromium: los siete espacios en semana, mes y año, ventanas, teléfono, 1024 a 2200 px, claro, oscuro y tema del sistema. Sin probar en Safari, iPhone ni en la sesión real.
