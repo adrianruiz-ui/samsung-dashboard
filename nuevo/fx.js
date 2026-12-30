@@ -1,7 +1,7 @@
 /* ===== Acabado e interacción: pastillas que se deslizan, tarjetas con profundidad, entrada al hacer scroll, orbe de Pregúntale y menú radial ===== */
 (() => {
   /* 1. Pastillas: la selección se desliza de una opción a otra en lugar de saltar */
-  const place = g => { let t = g.querySelector(':scope > .pth'); if (!t) { t = document.createElement('span'); t.className = 'pth'; t.setAttribute('aria-hidden', 'true'); g.prepend(t); g.classList.add('pt'); }
+  const place = g => { let t = g.querySelector(':scope > .pth'); if (!t) { t = document.createElement('span'); t.className = 'pth'; t.setAttribute('aria-hidden', 'true'); g.prepend(t); g.classList.add('pt'); onWide(g, () => place(g)); }
     rd(() => { const on = g.querySelector(':scope > button[aria-pressed="true"]'), w = on ? on.offsetWidth : 0, x = on ? on.offsetLeft : 0; return () => { if (!w) { t.style.opacity = 0; return; } t.style.opacity = 1; t.style.width = w + 'px'; t.style.transform = `translateX(${x}px)`; }; }); };
   const allP = () => $$('.pills').forEach(place);
   new MutationObserver(ms => { const gs = new Set(); ms.forEach(m => { if (m.type === 'attributes') { const g = m.target.parentNode; g && g.classList && g.classList.contains('pills') && gs.add(g); return; }
@@ -57,7 +57,8 @@
   col.addEventListener('click', e => { const s = e.target.closest('.rs'); s && subs[+s.dataset.k] && run(subs[+s.dataset.k].f); });
   /* Al bajar, el botón se aparta para no tapar cifras; vuelve al subir, al final de la página o al acercar el puntero a su esquina */
   let ry = scrollY, away = false; const aw = v => { if (v === away) return; away = v; rad.classList.toggle('aw', v); };
-  onScr(y => { const d = y - ry; if (Math.abs(d) < 6) return; ry = y; if (open) return; const v = d > 0 && y > 80 && y + VH < document.documentElement.scrollHeight - 60; return () => aw(v); });
+  onScr(y => { const d = y - ry; if (Math.abs(d) < 6) return; ry = y; if (open) return; const v = VW <= 640 && y < 140 || d > 0 && y > 80 && y + VH < document.documentElement.scrollHeight - 60; return () => aw(v); });
+  if (VW <= 640) aw(true); /* en teléfono, arriba de la página esos mismos botones ya están a la vista y aquí taparía el tacómetro */
   if (!TCH) document.addEventListener('pointermove', e => { if (away && e.clientX > innerWidth - 110 && e.clientY > innerHeight - 110) aw(false); }, { passive: true });
   fab.addEventListener('focus', () => aw(false));
   document.addEventListener('pointerdown', e => { if (open && !rad.contains(e.target)) show(false); }); document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { show(false); fab.focus(); } });

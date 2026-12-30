@@ -81,6 +81,9 @@ Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v =
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
 const save = () => { try { localStorage.setItem('smx-proto', JSON.stringify({ space: S.space, pt: S.pt, end: S.end, mons: S.mons, yr: YEAR, pauta: S.pauta, dense: S.dense, vara: S.vara })); } catch (e) {}
   if (LK.lock) return; const hs = linkBase() + '?' + linkQ(); if (location.hash.slice(1) !== hs) history.replaceState(null, '', '#' + hs); };
+/* En teléfono, guardar la vista y escribir la dirección esperan a que nada se mueva: Safari tarda en hacerlo y caía a media animación */
+let svT = 0, svP = false; const saveSoon = () => { if (!TCH) return save(); svP = true; clearTimeout(svT); svT = setTimeout(restRun, 500, () => { svP && (svP = false, save()); }); };
+addEventListener('pagehide', () => { svP && (svP = false, save()); });
 /* ===== Ligas: la dirección lleva la vista completa (espacio, periodo, pauta, año, filtros y, si hay, la pieza abierta) =====
    Los filtros viajan por nombre, no por posición, para que la liga siga sirviendo cuando la base crece. */
 const LK = { k: null, q0: null, lock: false };
@@ -206,13 +209,16 @@ function head(el, txt) { txt = sg1(txt);
   const go = () => { el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join(''); };
   first || RM ? go() : setTimeout(go, T.head);
 }
+/* Avisa cuando un control cambia de ancho por la razón que sea (la barra lateral se abre, entra la ficha a un lado, llega la tipografía) y no solo cuando cambia la ventana: así ninguna pastilla se queda en el lugar viejo */
+const wRO = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => { const t = e.target, w = Math.round(e.contentRect.width); if (t._rw !== w) { t._rw = w; w && t._rf && t._rf(); } })) : null;
+const onWide = (el, f) => { if (el._rf) return; el._rf = f; wRO && wRO.observe(el); };
 /* Control segmentado con pastilla que se estira */
 function seg(el, on) {
   const th = $('.thumb', el), kx = {}, kw = {};
   const mv = () => rd(() => { const b = $('[aria-pressed="true"]', el); if (!b) return; const bw = b.offsetWidth, bx = b.offsetLeft; return () => { spring(kw, bw, w => th.style.width = w + 'px', { kind: 'agil' });
     spring(kx, bx, (x, v) => { const st = Math.min(.22, Math.abs(v) / 2600); th.style.transform = `translateX(${x}px) scaleX(${1 + st}) scaleY(${1 - st * .35})`; }, { kind: 'agil' }); }; });
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); mv(); on(b); });
-  addEventListener('resize', mv); FONTS.then(mv); mv();
+  addEventListener('resize', mv); onWide(el, mv); FONTS.then(mv); mv();
   return v => { $$('button', el).forEach(x => x.setAttribute('aria-pressed', Object.values(x.dataset)[0] === v)); mv(); };
 }
 /* Tooltip único con peso */
@@ -235,7 +241,7 @@ function fly(txt, fromEl, toEl) { if (RM || !fromEl || !toEl) return; const a = 
   const k = {}; spring(k, 1, t => { f.style.transform = `translate(${a.left + (b.left - a.left) * t}px,${a.top + (b.top - a.top) * t}px) scale(${1 - .15 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)))})`; f.style.opacity = t > .85 ? (1 - t) / .15 : 1; }, { from: 0, k: 140, c: 20, done: () => f.remove() }); }
 /* Glosario */
 const GLOS = {
-  'ER básico': 'En simple: de cada 100 personas que vieron la publicación, cuántas reaccionaron, comentaron, compartieron o guardaron. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
+  'ER básico': 'En simple: qué tanto de la gente que vio la publicación reaccionó, comentó, compartió o guardó. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
   'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
   'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts de la misma red y formato en el año: los orgánicos contra los orgánicos y los que llevan pauta contra los que llevan pauta. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
   'ER con views': 'En simple: la interacción más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Aquí se muestra lo típico (la mediana), porque unas cuantas piezas con pauta disparan el promedio.',

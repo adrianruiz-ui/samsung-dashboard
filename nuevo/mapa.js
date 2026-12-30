@@ -14,7 +14,7 @@ const mapName = (v) => !v || v === 'NA' ? 'Sin dato' : v;
 function buildMap() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿Qué ramas cumplen la meta y cuáles se quedan abajo?</h3>
-  <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow">Cada hoja es una publicación. Entre más alta, mejor le fue. El aro marca la meta.</div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="er">Interacción (ER básico)</button><button data-m="vtr">Retención (VTR)</button></div></div></div>
+  <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow">Cada hoja es una publicación; el aro marca la meta</div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="er">Interacción (ER básico)</button><button data-m="vtr">Retención (VTR)</button></div></div></div>
     <div class="mtools"><select id="mpH" aria-label="Cómo se arma el árbol">${Object.keys(MAPH).map(k => `<option value="${k}">${MAPH[k][0]}</option>`).join('')}</select>
       <div class="pills" id="mpK" role="group" aria-label="Color"><button data-k="meta">Color: cumple la meta</button><button data-k="p">Color: red</button></div>
       <div class="pills" id="mpV" role="group" aria-label="Vista"><button data-v="p">Perspectiva</button><button data-v="t">Desde arriba</button></div>

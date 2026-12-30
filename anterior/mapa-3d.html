@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0F" />
+  <title>Samsung MX — Árbol de campañas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231428A0'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='white' stroke-width='7' stroke-dasharray='20 9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    // Mismo tema que el dashboard (se comparte la preferencia guardada)
+    (function () {
+      var t = 'dark';
+      try {
+        var s = localStorage.getItem('smx-theme');
+        if (s === 'light' || s === 'dark') t = s;
+        else if (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) t = 'light';
+      } catch (e) {}
+      if (t === 'light') document.documentElement.classList.add('light');
+    })();
+  </script>
+  <style>
+    /* Tokens del dashboard maestro: :root = oscuro, html.light = claro */
+    :root {
+      color-scheme: dark;
+      --c-ink: 10 10 15; --c-surface: 19 19 26; --c-surface2: 26 26 34;
+      --c-txt: 255 255 255; --c-txt2: 181 181 192; --c-txt3: 136 136 148; --c-txt4: 107 107 120; --c-faint: 74 74 85;
+      --c-accent: 122 150 255; --c-accent2: 76 110 245;
+      --c-amber: 240 179 88; --c-success: 93 202 165; --c-bad: 242 110 110; --c-na: 58 58 70;
+      --edge: 255 255 255;
+      --logo-samsung: #FFFFFF; --logo-ganem: #FFFFFF;
+      --font: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+    }
+    html.light {
+      color-scheme: light;
+      --c-ink: 245 246 248; --c-surface: 255 255 255; --c-surface2: 239 241 245;
+      --c-txt: 15 15 20; --c-txt2: 66 66 76; --c-txt3: 104 104 114; --c-txt4: 138 138 148; --c-faint: 178 178 186;
+      --c-accent: 20 40 160; --c-accent2: 40 70 205;
+      --c-amber: 168 110 15; --c-success: 22 128 100; --c-bad: 200 52 60; --c-na: 168 170 182;
+      --edge: 15 15 20;
+      --logo-samsung: #1428A0; --logo-ganem: #0A0A0F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: rgb(var(--c-ink)); color: rgb(var(--c-txt)); }
+    body { font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01'; letter-spacing: -0.005em;
+           padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: max(20px, env(safe-area-inset-top, 0px)) 32px; }
+    [hidden] { display: none !important; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid rgb(var(--c-accent2)); outline-offset: 2px; border-radius: 6px; }
+
+    /* Acceso */
+    .login { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; }
+    .login-box { width: 100%; max-width: 420px; }
+    .logos { display: flex; align-items: center; gap: 16px; }
+    .logos .sep { width: 1px; height: 16px; background: rgb(var(--c-txt) / .2); }
+    .logo-s { height: 15px; width: auto; } .logo-g { height: 20px; width: auto; }
+    .login .logos { margin-bottom: 48px; }
+    .eyebrow { font-size: 12px; font-weight: 500; color: rgb(var(--c-txt3)); }
+    .login h1 { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; margin: 10px 0 12px; }
+    .login p { color: rgb(var(--c-txt3)); margin: 0 0 32px; }
+    .g-btn { width: 100%; height: 48px; border: 0; border-radius: 12px; background: #fff; color: #1f1f1f; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.18); }
+    .g-btn:disabled { opacity: .6; cursor: default; }
+    .alert { margin-top: 16px; border-radius: 12px; background: rgb(var(--c-amber) / .10); padding: 12px 16px; font-size: 13px; color: rgb(var(--c-txt2)); }
+    .login small { display: block; margin-top: 40px; font-size: 11.5px; color: rgb(var(--c-txt4)); }
+
+    /* App */
+    .wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .top-r { display: flex; align-items: center; gap: 8px; }
+    .ghost { height: 34px; padding: 0 12px; border-radius: 9px; border: 0; background: rgb(var(--c-txt) / .06); color: rgb(var(--c-txt2)); font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; white-space: nowrap; }
+    .ghost:hover { color: rgb(var(--c-txt)); background: rgb(var(--c-txt) / .1); }
+    .ghost svg { width: 15px; height: 15px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; border: 0; overflow: hidden; background: rgb(var(--c-accent2) / .2); color: rgb(var(--c-txt)); font-size: 12px; font-weight: 500; cursor: pointer; position: relative; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .menu { position: absolute; right: 0; top: 40px; width: 260px; background: rgb(var(--c-surface)); border-radius: 12px; padding: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.35); z-index: 30; text-align: left; }
+    .menu .n { font-size: 13px; } .menu .e { font-size: 11px; color: rgb(var(--c-txt4)); margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .menu button { width: 100%; height: 32px; border-radius: 8px; border: 0; background: rgb(var(--c-txt) / .06); color: rgb(var(--c-txt2)); cursor: pointer; font-size: 12px; }
+    .acct { position: relative; }
+
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .head h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; margin: 6px 0 0; text-wrap: balance; }
+    .head .meta { color: rgb(var(--c-txt3)); font-size: 13px; margin-top: 6px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .seg { display: inline-flex; background: rgb(var(--c-txt) / .06); border-radius: 9px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: none; color: rgb(var(--c-txt3)); font-size: 12.5px; font-weight: 550; padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+    .seg button[aria-checked="true"] { background: rgb(var(--c-surface)); color: rgb(var(--c-txt)); box-shadow: 0 1px 2px rgba(10,10,15,.18); }
+    html:not(.light) .seg button[aria-checked="true"] { background: rgb(var(--c-txt) / .11); }
+    select.sel { height: 34px; border-radius: 9px; border: 0; background: rgb(var(--c-txt) / .06); color: rgb(var(--c-txt)); font: 550 12.5px var(--font); padding: 0 30px 0 12px; cursor: pointer; appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, rgb(var(--c-txt3)) 50%), linear-gradient(135deg, rgb(var(--c-txt3)) 50%, transparent 50%);
+      background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+    select.sel option { background: rgb(var(--c-surface)); color: rgb(var(--c-txt)); }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
+    @media (max-width: 1020px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .card { background: rgb(var(--c-surface)); border-radius: 16px; padding: 18px; }
+    .stage { position: relative; background: rgb(var(--c-surface)); border-radius: 16px; overflow: hidden; height: min(calc(100vh - 150px), 920px); min-height: 560px; }
+    @media (max-width: 1020px) { .stage { height: auto; aspect-ratio: 1 / 1.1; min-height: 0; } }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .chips { position: absolute; inset: 0; pointer-events: none; }
+    .chip { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; border: 0; border-radius: 8px; padding: 5px 8px 6px; background: rgb(var(--c-ink) / .9); color: rgb(var(--c-txt));
+            font: 500 11px/1.25 var(--font); text-align: left; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,.25); transition: opacity 200ms ease; }
+    html.light .chip { background: rgb(var(--c-surface) / .94); box-shadow: 0 2px 12px rgba(10,10,15,.12); }
+    .chip b { display: block; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .chip span { color: rgb(var(--c-txt3)); }
+    .chip.dim { opacity: .22; }
+    .ok { color: rgb(var(--c-success)); } .bad { color: rgb(var(--c-bad)); }
+    .legend { position: absolute; left: 16px; bottom: 14px; right: 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: rgb(var(--c-txt3)); pointer-events: none; }
+    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: rgb(var(--c-txt3)); text-align: center; padding: 24px; }
+    .spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgb(var(--c-txt) / .12); border-top-color: rgb(var(--c-accent2)); animation: sp 900ms linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+
+    .tip { position: absolute; z-index: 5; width: 288px; background: rgb(var(--c-surface)); border-radius: 12px; padding: 13px 14px; box-shadow: 0 12px 36px rgba(0,0,0,.35); font-size: 12.5px; pointer-events: none; }
+    html.light .tip { box-shadow: 0 12px 36px rgba(10,10,15,.16); }
+    .tip.pin { pointer-events: auto; }
+    .tip .t { font-weight: 620; font-size: 13.5px; }
+    .tip .m { color: rgb(var(--c-txt3)); font-size: 11.5px; margin: 2px 0 10px; }
+    .tip dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+    .tip dt { color: rgb(var(--c-txt3)); } .tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tip .links { display: flex; gap: 14px; margin-top: 10px; }
+    .tip .links a { color: rgb(var(--c-accent)); font-weight: 600; text-decoration: none; }
+    .tip .hint { margin-top: 8px; color: rgb(var(--c-txt4)); font-size: 11px; }
+
+    aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .big .n { font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .pill { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .pill.ok { background: rgb(var(--c-success) / .14); } .pill.bad { background: rgb(var(--c-bad) / .14); }
+    .sub { color: rgb(var(--c-txt3)); margin-top: 10px; font-size: 13px; }
+    .sub strong { color: rgb(var(--c-txt)); font-weight: 600; }
+    .rule { color: rgb(var(--c-txt4)); font-size: 12px; margin-top: 8px; }
+    h2 { font-size: 16px; font-weight: 620; letter-spacing: -0.01em; margin: 0; }
+    .hint2 { color: rgb(var(--c-txt3)); font-size: 12px; margin: 4px 0 12px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 62px; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; border: 0; width: 100%; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .row:nth-child(even) { background: rgb(var(--c-txt) / .025); }
+    .row:hover, .row.on { background: rgb(var(--c-accent2) / .12) !important; }
+    .row .nm { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .nm small { color: rgb(var(--c-txt4)); font-size: 11px; margin-left: 5px; font-variant-numeric: tabular-nums; }
+    .bar { position: relative; height: 8px; background: rgb(var(--c-txt) / .07); border-radius: 4px; }
+    .bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+    .bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: rgb(var(--c-txt) / .55); }
+    .row .v { font-size: 12.5px; font-weight: 550; text-align: right; font-variant-numeric: tabular-nums; }
+    .pf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pf button { border: 0; border-radius: 999px; padding: 6px 11px 6px 9px; background: rgb(var(--c-txt) / .06); color: rgb(var(--c-txt3)); font: 550 12.5px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background-color 160ms ease, color 160ms ease; }
+    .pf button:hover { background: rgb(var(--c-txt) / .1); color: rgb(var(--c-txt)); }
+    .pf button[aria-pressed="true"] { background: rgb(var(--c-surface)); color: rgb(var(--c-txt)); box-shadow: 0 1px 2px rgba(10,10,15,.14); }
+    html:not(.light) .pf button[aria-pressed="true"] { background: rgb(var(--c-txt) / .12); }
+    .pf button i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .pf button[aria-pressed="false"] i { background: transparent !important; box-shadow: inset 0 0 0 1.5px rgb(var(--c-txt4)); }
+    .pf button small { color: rgb(var(--c-txt4)); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .pf .lbl { font-size: 12px; color: rgb(var(--c-txt4)); margin-left: 4px; }
+    .filters { display: flex; flex-direction: column; gap: 10px; }
+    .ff { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+    .fgroup { display: inline-flex; align-items: center; gap: 8px; }
+    .fgroup > span { font-size: 12px; color: rgb(var(--c-txt3)); font-weight: 500; }
+    .fgroup .seg button small { color: rgb(var(--c-txt4)); font-size: 11px; margin-left: 5px; font-variant-numeric: tabular-nums; }
+    .igk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgb(var(--c-txt) / .04); font-size: 13px; color: rgb(var(--c-txt2)); }
+    .igk b { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .igk small { flex-basis: 100%; font-size: 12px; color: rgb(var(--c-txt3)); }
+    .fnote { font-size: 12px; color: rgb(var(--c-amber)); }
+    .brk { margin: 2px 0 8px; padding: 10px 10px 8px 14px; border-radius: 10px; background: rgb(var(--c-txt) / .035); }
+    .brk .bt { font-size: 11.5px; color: rgb(var(--c-txt3)); margin-bottom: 6px; }
+    .brow { display: grid; grid-template-columns: minmax(0, 1fr) 84px 56px; align-items: center; gap: 10px; padding: 4px 0; font-size: 12px; }
+    .brow .nm { display: flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .brow .nm i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .brow .nm small { color: rgb(var(--c-txt4)); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .brow .v { text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; }
+    .summary-brk { margin-top: 14px; }
+    .summary-brk .bt { font-size: 12px; font-weight: 600; color: rgb(var(--c-txt)); margin-bottom: 4px; }
+    .thin { margin-top: 12px; color: rgb(var(--c-txt4)); font-size: 11.5px; }
+    .notes { font-size: 12.5px; color: rgb(var(--c-txt3)); }
+    .notes h3 { font-size: 13px; font-weight: 620; color: rgb(var(--c-txt)); margin: 0 0 6px; }
+    .notes h3 + ul { margin-bottom: 14px; }
+    .notes ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+    .notes ul:last-child { margin-bottom: 0; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    /* ---------- Maqueta 3D ---------- */
+    .stage { background: rgb(var(--c-surface)); }
+    .gl { position: absolute; inset: 0; }
+    .gl canvas { display: block; cursor: grab; touch-action: none; }
+    .gl canvas:active { cursor: grabbing; }
+    .chip, .rowlabel, .tick { position: absolute; left: 0; top: 0; will-change: transform; }
+    .chip { transform: none; animation: chipIn 620ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+    .chip.big { padding: 8px 12px 9px; border-radius: 10px; }
+    .chip.big b { font-size: 20px; letter-spacing: -0.02em; }
+    .chip.big span { font-size: 12px; }
+    @keyframes chipIn { from { opacity: 0; scale: .9; } to { opacity: 1; scale: 1; } }
+    .rowlabels, .ticks { position: absolute; inset: 0; pointer-events: none; }
+    .rowlabel { font-size: 12px; font-weight: 550; white-space: nowrap; color: rgb(var(--c-txt2)); padding: 3px 8px; border-radius: 6px; background: rgb(var(--c-surface) / .82);
+                display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; animation: chipIn 520ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+    .rowlabel i { width: 8px; height: 8px; border-radius: 50%; }
+    .tick { font-size: 11px; color: rgb(var(--c-txt4)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tick.goal { color: rgb(var(--c-txt2)); font-weight: 600; }
+    .ov { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; z-index: 3; }
+    .ov > * { pointer-events: auto; }
+    .ov .vseg { margin-left: auto; background: rgb(var(--c-ink) / .55); backdrop-filter: blur(6px); }
+    html.light .ov .vseg { background: rgb(var(--c-surface2) / .9); }
+    .back { height: 34px; padding: 0 13px 0 9px; border: 0; border-radius: 9px; background: rgb(var(--c-accent2)); color: #fff; font: 600 12.5px var(--font); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+            animation: chipIn 420ms var(--ease-out) both; }
+    .back svg { width: 15px; height: 15px; }
+    .hintdrag { position: absolute; left: 50%; bottom: 46px; translate: -50% 0; font-size: 12px; color: rgb(var(--c-txt3)); background: rgb(var(--c-ink) / .5); padding: 6px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+                transition: opacity 600ms ease, translate 600ms var(--ease-out); }
+    html.light .hintdrag { background: rgb(var(--c-surface2) / .9); }
+    .hintdrag.gone { opacity: 0; translate: -50% 8px; }
+    @media (max-width: 600px) { .hintdrag { display: none; } }
+    .legend { z-index: 2; }
+    .tip { left: 0; top: 0; z-index: 4; }
+    .tip .t { display: flex; align-items: center; gap: 7px; }
+    .tip .t i { width: 9px; height: 9px; border-radius: 50%; }
+    .tip.in { animation: tipIn 280ms var(--ease-out) both; }
+    @keyframes tipIn { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+    /* Panel: barras que crecen y desglose que se abre */
+    .bar span { transition: width 760ms var(--ease-out); }
+    .brk { animation: brkIn 520ms var(--ease-out) both; transform-origin: top; }
+    @keyframes brkIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .row { transition: background-color 200ms ease; }
+    .leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .leaders line { stroke: rgb(var(--c-txt3)); stroke-opacity: .55; stroke-width: 1; shape-rendering: geometricPrecision; }
+    .leaders circle { fill: rgb(var(--c-txt2)); }
+    .chip { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; border-radius: 3px; padding: 5px 8px 6px; background: rgb(var(--c-ink) / .9); box-shadow: none; }
+    html.light .chip { background: rgb(var(--c-surface) / .96); box-shadow: 0 1px 6px rgba(10,10,15,.10); }
+    .chip b { font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
+    .chip span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: rgb(var(--c-txt3)); margin-top: 1px; }
+    .chip.big b { font-size: 18px; }
+    .chip.big span { font-size: 10.5px; }
+    .chip:hover { background: rgb(var(--c-accent2)); color: #fff; }
+    .chip:hover span, .chip:hover b { color: #fff !important; }
+    .rowlabel, .tick { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .05em; font-size: 10.5px; }
+    .rowlabel { border-radius: 3px; }
+    .ov-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .jsel { max-width: 260px; background-color: rgb(var(--c-ink) / .55); backdrop-filter: blur(6px); }
+    html.light .jsel { background-color: rgb(var(--c-surface2) / .9); }
+    .jsel.on { background-color: rgb(var(--c-accent2)); color: #fff; }
+    #paint.on { background-color: rgb(var(--c-accent2) / .16); color: rgb(var(--c-txt)); }
+    .jcard { position: absolute; top: 58px; left: 14px; z-index: 3; width: 260px; padding: 12px 14px; border-radius: 10px; background: rgb(var(--c-ink) / .82); backdrop-filter: blur(8px);
+             font-size: 12.5px; animation: chipIn 420ms var(--ease-out) both; }
+    html.light .jcard { background: rgb(var(--c-surface) / .95); box-shadow: 0 8px 28px rgba(10,10,15,.12); }
+    .jcard .jt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: rgb(var(--c-txt3)); }
+    .jcard .jn { font-size: 16px; font-weight: 620; margin: 2px 0 8px; letter-spacing: -0.01em; }
+    .jcard .jn.jq { font-size: 13px; font-weight: 500; line-height: 1.35; }
+    .tip .cpy { margin-top: 8px; font-size: 12px; line-height: 1.4; color: rgb(var(--c-txt2)); }
+    .tip .cpy i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+    .tip .cpy b { font-weight: 600; color: rgb(var(--c-txt)); }
+    .jcard dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+    .jcard dt { color: rgb(var(--c-txt3)); } .jcard dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .jcard button { margin-top: 10px; border: 0; background: rgb(var(--c-txt) / .08); color: rgb(var(--c-txt2)); border-radius: 7px; padding: 6px 10px; font: 500 12px var(--font); cursor: pointer; }
+    .tl { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 12px; z-index: 3; }
+    .tl-play { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgb(var(--c-accent2)); cursor: pointer; display: grid; place-items: center; }
+    .tl-play svg { width: 14px; height: 14px; fill: #fff; }
+    .tl-track { position: relative; flex: 1; min-width: 0; padding-bottom: 14px; }
+    .tl-track input { width: 100%; margin: 0; appearance: none; -webkit-appearance: none; height: 18px; background: transparent; cursor: pointer; }
+    .tl-track input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--c-accent2)) var(--p, 100%), rgb(var(--c-txt) / .12) var(--p, 100%)); }
+    .tl-track input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--c-accent2)) var(--p, 100%), rgb(var(--c-txt) / .12) var(--p, 100%)); }
+    .tl-track input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--c-txt)); margin-top: -5px; border: 0; }
+    .tl-track input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--c-txt)); border: 0; }
+    .tl-months { position: absolute; left: 7px; right: 7px; bottom: 0; height: 12px; }
+    .tl-months span { position: absolute; transform: translateX(-50%); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--c-txt4)); }
+    .tl-lbl { flex: none; min-width: 150px; text-align: right; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: rgb(var(--c-txt2)); font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) { .tl-lbl { min-width: 0; font-size: 10px; } .jcard { width: auto; right: 14px; } }
+    .legend { bottom: 92px; }
+    .ov-r { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .ov .vseg { margin-left: 0; }
+    .ov .mseg { background: rgb(var(--c-ink) / .55); backdrop-filter: blur(6px); }
+    html.light .ov .mseg { background: rgb(var(--c-surface2) / .9); }
+    .tree .tlab { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; letter-spacing: .06em; fill: rgb(var(--c-txt4)); }
+    .tree .tlab.goal { fill: rgb(var(--c-txt2)); font-weight: 600; }
+    .tree .t-lead line { stroke: rgb(var(--c-txt3)); stroke-opacity: .5; stroke-width: 1; }
+    .tree circle { transition: fill 300ms ease; }
+    .tchip { position: absolute; left: 0; top: 0; max-width: 240px; }
+    .tchip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .clab { position: absolute; left: 0; top: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: rgb(var(--c-txt2));
+            background: rgb(var(--c-surface) / .75); padding: 2px 6px; border-radius: 3px; cursor: pointer; pointer-events: auto; border: 0; white-space: nowrap; animation: chipIn 520ms var(--ease-out) both; }
+    .clab:hover { background: rgb(var(--c-accent2)); color: #fff; }
+    .tl-track { padding-top: 30px; }
+    .tl-hist { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 28px; overflow: visible; }
+    .hintdrag { bottom: 132px; }
+    .tip .jlink { display: block; margin-top: 8px; border: 0; background: none; padding: 0; color: rgb(var(--c-accent)); font: 600 12.5px var(--font); cursor: pointer; text-align: left; }
+    @media (prefers-reduced-motion: reduce) { .chip, .rowlabel, .tip.in, .brk, .back, .jcard { animation: none !important; } .bar span { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <div class="login-box">
+      <div class="logos"><svg class="logo-s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 156.0" role="img" aria-label="Samsung" style="fill:var(--logo-samsung)"><path d="M44.9 155.8C39.3 155.4 32.4 154.1 28.0 152.7C14.9 148.6 6.0 140.4 2.3 129.1C0.5 123.7 -0.1 118.6 0.1 109.3L0.1 102.4L19.0 102.4C29.3 102.4 37.9 102.5 38.0 102.6C38.2 102.7 38.3 106.1 38.3 110.3L38.3 117.9L38.7 119.7C39.3 122.3 40.4 124.3 42.1 126.0C43.9 127.7 45.4 128.4 48.2 129.2L50.4 129.7L52.5 129.7C60.0 129.7 64.4 127.0 66.3 121.0L67.0 119.0L67.0 114.9L67.0 110.7L66.3 109.2C64.8 105.6 61.9 102.3 56.9 98.6C53.7 96.2 48.4 92.9 36.0 85.9C23.7 78.9 17.5 74.7 12.3 69.4C6.0 63.2 2.9 57.3 1.5 49.3L1.0 46.1L1.0 41.1L1.1 36.1L1.5 33.3C2.3 28.6 3.4 25.2 5.0 21.9C10.7 10.0 22.0 3.1 39.7 0.7L43.3 0.2L51.6 0.2L59.9 0.2L62.9 0.5C72.3 1.7 80.3 4.3 85.8 7.9C88.4 9.6 92.3 13.3 93.9 15.6C96.5 19.3 98.4 24.0 99.3 29.1L99.7 31.9L99.9 39.4L100.1 46.9L82.2 46.9L64.4 46.9L64.2 40.9L64.1 35.0L63.5 33.2C62.0 28.8 59.0 26.1 54.5 25.1L52.9 24.8L49.8 24.9L46.7 25.1L45.1 25.7C41.8 27.0 39.4 29.6 38.3 33.1L37.7 35.0L37.7 37.9C37.7 41.0 38.0 42.5 39.1 44.7L39.8 46.1L42.2 48.6C46.1 52.4 49.3 54.4 63.3 62.1C73.9 67.9 76.5 69.4 80.6 72.1C89.3 77.9 94.5 82.8 98.3 88.8C101.3 93.6 102.6 98.0 103.2 105.8L103.5 110.3L103.2 115.4C102.6 124.3 101.4 129.7 98.7 134.9C96.4 139.4 93.7 142.6 89.9 145.6C83.1 150.8 74.9 153.9 64.0 155.3L60.4 155.8L53.4 155.8C49.6 155.9 45.7 155.9 44.9 155.8ZM506.4 154.7C496.2 153.5 487.6 150.7 481.0 146.3C478.1 144.4 473.4 139.6 471.7 137.0C469.0 132.9 467.1 128.1 466.1 123.0L465.6 120.4L465.5 111.4L465.4 102.3L484.4 102.3L503.4 102.3L503.4 110.4C503.4 114.8 503.6 119.0 503.7 119.7C504.8 124.1 508.2 127.4 513.0 128.7L514.7 129.1L517.6 129.1C526.6 129.1 530.9 125.2 531.9 116.0L532.1 114.1L531.7 112.0C531.1 107.9 528.7 104.2 524.5 100.6C520.0 96.9 517.0 94.9 504.1 87.7C494.3 82.2 488.5 78.5 484.0 75.2C480.2 72.4 475.1 67.4 472.9 64.4C470.9 61.8 468.4 56.7 467.7 53.9C465.0 43.2 466.2 30.2 470.6 21.6C476.7 9.6 489.5 2.7 508.5 1.1L512.4 0.8L519.3 0.9L526.1 1.1L530.1 1.7C541.2 3.4 548.8 6.7 554.7 12.3C559.5 16.9 562.3 22.3 563.6 29.6L564.1 32.1L564.2 39.6L564.4 47.1L546.6 47.1L528.9 47.1L528.9 42.1C528.9 36.2 528.6 34.3 527.4 31.8L526.6 30.1L525.2 28.8C523.6 27.3 522.2 26.5 519.9 25.8L518.2 25.4L514.9 25.5L511.6 25.6L510.0 26.3C506.7 27.5 504.8 29.5 503.5 32.9L502.8 34.7L502.6 37.3C502.5 40.4 502.9 42.7 503.9 44.9L504.7 46.4L507.0 48.7C510.8 52.5 514.2 54.7 527.6 62.0C544.8 71.4 551.3 75.8 557.5 82.2C563.3 88.3 566.1 93.9 567.2 101.9L567.6 104.4L567.5 110.6L567.5 116.7L567.0 120.4C566.2 127.1 564.5 132.2 561.8 136.5C555.8 146.1 545.3 152.0 530.2 154.3L526.4 154.9L518.1 155.0L509.9 155.1L506.4 154.7ZM643.1 154.4C642.6 154.3 640.9 154.2 639.4 154.0C625.7 152.4 614.7 147.1 608.6 139.1C605.1 134.5 602.9 129.4 601.7 122.8L601.0 119.6L600.9 62.1L600.8 4.6L618.8 4.6L636.9 4.6L636.9 59.1L636.9 113.6L637.2 116.3L637.4 119.0L638.4 121.1L639.4 123.1L640.8 124.5C642.3 126.1 644.8 127.4 647.0 128.0C648.8 128.4 653.5 128.4 655.3 127.9C657.5 127.3 659.3 126.3 660.8 125.0L662.2 123.7L663.2 121.8C664.3 119.7 664.7 118.1 665.0 115.3C665.1 114.3 665.1 89.0 665.1 59.1L665.1 4.6L683.1 4.6L701.1 4.6L701.1 60.1L701.1 115.6L700.8 118.7C698.9 138.8 687.1 150.3 664.5 153.8L660.7 154.3L652.4 154.4C647.9 154.5 643.7 154.5 643.1 154.4ZM942.0 153.0C941.4 152.9 939.8 152.7 938.3 152.5C926.3 151.2 915.9 146.7 909.3 140.1C902.8 133.7 899.8 126.5 898.9 115.4L898.5 111.6L898.6 75.0L898.7 38.4L899.2 35.4C901.3 23.0 906.1 15.0 914.9 9.1C922.9 3.8 933.3 1.1 947.1 0.7C973.9 0.1 991.5 9.2 997.4 26.8C999.1 31.7 999.7 36.8 999.7 45.1L999.7 51.1L981.7 51.1L963.8 51.1L963.6 44.6L963.5 38.1L963.1 36.6C962.3 34.1 961.4 32.5 959.7 30.8C957.9 29.0 955.8 27.9 952.9 27.3L950.7 26.8L948.0 26.9L945.3 27.1L943.2 27.8C942.0 28.2 940.4 29.1 939.5 29.7L938.0 30.9L936.8 32.7C936.2 33.6 935.4 35.3 935.1 36.4L934.4 38.4L934.4 77.6L934.4 116.7L935.1 118.4C936.4 122.0 939.3 124.7 943.2 126.0L945.0 126.7L948.3 126.8L951.6 126.9L953.5 126.5C958.9 125.2 962.8 121.3 963.7 116.3L964.0 114.8L964.0 102.2L964.0 89.7L956.7 89.7L949.4 89.7L949.4 79.1L949.4 68.4L974.7 68.4L1000.0 68.4L1000.0 89.8C1000.0 111.3 999.8 116.9 999.0 121.4C996.4 135.2 987.5 144.9 972.8 149.8C969.6 150.9 966.0 151.7 961.4 152.4L958.4 152.9L950.7 153.0C946.5 153.0 942.5 153.0 942.0 153.0ZM126.7 149.5C126.7 149.1 132.7 116.3 139.9 76.6L153.0 4.6L184.8 4.6L216.5 4.6L216.7 5.1C216.9 5.7 242.9 149.6 242.9 150.0L242.9 150.3L223.7 150.3L204.6 150.3L204.4 149.4C204.3 148.8 200.0 119.1 194.9 83.4C189.7 47.6 185.4 18.2 185.3 18.1C185.2 18.0 185.0 18.0 184.9 18.2C184.8 18.3 180.3 47.8 175.0 83.7C169.7 119.6 165.3 149.3 165.3 149.6L165.1 150.3L145.8 150.3L126.5 150.3L126.7 149.5ZM271.5 146.2C271.6 144.0 271.8 137.8 271.9 132.6C271.9 127.3 272.1 121.6 272.1 119.9C272.2 118.1 272.3 111.9 272.4 106.0C272.5 100.1 272.6 94.3 272.7 93.1C272.8 92.0 272.9 85.9 273.0 79.7C273.1 73.5 273.2 67.7 273.3 66.9C273.4 66.0 273.5 59.9 273.6 53.4C273.7 46.9 273.8 41.1 273.9 40.6C273.9 40.0 274.1 34.0 274.2 27.1C274.3 20.3 274.4 14.5 274.4 14.3C274.5 14.0 274.5 11.8 274.5 9.2L274.6 4.6L303.8 4.6L333.0 4.7L341.8 60.3C346.6 90.9 350.5 115.9 350.6 115.9C350.6 116.0 350.7 116.0 350.9 116.0L351.3 116.0L360.0 61.2C364.7 31.1 368.7 6.0 368.8 5.5L368.9 4.6L398.0 4.6L427.1 4.6L427.2 5.0C427.3 5.2 427.4 8.2 427.4 11.6C427.4 15.1 427.5 18.2 427.5 18.5C427.6 18.8 427.7 24.7 427.9 31.7C428.0 38.7 428.1 44.6 428.1 44.9C428.2 45.1 428.3 51.1 428.4 58.1C428.5 65.2 428.7 71.2 428.7 71.4C428.8 71.7 428.9 77.6 429.0 84.6C429.1 91.6 429.2 97.5 429.3 97.7C429.3 97.9 429.5 103.9 429.6 110.9C429.7 117.8 429.8 123.8 429.9 124.0C429.9 124.2 430.0 130.1 430.1 137.1C430.3 144.1 430.4 150.0 430.5 150.1C430.5 150.2 422.5 150.3 412.6 150.3L394.6 150.3L394.6 137.1C394.5 129.8 394.5 123.0 394.4 122.0C394.4 121.0 394.3 102.8 394.1 81.6C394.0 60.4 393.9 42.3 393.8 41.4C393.8 40.6 393.8 35.3 393.7 29.6L393.7 19.4L393.3 19.4L392.9 19.4L392.8 20.4C392.7 20.9 387.3 50.2 380.9 85.6C374.4 121.0 369.1 150.1 369.1 150.1C369.1 150.2 361.0 150.3 350.9 150.2L332.7 150.1L320.8 84.9L309.0 19.6L308.6 19.6L308.2 19.6L308.1 20.7C308.1 21.3 308.0 40.0 307.9 62.1C307.7 84.3 307.6 103.1 307.6 104.0C307.5 104.9 307.5 114.8 307.4 126.0C307.4 137.2 307.3 147.3 307.2 148.4L307.1 150.3L289.2 150.3L271.4 150.3L271.5 146.2ZM741.1 76.7L741.1 4.6L767.6 4.6L794.1 4.7L797.9 17.7C799.9 24.9 803.1 36.0 805.0 42.4C812.5 68.7 820.8 97.4 824.5 110.3L827.0 119.0L827.4 119.1L827.8 119.2L827.6 110.0C827.5 104.9 827.4 96.9 827.3 92.1C827.2 87.4 827.1 80.2 827.0 76.1C826.9 72.1 826.8 64.1 826.7 58.6C826.6 53.0 826.5 45.7 826.4 42.4C826.4 39.1 826.2 31.0 826.1 24.4C826.1 17.8 825.9 10.7 825.8 8.5L825.7 4.6L843.4 4.6L861.1 4.6L861.1 76.7L861.1 148.9L835.7 148.9L810.3 148.9L809.5 146.2C809.1 144.8 801.1 118.1 791.8 87.1L775.0 30.6L774.6 30.6L774.2 30.6L774.4 41.1C774.5 46.8 774.6 54.9 774.7 59.0C774.9 67.0 775.1 78.3 775.3 93.3C775.4 98.5 775.5 105.9 775.6 109.7C775.6 113.6 775.8 121.7 775.9 127.7C775.9 133.8 776.1 141.0 776.2 143.8L776.3 148.9L758.7 148.9L741.1 148.9L741.1 76.7Z"/></svg><span class="sep"></span><svg class="logo-g" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 80" role="img" aria-label="Ganem Group"><path style="fill:var(--logo-ganem)" d="M76.4 78.2C75.1 78.0 74.3 77.8 73.2 77.2C69.7 75.3 67.8 71.5 68.2 67.3C68.6 63.9 70.5 61.2 73.4 59.7C75.0 59.0 76.1 58.8 78.0 58.8C80.6 58.8 82.3 59.3 84.1 60.9C85.1 61.8 85.4 62.2 85.2 62.6C85.0 62.9 84.2 63.5 83.7 63.7C83.1 63.9 82.9 63.8 82.0 63.1C81.1 62.3 80.3 61.9 79.1 61.7C78.2 61.5 78.0 61.5 77.0 61.7C76.3 61.8 75.5 62.0 75.1 62.2C74.2 62.7 72.8 64.1 72.3 65.1C71.1 67.5 71.3 70.5 72.8 72.7C73.9 74.4 75.6 75.3 77.7 75.5C79.0 75.6 80.8 75.1 81.7 74.3C82.5 73.7 82.7 73.3 82.7 72.3C82.8 71.6 82.5 71.1 82.1 70.9C81.9 70.8 81.0 70.8 79.6 70.8L77.5 70.8L77.3 70.4C77.1 70.2 77.0 69.9 77.0 69.2C77.0 67.8 76.8 67.9 81.4 67.9C85.2 67.9 85.4 67.9 85.6 68.1C85.9 68.4 85.9 68.5 85.9 71.5L85.9 74.7L85.6 75.2C85.1 75.8 84.0 76.6 82.7 77.3C81.0 78.2 78.6 78.6 76.4 78.2ZM130.5 78.2C129.0 78.0 128.7 77.8 127.4 77.1C125.3 76.0 123.6 73.8 123.0 71.4C122.6 69.8 122.6 67.1 123.0 65.6C123.8 62.3 126.6 59.6 129.9 58.9C131.2 58.7 133.1 58.7 134.6 58.9C136.7 59.3 138.9 60.9 140.3 62.8C140.6 63.3 141.1 64.2 141.3 65.0L141.8 66.3L141.8 68.4L141.8 70.6L141.3 71.9C139.8 76.5 135.5 78.9 130.5 78.2ZM159.5 78.2C157.7 77.9 156.7 77.4 155.4 76.2C154.4 75.2 154.3 74.9 153.7 73.4L153.3 72.3L153.3 66.0L153.2 59.6L153.5 59.3C153.8 59.0 154.0 59.0 154.8 59.0C155.8 59.0 156.3 59.2 156.5 59.6C156.5 59.7 156.5 61.4 156.5 63.4C156.5 68.1 156.7 71.9 156.9 72.7C157.2 73.5 158.3 74.6 159.1 75.0C160.0 75.4 161.3 75.5 162.3 75.4C163.7 75.1 164.2 74.9 164.9 74.1C166.2 72.7 166.2 73.1 166.2 65.8C166.3 60.0 166.3 59.5 166.5 59.3C166.7 59.1 167.0 59.1 167.8 59.0C168.8 59.0 169.0 59.0 169.3 59.3L169.6 59.5L169.6 65.9L169.6 72.2L169.2 73.4C168.6 75.3 167.5 76.6 165.7 77.5C164.8 77.9 164.5 78.0 163.2 78.2C161.5 78.4 161.2 78.4 159.5 78.2ZM97.9 77.9C97.8 77.8 97.6 77.6 97.6 77.5C97.5 77.4 97.5 73.3 97.5 68.4L97.5 59.6L97.8 59.3C98.1 59.0 98.2 59.0 102.4 59.0C104.9 59.0 107.0 59.1 107.4 59.1C109.0 59.4 110.7 60.8 111.4 62.3C111.8 63.2 112.0 64.5 111.9 65.9C111.7 67.6 110.2 69.6 108.9 70.0C107.8 70.3 107.6 71.2 108.4 72.2C108.7 72.7 109.3 73.6 110.4 75.4C110.7 75.9 111.1 76.5 111.3 76.7C111.6 77.2 111.7 77.6 111.5 77.9C111.2 78.1 108.8 78.1 108.4 77.8C108.1 77.6 107.5 76.7 107.1 76.0C107.0 75.7 106.7 75.2 106.4 74.8C106.2 74.5 105.8 73.8 105.5 73.2C104.2 71.0 104.1 70.9 102.5 70.9C101.5 70.9 101.3 70.9 101.1 71.2L100.8 71.5L100.7 74.5C100.7 76.1 100.7 77.5 100.7 77.6C100.5 77.9 100.0 78.0 99.1 78.0C98.6 78.0 98.1 77.9 97.9 77.9ZM182.2 77.8L181.9 77.6L181.9 68.6C181.9 59.6 181.9 59.5 182.1 59.2C182.4 59.0 182.5 59.0 187.2 59.0L192.0 59.1L192.9 59.6C195.4 60.8 196.5 62.9 196.1 65.8C196.0 67.3 195.6 68.1 194.5 69.1C193.9 69.8 193.5 70.0 192.7 70.4L191.7 70.8L188.6 70.9C185.9 70.9 185.5 71.0 185.3 71.2C185.1 71.4 185.1 71.7 185.0 74.4C185.0 78.2 185.1 78.0 183.5 78.0C182.7 78.0 182.4 77.9 182.2 77.8ZM133.5 75.3C134.7 75.0 135.1 74.9 136.0 74.2C137.3 73.2 138.0 71.9 138.4 69.9C138.7 68.6 138.6 67.6 138.2 66.1C137.3 62.9 134.3 61.1 131.1 61.7C129.0 62.1 127.6 63.1 126.7 65.0C126.2 66.0 126.1 66.4 126.0 67.3C125.8 69.1 126.0 70.5 126.6 71.8C127.6 73.9 129.1 75.0 131.3 75.4C132.4 75.5 132.4 75.5 133.5 75.3ZM106.4 67.8C107.6 67.4 108.6 66.1 108.6 65.0C108.6 63.8 107.9 62.7 106.9 62.2C106.2 61.9 106.1 61.9 103.8 61.9C100.5 61.9 100.8 61.6 100.8 64.9C100.8 67.2 100.8 67.4 101.0 67.7L101.3 68.0L103.7 68.0C105.2 68.0 106.2 67.9 106.4 67.8ZM190.8 67.8C191.4 67.6 192.0 67.1 192.5 66.4C193.0 65.7 193.1 65.1 192.9 64.2C192.7 63.4 191.6 62.2 190.8 62.0C190.5 61.9 189.3 61.9 188.0 61.9C184.8 61.9 185.1 61.6 185.1 64.9C185.1 68.3 184.8 68.0 188.0 68.0C189.6 68.0 190.5 67.9 190.8 67.8ZM12.1 57.2C6.0 56.8 5.0 56.6 4.5 55.7C4.3 55.3 4.3 55.1 4.3 52.5C4.2 49.5 4.3 49.2 5.0 48.9C5.3 48.7 6.7 48.7 13.1 48.6C20.9 48.5 20.9 48.5 22.2 48.2C24.5 47.7 25.7 46.4 26.0 44.2C26.2 42.8 26.2 42.4 25.9 42.1C25.6 41.8 25.5 41.8 23.1 42.0C18.6 42.5 15.5 42.5 11.8 42.1C9.9 41.8 7.4 41.0 6.0 40.2C4.7 39.3 3.4 38.0 2.7 36.7C2.0 35.4 1.3 33.4 1.0 31.5C0.7 29.7 0.6 29.2 0.2 28.8C0.0 28.5 0.0 28.3 -0.0 21.0C-0.0 15.5 0.0 13.4 0.1 13.3C0.4 13.1 0.7 12.2 1.0 10.8C2.1 5.1 4.7 2.3 10.3 1.0C11.9 0.6 12.8 0.3 12.8 0.1C12.8 0.0 14.8 0.0 19.4 0.0C23.9 0.0 26.0 0.0 26.0 0.1C26.0 0.3 27.0 0.7 28.3 1.0C31.6 1.7 33.6 3.0 35.1 5.2C35.9 6.5 36.6 8.3 36.8 9.9C37.0 11.4 37.1 43.9 36.9 46.1C36.7 47.8 36.0 50.1 35.3 51.6C34.2 53.8 32.4 55.3 29.5 56.2C27.8 56.8 27.2 56.9 24.2 57.3C21.4 57.6 16.2 57.6 12.1 57.2ZM64.7 42.4C64.4 42.4 63.4 42.3 62.4 42.2C60.0 42.1 58.9 41.8 57.3 41.2C54.1 40.0 52.6 38.4 51.7 34.9L51.2 33.2L51.2 29.9C51.2 27.8 51.2 26.4 51.3 26.1C51.4 25.8 51.6 25.0 51.8 24.3C52.7 21.5 54.2 19.9 57.2 18.7C60.0 17.7 63.8 17.4 74.7 17.4C74.8 17.4 75.1 17.2 75.3 17.0L75.7 16.7L75.6 15.1C75.5 12.7 75.1 11.7 73.5 10.7C72.9 10.3 72.4 10.1 71.6 9.9C70.5 9.6 70.1 9.6 62.8 9.5C54.7 9.5 54.7 9.5 54.4 8.9C54.2 8.5 54.2 2.2 54.4 1.9C54.6 1.5 55.4 1.2 56.7 1.0C58.3 0.8 59.5 0.5 59.9 0.2C60.2 0.0 60.5 0.0 67.7 0.0C73.0 0.0 75.1 0.0 75.2 0.1C75.4 0.4 76.3 0.8 77.6 1.0C79.9 1.5 81.8 2.4 83.2 3.7C84.2 4.6 85.5 6.7 85.9 8.2C86.4 10.1 86.4 10.9 86.4 25.3C86.4 38.9 86.4 39.3 86.1 39.7C85.8 40.4 85.2 40.8 84.5 41.0C84.1 41.1 83.1 41.3 82.2 41.4C79.5 42.0 74.7 42.4 68.9 42.4C66.8 42.5 65.0 42.5 64.7 42.4ZM167.4 42.4C167.2 42.4 166.2 42.3 165.2 42.2C162.5 42.0 161.2 41.8 159.5 41.2C157.7 40.6 156.7 40.1 155.5 39.1C154.5 38.3 153.4 36.8 153.1 36.0C153.0 35.8 152.8 35.2 152.6 34.8C152.3 33.9 151.6 31.1 151.3 29.1C151.0 26.9 150.8 21.3 151.0 17.8C151.2 14.1 151.2 13.5 151.8 10.7C152.7 6.7 154.0 4.4 156.4 2.8C157.4 2.1 159.2 1.3 160.3 1.1C161.6 0.9 162.9 0.5 163.1 0.2C163.3 0.0 163.6 0.0 169.3 0.0C173.5 0.0 175.4 0.0 175.4 0.1C175.4 0.3 176.3 0.7 177.7 1.0C181.3 1.8 183.7 3.5 185.1 6.3C185.5 7.0 185.9 8.0 186.0 8.5C186.1 9.0 186.3 9.7 186.4 10.0C186.7 10.8 187.0 12.5 187.1 14.4C187.2 15.2 187.3 16.6 187.4 17.4C187.4 18.2 187.5 19.9 187.5 21.2C187.5 23.7 187.4 24.1 186.8 24.6L186.5 24.9L174.5 25.0L162.5 25.1L162.2 25.4C162.1 25.6 162.0 25.8 162.0 26.3C162.0 28.4 162.7 30.6 163.7 31.5C164.3 32.0 165.9 32.7 167.1 32.9C167.6 32.9 171.1 33.0 175.6 33.0C182.2 33.0 183.3 33.0 183.7 33.2C184.4 33.5 184.4 33.6 184.5 37.0C184.5 39.7 184.5 40.2 184.3 40.6C183.9 41.5 183.0 41.7 178.9 42.1C174.7 42.4 169.3 42.6 167.4 42.4ZM103.3 41.9C102.4 41.6 102.5 42.6 102.5 27.9C102.5 16.8 102.5 14.2 102.7 12.6C103.0 9.8 103.2 8.4 103.5 7.5C103.7 7.1 103.9 6.6 104.0 6.3C104.1 5.9 105.0 4.5 105.5 3.9C106.6 2.7 108.8 1.4 110.6 1.0C111.8 0.7 112.8 0.3 112.8 0.1C112.8 0.0 115.2 -0.0 120.7 -0.0C127.7 -0.0 128.6 0.0 128.8 0.2C129.0 0.5 129.6 0.7 131.0 1.1C132.9 1.5 134.1 2.2 135.4 3.6C136.3 4.4 136.7 4.9 137.2 5.8C137.7 6.9 137.8 7.0 138.3 9.1C138.9 11.5 138.9 11.7 139.0 26.8C139.0 42.8 139.1 41.7 138.2 42.0C137.5 42.2 129.6 42.2 129.0 42.0C128.1 41.7 128.1 42.7 128.1 28.1C128.0 20.3 128.0 14.6 127.9 14.1C127.7 12.9 126.9 11.4 126.1 10.7C125.7 10.4 125.1 10.0 124.8 9.9C123.3 9.5 118.1 9.5 116.8 9.9C115.7 10.3 114.7 11.2 114.2 12.2C114.1 12.5 113.9 13.2 113.7 13.8C113.5 14.9 113.4 15.3 113.4 28.2L113.3 41.4L113.0 41.7L112.6 42.1L108.2 42.1C104.5 42.1 103.6 42.1 103.3 41.9ZM202.5 41.9C201.7 41.6 201.7 42.2 201.8 28.5C201.8 12.7 201.8 10.7 202.8 7.8C203.4 5.6 204.4 4.1 206.0 2.8C207.0 2.1 208.5 1.3 209.6 1.1C210.9 0.8 211.6 0.5 211.8 0.2C212.0 0.0 212.3 0.0 219.9 0.0C227.6 0.0 227.8 0.0 228.1 0.2C228.3 0.5 229.0 0.8 230.3 1.1C230.7 1.2 231.4 1.4 231.7 1.6C232.5 1.9 233.1 2.0 233.8 1.6C234.0 1.5 234.9 1.2 235.6 1.0C237.0 0.6 237.4 0.5 237.6 0.2C237.8 0.0 238.7 0.0 245.7 0.0C252.7 0.0 253.6 0.0 253.8 0.2C254.0 0.5 254.6 0.7 255.9 1.0C259.4 1.9 262.2 4.6 262.9 8.0C263.2 9.3 263.5 10.0 263.8 10.2C264.0 10.4 264.0 10.7 264.0 26.1L264.0 41.9L263.4 42.0C263.1 42.0 260.8 42.1 258.3 42.1L253.8 42.1L253.4 41.7L253.1 41.4L253.0 27.8C252.9 17.8 252.9 14.2 252.8 13.8C252.2 11.8 251.0 10.3 249.7 9.9C248.2 9.5 243.1 9.5 241.6 9.9C240.8 10.2 239.6 11.3 239.2 12.2C239.0 12.5 238.8 13.4 238.6 14.1C238.3 15.3 238.3 15.4 238.3 28.3C238.3 36.9 238.2 41.4 238.1 41.5C237.8 42.1 237.4 42.1 233.0 42.1C230.5 42.1 228.6 42.1 228.3 42.0C228.1 41.9 227.8 41.7 227.6 41.6C227.4 41.2 227.4 40.9 227.3 28.3C227.3 13.5 227.3 13.5 226.4 12.0C225.6 10.7 224.7 10.0 223.2 9.8C221.9 9.5 217.8 9.5 216.6 9.8C215.3 10.1 214.4 10.7 213.7 11.9C212.7 13.4 212.8 13.4 212.8 28.1C212.8 38.7 212.7 41.0 212.6 41.3C212.3 42.1 211.9 42.1 207.2 42.1C203.8 42.1 202.9 42.1 202.5 41.9ZM72.3 33.4C74.3 33.2 74.9 33.0 75.3 32.7L75.6 32.3L75.6 28.8C75.6 26.6 75.6 25.3 75.5 25.1C75.2 24.6 74.8 24.5 70.6 24.5C66.6 24.5 64.8 24.6 63.8 25.0C63.4 25.2 62.3 26.3 62.1 26.8C61.9 27.4 61.8 29.8 62.0 30.6C62.2 31.5 62.9 32.5 63.7 32.9C65.0 33.6 68.9 33.8 72.3 33.4ZM23.1 32.9C25.2 32.7 25.7 32.6 26.0 32.0C26.2 31.6 26.2 14.0 26.0 13.1C25.6 11.6 24.0 10.2 22.1 9.8C20.4 9.5 18.1 9.4 16.3 9.7C15.4 9.9 14.5 10.1 14.2 10.3C13.5 10.6 12.4 11.6 12.1 12.1C11.8 12.8 11.3 14.8 11.1 15.9C10.9 17.8 10.8 22.2 11.0 24.5C11.2 27.0 11.2 27.5 11.8 29.2C12.1 30.2 12.2 30.5 12.7 31.0C13.4 31.8 13.8 32.0 15.2 32.4C17.0 33.0 19.3 33.1 23.1 32.9ZM169.6 17.9L175.9 17.9L176.2 17.6C176.5 17.3 176.6 17.2 176.5 16.5C176.5 16.0 176.4 15.0 176.2 14.2C175.9 12.8 175.8 12.5 175.4 11.9C174.6 10.7 173.6 10.1 172.2 9.8C170.6 9.5 169.1 9.5 167.8 9.6C165.8 9.9 165.1 10.1 164.2 10.8C163.4 11.4 163.3 11.6 162.8 12.5C162.3 13.4 162.2 13.9 162.0 15.0C161.9 15.8 161.9 16.7 161.9 16.9C162.0 17.7 162.5 18.1 163.2 17.9C163.3 17.9 166.2 17.9 169.6 17.9Z"/><path fill="#FFD048" d="M52.5 69.1L52.6 58.3L52.8 58.0C53.3 57.4 54.0 57.9 54.0 58.9C54.0 59.2 54.0 64.1 54.0 69.7L54.0 80.0L53.2 80.0L52.5 80.0L52.5 69.1ZM210.0 69.3L209.9 58.7L210.1 58.2L210.3 57.8L210.6 57.8C210.7 57.8 211.0 57.8 211.1 58.0L211.4 58.2L211.5 69.1L211.5 80.0L210.8 80.0L210.0 80.0L210.0 69.3Z"/></svg></div>
+      <div class="eyebrow">Samsung MX · Mapa de campañas</div>
+      <h1>Entra con tu cuenta de Ganem</h1>
+      <p>El mapa lee la base de Samsung en vivo con tus propios permisos de Google. Solo funciona con correos <span style="color:rgb(var(--c-txt2))">@ganem.mx</span>.</p>
+      <button id="g-btn" class="g-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continuar con Google</span></button>
+      <div id="login-err" class="alert" role="alert" hidden></div>
+      <small>Si tu cuenta de Ganem no tiene acceso, pide a quien administra la base que te comparta el Sheet de Samsung MX.</small>
+    </div>
+  </div>
+
+  <div id="app" class="wrap" hidden>
+    <div class="top">
+      <div class="logos"><svg class="logo-s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 156.0" role="img" aria-label="Samsung" style="fill:var(--logo-samsung)"><path d="M44.9 155.8C39.3 155.4 32.4 154.1 28.0 152.7C14.9 148.6 6.0 140.4 2.3 129.1C0.5 123.7 -0.1 118.6 0.1 109.3L0.1 102.4L19.0 102.4C29.3 102.4 37.9 102.5 38.0 102.6C38.2 102.7 38.3 106.1 38.3 110.3L38.3 117.9L38.7 119.7C39.3 122.3 40.4 124.3 42.1 126.0C43.9 127.7 45.4 128.4 48.2 129.2L50.4 129.7L52.5 129.7C60.0 129.7 64.4 127.0 66.3 121.0L67.0 119.0L67.0 114.9L67.0 110.7L66.3 109.2C64.8 105.6 61.9 102.3 56.9 98.6C53.7 96.2 48.4 92.9 36.0 85.9C23.7 78.9 17.5 74.7 12.3 69.4C6.0 63.2 2.9 57.3 1.5 49.3L1.0 46.1L1.0 41.1L1.1 36.1L1.5 33.3C2.3 28.6 3.4 25.2 5.0 21.9C10.7 10.0 22.0 3.1 39.7 0.7L43.3 0.2L51.6 0.2L59.9 0.2L62.9 0.5C72.3 1.7 80.3 4.3 85.8 7.9C88.4 9.6 92.3 13.3 93.9 15.6C96.5 19.3 98.4 24.0 99.3 29.1L99.7 31.9L99.9 39.4L100.1 46.9L82.2 46.9L64.4 46.9L64.2 40.9L64.1 35.0L63.5 33.2C62.0 28.8 59.0 26.1 54.5 25.1L52.9 24.8L49.8 24.9L46.7 25.1L45.1 25.7C41.8 27.0 39.4 29.6 38.3 33.1L37.7 35.0L37.7 37.9C37.7 41.0 38.0 42.5 39.1 44.7L39.8 46.1L42.2 48.6C46.1 52.4 49.3 54.4 63.3 62.1C73.9 67.9 76.5 69.4 80.6 72.1C89.3 77.9 94.5 82.8 98.3 88.8C101.3 93.6 102.6 98.0 103.2 105.8L103.5 110.3L103.2 115.4C102.6 124.3 101.4 129.7 98.7 134.9C96.4 139.4 93.7 142.6 89.9 145.6C83.1 150.8 74.9 153.9 64.0 155.3L60.4 155.8L53.4 155.8C49.6 155.9 45.7 155.9 44.9 155.8ZM506.4 154.7C496.2 153.5 487.6 150.7 481.0 146.3C478.1 144.4 473.4 139.6 471.7 137.0C469.0 132.9 467.1 128.1 466.1 123.0L465.6 120.4L465.5 111.4L465.4 102.3L484.4 102.3L503.4 102.3L503.4 110.4C503.4 114.8 503.6 119.0 503.7 119.7C504.8 124.1 508.2 127.4 513.0 128.7L514.7 129.1L517.6 129.1C526.6 129.1 530.9 125.2 531.9 116.0L532.1 114.1L531.7 112.0C531.1 107.9 528.7 104.2 524.5 100.6C520.0 96.9 517.0 94.9 504.1 87.7C494.3 82.2 488.5 78.5 484.0 75.2C480.2 72.4 475.1 67.4 472.9 64.4C470.9 61.8 468.4 56.7 467.7 53.9C465.0 43.2 466.2 30.2 470.6 21.6C476.7 9.6 489.5 2.7 508.5 1.1L512.4 0.8L519.3 0.9L526.1 1.1L530.1 1.7C541.2 3.4 548.8 6.7 554.7 12.3C559.5 16.9 562.3 22.3 563.6 29.6L564.1 32.1L564.2 39.6L564.4 47.1L546.6 47.1L528.9 47.1L528.9 42.1C528.9 36.2 528.6 34.3 527.4 31.8L526.6 30.1L525.2 28.8C523.6 27.3 522.2 26.5 519.9 25.8L518.2 25.4L514.9 25.5L511.6 25.6L510.0 26.3C506.7 27.5 504.8 29.5 503.5 32.9L502.8 34.7L502.6 37.3C502.5 40.4 502.9 42.7 503.9 44.9L504.7 46.4L507.0 48.7C510.8 52.5 514.2 54.7 527.6 62.0C544.8 71.4 551.3 75.8 557.5 82.2C563.3 88.3 566.1 93.9 567.2 101.9L567.6 104.4L567.5 110.6L567.5 116.7L567.0 120.4C566.2 127.1 564.5 132.2 561.8 136.5C555.8 146.1 545.3 152.0 530.2 154.3L526.4 154.9L518.1 155.0L509.9 155.1L506.4 154.7ZM643.1 154.4C642.6 154.3 640.9 154.2 639.4 154.0C625.7 152.4 614.7 147.1 608.6 139.1C605.1 134.5 602.9 129.4 601.7 122.8L601.0 119.6L600.9 62.1L600.8 4.6L618.8 4.6L636.9 4.6L636.9 59.1L636.9 113.6L637.2 116.3L637.4 119.0L638.4 121.1L639.4 123.1L640.8 124.5C642.3 126.1 644.8 127.4 647.0 128.0C648.8 128.4 653.5 128.4 655.3 127.9C657.5 127.3 659.3 126.3 660.8 125.0L662.2 123.7L663.2 121.8C664.3 119.7 664.7 118.1 665.0 115.3C665.1 114.3 665.1 89.0 665.1 59.1L665.1 4.6L683.1 4.6L701.1 4.6L701.1 60.1L701.1 115.6L700.8 118.7C698.9 138.8 687.1 150.3 664.5 153.8L660.7 154.3L652.4 154.4C647.9 154.5 643.7 154.5 643.1 154.4ZM942.0 153.0C941.4 152.9 939.8 152.7 938.3 152.5C926.3 151.2 915.9 146.7 909.3 140.1C902.8 133.7 899.8 126.5 898.9 115.4L898.5 111.6L898.6 75.0L898.7 38.4L899.2 35.4C901.3 23.0 906.1 15.0 914.9 9.1C922.9 3.8 933.3 1.1 947.1 0.7C973.9 0.1 991.5 9.2 997.4 26.8C999.1 31.7 999.7 36.8 999.7 45.1L999.7 51.1L981.7 51.1L963.8 51.1L963.6 44.6L963.5 38.1L963.1 36.6C962.3 34.1 961.4 32.5 959.7 30.8C957.9 29.0 955.8 27.9 952.9 27.3L950.7 26.8L948.0 26.9L945.3 27.1L943.2 27.8C942.0 28.2 940.4 29.1 939.5 29.7L938.0 30.9L936.8 32.7C936.2 33.6 935.4 35.3 935.1 36.4L934.4 38.4L934.4 77.6L934.4 116.7L935.1 118.4C936.4 122.0 939.3 124.7 943.2 126.0L945.0 126.7L948.3 126.8L951.6 126.9L953.5 126.5C958.9 125.2 962.8 121.3 963.7 116.3L964.0 114.8L964.0 102.2L964.0 89.7L956.7 89.7L949.4 89.7L949.4 79.1L949.4 68.4L974.7 68.4L1000.0 68.4L1000.0 89.8C1000.0 111.3 999.8 116.9 999.0 121.4C996.4 135.2 987.5 144.9 972.8 149.8C969.6 150.9 966.0 151.7 961.4 152.4L958.4 152.9L950.7 153.0C946.5 153.0 942.5 153.0 942.0 153.0ZM126.7 149.5C126.7 149.1 132.7 116.3 139.9 76.6L153.0 4.6L184.8 4.6L216.5 4.6L216.7 5.1C216.9 5.7 242.9 149.6 242.9 150.0L242.9 150.3L223.7 150.3L204.6 150.3L204.4 149.4C204.3 148.8 200.0 119.1 194.9 83.4C189.7 47.6 185.4 18.2 185.3 18.1C185.2 18.0 185.0 18.0 184.9 18.2C184.8 18.3 180.3 47.8 175.0 83.7C169.7 119.6 165.3 149.3 165.3 149.6L165.1 150.3L145.8 150.3L126.5 150.3L126.7 149.5ZM271.5 146.2C271.6 144.0 271.8 137.8 271.9 132.6C271.9 127.3 272.1 121.6 272.1 119.9C272.2 118.1 272.3 111.9 272.4 106.0C272.5 100.1 272.6 94.3 272.7 93.1C272.8 92.0 272.9 85.9 273.0 79.7C273.1 73.5 273.2 67.7 273.3 66.9C273.4 66.0 273.5 59.9 273.6 53.4C273.7 46.9 273.8 41.1 273.9 40.6C273.9 40.0 274.1 34.0 274.2 27.1C274.3 20.3 274.4 14.5 274.4 14.3C274.5 14.0 274.5 11.8 274.5 9.2L274.6 4.6L303.8 4.6L333.0 4.7L341.8 60.3C346.6 90.9 350.5 115.9 350.6 115.9C350.6 116.0 350.7 116.0 350.9 116.0L351.3 116.0L360.0 61.2C364.7 31.1 368.7 6.0 368.8 5.5L368.9 4.6L398.0 4.6L427.1 4.6L427.2 5.0C427.3 5.2 427.4 8.2 427.4 11.6C427.4 15.1 427.5 18.2 427.5 18.5C427.6 18.8 427.7 24.7 427.9 31.7C428.0 38.7 428.1 44.6 428.1 44.9C428.2 45.1 428.3 51.1 428.4 58.1C428.5 65.2 428.7 71.2 428.7 71.4C428.8 71.7 428.9 77.6 429.0 84.6C429.1 91.6 429.2 97.5 429.3 97.7C429.3 97.9 429.5 103.9 429.6 110.9C429.7 117.8 429.8 123.8 429.9 124.0C429.9 124.2 430.0 130.1 430.1 137.1C430.3 144.1 430.4 150.0 430.5 150.1C430.5 150.2 422.5 150.3 412.6 150.3L394.6 150.3L394.6 137.1C394.5 129.8 394.5 123.0 394.4 122.0C394.4 121.0 394.3 102.8 394.1 81.6C394.0 60.4 393.9 42.3 393.8 41.4C393.8 40.6 393.8 35.3 393.7 29.6L393.7 19.4L393.3 19.4L392.9 19.4L392.8 20.4C392.7 20.9 387.3 50.2 380.9 85.6C374.4 121.0 369.1 150.1 369.1 150.1C369.1 150.2 361.0 150.3 350.9 150.2L332.7 150.1L320.8 84.9L309.0 19.6L308.6 19.6L308.2 19.6L308.1 20.7C308.1 21.3 308.0 40.0 307.9 62.1C307.7 84.3 307.6 103.1 307.6 104.0C307.5 104.9 307.5 114.8 307.4 126.0C307.4 137.2 307.3 147.3 307.2 148.4L307.1 150.3L289.2 150.3L271.4 150.3L271.5 146.2ZM741.1 76.7L741.1 4.6L767.6 4.6L794.1 4.7L797.9 17.7C799.9 24.9 803.1 36.0 805.0 42.4C812.5 68.7 820.8 97.4 824.5 110.3L827.0 119.0L827.4 119.1L827.8 119.2L827.6 110.0C827.5 104.9 827.4 96.9 827.3 92.1C827.2 87.4 827.1 80.2 827.0 76.1C826.9 72.1 826.8 64.1 826.7 58.6C826.6 53.0 826.5 45.7 826.4 42.4C826.4 39.1 826.2 31.0 826.1 24.4C826.1 17.8 825.9 10.7 825.8 8.5L825.7 4.6L843.4 4.6L861.1 4.6L861.1 76.7L861.1 148.9L835.7 148.9L810.3 148.9L809.5 146.2C809.1 144.8 801.1 118.1 791.8 87.1L775.0 30.6L774.6 30.6L774.2 30.6L774.4 41.1C774.5 46.8 774.6 54.9 774.7 59.0C774.9 67.0 775.1 78.3 775.3 93.3C775.4 98.5 775.5 105.9 775.6 109.7C775.6 113.6 775.8 121.7 775.9 127.7C775.9 133.8 776.1 141.0 776.2 143.8L776.3 148.9L758.7 148.9L741.1 148.9L741.1 76.7Z"/></svg><span class="sep"></span><svg class="logo-g" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 80" role="img" aria-label="Ganem Group"><path style="fill:var(--logo-ganem)" d="M76.4 78.2C75.1 78.0 74.3 77.8 73.2 77.2C69.7 75.3 67.8 71.5 68.2 67.3C68.6 63.9 70.5 61.2 73.4 59.7C75.0 59.0 76.1 58.8 78.0 58.8C80.6 58.8 82.3 59.3 84.1 60.9C85.1 61.8 85.4 62.2 85.2 62.6C85.0 62.9 84.2 63.5 83.7 63.7C83.1 63.9 82.9 63.8 82.0 63.1C81.1 62.3 80.3 61.9 79.1 61.7C78.2 61.5 78.0 61.5 77.0 61.7C76.3 61.8 75.5 62.0 75.1 62.2C74.2 62.7 72.8 64.1 72.3 65.1C71.1 67.5 71.3 70.5 72.8 72.7C73.9 74.4 75.6 75.3 77.7 75.5C79.0 75.6 80.8 75.1 81.7 74.3C82.5 73.7 82.7 73.3 82.7 72.3C82.8 71.6 82.5 71.1 82.1 70.9C81.9 70.8 81.0 70.8 79.6 70.8L77.5 70.8L77.3 70.4C77.1 70.2 77.0 69.9 77.0 69.2C77.0 67.8 76.8 67.9 81.4 67.9C85.2 67.9 85.4 67.9 85.6 68.1C85.9 68.4 85.9 68.5 85.9 71.5L85.9 74.7L85.6 75.2C85.1 75.8 84.0 76.6 82.7 77.3C81.0 78.2 78.6 78.6 76.4 78.2ZM130.5 78.2C129.0 78.0 128.7 77.8 127.4 77.1C125.3 76.0 123.6 73.8 123.0 71.4C122.6 69.8 122.6 67.1 123.0 65.6C123.8 62.3 126.6 59.6 129.9 58.9C131.2 58.7 133.1 58.7 134.6 58.9C136.7 59.3 138.9 60.9 140.3 62.8C140.6 63.3 141.1 64.2 141.3 65.0L141.8 66.3L141.8 68.4L141.8 70.6L141.3 71.9C139.8 76.5 135.5 78.9 130.5 78.2ZM159.5 78.2C157.7 77.9 156.7 77.4 155.4 76.2C154.4 75.2 154.3 74.9 153.7 73.4L153.3 72.3L153.3 66.0L153.2 59.6L153.5 59.3C153.8 59.0 154.0 59.0 154.8 59.0C155.8 59.0 156.3 59.2 156.5 59.6C156.5 59.7 156.5 61.4 156.5 63.4C156.5 68.1 156.7 71.9 156.9 72.7C157.2 73.5 158.3 74.6 159.1 75.0C160.0 75.4 161.3 75.5 162.3 75.4C163.7 75.1 164.2 74.9 164.9 74.1C166.2 72.7 166.2 73.1 166.2 65.8C166.3 60.0 166.3 59.5 166.5 59.3C166.7 59.1 167.0 59.1 167.8 59.0C168.8 59.0 169.0 59.0 169.3 59.3L169.6 59.5L169.6 65.9L169.6 72.2L169.2 73.4C168.6 75.3 167.5 76.6 165.7 77.5C164.8 77.9 164.5 78.0 163.2 78.2C161.5 78.4 161.2 78.4 159.5 78.2ZM97.9 77.9C97.8 77.8 97.6 77.6 97.6 77.5C97.5 77.4 97.5 73.3 97.5 68.4L97.5 59.6L97.8 59.3C98.1 59.0 98.2 59.0 102.4 59.0C104.9 59.0 107.0 59.1 107.4 59.1C109.0 59.4 110.7 60.8 111.4 62.3C111.8 63.2 112.0 64.5 111.9 65.9C111.7 67.6 110.2 69.6 108.9 70.0C107.8 70.3 107.6 71.2 108.4 72.2C108.7 72.7 109.3 73.6 110.4 75.4C110.7 75.9 111.1 76.5 111.3 76.7C111.6 77.2 111.7 77.6 111.5 77.9C111.2 78.1 108.8 78.1 108.4 77.8C108.1 77.6 107.5 76.7 107.1 76.0C107.0 75.7 106.7 75.2 106.4 74.8C106.2 74.5 105.8 73.8 105.5 73.2C104.2 71.0 104.1 70.9 102.5 70.9C101.5 70.9 101.3 70.9 101.1 71.2L100.8 71.5L100.7 74.5C100.7 76.1 100.7 77.5 100.7 77.6C100.5 77.9 100.0 78.0 99.1 78.0C98.6 78.0 98.1 77.9 97.9 77.9ZM182.2 77.8L181.9 77.6L181.9 68.6C181.9 59.6 181.9 59.5 182.1 59.2C182.4 59.0 182.5 59.0 187.2 59.0L192.0 59.1L192.9 59.6C195.4 60.8 196.5 62.9 196.1 65.8C196.0 67.3 195.6 68.1 194.5 69.1C193.9 69.8 193.5 70.0 192.7 70.4L191.7 70.8L188.6 70.9C185.9 70.9 185.5 71.0 185.3 71.2C185.1 71.4 185.1 71.7 185.0 74.4C185.0 78.2 185.1 78.0 183.5 78.0C182.7 78.0 182.4 77.9 182.2 77.8ZM133.5 75.3C134.7 75.0 135.1 74.9 136.0 74.2C137.3 73.2 138.0 71.9 138.4 69.9C138.7 68.6 138.6 67.6 138.2 66.1C137.3 62.9 134.3 61.1 131.1 61.7C129.0 62.1 127.6 63.1 126.7 65.0C126.2 66.0 126.1 66.4 126.0 67.3C125.8 69.1 126.0 70.5 126.6 71.8C127.6 73.9 129.1 75.0 131.3 75.4C132.4 75.5 132.4 75.5 133.5 75.3ZM106.4 67.8C107.6 67.4 108.6 66.1 108.6 65.0C108.6 63.8 107.9 62.7 106.9 62.2C106.2 61.9 106.1 61.9 103.8 61.9C100.5 61.9 100.8 61.6 100.8 64.9C100.8 67.2 100.8 67.4 101.0 67.7L101.3 68.0L103.7 68.0C105.2 68.0 106.2 67.9 106.4 67.8ZM190.8 67.8C191.4 67.6 192.0 67.1 192.5 66.4C193.0 65.7 193.1 65.1 192.9 64.2C192.7 63.4 191.6 62.2 190.8 62.0C190.5 61.9 189.3 61.9 188.0 61.9C184.8 61.9 185.1 61.6 185.1 64.9C185.1 68.3 184.8 68.0 188.0 68.0C189.6 68.0 190.5 67.9 190.8 67.8ZM12.1 57.2C6.0 56.8 5.0 56.6 4.5 55.7C4.3 55.3 4.3 55.1 4.3 52.5C4.2 49.5 4.3 49.2 5.0 48.9C5.3 48.7 6.7 48.7 13.1 48.6C20.9 48.5 20.9 48.5 22.2 48.2C24.5 47.7 25.7 46.4 26.0 44.2C26.2 42.8 26.2 42.4 25.9 42.1C25.6 41.8 25.5 41.8 23.1 42.0C18.6 42.5 15.5 42.5 11.8 42.1C9.9 41.8 7.4 41.0 6.0 40.2C4.7 39.3 3.4 38.0 2.7 36.7C2.0 35.4 1.3 33.4 1.0 31.5C0.7 29.7 0.6 29.2 0.2 28.8C0.0 28.5 0.0 28.3 -0.0 21.0C-0.0 15.5 0.0 13.4 0.1 13.3C0.4 13.1 0.7 12.2 1.0 10.8C2.1 5.1 4.7 2.3 10.3 1.0C11.9 0.6 12.8 0.3 12.8 0.1C12.8 0.0 14.8 0.0 19.4 0.0C23.9 0.0 26.0 0.0 26.0 0.1C26.0 0.3 27.0 0.7 28.3 1.0C31.6 1.7 33.6 3.0 35.1 5.2C35.9 6.5 36.6 8.3 36.8 9.9C37.0 11.4 37.1 43.9 36.9 46.1C36.7 47.8 36.0 50.1 35.3 51.6C34.2 53.8 32.4 55.3 29.5 56.2C27.8 56.8 27.2 56.9 24.2 57.3C21.4 57.6 16.2 57.6 12.1 57.2ZM64.7 42.4C64.4 42.4 63.4 42.3 62.4 42.2C60.0 42.1 58.9 41.8 57.3 41.2C54.1 40.0 52.6 38.4 51.7 34.9L51.2 33.2L51.2 29.9C51.2 27.8 51.2 26.4 51.3 26.1C51.4 25.8 51.6 25.0 51.8 24.3C52.7 21.5 54.2 19.9 57.2 18.7C60.0 17.7 63.8 17.4 74.7 17.4C74.8 17.4 75.1 17.2 75.3 17.0L75.7 16.7L75.6 15.1C75.5 12.7 75.1 11.7 73.5 10.7C72.9 10.3 72.4 10.1 71.6 9.9C70.5 9.6 70.1 9.6 62.8 9.5C54.7 9.5 54.7 9.5 54.4 8.9C54.2 8.5 54.2 2.2 54.4 1.9C54.6 1.5 55.4 1.2 56.7 1.0C58.3 0.8 59.5 0.5 59.9 0.2C60.2 0.0 60.5 0.0 67.7 0.0C73.0 0.0 75.1 0.0 75.2 0.1C75.4 0.4 76.3 0.8 77.6 1.0C79.9 1.5 81.8 2.4 83.2 3.7C84.2 4.6 85.5 6.7 85.9 8.2C86.4 10.1 86.4 10.9 86.4 25.3C86.4 38.9 86.4 39.3 86.1 39.7C85.8 40.4 85.2 40.8 84.5 41.0C84.1 41.1 83.1 41.3 82.2 41.4C79.5 42.0 74.7 42.4 68.9 42.4C66.8 42.5 65.0 42.5 64.7 42.4ZM167.4 42.4C167.2 42.4 166.2 42.3 165.2 42.2C162.5 42.0 161.2 41.8 159.5 41.2C157.7 40.6 156.7 40.1 155.5 39.1C154.5 38.3 153.4 36.8 153.1 36.0C153.0 35.8 152.8 35.2 152.6 34.8C152.3 33.9 151.6 31.1 151.3 29.1C151.0 26.9 150.8 21.3 151.0 17.8C151.2 14.1 151.2 13.5 151.8 10.7C152.7 6.7 154.0 4.4 156.4 2.8C157.4 2.1 159.2 1.3 160.3 1.1C161.6 0.9 162.9 0.5 163.1 0.2C163.3 0.0 163.6 0.0 169.3 0.0C173.5 0.0 175.4 0.0 175.4 0.1C175.4 0.3 176.3 0.7 177.7 1.0C181.3 1.8 183.7 3.5 185.1 6.3C185.5 7.0 185.9 8.0 186.0 8.5C186.1 9.0 186.3 9.7 186.4 10.0C186.7 10.8 187.0 12.5 187.1 14.4C187.2 15.2 187.3 16.6 187.4 17.4C187.4 18.2 187.5 19.9 187.5 21.2C187.5 23.7 187.4 24.1 186.8 24.6L186.5 24.9L174.5 25.0L162.5 25.1L162.2 25.4C162.1 25.6 162.0 25.8 162.0 26.3C162.0 28.4 162.7 30.6 163.7 31.5C164.3 32.0 165.9 32.7 167.1 32.9C167.6 32.9 171.1 33.0 175.6 33.0C182.2 33.0 183.3 33.0 183.7 33.2C184.4 33.5 184.4 33.6 184.5 37.0C184.5 39.7 184.5 40.2 184.3 40.6C183.9 41.5 183.0 41.7 178.9 42.1C174.7 42.4 169.3 42.6 167.4 42.4ZM103.3 41.9C102.4 41.6 102.5 42.6 102.5 27.9C102.5 16.8 102.5 14.2 102.7 12.6C103.0 9.8 103.2 8.4 103.5 7.5C103.7 7.1 103.9 6.6 104.0 6.3C104.1 5.9 105.0 4.5 105.5 3.9C106.6 2.7 108.8 1.4 110.6 1.0C111.8 0.7 112.8 0.3 112.8 0.1C112.8 0.0 115.2 -0.0 120.7 -0.0C127.7 -0.0 128.6 0.0 128.8 0.2C129.0 0.5 129.6 0.7 131.0 1.1C132.9 1.5 134.1 2.2 135.4 3.6C136.3 4.4 136.7 4.9 137.2 5.8C137.7 6.9 137.8 7.0 138.3 9.1C138.9 11.5 138.9 11.7 139.0 26.8C139.0 42.8 139.1 41.7 138.2 42.0C137.5 42.2 129.6 42.2 129.0 42.0C128.1 41.7 128.1 42.7 128.1 28.1C128.0 20.3 128.0 14.6 127.9 14.1C127.7 12.9 126.9 11.4 126.1 10.7C125.7 10.4 125.1 10.0 124.8 9.9C123.3 9.5 118.1 9.5 116.8 9.9C115.7 10.3 114.7 11.2 114.2 12.2C114.1 12.5 113.9 13.2 113.7 13.8C113.5 14.9 113.4 15.3 113.4 28.2L113.3 41.4L113.0 41.7L112.6 42.1L108.2 42.1C104.5 42.1 103.6 42.1 103.3 41.9ZM202.5 41.9C201.7 41.6 201.7 42.2 201.8 28.5C201.8 12.7 201.8 10.7 202.8 7.8C203.4 5.6 204.4 4.1 206.0 2.8C207.0 2.1 208.5 1.3 209.6 1.1C210.9 0.8 211.6 0.5 211.8 0.2C212.0 0.0 212.3 0.0 219.9 0.0C227.6 0.0 227.8 0.0 228.1 0.2C228.3 0.5 229.0 0.8 230.3 1.1C230.7 1.2 231.4 1.4 231.7 1.6C232.5 1.9 233.1 2.0 233.8 1.6C234.0 1.5 234.9 1.2 235.6 1.0C237.0 0.6 237.4 0.5 237.6 0.2C237.8 0.0 238.7 0.0 245.7 0.0C252.7 0.0 253.6 0.0 253.8 0.2C254.0 0.5 254.6 0.7 255.9 1.0C259.4 1.9 262.2 4.6 262.9 8.0C263.2 9.3 263.5 10.0 263.8 10.2C264.0 10.4 264.0 10.7 264.0 26.1L264.0 41.9L263.4 42.0C263.1 42.0 260.8 42.1 258.3 42.1L253.8 42.1L253.4 41.7L253.1 41.4L253.0 27.8C252.9 17.8 252.9 14.2 252.8 13.8C252.2 11.8 251.0 10.3 249.7 9.9C248.2 9.5 243.1 9.5 241.6 9.9C240.8 10.2 239.6 11.3 239.2 12.2C239.0 12.5 238.8 13.4 238.6 14.1C238.3 15.3 238.3 15.4 238.3 28.3C238.3 36.9 238.2 41.4 238.1 41.5C237.8 42.1 237.4 42.1 233.0 42.1C230.5 42.1 228.6 42.1 228.3 42.0C228.1 41.9 227.8 41.7 227.6 41.6C227.4 41.2 227.4 40.9 227.3 28.3C227.3 13.5 227.3 13.5 226.4 12.0C225.6 10.7 224.7 10.0 223.2 9.8C221.9 9.5 217.8 9.5 216.6 9.8C215.3 10.1 214.4 10.7 213.7 11.9C212.7 13.4 212.8 13.4 212.8 28.1C212.8 38.7 212.7 41.0 212.6 41.3C212.3 42.1 211.9 42.1 207.2 42.1C203.8 42.1 202.9 42.1 202.5 41.9ZM72.3 33.4C74.3 33.2 74.9 33.0 75.3 32.7L75.6 32.3L75.6 28.8C75.6 26.6 75.6 25.3 75.5 25.1C75.2 24.6 74.8 24.5 70.6 24.5C66.6 24.5 64.8 24.6 63.8 25.0C63.4 25.2 62.3 26.3 62.1 26.8C61.9 27.4 61.8 29.8 62.0 30.6C62.2 31.5 62.9 32.5 63.7 32.9C65.0 33.6 68.9 33.8 72.3 33.4ZM23.1 32.9C25.2 32.7 25.7 32.6 26.0 32.0C26.2 31.6 26.2 14.0 26.0 13.1C25.6 11.6 24.0 10.2 22.1 9.8C20.4 9.5 18.1 9.4 16.3 9.7C15.4 9.9 14.5 10.1 14.2 10.3C13.5 10.6 12.4 11.6 12.1 12.1C11.8 12.8 11.3 14.8 11.1 15.9C10.9 17.8 10.8 22.2 11.0 24.5C11.2 27.0 11.2 27.5 11.8 29.2C12.1 30.2 12.2 30.5 12.7 31.0C13.4 31.8 13.8 32.0 15.2 32.4C17.0 33.0 19.3 33.1 23.1 32.9ZM169.6 17.9L175.9 17.9L176.2 17.6C176.5 17.3 176.6 17.2 176.5 16.5C176.5 16.0 176.4 15.0 176.2 14.2C175.9 12.8 175.8 12.5 175.4 11.9C174.6 10.7 173.6 10.1 172.2 9.8C170.6 9.5 169.1 9.5 167.8 9.6C165.8 9.9 165.1 10.1 164.2 10.8C163.4 11.4 163.3 11.6 162.8 12.5C162.3 13.4 162.2 13.9 162.0 15.0C161.9 15.8 161.9 16.7 161.9 16.9C162.0 17.7 162.5 18.1 163.2 17.9C163.3 17.9 166.2 17.9 169.6 17.9Z"/><path fill="#FFD048" d="M52.5 69.1L52.6 58.3L52.8 58.0C53.3 57.4 54.0 57.9 54.0 58.9C54.0 59.2 54.0 64.1 54.0 69.7L54.0 80.0L53.2 80.0L52.5 80.0L52.5 69.1ZM210.0 69.3L209.9 58.7L210.1 58.2L210.3 57.8L210.6 57.8C210.7 57.8 211.0 57.8 211.1 58.0L211.4 58.2L211.5 69.1L211.5 80.0L210.8 80.0L210.0 80.0L210.0 69.3Z"/></svg></div>
+      <div class="top-r">
+        <a class="ghost" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Dashboard</a>
+        <a class="ghost" href="graficas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6c8 0 10 12 18 12M3 12c8 0 10-6 18-6M3 18h18"/></svg>Gráficas</a>
+        <button class="ghost" id="reload" title="Volver a leer el Sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Actualizar</button>
+        <button class="ghost" id="theme" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+        <div class="acct"><button class="avatar" id="avatar" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="menu" id="menu" hidden><div class="n" id="m-name"></div><div class="e" id="m-mail"></div><button id="signout">Cerrar sesión</button></div></div>
+      </div>
+    </div>
+
+    <div class="head">
+      <div>
+        <div class="eyebrow">Samsung MX · Performance Brief</div>
+        <h1>Mapa de campañas</h1>
+        <div class="meta num" id="meta">Leyendo la base…</div>
+      </div>
+      <div class="controls">
+        <select class="sel" id="period" aria-label="Periodo"></select>
+        <div class="seg" role="radiogroup" aria-label="Lente">
+          <button role="radio" data-lens="vtr" aria-checked="true">VTR ≥ 25%</button>
+          <button role="radio" data-lens="er" aria-checked="false">ER básico</button>
+          <button role="radio" data-lens="plat" aria-checked="false">Plataforma</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="pf" id="pf" role="group" aria-label="Plataformas"></div>
+      <div class="ff" id="ff"></div>
+    </div>
+
+    <div class="grid">
+      <div class="stage" id="stage">
+        <div class="gl" id="gl" aria-label="Árbol 3D de campañas: los mejores contenidos en la copa"></div>
+        <div class="ticks" id="ticks"></div>
+        <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+        <div class="chips" id="chips"></div>
+        <div class="ov">
+          <div class="ov-l">
+          <select class="sel jsel" id="journey" aria-label="Viaje de un producto"><option value="">Viaje de un producto…</option></select>
+          <select class="sel jsel" id="paint" aria-label="Color de las hojas"><option value="kpi">Color: cumple la meta</option><option value="copy">Color: intención del copy</option></select>
+          <button class="back" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Todas las campañas</button>
+          </div>
+          <div class="ov-r">
+          <div class="seg vseg" role="radiogroup" aria-label="Vista">
+            <button role="radio" data-view="persp" aria-checked="true">Perspectiva</button>
+            <button role="radio" data-view="top" aria-checked="false">Desde arriba</button>
+          </div>
+          </div>
+        </div>
+        <div class="jcard" id="jcard" hidden></div>
+        <div class="tl" id="tl">
+          <button class="tl-play" id="tlplay" aria-label="Reproducir el periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tlicon" d="M7 4.5v15l13-7.5z"/></svg></button>
+          <div class="tl-track"><svg class="tl-hist" id="tlhist" aria-hidden="true"></svg><input type="range" id="tlrange" min="0" max="1" step="1" value="1" aria-label="Semana"><div class="tl-months" id="tlmonths"></div></div>
+          <div class="tl-lbl" id="tllbl">Todo el periodo</div>
+        </div>
+        <div class="hintdrag" id="hintdrag">Arrastra para girar el árbol · rueda o pellizco para acercar · clic en una hoja para ver el post</div>
+        <div class="legend" id="legend"></div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="state" id="state"><div class="spin"></div><div>Leyendo las 7 pestañas del Sheet…</div></div>
+      </div>
+      <aside>
+        <div class="card" id="summary"></div>
+        <div class="card"><h2 id="rank-t">Campañas contra la meta</h2><div class="hint2" id="rank-h"></div><div id="rank"></div></div>
+        <div class="card notes" id="notes"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+  'use strict';
+  // ============================================================
+  // CONFIG — mismo Sheet y mismo cliente de Google que el dashboard
+  // ============================================================
+  const SHEET_ID = '1TcmeDE08Df6Qk4lzRe6PhIBq5qOBUCC_vvHZq4UWD98';
+  const SHEET_TABS = { Facebook: '📘 Facebook', Instagram: '📷 Instagram', YouTube: '▶️ YouTube', TikTok: '🎵 TikTok', X: '𝕏 X', LinkedIn: '💼 LinkedIn', Threads: '🧵 Threads' };
+  const SHEET_GIDS = { Facebook: '108585329', Instagram: '47698819', YouTube: '1302908273', TikTok: '17033369', X: '406488930', LinkedIn: '493682597', Threads: '2058997613' };
+  const PLATFORMS = Object.keys(SHEET_TABS);
+  const AUTH_CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com';
+  const AUTH_DOMAIN = 'ganem.mx';
+  const AUTH_SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+  const AUTH_SCOPES = 'openid email profile ' + AUTH_SHEETS_SCOPE;
+  const AUTH_KEY = 'smx-auth';            // misma sesión que el dashboard (pestaña actual)
+  // KPIs de cuenta (mismas reglas que el dashboard y el script semanal)
+  const KPI = {
+    vtr: { goal: 25, dec: 1, label: 'VTR promedio', unit: 'videos de 0 a 30 s', rule: 'Videos de 0 a 30 s con VTR en todas las plataformas (incluye Shorts), sin Stories. Promedio simple por video.' },
+    er: { goal: 5, dec: 2, label: 'ER básico', unit: 'posts sin Stories', rule: 'Todas las plataformas, sin Stories. Promedio simple por post. La meta de 5% solo aplica a Instagram (toda la cuenta, solo feed); el resto de las plataformas se muestra sin meta.' },
+    erig: { goal: 5, dec: 2, label: 'ER básico Instagram', unit: 'posts de feed de Instagram', rule: 'Instagram, toda la cuenta, solo feed (sin Stories). Promedio simple por post.' },
+  };
+  const PLAT_COLORS = { Facebook: '#4F8CFF', Instagram: '#E3579F', YouTube: '#FF6B3D', TikTok: '#26C7C7', X: '#A3ADBA', LinkedIn: '#3AA6D8', Threads: '#A98BFF' };
+  const WEEK1 = new Date(2025, 11, 28);
+
+  // ============================================================
+  // ACCESO — copia del flujo del dashboard (v68)
+  // ============================================================
+  const auth = { token: null, exp: 0, email: null, name: null, picture: null };
+  let needConsent = false;
+  const authValid = () => !!auth.token && auth.exp > Date.now() + 30e3;
+  function authLoad() {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+      if (v && v.token && v.exp > Date.now() + 60e3 && String(v.email || '').toLowerCase().endsWith('@' + AUTH_DOMAIN)) { Object.assign(auth, v); return true; }
+    } catch (e) {}
+    return false;
+  }
+  function authSave() { try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {} }
+  function authClear() { Object.assign(auth, { token: null, exp: 0, email: null, name: null, picture: null }); try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {} }
+  let gis = null;
+  function loadGis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gis) gis = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = res; s.onerror = () => { gis = null; rej(new Error('No se pudo cargar el inicio de sesión de Google. Revisa tu conexión.')); };
+      document.head.appendChild(s);
+    });
+    return gis;
+  }
+  async function signIn() {
+    await loadGis();
+    let hint; try { hint = localStorage.getItem('smx-auth-hint') || undefined; } catch (e) {}
+    return new Promise((resolve, reject) => {
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: AUTH_CLIENT_ID, scope: AUTH_SCOPES, hd: AUTH_DOMAIN, login_hint: hint, include_granted_scopes: true,
+        callback: async (resp) => {
+          if (!resp || resp.error) { reject(new Error(resp && resp.error === 'access_denied' ? 'No se concedió el acceso.' : 'No se pudo iniciar sesión.')); return; }
+          if (!google.accounts.oauth2.hasGrantedAllScopes(resp, AUTH_SHEETS_SCOPE)) {
+            needConsent = true; try { google.accounts.oauth2.revoke(resp.access_token, () => {}); } catch (e) {}
+            reject(new Error('Falta el permiso para leer la base. Vuelve a dar clic en «Continuar con Google» y marca la casilla «Ver todas tus hojas de cálculo de Google Sheets».')); return;
+          }
+          try {
+            const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + resp.access_token } }).then(r => r.json());
+            const email = String(u.email || '').toLowerCase();
+            if (!email.endsWith('@' + AUTH_DOMAIN) || u.email_verified === false) {
+              try { google.accounts.oauth2.revoke(resp.access_token, () => {}); } catch (e) {}
+              reject(new Error((u.email || 'Esa cuenta') + ' no es una cuenta de Ganem. Entra con tu correo @' + AUTH_DOMAIN + '.')); return;
+            }
+            Object.assign(auth, { token: resp.access_token, exp: Date.now() + (+resp.expires_in || 3600) * 1000, email, name: u.name || email, picture: u.picture || null });
+            authSave(); try { localStorage.setItem('smx-auth-hint', email); } catch (e) {}
+            resolve();
+          } catch (e) { reject(new Error('No se pudo verificar tu cuenta de Google.')); }
+        },
+        error_callback: (e) => reject(new Error(e && e.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de terminar.'
+          : e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e intenta de nuevo.' : 'No se pudo iniciar sesión.')),
+      });
+      client.requestAccessToken({ prompt: needConsent ? 'consent' : '' });
+    });
+  }
+  function signOut(msg) {
+    const tk = auth.token; authClear();
+    try { tk && google.accounts.oauth2.revoke(tk, () => {}); } catch (e) {}
+    showLogin(msg);
+  }
+  async function sheetsValues(range) {
+    if (!authValid()) { const e = new Error('Tu sesión expiró. Vuelve a entrar con tu cuenta de Ganem.'); e.expired = true; throw e; }
+    const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID + '/values/' + encodeURIComponent(range) + '?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS';
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + auth.token }, cache: 'no-store' });
+    if (res.status === 401) { const e = new Error('Tu sesión expiró. Vuelve a entrar con tu cuenta de Ganem.'); e.expired = true; throw e; }
+    if (res.status === 403 || res.status === 404) throw new Error('Tu cuenta (' + auth.email + ') no tiene acceso al Sheet de Samsung. Pide acceso a quien administra la base.');
+    if (!res.ok) throw new Error('No se pudo leer «' + range.split('!')[0].replace(/'/g, '') + '» (HTTP ' + res.status + ').');
+    const j = await res.json();
+    return (j.values || []).map(r => r.map(c => c == null ? '' : String(c)));
+  }
+
+  // ============================================================
+  // LECTURA Y LIMPIEZA
+  // ============================================================
+  function toNum(v) {                     // mismo parser que el dashboard
+    if (v == null || v === '') return null;
+    let s = String(v).trim();
+    if (s === '' || s === '—' || s === '-' || s === '#N/A' || s === '#DIV/0!') return null;
+    s = s.replace(/%\s*$/, '');
+    if (s.includes(',') && s.includes('.')) s = s.replace(/,/g, '');
+    else if (s.includes(',') && !s.includes('.')) {
+      const last = s.lastIndexOf(','), after = s.length - last - 1;
+      if (after <= 2 && s.split(',').length === 2) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+  const BLANK = /^(|n\/?a|na|-|—|sin campaña|ninguna?)$/i;
+  const clean = v => { const s = String(v == null ? '' : v).trim(); return BLANK.test(s) ? null : s; };
+  const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toLowerCase();
+  function parseDate(s) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return isNaN(d) || d.getMonth() !== +m[2] - 1 ? null : d;
+  }
+  async function loadPosts() {
+    const out = [], errors = [];
+    const res = await Promise.allSettled(PLATFORMS.map(p => sheetsValues("'" + SHEET_TABS[p] + "'!A2:AL10000")));
+    res.forEach((r, k) => {
+      const plat = PLATFORMS[k];
+      if (r.status !== 'fulfilled') { if (r.reason && r.reason.expired) throw r.reason; errors.push(plat + ': ' + (r.reason && r.reason.message)); return; }
+      const vals = r.value, hdr = (vals[0] || []).map(h => String(h).trim()), ix = {};
+      hdr.forEach((h, j) => { if (h && !(h in ix)) ix[h] = j; });
+      const g = (row, c) => ix[c] != null ? (row[ix[c]] || '') : '';
+      for (let i = 1; i < vals.length; i++) {
+        const row = vals[i];
+        if (!row.some(c => String(c).trim())) continue;
+        const d = parseDate(g(row, 'Fecha'));
+        const fmt = clean(g(row, 'Formato'));
+        out.push({
+          plat, row: i + 2, d, link: clean(g(row, 'Link')), fmt,
+          stories: /stor/i.test(fmt || ''),
+          camp: clean(g(row, 'Campaña')), sub: clean(g(row, 'Subcampaña')), stage: clean(g(row, 'Etapa')),
+          prod: (clean(g(row, 'Producto')) || '').split('\n')[0].trim() || null,
+          pauta: clean(g(row, 'Tipo Pauta')), tipo: clean(g(row, 'Tipo Contenido')),
+          reach: toNum(g(row, 'Alcance')) || 0, views: toNum(g(row, 'Views')),
+          dur: toNum(g(row, 'Duración (seg)')), vtr: toNum(g(row, 'VTR %')), ber: toNum(g(row, 'ER Básico %')),
+          infl: clean(g(row, 'Nombre Influencer')), copy: g(row, 'Copy') ? String(g(row, 'Copy')).trim() : null,
+        });
+      }
+    });
+    return { posts: out.filter(p => p.d), undated: out.filter(p => !p.d).length, errors };
+  }
+
+  // ============================================================
+  // MODELO DEL PERIODO
+  // ============================================================
+  let ALL = [], META = {}, VIEW = null;
+  let lens = 'vtr', focus = null, hover = null, pinned = null, PID = null;
+  let PLATS = new Set(PLATFORMS), PAUTA = 'all', TIPO = 'all';
+  try { PAUTA = localStorage.getItem('smx-mapa-pauta') || 'all'; TIPO = localStorage.getItem('smx-mapa-tipo') || 'all'; } catch (e) {}
+  // Normaliza «Paid», «Pauta», «Pagado» → Paid; «Orgánico», «Organico» → Orgánico
+  const pautaOf = p => !p.pauta ? null : /paid|pauta|pagad/i.test(p.pauta) ? 'Paid' : /org/i.test(p.pauta) ? 'Orgánico' : null;
+  const tipoOf = p => { const f = String(p.tipo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f.startsWith('loc') ? 'Local' : f.startsWith('glo') ? 'Global' : f.startsWith('reg') ? 'Regional' : null; };
+  const passPT = p => (PAUTA === 'all' || pautaOf(p) === PAUTA) && (TIPO === 'all' || tipoOf(p) === TIPO);
+  const passes = p => PLATS.has(p.plat) && passPT(p);
+  try { const s = JSON.parse(localStorage.getItem('smx-mapa-plats') || 'null'); if (Array.isArray(s) && s.some(x => PLATFORMS.includes(x))) PLATS = new Set(s.filter(x => PLATFORMS.includes(x))); } catch (e) {}
+  const fmtInt = n => Math.round(n).toLocaleString('en-US');
+  const pct = (v, d) => v == null ? '—' : v.toFixed(d) + '%';
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const fdate = d => d ? d.getDate() + ' ' + MES[d.getMonth()] + ' ' + d.getFullYear() : '—';
+  const week = d => Math.floor((d - WEEK1) / 864e5 / 7) + 1;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const rgb = (n, a) => 'rgb(' + tok(n) + (a != null ? ' / ' + a : '') + ')';
+
+  // ============================================================
+  // COPY — mismas reglas que «Copy y mensaje» del dashboard (index.html). Si cambian allá, cambiarlas aquí.
+  // ============================================================
+  const COPY_PLATS = ['X', 'Threads', 'TikTok'];
+  const cpFold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const cpHas = (p) => {
+    const c = p && p.copy != null ? String(p.copy).trim() : '';
+    return c.length > 1 && !/^\[?\s*video no disponible/i.test(c) && !/^(n\/?a|-|—|sin copy)$/i.test(c);
+  };
+  const CP_INTENTS = [
+    { k: 'Entretener',            c: '#E8590C', d: 'Humor, voz del CM y situaciones con las que la gente se identifica.' },
+    { k: 'Vivir el momento',      c: '#C2255C', d: 'Se cuelga de un momento cultural: partido, concierto, estreno o tendencia.' },
+    { k: 'Conversar',             c: '#7A5AF8', d: 'Pregunta o pide comentar, completar o compartir.' },
+    { k: 'Anunciar',              c: '#4C6EF5', d: 'Lanzamiento, teaser, invitación o novedad.' },
+    { k: 'Explicar función',      c: '#1FA9B0', d: 'Cuenta qué hace el producto o una función.' },
+    { k: 'Enseñar',               c: '#2F9E6B', d: 'Tip, tutorial, hilo o paso a paso.' },
+    { k: 'Registrar / concursar', c: '#C73E6B', d: 'Pide registrarse, participar o ganar algo.' },
+    { k: 'Vender',                c: '#B08900', d: 'Promoción, precio, compra, preventa o canje.' },
+  ];
+  const CP_INTENT_C = Object.fromEntries(CP_INTENTS.map(i => [i.k, i.c]));
+  const CP_RX = {
+    venta: /descuento|oferta|promo\b|promocion|\bmsi\b|meses sin|precio|carrito|tiktok shop|\bcompra(?!rt)|\bcompralo|cupon|envio gratis|pre-?ordena|preventa|canje|estrena ahora|aprovecha|hot ?sale|buen ?fin|samsung week|samsung shop|live store/,
+    reg: /pre-?registr|registrate|\bparticipa|ganar? (?:un|uno|el|la)\b|concurso|trivia|premio|sorteo|\bregistro\b/,
+    anun: /presentamos|acompananos|se viene|nueva forma|esta por (?:llegar|desplegarse)|por desplegarse|\d{1,2} de (?:julio|febrero|enero|agosto|septiembre)|revelacion|dile hola|lo nuevo|el nuevo #?galaxy|la nueva|nuevos? galaxy|lanzamiento|invitacion|tu entrada|unpacked|se revela|algo nuevo|aparte el/,
+    tut: /\btips?\b|como (?:crear|hacer|usar|mostrar|escanear|ahorrar)|descubre como|paso a paso|\bhilo\b|aprende|te decimos|te contamos|todo lo que (?:tienes|necesitas) (?:que )?saber|checa como|solo (?:toca|usa)|activa (?!el audio)|haz swipe/,
+    conv: /coment|cuentanos|\bdinos\b|te leemos|los leemos|dejanos|completen|completa la frase|sube (?:esa|la|tu)\b|\bsuban\b|muestren|\bdigan\b|confiesen|levanten la mano|compartenos|comparte (?:tu|tus|la|el)\b|deja (?:tu|tus|screenshot)|responde|cual (?:es|fue|seria|va|sera)\b|que (?:harias|crees|opinas|te parece)|quien (?:creen|mas)|cuantas?\b.*\?|alguien mas|confirmen|adivinas|teoria|presumela|_{3,}/,
+    humor: /\batte\b|atentamente|\bel cm\b|\bpov\b|red flag|green flag|\byo:|\bel:|tambien yo|hay dos tipos|\bmood\b|manifestando|spoiler|main character|kinda|canonico|es cine|\bcrush\b|\bex\b|novela|\bjefa?\b|\blic\b|no pregunten|crisis|llorar|soy un 10|mi momento mas|mi genero|ranking de|cosas que me gustan|no tengo pruebas|friendly reminder|el verdadero|repitan conmigo|romantizando|desarrollo del personaje|me ilusion|ilusionarme/,
+    feat: /nightography|zoom|\d+ ?mp\b|\b\d+x\b|photo ?assist|horizontal lock|privacidad|circle ?to ?search|audio eraser|live translate|traductor|quick ?share|smart ?switch|smartthings|ai home|bespoke|bateria|mah\b|snapdragon|best face|object eraser|remasteriza|generative edit|sketch to image|note ?assist|now nudge|now brief|multi ?window|pantalla dividida|flex ?window|hi-?fi|cancelacion|head gestures|presion arterial|apnea|antioxid|running coach|sueno|ritmo cardiaco|ultra ?delgad|plegable|camara|lentes|gran angular|fan ?cam|super steady|s pen|composer|gemini|bixby|galaxy ai|awesome/,
+    cread: /creado por|captured by|captures|team ?galaxy|members? stars?|nos acompano|nos llevamos|(?:con|por) @/,
+    prod: /galaxy|fold|flip|watch|buds|tab s|\bring\b|samsung|smartthings/,
+    link: /link (?:en|de) (?:la )?bio|https?:\/\/|bit\.ly|samsung\.com|conoce mas|mas informacion/,
+    first: /(?:^|[^a-z])(?:yo|mi|me|estoy|tengo|soy|mis|necesito|quiero|pienso|conmigo)(?:[^a-z]|$)/,
+    futbol: /mundial|partido|\bgol\b|futbol|mexico vs|corea|chequia|inglaterra|portero|seleccion|lamejorvision|mejor vision del juego/,
+    pop: /\bbts\b|j-hope|arirang|netflix|kpop|harry|stranger|vecna|oscar|super ?bowl|taylor|concierto|festival|corona capital/,
+    fecha: /navidad|santa\b|reyes|ano nuevo|fin de ano|madres|dia del nino|dia de la|dia mundial|dia del gamer|halloween|muertos|jacaranda|otono|vacaciones|temporada|buen ?fin|hot ?sale|samsung week|san valentin|amor y amistad/,
+  };
+  const CP_STOP = new Set(('para pero entre sobre desde hasta cuando donde tiene tienen como esta este estos estas todo todos toda todas cada mucho muchos mucha nada algo solo sola tambien porque aqui alla ahora antes despues mientras siempre nunca puede pueden hace hacer haz tus sus nuestro nuestra nuestros nuestras usted ustedes ellos ellas eres somos sera seran estar estan estamos tener tengo tienes tenemos sino ademas cual cuales quien quienes cuanto otra otro otros otras mismo misma mejor mejores mas menos muy bien aqui ahi esto eso esos esas aquel cosa cosas vez veces dia dias sabes hasta luego conoce link bio samsung galaxy nuevo nueva nuevos nuevas').split(' '));
+
+  function copyProfile(p) {
+    if (!cpHas(p)) return null;
+    if (p._cp && p._cpSrc === p.copy) return p._cp;
+    const raw = String(p.copy).trim();
+    const t = cpFold(raw);
+    const firstRaw = raw.split(/(?<=[.!?…])\s|\n|​/)[0].slice(0, 140);
+    const f = cpFold(firstRaw);
+    const humor = CP_RX.humor.test(t);
+    const voz = humor || (CP_RX.first.test(t) && !/\bnuestr|\bnosotros\b/.test(t)) ? 'Persona' : 'Marca';
+    let intent;
+    if (CP_RX.reg.test(t) && !humor) intent = 'Registrar / concursar';
+    else if (CP_RX.venta.test(t) && voz === 'Marca') intent = 'Vender';
+    else if (humor || (voz === 'Persona' && !CP_RX.link.test(t))) intent = 'Entretener';
+    else if (CP_RX.conv.test(t) && !CP_RX.anun.test(f) && !CP_RX.feat.test(f)) intent = 'Conversar';
+    else if ((CP_RX.futbol.test(t) || CP_RX.pop.test(t)) && (!CP_RX.link.test(t) || !CP_RX.feat.test(t))) intent = 'Vivir el momento';
+    else if (CP_RX.anun.test(t) && !CP_RX.tut.test(t)) intent = 'Anunciar';
+    else if (CP_RX.tut.test(t)) intent = 'Enseñar';
+    else if (CP_RX.feat.test(t)) intent = 'Explicar función';
+    else if (CP_RX.conv.test(t)) intent = 'Conversar';
+    else if (CP_RX.anun.test(t)) intent = 'Anunciar';
+    else intent = t.length < 90 ? 'Entretener' : 'Explicar función';
+    const terr = CP_RX.futbol.test(t) ? 'Fútbol' : CP_RX.pop.test(t) ? 'Cultura pop' : CP_RX.fecha.test(t) ? 'Fechas y temporadas'
+      : CP_RX.cread.test(t) ? 'Creadores y comunidad' : CP_RX.feat.test(t) ? 'Tecnología' : 'Vida cotidiana';
+    let gancho;
+    if (/^\s*[¿?]/.test(firstRaw) || /\?\s*$/.test(firstRaw)) gancho = 'Pregunta';
+    else if (/\byo:|\bel:|\bpov\b|hay dos tipos|red flag|green flag|ranking|lunes:|cosas que|objetivo:|^\s*-/.test(f)) gancho = 'Formato meme';
+    else if (/cualquier telefono|solo galaxy|tu telefono puede/.test(t)) gancho = 'Reto comparativo';
+    else if (/\d+ ?(?:mp|x|mah|%|mm|anos|horas|minutos)\b/.test(f)) gancho = 'Dato';
+    else if (CP_RX.first.test(f)) gancho = 'Confesión';
+    else if (/^\s*¡?(descubre|conoce|captura|usa|haz|encuentra|obten|recibe|crea|dale|sigue|pon|explora|comenta|comparte|sube|presume|conectate|activa|agrega|disfruta|estrena|graba|sujetalo|confirmen|digan|muestren|completen|intenten|imaginate|acompananos|pre-?registrate|participa|obsesionate|flechate|expresate|mantente|relajate|juega|sintoniza|pausa|da tap|desliza|prueba|repitan|cambia|elige|transforma|quedate|mira|escucha|cuida|vive)\b/.test(f)) gancho = 'Imperativo';
+    else gancho = 'Afirmación';
+    const cta = CP_RX.conv.test(t) ? 'Pide comentar' : (CP_RX.link.test(t) || CP_RX.venta.test(t)) ? 'Link o compra' : CP_RX.reg.test(t) ? 'Registro' : 'Sin CTA';
+    const m = t.match(CP_RX.prod);
+    const pos = m ? m.index / Math.max(1, t.length) : null;
+    const prod = !m ? 'No lo nombra' : pos < 0.34 ? 'Al inicio' : pos > 0.6 ? 'Como remate' : 'En medio';
+    const tags = (raw.match(/#[\p{L}\p{N}_]+/gu) || []);
+    const nh = tags.length;
+    const emo = (raw.match(/\p{Extended_Pictographic}/gu) || []).length;
+    const len = raw.length;
+    const lenB = len <= 60 ? '≤60 caracteres' : len <= 120 ? '61 a 120' : len <= 200 ? '121 a 200' : 'Más de 200';
+    const hashB = nh === 0 ? 'Sin hashtags' : nh <= 2 ? '1 o 2' : '3 o más';
+    const words = new Set();
+    for (const h of tags) words.add(cpFold(h));
+    for (const w of cpFold(raw.replace(/#[\p{L}\p{N}_]+/gu, ' ').replace(/https?:\/\/\S+|@\S+/g, ' ')).split(/[^a-z0-9ñ]+/)) {
+      if (w.length >= 4 && !CP_STOP.has(w) && !/^\d+$/.test(w)) words.add(w);
+    }
+    if (/\batte\b|atentamente/.test(t)) words.add('atte. el cm');
+    const out = { intent, voz, terr, gancho, cta, prod, len, lenB, nh, hashB, emo, cm: /\batte\b|atentamente|\bel cm\b/.test(t), words: [...words] };
+    p._cp = out; p._cpSrc = p.copy;
+    return out;
+  }
+
+  const cpSim = (a, b) => {
+    const A = new Set(a.words), B = b.words; let inter = 0;
+    for (const w of B) if (A.has(w)) inter++;
+    const uni = A.size + B.length - inter;
+    return (uni ? inter / uni : 0) + (a.intent === b.intent ? 0.15 : 0) + (a.gancho === b.gancho ? 0.05 : 0);
+  };
+  let PAINT = 'kpi', DRAFT = null, JSET = null, prevPlats = null;
+  const jOn = () => !!(JOURNEY || JSET);
+  const jIn = p => JSET ? JSET.has(p) : p.pr === JOURNEY;
+  // Borrador que llega desde el dashboard (?copy=…&cp=…): se encienden las hojas de los copys más parecidos
+  function computeDraft() {
+    JSET = null;
+    if (!DRAFT || !VIEW) return;
+    const sc = VIEW.posts.map(p => { const c = copyProfile(p); return c ? { p, s: cpSim(DRAFT.prof, c) + (p.plat === DRAFT.plat ? 0.05 : 0) } : null; })
+      .filter(x => x && x.s >= 0.2).sort((a, b) => b.s - a.s).slice(0, 12);
+    DRAFT.n = sc.length; JSET = new Set(sc.map(x => x.p));
+  }
+
+  function eligible(p, lz) {
+    if (lz === 'vtr') return !p.stories && (p.vtr || 0) > 0 && (p.dur || 0) > 0 && p.dur <= 30;
+    if (lz === 'er') return !p.stories && p.reach > 0 && p.ber != null;
+    if (lz === 'erig') return p.plat === 'Instagram' && !p.stories && p.reach > 0 && p.ber != null;
+    return false;
+  }
+  const val = (p, lz) => lz === 'vtr' ? p.vtr : p.ber;
+  // La meta de ER básico (5%) solo aplica a Instagram; en las demás plataformas el ER se muestra sin meta
+  const hasGoal = (p, lz) => lz !== 'er' || p.plat === 'Instagram';
+  const erMixed = () => lens === 'er' && [...PLATS].some(pl => pl !== 'Instagram');
+  const meetsP = (p, lz) => val(p, lz) >= KPI[lz].goal;
+  // clase ok/bad de un promedio: solo si todo lo que promedia tiene meta
+  const tcls = (s, lz) => s && s.n && s.g === s.n ? (s.avg >= KPI[lz].goal ? 'ok' : 'bad') : '';
+  function stats(list, lz) {
+    const e = list.filter(p => eligible(p, lz));
+    const gl = e.filter(p => hasGoal(p, lz));
+    return { n: e.length, avg: e.length ? d3.mean(e, p => val(p, lz)) : null, ok: gl.filter(p => meetsP(p, lz)).length, g: gl.length };
+  }
+
+  function periods() {
+    const years = [...new Set(ALL.map(p => p.d.getFullYear()))].sort((a, b) => b - a);
+    return [{ id: 'w13', label: 'Últimas 13 semanas' }, { id: 'w4', label: 'Últimas 4 semanas' }].concat(years.map(y => ({ id: 'y' + y, label: 'Año ' + y })));
+  }
+  function inPeriod(id) {
+    if (id[0] === 'y') return ALL.filter(p => p.d.getFullYear() === +id.slice(1));
+    const maxD = d3.max(ALL, p => p.d), days = id === 'w4' ? 28 : 91;
+    const from = new Date(maxD - days * 864e5);
+    return ALL.filter(p => p.d > from);
+  }
+
+  function buildView(pid) {
+    const posts = inPeriod(pid).filter(passes).sort((a, b) => a.d - b.d);
+    // Campañas: unifica variantes de escritura (espacios, mayúsculas, acentos)
+    const byFold = d3.group(posts.filter(p => p.camp), p => fold(p.camp));
+    const canon = new Map(), variants = [];
+    byFold.forEach(list => {
+      const counts = d3.rollups(list, v => v.length, p => p.camp).sort((a, b) => b[1] - a[1]);
+      counts.forEach(([name]) => canon.set(name, counts[0][0]));
+      if (counts.length > 1) variants.push(counts.map(c => c[0]));
+    });
+    const pfold = d3.group(posts.filter(p => p.prod), p => fold(p.prod)), pcanon = new Map();
+    pfold.forEach(list => { const top = d3.rollups(list, v => v.length, p => p.prod).sort((a, b) => b[1] - a[1])[0][0]; list.forEach(p => pcanon.set(p.prod, top)); });
+    posts.forEach(p => { p.c0 = p.camp ? canon.get(p.camp) : 'Sin campaña'; p.pr = p.prod ? pcanon.get(p.prod) : null; });
+    // Campañas que dominan el periodo se separan por etapa
+    const n = posts.length, sizes = d3.rollup(posts, v => v.length, p => p.c0);
+    const split = new Set([...sizes].filter(([c, s]) => c !== 'Sin campaña' && s > n * 0.2 && new Set(posts.filter(p => p.c0 === c && p.stage).map(p => p.stage)).size > 1).map(d => d[0]));
+    posts.forEach(p => { p.c = split.has(p.c0) ? p.c0 + ' · ' + (p.stage ? p.stage.replace(/^\d+\.\s*/, '') : 'Sin etapa') : p.c0; });
+    const minSize = Math.max(4, Math.round(n / 160));
+    const csz = d3.rollup(posts, v => v.length, p => p.c);
+    posts.forEach(p => { if (csz.get(p.c) < minSize && p.c !== 'Sin campaña') p.c = 'Otras campañas'; });
+    posts.forEach((p, i) => { p.i = i; });
+
+    const groups = d3.group(posts, p => p.c);
+    const clusters = [...groups].map(([name, list]) => ({ n: name, list, size: list.length, reach: d3.sum(list, p => p.reach), mid: d3.median(list, p => +p.d) }))
+      .sort((a, b) => a.mid - b.mid);
+
+    const links = [], nbr = [], W = 1000;     // el árbol calcula su propio layout; sin simulación de fuerzas
+    const top = clusters.slice().sort((a, b) => b.size - a.size).slice(0, 10).map(c => c.n);
+    return { pid, posts, clusters, links, nbr, W, top, variants,
+      from: d3.min(posts, p => p.d), to: d3.max(posts, p => p.d),
+      noProd: posts.filter(p => !p.prod).length, noCamp: posts.filter(p => !p.camp).length };
+  }
+
+  // ============================================================
+  // ÁRBOL 3D — tronco = cuenta, ramas = campañas y subcampañas, hojas = posts.
+  // La altura de cada hoja es su KPI: los mejores contenidos quedan en la copa.
+  // El disco de vidrio marca la meta: lo que queda arriba cumple.
+  // ============================================================
+  const stage = document.getElementById('stage'), host = document.getElementById('gl');
+  const chipsEl = document.getElementById('chips'), tip = document.getElementById('tip');
+  const ticksEl = document.getElementById('ticks'), leadersEl = document.getElementById('leaders');
+  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const EASE_OUT = t => 1 - Math.pow(1 - t, 4);
+  // Medidas del árbol (unidades de escena)
+  // La copa es un domo: la altura dentro de la copa es el KPI (KG = fracción donde cae la meta)
+  const TRUNK = 215, CY0 = 330, CY1 = 790, CYC = (CY0 + CY1) / 2, CRY = (CY1 - CY0) / 2, CRX = 390, KG = 0.42;
+  const LEAF_Y0 = CY0, LEAF_H = CY1 - CY0, LEAF_R1 = CRX;
+  const Y_GOAL = CY0 + (CY1 - CY0) * KG, CROWN = new THREE.Vector3(0, 330, 0), ROOT_R = 300;
+  const rMax = y => CRX * Math.sqrt(Math.max(0.05, 1 - Math.pow((y - CYC) / CRY, 2)));
+  const hash = n => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+  let GL = false, renderer, scene, camera, controls, hemi, key, ground, disc, rim, ruler, branches, twigs, leaves, path, pulses, jtube = null, jcurve = null, roots = null, rootLines = null;
+  let tw = null, fly = null, dirty = true, view = 'persp', lastTouch = 0, tNow = 0, shownFocus = null, hoverC = null;
+  let TREE = null, labelItems = [], tickItems = [];
+  let UPTO = null, STEPS = [], playing = null, JOURNEY = null;
+  const MODE = 'arbol';
+  const vis = p => !UPTO || p.d <= UPTO;
+  const curPosts = () => VIEW ? VIEW.posts.filter(vis) : [];
+  const grow = { value: 1 };
+  let growT0 = 0;
+  const dummy = new THREE.Object3D(), V = new THREE.Vector3(), tmpC = new THREE.Color();
+  const tokColor = n => { const p = tok(n).split(/\s+/).map(Number); return new THREE.Color(p[0] / 255, p[1] / 255, p[2] / 255); };
+  const treeLens = () => lens === 'plat' ? 'vtr' : lens;
+
+  function hasWebGL() {
+    try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; }
+  }
+  function initGL() {
+    if (GL) return true;
+    if (!hasWebGL()) return false;
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0a0a0f, 1900, 3600);
+    camera = new THREE.PerspectiveCamera(32, 1, 10, 8000);
+    camera.position.set(0, 1600, 2600);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 160, maxDistance: 3200, maxPolarAngle: Math.PI * 0.62,
+      rotateSpeed: 0.55, zoomSpeed: 0.8, panSpeed: 0.7, autoRotateSpeed: 0.22 });
+    controls.target.copy(CROWN);
+    controls.addEventListener('start', () => { lastTouch = performance.now(); hideHint(); });
+    hemi = new THREE.HemisphereLight(0xffffff, 0x40404a, 0.9); scene.add(hemi);
+    key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(-500, 1300, 420); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -650, right: 650, top: 650, bottom: -650, near: 300, far: 2600 });
+    key.shadow.bias = -0.0005; key.shadow.radius = 6;
+    scene.add(key);
+    // Suelo: solo recibe la sombra de la copa
+    ground = new THREE.Mesh(new THREE.CircleGeometry(700, 96), new THREE.ShadowMaterial({ opacity: 0.3 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    // La meta: disco de vidrio atravesando la copa
+    // La meta: un halo punteado que atraviesa la copa
+    const hr = rMax(Y_GOAL) + 34, hp = [];
+    for (let i = 0; i <= 180; i++) { const t = i / 180 * Math.PI * 2; hp.push(new THREE.Vector3(hr * Math.cos(t), 0, hr * Math.sin(t))); }
+    disc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(hp), new THREE.LineDashedMaterial({ transparent: true, opacity: 0.8, dashSize: 10, gapSize: 8, depthWrite: false }));
+    disc.computeLineDistances(); disc.position.y = Y_GOAL; disc.renderOrder = 5; scene.add(disc);
+    rim = new THREE.Mesh(new THREE.RingGeometry(hr - 5, hr + 5, 180), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = Y_GOAL; scene.add(rim);
+    // Raíces: una barra por semana alrededor del tronco, unida a él
+    roots = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.8, transparent: true, opacity: 0.92 }), 240);
+    roots.setColorAt(0, new THREE.Color(1, 1, 1)); roots.count = 0; roots.castShadow = true; scene.add(roots);
+    rootLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, vertexAlphas: true, transparent: true, depthWrite: false }));
+    scene.add(rootLines);
+    // Regla vertical al costado de la copa
+    ruler = new THREE.Group();
+    const rp = []; [0, 0.5, 1].forEach(f => { const y = LEAF_Y0 + LEAF_H * f - Y_GOAL; rp.push(-8, y, 0, 8, y, 0); }); rp.push(0, LEAF_Y0 - Y_GOAL, 0, 0, LEAF_Y0 + LEAF_H - Y_GOAL, 0);
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+    ruler.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 })));
+    scene.add(ruler);
+    // Ramas: un solo mesh con crecimiento por shader
+    const bm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+    bm.onBeforeCompile = sh => {
+      sh.uniforms.uGrow = grow;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aU;\nvarying float vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGrow;\nvarying float vU;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vU > uGrow) discard;');
+    };
+    bm.customProgramCacheKey = () => 'grow-v1';
+    branches = new THREE.Mesh(new THREE.BufferGeometry(), bm); branches.castShadow = true; scene.add(branches);
+    twigs = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, vertexAlphas: true, transparent: true, depthWrite: false }));
+    twigs.renderOrder = 2; scene.add(twigs);
+    path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false }));
+    path.renderOrder = 6; scene.add(path);
+    const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+    const g2 = dot.getContext('2d'); g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(16, 16, 14, 0, 7); g2.fill();
+    pulses = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 6, sizeAttenuation: false, map: new THREE.CanvasTexture(dot), transparent: true, alphaTest: 0.4, depthWrite: false }));
+    pulses.renderOrder = 7; scene.add(pulses);
+    const el = renderer.domElement;
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointerleave', () => { if (pinned == null && hover != null) { hover = null; tip.hidden = true; dirty = true; } });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && (focus || pinned != null || jOn())) { pinned = null; tip.hidden = true; if (focus) setFocus(focus); else if (jOn()) setJourney(null); } });
+    themeGL();
+    GL = true;
+    requestAnimationFrame(frame);
+    return true;
+  }
+  function themeGL() {
+    if (!scene) return;
+    const light = document.documentElement.classList.contains('light');
+    scene.fog.color.copy(tokColor('--c-surface'));
+    disc.material.color.copy(tokColor('--c-txt2'));
+    rim.material.color.copy(tokColor('--c-txt')); rim.material.opacity = light ? 0.06 : 0.07;
+    if (TREE) writeRoots();
+    ruler.children[0].material.color.copy(tokColor('--c-txt3'));
+    path.material.color.copy(tokColor('--c-accent'));
+    pulses.material.color.copy(tokColor('--c-txt'));
+    ground.material.opacity = light ? 0.16 : 0.32;
+    hemi.groundColor.copy(light ? new THREE.Color(0x9a9aa6) : new THREE.Color(0x34343e));
+    hemi.intensity = light ? 1.0 : 0.85; key.intensity = light ? 0.55 : 0.8;
+    if (VIEW && TREE) { paintBranches(); VIEW.posts.forEach(p => { if (p.a) { const c = leafTarget(p); p.a.r = c.r; p.a.g = c.g; p.a.b = c.b; } }); dirty = true; }
+  }
+
+  // ---------- layout del árbol
+  function kOf(v, L) { return v <= L.g ? KG * Math.max(0, v) / L.g : KG + (1 - KG) * Math.min(1, (v - L.g) / (L.vmax - L.g)); }
+  function buildTree() {
+    const lz = treeLens(), g = KPI[lz].goal;
+    const el = VIEW.posts.filter(p => eligible(p, lz));
+    const vals = el.map(p => val(p, lz)).sort(d3.ascending);
+    const L = { lz, g, vmax: Math.max(g * 1.7, d3.quantile(vals, 0.97) || g * 2), camps: [], subs: [] };
+    const groups = VIEW.clusters.map(c => ({ c, n: c.n, list: c.list.filter(p => eligible(p, lz)).sort((a, b) => a.d - b.d) })).filter(x => x.list.length);
+    const tot = d3.sum(groups, x => x.list.length + 3) || 1;
+    let a = -Math.PI / 2;                     // empieza al frente y avanza en el sentido de las manecillas
+    const rs = d3.scaleSqrt().domain([0, d3.quantile(el.map(p => p.reach).sort(d3.ascending), 0.97) || 1]).range([2.6, 9]).clamp(true);
+    VIEW.posts.forEach(p => { p.leaf = null; });
+    groups.forEach((x, ci) => {
+      const span = 2 * Math.PI * (x.list.length + 3) / tot, a0 = a + span * 0.06, a1 = a + span * 0.94; a += span;
+      x.a = (a0 + a1) / 2; x.ci = ci; x.reach = d3.sum(x.list, p => p.reach); x.st = stats(x.list, lz === 'er' ? 'erig' : lz);
+      L.camps.push(x);
+      const bySub = d3.groups(x.list, p => p.sub || '—').map(([s, l]) => ({ s, l, d0: d3.min(l, p => +p.d) })).sort((p, q) => p.d0 - q.d0);
+      let sa = a0; const sw = (a1 - a0) / x.list.length, subs = [];
+      bySub.forEach(sb => {
+        const s0 = sa, s1 = sa + sw * sb.l.length; sa = s1;
+        const sn = { s: sb.s, c: x.n, parent: x, a: (s0 + s1) / 2, reach: d3.sum(sb.l, p => p.reach), n: sb.l.length };
+        let mr = 0, my = 0;
+        sb.l.forEach((p, i) => {
+          const la = sb.l.length === 1 ? sn.a : s0 + (s1 - s0) * (0.08 + 0.84 * i / (sb.l.length - 1));
+          const k = kOf(val(p, lz), L), y = CY0 + (CY1 - CY0) * k + (hash(p.i) - 0.5) * 14;
+          const r = rMax(y) * (0.55 + 0.45 * Math.sqrt(hash(p.i + 7)));     // llena el domo, no solo su cáscara
+          p.leaf = { sub: sn, camp: x, k, pos: new THREE.Vector3(r * Math.cos(la), y, r * Math.sin(la)), s: rs(p.reach) };
+          mr += r; my += y;
+        });
+        mr /= sb.l.length; my /= sb.l.length;
+        const sy = Math.max(TRUNK + 120, Math.min(CYC + 30, my - 80)), sr = Math.min(mr * 0.62, rMax(sy) * 0.8);
+        sn.node = new THREE.Vector3(sr * Math.cos(sn.a), sy, sr * Math.sin(sn.a));
+        subs.push(sn); L.subs.push(sn);
+      });
+      const cy = Math.max(TRUNK + 60, d3.min(subs, q => q.node.y) - 60), cr = Math.min(150, d3.mean(subs, q => Math.hypot(q.node.x, q.node.z)) * 0.5);
+      x.node = new THREE.Vector3(cr * Math.cos(x.a), cy, cr * Math.sin(x.a));
+    });
+    return L;
+  }
+  function curveCamp(x) { return new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, TRUNK - 10, 0), new THREE.Vector3(x.node.x * 0.12, TRUNK + (x.node.y - TRUNK) * 0.75, x.node.z * 0.12), x.node); }
+  function curveSub(s) { const m = s.parent.node.clone().lerp(s.node, 0.3); m.y = s.parent.node.y + (s.node.y - s.parent.node.y) * 0.8; return new THREE.QuadraticBezierCurve3(s.parent.node, m, s.node); }
+  function twigCurve(p) { const s = p.leaf.sub.node, e = p.leaf.pos, m = s.clone().lerp(e, 0.45); m.y = Math.max(s.y, e.y) * 0.9 + s.y * 0.1; return new THREE.QuadraticBezierCurve3(s, m, e); }
+
+  // Ramas: tronco + campañas + subcampañas en una sola geometría
+  function buildBranches(L) {
+    const pos = [], nor = [], idx = [], au = [], own = [];
+    let base = 0;
+    const add = (geo, u0, u1, owner, uFn) => {
+      const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv, ix = geo.index;
+      for (let i = 0; i < p.count; i++) {
+        pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i));
+        au.push(uFn ? uFn(p.getY(i)) : u0 + (u1 - u0) * uv.getX(i)); own.push(owner);
+      }
+      for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + base);
+      base += p.count; geo.dispose();
+    };
+    const tw = 30, trunk = new THREE.CylinderGeometry(12, tw, TRUNK, 24, 8, true); trunk.translate(0, TRUNK / 2, 0);
+    add(trunk, 0, 0.22, -1, y => 0.22 * y / TRUNK);
+    const wC = d3.scaleSqrt().domain([0, d3.max(L.camps, x => x.reach) || 1]).range([2.4, 8.5]);
+    const wS = d3.scaleSqrt().domain([0, d3.max(L.subs, x => x.reach) || 1]).range([0.9, 3.2]);
+    L.camps.forEach(x => add(new THREE.TubeGeometry(curveCamp(x), 18, wC(x.reach), 7, false), 0.2, 0.55, x.ci));
+    L.subs.forEach(s => add(new THREE.TubeGeometry(curveSub(s), 10, wS(s.reach), 5, false), 0.55, 0.78, s.parent.ci));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('aU', new THREE.Float32BufferAttribute(au, 1));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+    geo.setIndex(idx);
+    geo.userData.own = own;
+    branches.geometry.dispose(); branches.geometry = geo;
+    paintBranches();
+  }
+  function paintBranches() {
+    if (!TREE || !branches.geometry.attributes.color) return;
+    const c = branches.geometry.attributes.color.array, own = branches.geometry.userData.own;
+    const light = document.documentElement.classList.contains('light');
+    const wood = light ? new THREE.Color(0x8c8c98) : new THREE.Color(0x8a8a97), dim = tokColor('--c-surface'), hi = tokColor('--c-txt'), good = tokColor('--c-success'), bad = tokColor('--c-bad');
+    const act = focus || hoverC, ai = act ? (TREE.camps.find(x => x.n === act) || {}).ci : null;
+    for (let i = 0; i < own.length; i++) {
+      let col = wood;
+      const cx = own[i] >= 0 ? TREE.camps[own[i]] : null;
+      if (cx && lens !== 'plat' && cx.st && cx.st.n) col = tmpC.copy(wood).lerp(cx.st.avg >= TREE.g ? good : bad, 0.3);
+      if (ai != null && own[i] >= 0) col = own[i] === ai ? tmpC.copy(col).lerp(hi, 0.3) : tmpC.copy(wood).lerp(dim, 0.82);
+      if (jOn() && own[i] >= 0) col = tmpC.copy(wood).lerp(dim, 0.7);
+      c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b;
+    }
+    branches.geometry.attributes.color.needsUpdate = true;
+  }
+
+  // ---------- hojas
+  function leafColorBase(p) {
+    if (PAINT === 'copy') { const c = copyProfile(p); return c ? tmpC.set(CP_INTENT_C[c.intent]) : tmpC.copy(tokColor('--c-txt3')).lerp(tokColor('--c-surface'), 0.55); }
+    if (lens === 'plat') return tmpC.set(PLAT_COLORS[p.plat]);
+    if (!hasGoal(p, lens)) return tmpC.copy(tokColor('--c-accent'));
+    return tmpC.copy(meetsP(p, lens) ? tokColor('--c-success') : tokColor('--c-bad'));
+  }
+  function leafTarget(p) {
+    const L = p.leaf;
+    if (!L) return { x: 0, y: TRUNK, z: 0, s: 0, r: 0, g: 0, b: 0 };
+    const c = leafColorBase(p).clone();
+    const off = (focus && p.c !== focus) || (jOn() && !jIn(p));
+    if (off) c.lerp(tokColor('--c-surface'), 0.86);
+    let s = L.s * (focus && p.c === focus ? 1.25 : off ? 0.6 : 1) * (jOn() && jIn(p) ? 1.35 : 1);
+    if (!vis(p)) return { x: L.sub.node.x, y: L.sub.node.y, z: L.sub.node.z, s: 0, r: c.r, g: c.g, b: c.b };   // brota desde su rama
+    return { x: L.pos.x, y: L.pos.y, z: L.pos.z, s, r: c.r, g: c.g, b: c.b };
+  }
+  function animateTo(dur, delayFn) {
+    if (!VIEW) return;
+    const now = performance.now();
+    VIEW.posts.forEach(p => {
+      const t = leafTarget(p);
+      if (!p.a) p.a = { x: p.leaf ? p.leaf.sub.node.x : 0, y: p.leaf ? p.leaf.sub.node.y : TRUNK, z: p.leaf ? p.leaf.sub.node.z : 0, s: 0, r: t.r, g: t.g, b: t.b };
+      p.f = Object.assign({}, p.a); p.t = t; p.dl = REDUCED ? 0 : (delayFn ? delayFn(p) : 0);
+    });
+    tw = { t0: now, dur: REDUCED ? 1 : dur };
+  }
+  function stepTween(now) {
+    if (!tw) return false;
+    let done = true;
+    for (const p of VIEW.posts) {
+      let k = (now - tw.t0 - p.dl) / tw.dur;
+      if (k < 1) done = false;
+      k = Math.max(0, Math.min(1, k));
+      const e = EASE(k), f = p.f, t = p.t, a = p.a;
+      a.x = f.x + (t.x - f.x) * e; a.y = f.y + (t.y - f.y) * e; a.z = f.z + (t.z - f.z) * e; a.s = f.s + (t.s - f.s) * e;
+      a.r = f.r + (t.r - f.r) * e; a.g = f.g + (t.g - f.g) * e; a.b = f.b + (t.b - f.b) * e;
+    }
+    if (done) tw = null;
+    return true;
+  }
+  function writeLeaves() {
+    if (!leaves || !VIEW) return;
+    VIEW.posts.forEach((p, i) => {
+      const a = p.a || { x: 0, y: 0, z: 0, s: 0, r: 0, g: 0, b: 0 };
+      const sway = REDUCED ? 0 : Math.sin(tNow * 0.0009 + i * 1.3) * 1.2;      // la copa se mece apenas
+      const s = Math.max(0.0001, a.s * (i === hover ? 1.6 : 1));
+      dummy.position.set(a.x + sway, a.y + sway * 0.4, a.z); dummy.scale.set(s, s, s); dummy.updateMatrix();
+      leaves.setMatrixAt(i, dummy.matrix);
+      tmpC.setRGB(a.r, a.g, a.b); leaves.setColorAt(i, tmpC);
+    });
+    leaves.instanceMatrix.needsUpdate = true; if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
+  }
+  // Ramitas de la subcampaña a cada hoja (siguen a la hoja mientras se mueve)
+  function writeTwigs() {
+    if (!VIEW || !TREE) return;
+    const pos = [], col = [], light = document.documentElement.classList.contains('light');
+    const base = light ? 0.32 : 0.28, gk = Math.max(0, Math.min(1, (grow.value - 0.72) / 0.28));
+    const tone = light ? new THREE.Color(0x70707c) : new THREE.Color(0x9a9aa8);
+    VIEW.posts.forEach(p => {
+      if (!p.leaf || !p.a || p.a.s < 0.05) return;
+      const s = p.leaf.sub.node, e = p.a, m = { x: s.x + (e.x - s.x) * 0.45, y: Math.max(s.y, e.y) * 0.9 + s.y * 0.1, z: s.z + (e.z - s.z) * 0.45 };
+      let al = base * gk;
+      if ((focus && p.c !== focus) || (jOn() && !jIn(p))) al *= 0.12;
+      else if ((focus && p.c === focus) || (jOn() && jIn(p))) al = Math.min(1, al * 2.2);
+      let px = s.x, py = s.y, pz = s.z;
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5, u = 1 - t;
+        const x = u * u * s.x + 2 * u * t * m.x + t * t * e.x, y = u * u * s.y + 2 * u * t * m.y + t * t * e.y, z = u * u * s.z + 2 * u * t * m.z + t * t * e.z;
+        pos.push(px, py, pz, x, y, z); col.push(tone.r, tone.g, tone.b, al, tone.r, tone.g, tone.b, al);
+        px = x; py = y; pz = z;
+      }
+    });
+    twigs.geometry.dispose(); twigs.geometry = new THREE.BufferGeometry();
+    twigs.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    twigs.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  }
+  // La savia: el camino del tronco a la hoja señalada se enciende y unos pulsos lo suben
+  let sapCurve = null;
+  function writePath() {
+    sapCurve = null;
+    const i = pinned != null ? pinned : hover;
+    if (i == null || !VIEW.posts[i] || !VIEW.posts[i].leaf || !VIEW.posts[i].a) { path.visible = false; return; }
+    const p = VIEW.posts[i], L = p.leaf;
+    const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, TRUNK - 6, 0)].concat(curveCamp(L.camp).getPoints(10).slice(1), curveSub(L.sub).getPoints(8).slice(1), twigCurve(p).getPoints(8).slice(1));
+    pts[pts.length - 1] = new THREE.Vector3(p.a.x, p.a.y, p.a.z);
+    sapCurve = new THREE.CatmullRomCurve3(pts);
+    path.geometry.dispose(); path.geometry = new THREE.BufferGeometry().setFromPoints(sapCurve.getPoints(80));
+    path.visible = true;
+  }
+  function writePulses() {
+    const curve = sapCurve || (JOURNEY && !JSET && jcurve);
+    if (!curve || REDUCED) { pulses.visible = false; return; }
+    const n = sapCurve ? 6 : 8, pos = new Float32Array(n * 3), per = sapCurve ? 1700 : 9000;
+    for (let j = 0; j < n; j++) { const q = curve.getPointAt(((tNow / per) + j / n) % 1); pos[j * 3] = q.x; pos[j * 3 + 1] = q.y; pos[j * 3 + 2] = q.z; }
+    pulses.geometry.dispose(); pulses.geometry = new THREE.BufferGeometry(); pulses.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    pulses.visible = true;
+  }
+  function writeJourney() {
+    if (jtube) { scene.remove(jtube); jtube.geometry.dispose(); jtube = null; }
+    jcurve = null;
+    if (!JOURNEY || JSET || !VIEW) return;
+    const pts = [];
+    VIEW.posts.filter(p => p.pr === JOURNEY && vis(p) && p.leaf && p.a && p.a.s > 0.05).sort((a, b) => a.d - b.d).forEach(p => {
+      const v = new THREE.Vector3(p.a.x, p.a.y, p.a.z);
+      if (!pts.length || pts[pts.length - 1].distanceTo(v) > 0.5) pts.push(v);
+    });
+    if (pts.length < 2) return;
+    jcurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    jtube = new THREE.Mesh(new THREE.TubeGeometry(jcurve, Math.min(900, pts.length * 10), 1.4, 6, false),
+      new THREE.MeshBasicMaterial({ color: tokColor('--c-accent'), transparent: true, opacity: 0.85, depthWrite: false }));
+    jtube.renderOrder = 4; scene.add(jtube);
+  }
+
+  // Raíces = línea de tiempo: cada semana es una barra en el suelo (cumple / no cumple), unida al tronco
+  let rootsKey = '';
+  function writeRoots() {
+    if (!roots || !VIEW || !STEPS.length) { if (roots) roots.count = 0; return; }
+    const lz = treeLens(), kpi = lens !== 'plat', n = STEPS.length, cur = UPTO ? STEPS.indexOf(UPTO) : n - 1;
+    const key = [VIEW.pid, VIEW.posts.length, lz, kpi, cur, focus, JOURNEY, JSET ? JSET.size : 0, PAINT, document.documentElement.classList.contains('light')].join('|');
+    if (key === rootsKey) return;
+    rootsKey = key;
+    const rows = STEPS.map((st, i) => {
+      const from = i ? STEPS[i - 1] : new Date(0);
+      const ps = VIEW.posts.filter(p => p.d > from && p.d <= st && (!focus || p.c === focus) && (!jOn() || jIn(p)));
+      if (!kpi) return { a: ps.length, b: 0, c: 0 };
+      const e = ps.filter(p => eligible(p, lz)), gl = e.filter(p => hasGoal(p, lz));
+      return { a: gl.filter(p => meetsP(p, lz)).length, b: gl.length - gl.filter(p => meetsP(p, lz)).length, c: e.length - gl.length };
+    });
+    const ymax = d3.max(rows, r => r.a + r.b + r.c) || 1, H = 70, a0 = -Math.PI / 2, da = 2 * Math.PI / n * 0.92;
+    const bw = Math.max(3, ROOT_R * da * 0.42), good = tokColor('--c-success'), bad = tokColor('--c-bad'), plain = tokColor('--c-accent2'), dim = tokColor('--c-surface'), wood = tokColor('--c-txt3');
+    let k = 0; const lp = [], lc = [];
+    rows.forEach((r, i) => {
+      const t = a0 + i * 2 * Math.PI / n, x = ROOT_R * Math.cos(t), z = ROOT_R * Math.sin(t), off = i > cur;
+      const seg = [[r.a, kpi ? good : plain, 0], [r.b, bad, r.a], [r.c, tokColor('--c-accent'), r.a + r.b]];
+      seg.forEach(([v, col, base]) => {
+        if (!v) return;
+        dummy.position.set(x, base / ymax * H, z); dummy.rotation.set(0, -t, 0); dummy.scale.set(6, Math.max(1, v / ymax * H), bw); dummy.updateMatrix();
+        roots.setMatrixAt(k, dummy.matrix); roots.setColorAt(k, tmpC.copy(col).lerp(dim, off ? 0.8 : 0.15)); k++;
+      });
+      // raíz: del pie del tronco a la barra, curvada sobre el suelo
+      const al = off ? 0.06 : 0.28, m = { x: ROOT_R * 0.45 * Math.cos(t + 0.35), z: ROOT_R * 0.45 * Math.sin(t + 0.35) };
+      let px = 0, pz = 0;
+      for (let j = 1; j <= 6; j++) {
+        const u = j / 6, w = 1 - u, qx = 2 * w * u * m.x + u * u * x, qz = 2 * w * u * m.z + u * u * z;
+        lp.push(px, 0.6, pz, qx, 0.6, qz); lc.push(wood.r, wood.g, wood.b, al, wood.r, wood.g, wood.b, al); px = qx; pz = qz;
+      }
+    });
+    dummy.rotation.set(0, 0, 0);
+    roots.count = k; roots.instanceMatrix.needsUpdate = true; if (roots.instanceColor) roots.instanceColor.needsUpdate = true;
+    rootLines.geometry.dispose(); rootLines.geometry = new THREE.BufferGeometry();
+    rootLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+    rootLines.geometry.setAttribute('color', new THREE.Float32BufferAttribute(lc, 4));
+  }
+
+  // ---------- cámara
+  function flyTo(pos, target, dur) {
+    fly = { t0: performance.now(), dur: REDUCED ? 1 : dur, p0: camera.position.clone(), t0v: controls.target.clone(), p1: pos, t1: target };
+    controls.enabled = false;
+  }
+  function overviewPose() {
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    if (view === 'top') return { pos: new THREE.Vector3(0.001, 2250, 0.01), target: new THREE.Vector3(0, 300, 0) };
+    const r = 2250, phi = 1.36;
+    return { pos: new THREE.Vector3(Math.sin(phi) * Math.sin(az) * r, CROWN.y + Math.cos(phi) * r, Math.sin(phi) * Math.cos(az) * r), target: CROWN.clone() };
+  }
+  function focusPose(x) {
+    const ls = x.list.filter(p => p.leaf), c = new THREE.Vector3();
+    ls.forEach(p => c.add(p.leaf.pos)); c.divideScalar(Math.max(1, ls.length));
+    const dir = new THREE.Vector3(Math.cos(x.a), 0, Math.sin(x.a));
+    if (view === 'top') return { pos: new THREE.Vector3(c.x * 0.6 + 0.001, 1300, c.z * 0.6 + 0.01), target: new THREE.Vector3(c.x * 0.6, c.y - 60, c.z * 0.6) };
+    return { pos: c.clone().add(dir.multiplyScalar(820)).add(new THREE.Vector3(0, 120, 0)), target: c.clone().lerp(x.node, 0.35) };
+  }
+  function stepFly(now) {
+    if (!fly) return false;
+    const k = Math.min(1, (now - fly.t0) / fly.dur), e = EASE(k);
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.t0v, fly.t1, e);
+    if (k >= 1) { fly = null; controls.enabled = true; }
+    return true;
+  }
+  function setView(v) {
+    view = v;
+    document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.view === v)));
+    const x = focus && TREE && TREE.camps.find(c => c.n === focus);
+    const pose = x ? focusPose(x) : overviewPose();
+    flyTo(pose.pos, pose.target, 1200);
+  }
+
+  // ---------- etiquetas HTML proyectadas
+  function toScreen(x, y, z, w, h) { V.set(x, y, z).project(camera); return { x: (V.x + 1) / 2 * w, y: (1 - V.y) / 2 * h, back: V.z > 1 }; }
+  function renderChips() {
+    chipsEl.innerHTML = ''; labelItems = [];
+    if (!VIEW || !TREE) return;
+    const narrow = stage.getBoundingClientRect().width < 640, lz = TREE.lz;
+    // los mejores contenidos de la copa
+    const pool = VIEW.posts.filter(p => p.leaf && vis(p) && (!focus || p.c === focus) && (!jOn() || jIn(p)));
+    pool.sort((a, b) => val(b, lz) - val(a, lz)).slice(0, narrow ? 4 : 7).forEach((p, i) => {
+      const el = document.createElement('button');
+      el.className = 'chip tchip'; el.style.setProperty('--d', (i * 60) + 'ms');
+      el.innerHTML = '<b class="' + (hasGoal(p, lz) ? (meetsP(p, lz) ? 'ok' : 'bad') : '') + '">' + pct(val(p, lz), KPI[lz].dec) + '</b><span>' + esc(JSET && p.copy ? (p.copy.length > 34 ? p.copy.slice(0, 33) + '…' : p.copy) + ' · ' + p.plat : [p.fmt, p.pr || p.c, p.plat].filter(Boolean).join(' · ')) + '</span>';
+      el.addEventListener('click', e => { e.stopPropagation(); pinned = p.i; hover = p.i; dirty = true; showTip(p, true); });
+      el.addEventListener('mouseenter', () => { if (pinned == null) { hover = p.i; dirty = true; } });
+      el.addEventListener('mouseleave', () => { if (pinned == null && hover === p.i) { hover = null; dirty = true; } });
+      chipsEl.appendChild(el);
+      labelItems.push({ el, kind: 'leaf', p, w: el.offsetWidth, h: el.offsetHeight });
+    });
+    // nombres de campaña en sus ramas
+    if (!jOn()) {
+      const camps = focus ? TREE.camps.filter(x => x.n === focus) : TREE.camps.slice().sort((a, b) => b.list.length - a.list.length).slice(0, narrow ? 4 : 8);
+      camps.forEach(x => {
+        const s = stats(x.list.filter(vis), lz), el = document.createElement('button');
+        el.className = 'clab';
+        el.innerHTML = esc(x.n) + (s.n ? ' · <span class="' + tcls(s, lz) + '">' + pct(s.avg, KPI[lz].dec) + '</span>' : '');
+        el.addEventListener('click', e => { e.stopPropagation(); setFocus(x.n); });
+        el.addEventListener('mouseenter', () => { if (!focus) { hoverC = x.n; paintBranches(); } });
+        el.addEventListener('mouseleave', () => { if (hoverC === x.n) { hoverC = null; paintBranches(); } });
+        chipsEl.appendChild(el);
+        labelItems.push({ el, kind: 'camp', cx: x, w: el.offsetWidth, h: el.offsetHeight });
+      });
+    }
+    renderTicks();
+  }
+  function renderTicks() {
+    ticksEl.innerHTML = ''; tickItems = [];
+    if (!TREE) return;
+    const L = TREE, lz = L.lz;
+    [[0, 0], [KG, L.g], [1, L.vmax]].forEach(([k, v]) => {
+      const el = document.createElement('div');
+      el.className = 'tick' + (k === KG ? ' goal' : '');
+      el.textContent = k === KG ? (lz === 'er' ? 'Meta IG ' : 'Meta ') + v + '%' : (k === 1 ? '≥ ' : '') + (Math.round(v * 10) / 10) + '%';
+      ticksEl.appendChild(el); tickItems.push({ el, k });
+    });
+  }
+  function placeOverlays() {
+    const b = stage.getBoundingClientRect(), w = b.width, h = b.height;
+    const bottom = h - (document.getElementById('legend').offsetHeight + document.getElementById('tl').offsetHeight + 44);
+    const jc = document.getElementById('jcard'), jb = jc.hidden ? null : { r: jc.offsetLeft + jc.offsetWidth + 10, b: jc.offsetTop + jc.offsetHeight + 8 };
+    const items = [];
+    labelItems.forEach(it => {
+      let s;
+      if (it.kind === 'leaf') { const a = it.p.a; if (!a || a.s < 0.05) { it.el.style.visibility = 'hidden'; return; } s = toScreen(a.x, a.y, a.z, w, h); it.ax = s.x; it.ay = s.y; it.x = s.x + (s.x < w / 2 ? -1 : 1) * (it.w / 2 + 26); it.y = s.y - 22; }
+      else { const n = it.cx.node, a = it.cx.a, r = CRX * 0.98; s = focus ? toScreen(n.x, n.y - 16, n.z, w, h) : toScreen(r * Math.cos(a), CY0 + 40, r * Math.sin(a), w, h); it.ax = null; it.x = s.x; it.y = s.y; }
+      it.back = s.back; it.el.style.visibility = s.back ? 'hidden' : 'visible'; items.push(it);
+    });
+    const clamp = it => {
+      it.x = Math.min(w - it.w / 2 - 8, Math.max(it.w / 2 + 8, it.x)); it.y = Math.min(bottom - it.h / 2, Math.max(it.h / 2 + 56, it.y));
+      if (jb && it.y - it.h / 2 < jb.b && it.x - it.w / 2 < jb.r) it.x = Math.min(w - it.w / 2 - 8, jb.r + it.w / 2);
+    };
+    items.forEach(clamp);
+    for (let k = 0; k < 24; k++) {
+      let moved = false;
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        const A = items[i], B = items[j], dx = (A.w + B.w) / 2 + 6 - Math.abs(A.x - B.x), dy = (A.h + B.h) / 2 + 4 - Math.abs(A.y - B.y);
+        if (dx <= 0 || dy <= 0) continue;
+        moved = true;
+        if (dy < dx) { const s = (A.y <= B.y ? -1 : 1) * dy / 2; A.y += s; B.y -= s; } else { const s = (A.x <= B.x ? -1 : 1) * dx / 2; A.x += s; B.x -= s; }
+        clamp(A); clamp(B);
+      }
+      if (!moved) break;
+    }
+    // Posiciones suavizadas y redondeadas al píxel: sin saltos entre cuadros ni líneas que titilen
+    const R2 = v => Math.round(v * 2) / 2, segs = [];
+    items.forEach(it => {
+      if (it.sx == null || Math.abs(it.sx - it.x) > 160 || Math.abs(it.sy - it.y) > 160) { it.sx = it.x; it.sy = it.y; }
+      else { it.sx += (it.x - it.sx) * 0.25; it.sy += (it.y - it.sy) * 0.25; }
+      const tx = Math.round(it.sx - it.w / 2), ty = Math.round(it.sy - it.h / 2), tr = 'translate(' + tx + 'px,' + ty + 'px)';
+      if (it.tr !== tr) { it.el.style.transform = tr; it.tr = tr; }
+      if (it.ax != null && !it.back) segs.push([R2(it.sx + (it.ax < it.sx ? -it.w / 2 : it.w / 2)), R2(it.sy), R2(it.ax), R2(it.ay)]);
+    });
+    const key = segs.join(';');
+    if (key !== leadersEl.dataset.k) {
+      leadersEl.dataset.k = key;
+      const NS = 'http://www.w3.org/2000/svg';
+      while (leadersEl.childNodes.length < segs.length * 2) { leadersEl.appendChild(document.createElementNS(NS, 'line')); const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '2'); leadersEl.appendChild(c); }
+      while (leadersEl.childNodes.length > segs.length * 2) leadersEl.removeChild(leadersEl.lastChild);
+      segs.forEach((g, i) => {
+        const l = leadersEl.childNodes[i * 2], c = leadersEl.childNodes[i * 2 + 1];
+        l.setAttribute('x1', g[0]); l.setAttribute('y1', g[1]); l.setAttribute('x2', g[2]); l.setAttribute('y2', g[3]);
+        c.setAttribute('cx', g[2]); c.setAttribute('cy', g[3]);
+      });
+    }
+    // regla: siempre del lado izquierdo de la copa respecto a la cámara
+    tickItems.forEach(it => {
+      const y = LEAF_Y0 + LEAF_H * it.k, s = toScreen(ruler.position.x, y, ruler.position.z, w, h);
+      it.el.style.transform = 'translate(' + Math.round(s.x - it.el.offsetWidth - 14) + 'px,' + Math.round(s.y - 8) + 'px)';
+      it.el.style.visibility = s.back || focus ? 'hidden' : 'visible';
+    });
+    if (!tip.hidden) {
+      const i = pinned != null ? pinned : hover;
+      if (i != null && VIEW.posts[i] && VIEW.posts[i].a) { const a = VIEW.posts[i].a, s = toScreen(a.x, a.y, a.z, w, h); placeTip(s.x, s.y); }
+    }
+  }
+
+  // ---------- bucle
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!VIEW || !TREE || document.hidden) return;
+    tNow = now;
+    if (growT0) { const k = Math.min(1, (now - growT0) / (REDUCED ? 1 : 2600)); grow.value = 0.02 + 1.02 * EASE_OUT(k); if (k >= 1) { growT0 = 0; grow.value = 1.05; } dirty = true; }
+    const moving = stepTween(now);
+    stepFly(now);
+    writeLeaves();
+    if (moving || dirty) { writeTwigs(); writePath(); writeJourney(); writeRoots(); dirty = false; }
+    writePulses();
+    controls.autoRotate = !REDUCED && !focus && view === 'persp' && !fly && pinned == null && hover == null && now - lastTouch > 8000;
+    if (!fly) controls.update();
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z) - 1.25;
+    ruler.position.set(Math.sin(az) * (LEAF_R1 + 90), Y_GOAL, Math.cos(az) * (LEAF_R1 + 90));
+    ruler.lookAt(camera.position.x, Y_GOAL, camera.position.z);
+    ruler.visible = !focus;
+    renderer.render(scene, camera);
+    placeOverlays();
+  }
+  function resize() {
+    if (VIEW) renderHist();
+    if (!GL) return;
+    const b = stage.getBoundingClientRect();
+    renderer.setSize(b.width, b.height, false);
+    renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    camera.aspect = b.width / Math.max(1, b.height); camera.updateProjectionMatrix();
+    if (VIEW) renderChips();
+  }
+
+  // ---------- conectar con el modelo
+  function sceneSetView() {
+    if (!initGL()) { noGL(); return; }
+    const old = new Map();
+    if (sceneSetView.prev) sceneSetView.prev.forEach(p => { if (p.a) old.set(p.plat + '|' + p.row, p.a); });
+    VIEW.posts.forEach(p => { p.a = old.get(p.plat + '|' + p.row) || null; });
+    const first = !sceneSetView.prev;
+    sceneSetView.prev = VIEW.posts;
+    TREE = buildTree();
+    buildBranches(TREE);
+    if (leaves) { scene.remove(leaves); leaves.dispose && leaves.dispose(); }
+    leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 }), Math.max(1, VIEW.posts.length));
+    leaves.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    leaves.setColorAt(0, new THREE.Color(1, 1, 1));
+    leaves.castShadow = true; leaves.count = VIEW.posts.length;
+    scene.add(leaves);
+    shownFocus = null; hoverC = null;
+    // el árbol crece: primero el tronco y las ramas, luego brotan las hojas en orden de fecha
+    if (first || !old.size) { growT0 = performance.now(); grow.value = 0.02; }
+    else { growT0 = performance.now() - 900; }
+    const n = VIEW.posts.length || 1;
+    animateTo(first ? 900 : 700, p => (first || !p.a) ? (first ? 1500 : 500) + (p.i / n) * 900 : 0);
+    resize();
+    if (first) { camera.position.set(0, 2600, 2700); controls.target.copy(CROWN); const o = overviewPose(); flyTo(o.pos, o.target, 2600); }
+    dirty = true;
+  }
+  function sceneUpdate() {
+    if (!GL || !VIEW) return;
+    if (TREE && TREE.lz !== treeLens()) {
+      // cambio de lente: las ramas se rehacen y las hojas viajan a su nueva altura
+      TREE = buildTree(); buildBranches(TREE); growT0 = performance.now() - 700; grow.value = 0.2;
+    }
+    paintBranches();
+    animateTo(focus !== shownFocus ? 900 : 750, null);
+    if (focus !== shownFocus) {
+      const x = focus && TREE.camps.find(c => c.n === focus);
+      const pose = x ? focusPose(x) : overviewPose();
+      flyTo(pose.pos, pose.target, 1300);
+      shownFocus = focus;
+      document.getElementById('back').hidden = !focus;
+    }
+    renderChips(); dirty = true;
+  }
+  const renderTree = () => sceneUpdate();
+  function setThreads() { dirty = true; }
+  function noGL() {
+    const s = document.getElementById('state'); s.hidden = false;
+    s.innerHTML = '<div style="max-width:420px">Este navegador no puede mostrar la vista 3D (WebGL apagado). Actívalo en la configuración del navegador o abre el mapa en Chrome.</div>';
+  }
+  function hideHint() { const h = document.getElementById('hintdrag'); if (h) h.classList.add('gone'); }
+  setTimeout(hideHint, 9000);
+
+  // ---------- puntero
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  let down = null, moveRaf = 0, lastEv = null;
+  function pick(e) {
+    if (!leaves || !VIEW) return null;
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const hits = ray.intersectObject(leaves, false);
+    for (const hit of hits) {
+      const p = VIEW.posts[hit.instanceId];
+      if (!p || !p.leaf || !vis(p) || (focus && p.c !== focus) || (jOn() && !jIn(p))) continue;
+      return p;
+    }
+    return null;
+  }
+  function onMove(e) {
+    lastEv = e;
+    if (moveRaf) return;
+    moveRaf = requestAnimationFrame(() => {
+      moveRaf = 0;
+      if (pinned != null || !VIEW || e.pointerType === 'touch') return;
+      const p = pick(lastEv), h = p ? p.i : null;
+      renderer.domElement.style.cursor = p ? 'pointer' : 'grab';
+      if (h !== hover) { hover = h; dirty = true; }
+      if (p) showTip(p, false); else tip.hidden = true;
+    });
+  }
+  function onUp(e) {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
+    down = null; lastTouch = performance.now(); hideHint();
+    const p = pick(e);
+    if (p) { pinned = p.i; hover = p.i; dirty = true; showTip(p, true); return; }
+    if (pinned != null) { pinned = null; hover = null; tip.hidden = true; dirty = true; return; }
+    if (focus) setFocus(focus);
+  }
+
+  // ---------- ficha del post
+  function showTip(p, pin) {
+    const kv = (v, lz) => eligible(p, lz) ? '<span class="' + (hasGoal(p, lz) ? (v >= KPI[lz].goal ? 'ok' : 'bad') : '') + '">' + pct(v, KPI[lz].dec) + (hasGoal(p, lz) ? '' : ' · sin meta') + '</span>' : (v != null ? pct(v, KPI[lz].dec) + ' · no aplica' : '—');
+    const sheet = SHEET_GIDS[p.plat] ? 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + SHEET_GIDS[p.plat] + '&range=A' + p.row : null;
+    tip.innerHTML = '<div class="t"><i style="background:' + PLAT_COLORS[p.plat] + '"></i>' + esc(p.plat) + ' · ' + esc(p.fmt || 'Sin formato') + '</div>' +
+      '<div class="m">' + fdate(p.d) + ' · S' + week(p.d) + ' · ' + esc(p.c) + '</div>' +
+      '<dl><dt>Subcampaña</dt><dd>' + esc(p.sub || '—') + '</dd><dt>Producto</dt><dd>' + esc(p.pr || '—') + '</dd>' +
+      '<dt>Pauta</dt><dd>' + esc(p.pauta || '—') + '</dd><dt>Alcance</dt><dd>' + fmtInt(p.reach) + '</dd>' +
+      '<dt>Duración</dt><dd>' + (p.dur ? Math.round(p.dur) + ' s' : '—') + '</dd>' +
+      '<dt>VTR</dt><dd>' + kv(p.vtr, 'vtr') + '</dd><dt>ER básico</dt><dd>' + kv(p.ber, 'er') + '</dd>' +
+      (p.infl ? '<dt>Influencer</dt><dd>' + esc(p.infl) + '</dd>' : '') + '</dl>' +
+      (copyProfile(p) ? '<div class="cpy"><i style="background:' + CP_INTENT_C[copyProfile(p).intent] + '"></i><b>' + esc(copyProfile(p).intent) + '</b> · ' + esc(p.copy.length > 160 ? p.copy.slice(0, 158) + '…' : p.copy) + '</div>' : '') +
+      (pin ? '<div class="links">' + (p.link && /^https?:/i.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">Abrir post ↗</a>' : '') +
+        (sheet ? '<a href="' + esc(sheet) + '" target="_blank" rel="noopener">Fila ' + p.row + ' en el Sheet ↗</a>' : '') + '</div>' +
+        (p.pr && JOURNEY !== p.pr ? '<button class="jlink" data-pr="' + esc(p.pr) + '">Ver el viaje de ' + esc(p.pr) + ' →</button>' : '')
+        : '<div class="hint">Clic para fijar y abrir el post</div>');
+    tip.hidden = false; tip.classList.toggle('pin', !!pin);
+    tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in');
+    if (p.a) { const b = stage.getBoundingClientRect(), s = toScreen(p.a.x, p.a.y, p.a.z, b.width, b.height); placeTip(s.x, s.y); }
+  }
+  function placeTip(px, py) {
+    const b = stage.getBoundingClientRect(), tw_ = tip.offsetWidth, th = tip.offsetHeight;
+    let x = px + 18, y = py - th / 2;
+    if (x + tw_ > b.width - 10) x = px - tw_ - 18;
+    y = Math.min(b.height - th - 10, Math.max(10, y));
+    tip.style.transform = 'translate(' + Math.max(10, x).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  }
+  function setFocus(c) {
+    if (jOn() && c !== focus) { JOURNEY = null; DRAFT = null; JSET = null; syncJourneyUI(); }
+    focus = focus === c ? null : c; pinned = null; hover = null; tip.hidden = true;
+    refresh();
+  }
+
+  // ---------- histograma semanal bajo la línea de tiempo
+  function renderHist() {
+    const svg = d3.select('#tlhist');
+    if (!VIEW || !STEPS.length) { svg.selectAll('*').remove(); return; }
+    const box = document.getElementById('tlhist').getBoundingClientRect(), W = box.width, Hh = box.height;
+    if (!W) return;
+    const n = STEPS.length, x = i => 7 + (W - 14) * (n > 1 ? i / (n - 1) : 0.5), bw = Math.max(2, (W - 14) / Math.max(1, n) * 0.62);
+    const lz = treeLens(), kpi = lens !== 'plat';
+    const rows = STEPS.map((s, i) => {
+      const from = i ? STEPS[i - 1] : new Date(0);
+      const ps = VIEW.posts.filter(p => p.d > from && p.d <= s);
+      if (!kpi) return { i, a: ps.length, b: 0, c: 0 };
+      const e = ps.filter(p => eligible(p, lz)), gl = e.filter(p => hasGoal(p, lz)), ok = gl.filter(p => meetsP(p, lz)).length;
+      return { i, a: ok, b: gl.length - ok, c: e.length - gl.length };
+    });
+    const ymax = d3.max(rows, r => r.a + r.b + r.c) || 1, y = v => v / ymax * (Hh - 2);
+    const cur = +document.getElementById('tlrange').value;
+    svg.attr('viewBox', '0 0 ' + W + ' ' + Hh);
+    const g = svg.selectAll('g.col').data(rows, d => d.i).join(e => { const g = e.append('g').attr('class', 'col'); g.append('rect').attr('class', 'ra'); g.append('rect').attr('class', 'rb'); g.append('rect').attr('class', 'rc'); g.append('rect').attr('class', 'hit'); return g; });
+    g.attr('opacity', d => d.i <= cur ? 1 : 0.28);
+    g.select('.ra').attr('x', d => x(d.i) - bw / 2).attr('width', bw).attr('rx', 1).attr('fill', kpi ? rgb('--c-success') : rgb('--c-accent2'))
+      .transition().duration(REDUCED ? 0 : 400).attr('y', d => Hh - y(d.a)).attr('height', d => y(d.a));
+    g.select('.rb').attr('x', d => x(d.i) - bw / 2).attr('width', bw).attr('rx', 1).attr('fill', rgb('--c-bad'))
+      .transition().duration(REDUCED ? 0 : 400).attr('y', d => Hh - y(d.a) - y(d.b)).attr('height', d => y(d.b));
+    g.select('.rc').attr('x', d => x(d.i) - bw / 2).attr('width', bw).attr('rx', 1).attr('fill', rgb('--c-accent', 0.55))
+      .transition().duration(REDUCED ? 0 : 400).attr('y', d => Hh - y(d.a) - y(d.b) - y(d.c)).attr('height', d => y(d.c));
+    g.select('.hit').attr('x', d => x(d.i) - Math.max(bw, 8) / 2).attr('width', Math.max(bw, 8)).attr('y', 0).attr('height', Hh).attr('fill', 'transparent').style('cursor', 'pointer')
+      .on('click', (e, d) => { setPlay(false); setUpto(d.i, false); })
+      .selectAll('title').data(d => [d]).join('title')
+      .text(d => (d.i < n - 1 ? 'Semana al ' + fdate(STEPS[d.i]) : 'Última semana') + ' · ' + (kpi ? d.a + ' cumplen, ' + d.b + ' no' + (d.c ? ', ' + d.c + ' sin meta' : '') : d.a + ' posts'));
+  }
+
+  // ============================================================
+  // PANEL
+  // ============================================================
+  function platBreak(list, title, cls) {
+    const by = d3.group(list, p => p.plat), rows = [];
+    if (lens === 'plat') {
+      const tot = d3.sum(list, p => p.reach) || 1;
+      PLATFORMS.forEach(pl => { const l = by.get(pl); if (l) rows.push({ pl, n: l.length + ' posts', w: d3.sum(l, p => p.reach) / tot, v: Math.round(d3.sum(l, p => p.reach) / tot * 100) + '%', col: PLAT_COLORS[pl] }); });
+      rows.sort((a, b) => b.w - a.w);
+    } else {
+      const K = KPI[lens], st = PLATFORMS.map(pl => ({ pl, s: stats(by.get(pl) || [], lens) })).filter(x => x.s.n);
+      const mx = Math.max(K.goal * 1.6, d3.max(st, x => x.s.avg) || 0);
+      st.sort((a, b) => b.s.avg - a.s.avg).forEach(x => { const c = tcls(x.s, lens); rows.push({ pl: x.pl, n: c ? x.s.ok + '/' + x.s.n : x.s.n + ' posts · sin meta', w: Math.min(1, x.s.avg / mx), goal: c ? K.goal / mx : null, v: pct(x.s.avg, K.dec),
+        col: c === 'ok' ? rgb('--c-success') : c === 'bad' ? rgb('--c-bad') : rgb('--c-accent', 0.7), cls: c }); });
+    }
+    if (!rows.length) return '';
+    return '<div class="' + cls + '"><div class="bt">' + title + '</div>' + rows.map(r =>
+      '<div class="brow"><span class="nm"><i style="background:' + PLAT_COLORS[r.pl] + '"></i>' + r.pl + '<small>' + r.n + '</small></span>' +
+      '<span class="bar"><span style="width:' + (r.w * 100).toFixed(1) + '%;background:' + r.col + '"></span>' + (r.goal != null ? '<em style="left:calc(' + (r.goal * 100).toFixed(1) + '% - 1px)"></em>' : '') + '</span>' +
+      '<span class="v ' + (r.cls || '') + '">' + r.v + '</span></div>').join('') + '</div>';
+  }
+  function growBars(root) {
+    const spans = root.querySelectorAll('.bar > span');
+    spans.forEach(s => { s.dataset.w = s.style.width; s.style.width = '0%'; });
+    requestAnimationFrame(() => requestAnimationFrame(() => spans.forEach(s => { s.style.width = s.dataset.w; })));
+  }
+  let lastBig = null;
+  function countUp(el, to, dec, suffix) {
+    const from = lastBig != null && lastBig.suffix === suffix ? lastBig.v : to * 0.6;
+    lastBig = { v: to, suffix };
+    if (REDUCED) { el.textContent = to.toFixed(dec) + suffix; return; }
+    const t0 = performance.now(), dur = 900;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = (suffix === '' ? fmtInt(from + (to - from) * e) : (from + (to - from) * e).toFixed(dec) + suffix); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function renderSummary() {
+    const el = document.getElementById('summary'), VP = curPosts();
+    if (lens === 'plat') {
+      el.innerHTML = '<div class="eyebrow">Alcance total del periodo</div><div class="big"><span class="n">' + fmtInt(d3.sum(VP, p => p.reach)) + '</span></div>' +
+        '<div class="sub"><strong>' + fmtInt(VP.length) + ' posts</strong> en ' + VIEW.clusters.length + ' grupos. El color es la plataforma y el tamaño del punto, el alcance del post.</div>' +
+        (PLATS.size > 1 ? platBreak(VP, 'Participación en el alcance', 'summary-brk') : '');
+      countUp(el.querySelector('.n'), d3.sum(VP, p => p.reach), 0, ''); growBars(el);
+      return;
+    }
+    const K = KPI[lens], s = stats(VP, lens);
+    if (!s.n) { el.innerHTML = '<div class="eyebrow">' + K.label + ' · meta ' + K.goal + '%</div><div class="sub">No hay ' + K.unit + ' en este periodo.</div>'; return; }
+    if (lens === 'er' && s.g !== s.n) {
+      const ig = stats(VP, 'erig'), c = tcls(ig, 'erig'), np = new Set(VP.filter(p => eligible(p, 'er')).map(p => p.plat)).size;
+      el.innerHTML = '<div class="eyebrow">ER básico promedio · todas las plataformas' + esc(filterLabel()) + '</div>' +
+        '<div class="big"><span class="n">' + pct(s.avg, K.dec) + '</span></div>' +
+        '<div class="sub"><strong>' + fmtInt(s.n) + ' posts</strong> sin Stories en ' + np + (np === 1 ? ' plataforma' : ' plataformas') + '. Solo Instagram tiene meta.</div>' +
+        (ig.n ? '<div class="igk"><span>Instagram · meta 5%</span><b class="' + c + '">' + pct(ig.avg, 2) + '</b><span class="pill ' + c + '">' + (c === 'ok' ? 'Cumple' : 'No cumple') + '</span><small>' + ig.ok + ' de ' + ig.n + ' posts de feed en la meta o arriba</small></div>' : '') +
+        '<div class="rule">' + K.rule + '</div>' +
+        (PLATS.size > 1 ? platBreak(VP, 'Por plataforma', 'summary-brk') : '');
+      countUp(el.querySelector('.n'), s.avg, K.dec, '%'); growBars(el);
+      return;
+    }
+    const meets = s.avg >= K.goal;
+    el.innerHTML = '<div class="eyebrow">' + K.label + (lens === 'er' ? ' Instagram' : '') + ' · meta ' + K.goal + '%' + esc(filterLabel()) + '</div>' +
+      '<div class="big"><span class="n">' + pct(s.avg, K.dec) + '</span><span class="pill ' + (meets ? 'ok' : 'bad') + '">' + (meets ? 'Cumple' : 'No cumple') + '</span></div>' +
+      '<div class="sub"><strong>' + s.ok + ' de ' + s.n + '</strong> ' + (lens === 'er' ? KPI.erig.unit : K.unit) + ' (' + Math.round(s.ok / s.n * 100) + '%) quedan en la meta o arriba.</div>' +
+      '<div class="rule">' + (lens === 'er' ? KPI.erig.rule : K.rule) + '</div>' +
+      (PLATS.size > 1 ? platBreak(VP, 'Por plataforma', 'summary-brk') : '');
+    countUp(el.querySelector('.n'), s.avg, K.dec, '%'); growBars(el);
+  }
+  function renderRank() {
+    const box = document.getElementById('rank'), t = document.getElementById('rank-t'), h = document.getElementById('rank-h');
+    box.innerHTML = '';
+    let rows = [], small = [], none = [];
+    if (lens === 'plat') {
+      t.textContent = 'Campañas por alcance'; h.textContent = 'Toca una campaña para abrirla en el mapa y ver su desglose por plataforma.';
+      const mx = d3.max(VIEW.clusters, c => c.reach) || 1;
+      rows = VIEW.clusters.slice().sort((a, b) => b.reach - a.reach).map(c => ({ c, w: c.reach / mx, col: rgb('--c-accent2'), v: fmtInt(c.reach), s: c.size + ' posts' }));
+    } else {
+      const K = KPI[lens];
+      t.textContent = erMixed() ? 'Campañas por ER básico' : 'Campañas contra la meta';
+      h.textContent = erMixed()
+        ? 'ER básico promedio por campaña, con las plataformas seleccionadas. La meta de 5% solo aplica a Instagram: la marca y el color aparecen cuando la campaña es solo de Instagram. Toca una para ver su desglose por plataforma.'
+        : 'Promedio de ' + K.unit + ' por campaña. La marca es la meta de ' + K.goal + '%. Toca una para abrirla en el mapa y ver su desglose por plataforma.';
+      const all = VIEW.clusters.map(c => ({ c, s: stats(c.list, lens) }));
+      const ev = all.filter(x => x.s.n >= 3), mx = Math.max(K.goal * 1.6, d3.max(ev, x => x.s.avg) || 0);
+      rows = ev.sort((a, b) => b.s.avg - a.s.avg).map(x => { const c = tcls(x.s, lens); return { c: x.c, w: Math.min(1, x.s.avg / mx), goal: c ? K.goal / mx : null, col: c === 'ok' ? rgb('--c-success') : c === 'bad' ? rgb('--c-bad') : rgb('--c-accent', 0.7), v: pct(x.s.avg, K.dec), s: c ? x.s.ok + '/' + x.s.n : x.s.n + ' posts' }; });
+      small = all.filter(x => x.s.n > 0 && x.s.n < 3).map(x => x.c.n);
+      none = all.filter(x => !x.s.n).map(x => x.c.n);
+    }
+    for (const r of rows) {
+      const b = document.createElement('button');
+      b.className = 'row' + (focus === r.c.n ? ' on' : ''); b.title = r.c.n;
+      b.innerHTML = '<span class="nm">' + esc(r.c.n) + '<small>' + r.s + '</small></span><span class="bar"><span style="width:' + (r.w * 100).toFixed(1) + '%;background:' + r.col + '"></span>' +
+        (r.goal != null ? '<em style="left:calc(' + (r.goal * 100).toFixed(1) + '% - 1px)"></em>' : '') + '</span><span class="v">' + r.v + '</span>';
+      b.addEventListener('click', () => setFocus(r.c.n));
+      b.setAttribute('aria-expanded', String(focus === r.c.n));
+      box.appendChild(b);
+      if (focus === r.c.n) {
+        const d = document.createElement('div');
+        d.innerHTML = platBreak(r.c.list, lens === 'plat' ? 'Alcance por plataforma' : 'Por plataforma · ' + KPI[lens].unit, 'brk') || '<div class="brk"><div class="bt">Sin datos por plataforma.</div></div>';
+        box.appendChild(d.firstChild);
+      }
+    }
+    growBars(box);
+    const parts = [];
+    if (small.length) parts.push('Muestra chica (menos de 3): ' + small.join(', ') + '.');
+    if (none.length) parts.push((lens === 'er' ? 'Sin ER básico capturado' : 'Sin ' + KPI[lens].unit) + ': ' + none.join(', ') + '.');
+    if (parts.length) { const d = document.createElement('div'); d.className = 'thin'; d.textContent = parts.join(' '); box.appendChild(d); }
+  }
+  function renderLegend() {
+    const el = document.getElementById('legend'), lz = lens === 'plat' ? 'vtr' : lens;
+    if (PAINT === 'copy') {
+      el.innerHTML = CP_INTENTS.map(i => '<span><i style="background:' + i.c + '"></i>' + esc(i.k) + '</span>').join('') + '<span><i style="background:' + rgb('--c-txt3', 0.45) + '"></i>Sin copy</span>' +
+        '<span>Color = intención del copy (TikTok, X y Threads) · más alto = mejor ' + (lz === 'vtr' ? 'VTR' : 'ER') + ' · tamaño = alcance</span>';
+      return;
+    }
+    el.innerHTML = (lens === 'plat' ? Object.entries(PLAT_COLORS).map(([k, v]) => '<span><i style="background:' + v + '"></i>' + k + '</span>').join('')
+      : '<span><i style="background:' + rgb('--c-success') + '"></i>Cumple</span><span><i style="background:' + rgb('--c-bad') + '"></i>No cumple</span>' +
+        (erMixed() ? '<span><i style="background:' + rgb('--c-accent') + '"></i>Sin meta (no es Instagram)</span>' : '')) +
+      '<span>Hojas = ' + KPI[lz].unit + ' · más alto = mejor ' + (lz === 'vtr' ? 'VTR' : 'ER') + ' · halo punteado = meta ' + (lz === 'er' ? 'IG ' : '') + KPI[lz].goal + '% · color de rama = promedio de la campaña · raíces = posts por semana · tamaño = alcance</span>';
+  }
+  function renderNotes() {
+    const v = VIEW.variants.map(a => '«' + a.slice(1).join('», «') + '» → «' + a[0] + '»').join('; ');
+    document.getElementById('notes').innerHTML =
+      '<h3>Cómo leerlo</h3><ul>' +
+      '<li>El tronco es la cuenta, las ramas son campañas y subcampañas y cada hoja es un post. Las campañas rodean el tronco en orden cronológico, en el sentido de las manecillas del reloj.</li>' +
+      '<li>La altura de cada hoja es su KPI: los mejores contenidos quedan en la copa y están rotulados. El halo punteado es la meta; todo lo que queda arriba cumple. El color de cada rama es el promedio de su campaña contra la meta y su grosor, el alcance.</li>' +
+      '<li>El lente VTR usa los videos de 0 a 30 s de todas las plataformas. El lente ER básico usa los posts de todas las plataformas (sin Stories); solo Instagram tiene meta de 5%, así que sus hojas se pintan cumple / no cumple y las demás van en azul, sin meta. Al cambiar de lente las hojas viajan a su nueva altura. El lente Plataforma colorea por red y conserva las alturas de VTR.</li>' +
+      '<li>Al pasar el cursor por una hoja se ilumina su camino desde el tronco. Clic para fijar la ficha y abrir el post o su fila en el Sheet.</li>' +
+      '<li>Clic en el nombre de una campaña (o en el ranking) para acercarte a su rama.</li>' +
+      '<li>Una campaña que concentra más del 20% de los posts del periodo se separa por etapa.</li>' +
+      '<li>Las raíces son el tiempo: una barra por semana alrededor del tronco, con lo que cumple y lo que no. La barra de abajo recorre el periodo semana por semana; con play (o la barra espaciadora) las hojas brotan en orden de fecha y el KPI corre con ellas.</li>' +
+      '<li>«Viaje de un producto» enciende las hojas de ese producto y las une en orden de fecha.</li></ul>' +
+      '<h3>Pendientes de captura en el periodo</h3><ul>' +
+      '<li>' + fmtInt(VIEW.noCamp) + ' posts sin Campaña y ' + fmtInt(VIEW.noProd) + ' sin Producto.</li>' +
+      (v ? '<li>Nombres de campaña con variantes, unificados aquí: ' + esc(v) + '.</li>' : '<li>Sin variantes de escritura en nombres de campaña.</li>') +
+      (META.undated ? '<li>' + fmtInt(META.undated) + ' filas de la base sin fecha válida no aparecen en el mapa.</li>' : '') +
+      (META.errors.length ? '<li>No se pudo leer: ' + esc(META.errors.join(' · ')) + '</li>' : '') + '</ul>';
+  }
+  function refresh() {
+    if (!VIEW) return;
+    renderLegend(); sceneUpdate(); renderSummary(); renderRank();
+  }
+  function renderPlatFilter() {
+    const base = PID ? inPeriod(PID).filter(passPT) : [], cnt = d3.rollup(base, v => v.length, p => p.plat), all = PLATS.size === PLATFORMS.length;
+    const el = $('pf');
+    el.innerHTML = '<button data-p="*" aria-pressed="' + all + '">Todas<small>' + fmtInt(base.length) + '</small></button>' +
+      PLATFORMS.map(pl => '<button data-p="' + pl + '" aria-pressed="' + PLATS.has(pl) + '"' + (cnt.get(pl) ? '' : ' title="Sin posts en el periodo"') + '><i style="background:' + PLAT_COLORS[pl] + '"></i>' + pl + '<small>' + fmtInt(cnt.get(pl) || 0) + '</small></button>').join('') +
+      '<span class="lbl">' + (all ? 'Toca una plataforma para verla sola.' : 'Toca otras para sumarlas.') + '</span>';
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const pl = b.dataset.p;
+      if (pl === '*') PLATS = new Set(PLATFORMS);
+      else if (PLATS.size === PLATFORMS.length) PLATS = new Set([pl]);
+      else { PLATS.has(pl) ? PLATS.delete(pl) : PLATS.add(pl); if (!PLATS.size) PLATS = new Set(PLATFORMS); }
+      try { localStorage.setItem('smx-mapa-plats', JSON.stringify([...PLATS])); } catch (e) {}
+      setPeriod(PID);
+    }));
+  }
+  function renderPTFilter() {
+    const base = PID ? inPeriod(PID).filter(p => PLATS.has(p.plat)) : [];
+    const grp = (label, key, cur, opts, of) => {
+      const cnt = d3.rollup(base.filter(p => key === 'pauta' ? (TIPO === 'all' || tipoOf(p) === TIPO) : (PAUTA === 'all' || pautaOf(p) === PAUTA)), v => v.length, of);
+      return '<div class="fgroup"><span>' + label + '</span><div class="seg" role="radiogroup" aria-label="' + label + '">' +
+        [['all', 'Todo']].concat(opts.map(o => [o, o])).map(([v, l]) => '<button role="radio" data-k="' + key + '" data-v="' + v + '" aria-checked="' + (cur === v) + '">' + l +
+          (v === 'all' ? '' : '<small>' + fmtInt(cnt.get(v) || 0) + '</small>') + '</button>').join('') + '</div></div>';
+    };
+    const sinDato = (PAUTA !== 'all' || TIPO !== 'all') ? base.filter(p => (PAUTA !== 'all' && !pautaOf(p)) || (TIPO !== 'all' && !tipoOf(p))).length : 0;
+    $('ff').innerHTML = grp('Pauta', 'pauta', PAUTA, ['Orgánico', 'Paid'], pautaOf) + grp('Contenido', 'tipo', TIPO, ['Local', 'Global', 'Regional'], tipoOf) +
+      (sinDato ? '<span class="fnote">' + fmtInt(sinDato) + ' posts sin ese dato capturado quedan fuera</span>' : '');
+    $('ff').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.k === 'pauta') PAUTA = b.dataset.v; else TIPO = b.dataset.v;
+      try { localStorage.setItem('smx-mapa-pauta', PAUTA); localStorage.setItem('smx-mapa-tipo', TIPO); } catch (e) {}
+      setPeriod(PID);
+    }));
+  }
+  function filterLabel() {
+    const f = [];
+    if (PLATS.size !== PLATFORMS.length) f.push([...PLATS].join(' + '));
+    if (PAUTA !== 'all') f.push(PAUTA);
+    if (TIPO !== 'all') f.push(TIPO);
+    return f.length ? ' · ' + f.join(' · ') : '';
+  }
+  function setPeriod(pid) {
+    PID = pid; setPlay(false); UPTO = null; renderPlatFilter(); renderPTFilter();
+    focus = null; hover = null; pinned = null; tip.hidden = true;
+    if (!inPeriod(pid).some(passes)) {
+      VIEW = null; TREE = null; chipsEl.innerHTML = ''; ticksEl.innerHTML = ''; labelItems = []; tickItems = []; leadersEl.innerHTML = ''; leadersEl.dataset.k = ''; $('jcard').hidden = true;
+      if (GL) { if (leaves) leaves.count = 0; branches.geometry.dispose(); branches.geometry = new THREE.BufferGeometry(); twigs.geometry.dispose(); twigs.geometry = new THREE.BufferGeometry(); path.visible = false; pulses.visible = false; roots.count = 0; rootLines.geometry.dispose(); rootLines.geometry = new THREE.BufferGeometry(); rootsKey = ''; if (jtube) { scene.remove(jtube); jtube = null; } jcurve = null; sceneSetView.prev = null; }
+      $('state').hidden = false; $('state').innerHTML = '<div>No hay posts con esta selección en el periodo' + esc(filterLabel()) + '.</div>';
+      ['summary', 'rank', 'notes', 'legend'].forEach(id => { $(id).innerHTML = ''; }); $('rank-h').textContent = '';
+      document.getElementById('meta').textContent = '0 posts en la selección · leído ' + META.at;
+      return;
+    }
+    $('state').hidden = true;
+    VIEW = buildView(pid);
+    document.getElementById('meta').textContent = fmtInt(VIEW.posts.length) + ' posts' + filterLabel() + ' · ' + fdate(VIEW.from) + ' a ' + fdate(VIEW.to) + ' · leído ' + META.at;
+    buildSteps(); fillJourney();
+    renderNotes(); sceneSetView(); renderLegend(); renderSummary(); renderRank();
+    try { localStorage.setItem('smx-mapa-period', pid); } catch (e) {}
+  }
+
+  // ============================================================
+  // LÍNEA DE TIEMPO Y VIAJE DE UN PRODUCTO
+  // ============================================================
+  const MESL = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function buildSteps() {
+    STEPS = [];
+    if (!VIEW) return;
+    // cortes semanales (domingo a sábado), igual que el reporte
+    let d = new Date(VIEW.from); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay() + 6); d.setHours(23, 59, 59, 999);
+    while (d < VIEW.to) { STEPS.push(new Date(d)); d = new Date(d.getTime() + 7 * 864e5); }
+    STEPS.push(new Date(VIEW.to.getTime() + 1));
+    const r = $('tlrange'); r.max = String(STEPS.length - 1); r.value = String(STEPS.length - 1);
+    // meses bajo la barra
+    const span = STEPS[STEPS.length - 1] - STEPS[0] || 1, m = $('tlmonths'); let html = '';
+    const c = new Date(VIEW.from.getFullYear(), VIEW.from.getMonth() + 1, 1);
+    while (c < VIEW.to) { html += '<span style="left:' + ((c - STEPS[0]) / span * 100).toFixed(2) + '%">' + MESL[c.getMonth()] + '</span>'; c.setMonth(c.getMonth() + 1); }
+    m.innerHTML = STEPS.length > 3 ? html : '';
+    paintRange(); renderHist();
+  }
+  function paintRange() {
+    const r = $('tlrange'), k = +r.max ? +r.value / +r.max : 1;
+    r.style.setProperty('--p', (k * 100).toFixed(1) + '%');
+    const lbl = $('tllbl');
+    if (!UPTO) { lbl.textContent = 'Todo el periodo · ' + fmtInt(VIEW ? VIEW.posts.length : 0) + ' posts'; return; }
+    const n = curPosts().length, wk = week(UPTO);
+    lbl.textContent = 'Hasta S' + wk + ' · ' + UPTO.getDate() + ' ' + MESL[UPTO.getMonth()] + ' · ' + fmtInt(n) + ' posts';
+  }
+  let sumTimer = 0;
+  function setUpto(i, fromPlay) {
+    if (!VIEW) return;
+    const last = STEPS.length - 1;
+    UPTO = i >= last ? null : STEPS[i];
+    $('tlrange').value = String(i);
+    paintRange();
+    animateTo(fromPlay ? 520 : 380, null);
+    dirty = true;
+    renderChips(); renderJourneyCard(); renderHist();
+    // el KPI corre con la línea de tiempo, sin saturar el panel
+    if (!sumTimer) sumTimer = setTimeout(() => { sumTimer = 0; renderSummary(); }, fromPlay ? 0 : 160);
+  }
+  function setPlay(on) {
+    if (playing) { clearInterval(playing); playing = null; }
+    $('tlicon').setAttribute('d', on ? 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z' : 'M7 4.5v15l13-7.5z');
+    $('tlplay').setAttribute('aria-label', on ? 'Pausar' : 'Reproducir el periodo');
+    if (!on) return;
+    lastTouch = performance.now() - 9000;          // que la maqueta gire mientras corre
+    let i = +$('tlrange').value;
+    if (i >= STEPS.length - 1) i = 0;
+    setUpto(i, true);
+    playing = setInterval(() => {
+      i++;
+      setUpto(i, true);
+      if (i >= STEPS.length - 1) setPlay(false);
+    }, REDUCED ? 900 : 560);
+  }
+  function fillJourney() {
+    const sel = $('journey');
+    if (!VIEW) { sel.innerHTML = '<option value="">Viaje de un producto…</option>'; return; }
+    const cnt = d3.rollups(VIEW.posts.filter(p => p.pr), v => [v.length, new Set(v.map(p => p.c)).size], p => p.pr).sort((a, b) => b[1][0] - a[1][0]);
+    if (JOURNEY && !cnt.some(x => x[0] === JOURNEY)) JOURNEY = null;
+    computeDraft();
+    sel.innerHTML = '<option value="">Viaje de un producto…</option>' + cnt.map(([pr, [n, k]]) =>
+      '<option value="' + esc(pr) + '"' + (pr === JOURNEY ? ' selected' : '') + '>' + esc(pr) + ' · ' + n + ' posts · ' + k + ' camp.</option>').join('');
+    syncJourneyUI();
+  }
+  function syncJourneyUI() {
+    const sel = $('journey'); sel.value = JOURNEY || ''; sel.classList.toggle('on', !!JOURNEY);
+    const ps = $('paint'); if (ps) { ps.value = PAINT; ps.classList.toggle('on', PAINT === 'copy'); }
+    renderJourneyCard();
+  }
+  function renderJourneyCard() {
+    const el = $('jcard');
+    if (!jOn() || !VIEW) { el.hidden = true; return; }
+    if (JSET) {
+      const L = [...JSET].filter(vis), lz = treeLens();
+      // cada parecido contra la mediana orgánica de SU plataforma (X y Threads tienen ER muy distintos)
+      const bases = {}; COPY_PLATS.forEach(pl => { bases[pl] = d3.median(VIEW.posts.filter(p => p.plat === pl && p.ber > 0 && !/paid|pauta|pagad/i.test(p.pauta || '')), p => p.ber); });
+      const med = d3.median(L.filter(p => p.ber > 0), p => p.ber);
+      const ratio = d3.median(L.filter(p => p.ber > 0 && bases[p.plat]), p => p.ber / bases[p.plat]), base = ratio != null ? 1 : null;
+      el.innerHTML = '<div class="jt">Copys parecidos a tu borrador</div><div class="jn jq">«' + esc(DRAFT.text.length > 120 ? DRAFT.text.slice(0, 118) + '…' : DRAFT.text) + '»</div>' +
+        (L.length ? '<dl><dt>Parecidos en el periodo</dt><dd>' + L.length + '</dd><dt>Plataformas</dt><dd>' + esc([...new Set(L.map(p => p.plat))].join(', ')) + '</dd>' +
+          '<dt>Campañas</dt><dd>' + new Set(L.map(p => p.c)).size + '</dd>' +
+          (med != null ? '<dt>ER básico mediano</dt><dd>' + pct(med, 2) + '</dd>' : '') +
+          (ratio != null ? '<dt>Contra un post típico</dt><dd><span class="' + (ratio >= 1.15 ? 'ok' : ratio <= 0.87 ? 'bad' : '') + '">' + ratio.toFixed(1) + '×</span></dd>' : '') + '</dl>'
+          : '<div class="hint2" style="margin:4px 0 0">Nada parecido en este periodo y selección. Prueba otro año o más plataformas.</div>') +
+        '<button id="jclose">Cerrar</button>';
+      el.hidden = false;
+      $('jclose').onclick = () => setJourney(null);
+      return;
+    }
+    const all = VIEW.posts.filter(p => p.pr === JOURNEY), L = all.filter(vis);
+    const camps = new Set(L.map(p => p.c)).size, plats = new Set(L.map(p => p.plat)).size;
+    let kpi = '';
+    if (lens !== 'plat') { const s = stats(L, lens); kpi = '<dt>' + KPI[lens].label + '</dt><dd>' + (s.n ? '<span class="' + tcls(s, lens) + '">' + pct(s.avg, KPI[lens].dec) + '</span>' + (tcls(s, lens) ? ' · ' + s.ok + '/' + s.n : ' · ' + s.n + ' posts') : 'no aplica') + '</dd>'; }
+    el.innerHTML = '<div class="jt">Viaje de producto</div><div class="jn">' + esc(JOURNEY) + '</div><dl>' +
+      '<dt>Posts</dt><dd>' + fmtInt(L.length) + (L.length !== all.length ? ' de ' + fmtInt(all.length) : '') + '</dd>' +
+      '<dt>Campañas</dt><dd>' + camps + '</dd><dt>Plataformas</dt><dd>' + plats + '</dd>' +
+      '<dt>Alcance</dt><dd>' + fmtInt(d3.sum(L, p => p.reach)) + '</dd>' + kpi +
+      (L.length ? '<dt>Primer post</dt><dd>' + fdate(d3.min(L, p => p.d)) + '</dd><dt>Último</dt><dd>' + fdate(d3.max(L, p => p.d)) + '</dd>' : '') +
+      '</dl><button id="jclose">Cerrar viaje</button>';
+    el.hidden = false;
+    $('jclose').onclick = () => setJourney(null);
+  }
+  function setJourney(pr) {
+    JOURNEY = pr || null; DRAFT = null; JSET = null;
+    pinned = null; hover = null; tip.hidden = true;
+    if (focus) { focus = null; }
+    syncJourneyUI();
+    if (GL) { setThreads(); sceneUpdate(); }
+    renderSummary(); renderRank();
+  }
+  // ============================================================
+  // ARRANQUE
+  // ============================================================
+  const $ = id => document.getElementById(id);
+  function showLogin(msg) {
+    $('app').hidden = true; $('login').hidden = false;
+    $('login-err').hidden = !msg; $('login-err').textContent = msg || '';
+  }
+  function setAccount() {
+    const a = $('avatar');
+    a.innerHTML = auth.picture ? '<img src="' + esc(auth.picture) + '" alt="" referrerpolicy="no-referrer">' : esc((auth.name || auth.email || '?').trim()[0].toUpperCase());
+    a.setAttribute('aria-label', 'Cuenta: ' + auth.email);
+    $('m-name').textContent = auth.name || ''; $('m-mail').textContent = auth.email || '';
+  }
+  async function start() {
+    $('login').hidden = true; $('app').hidden = false; setAccount();
+    $('state').hidden = false; $('state').innerHTML = '<div class="spin"></div><div>Leyendo las 7 pestañas del Sheet…</div>';
+    try {
+      const r = await loadPosts();
+      ALL = r.posts; META = { undated: r.undated, errors: r.errors, at: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) };
+      if (!ALL.length) throw new Error('El Sheet no devolvió posts con fecha.');
+      const sel = $('period'), ps = periods();
+      let saved; try { saved = localStorage.getItem('smx-mapa-period'); } catch (e) {}
+      const cur = ps.some(p => p.id === saved) ? saved : (ps.find(p => p.id === 'y' + new Date().getFullYear()) || ps[0]).id;
+      sel.innerHTML = ps.map(p => '<option value="' + p.id + '"' + (p.id === cur ? ' selected' : '') + '>' + p.label + '</option>').join('');
+      $('state').hidden = true;
+      // borrador desde «Revisa un copy» del dashboard
+      try {
+        const q = new URLSearchParams(location.search), t = (q.get('copy') || '').trim(), pl = q.get('cp');
+        if (t.length >= 8) {
+          const prof = copyProfile({ copy: t });
+          if (prof) {
+            DRAFT = { text: t, plat: COPY_PLATS.includes(pl) ? pl : 'X', prof };
+            PAINT = 'copy'; prevPlats = new Set(PLATS); PLATS = new Set(COPY_PLATS);
+            lens = 'er'; document.querySelectorAll('.seg button[data-lens]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.lens === 'er')));
+          }
+        }
+      } catch (er) {}
+      setPeriod(cur);
+    } catch (e) {
+      if (e.expired) { signOut(e.message); return; }
+      $('state').innerHTML = '<div style="max-width:420px">' + esc(e.message) + '</div><button class="ghost" id="retry">Intentar de nuevo</button>';
+      $('retry').onclick = start;
+    }
+  }
+  $('g-btn').addEventListener('click', async () => {
+    const b = $('g-btn'); b.disabled = true; b.querySelector('span').textContent = 'Conectando con Google…';
+    try { await signIn(); start(); } catch (e) { showLogin(e.message); }
+    finally { b.disabled = false; b.querySelector('span').textContent = 'Continuar con Google'; }
+  });
+  $('signout').addEventListener('click', () => signOut());
+  $('avatar').addEventListener('click', e => { e.stopPropagation(); const m = $('menu'); m.hidden = !m.hidden; $('avatar').setAttribute('aria-expanded', String(!m.hidden)); });
+  document.addEventListener('click', e => { if (!$('menu').contains(e.target)) $('menu').hidden = true; });
+  $('reload').addEventListener('click', start);
+  $('period').addEventListener('change', e => setPeriod(e.target.value));
+  $('back').addEventListener('click', () => { if (focus) setFocus(focus); });
+  $('tlplay').addEventListener('click', () => { hideHint(); setPlay(!playing); });
+  $('tlrange').addEventListener('input', e => { setPlay(false); hideHint(); setUpto(+e.target.value, false); });
+  $('journey').addEventListener('change', e => setJourney(e.target.value));
+  $('paint').addEventListener('change', e => {
+    PAINT = e.target.value === 'copy' ? 'copy' : 'kpi';
+    if (PAINT === 'copy' && lens === 'vtr') { lens = 'er'; document.querySelectorAll('.seg button[data-lens]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.lens === 'er'))); }
+    // el copy solo existe en TikTok, X y Threads: se muestran esas; al volver, regresan las plataformas que había
+    if (PAINT === 'copy') { prevPlats = new Set(PLATS); PLATS = new Set(COPY_PLATS); }
+    else if (prevPlats) { PLATS = prevPlats; prevPlats = null; }
+    if (PID) setPeriod(PID);
+  });
+  tip.addEventListener('click', e => { const b = e.target.closest('.jlink'); if (b) setJourney(b.dataset.pr); });
+  window.addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body && VIEW) { e.preventDefault(); setPlay(!playing); } });
+  document.querySelectorAll('.vseg button').forEach(b => b.addEventListener('click', () => { lastTouch = performance.now(); hideHint(); setView(b.dataset.view); }));
+  document.querySelectorAll('.seg button[data-lens]').forEach(b => b.addEventListener('click', () => {
+    lens = b.dataset.lens;
+    document.querySelectorAll('.seg button[data-lens]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    pinned = null; hover = null; tip.hidden = true; refresh(); renderJourneyCard(); renderHist();
+  }));
+  $('theme').addEventListener('click', () => {
+    const light = !document.documentElement.classList.contains('light');
+    document.documentElement.classList.toggle('light', light);
+    try { localStorage.setItem('smx-theme', light ? 'light' : 'dark'); } catch (e) {}
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#F8F7F2' : '#0A0A0F');
+    themeGL(); if (VIEW) { renderLegend(); renderSummary(); renderRank(); renderChips(); renderHist(); }
+  });
+  new ResizeObserver(resize).observe(stage);
+  if (authLoad()) start(); else showLogin();
+  </script>
+</body>
+</html>
