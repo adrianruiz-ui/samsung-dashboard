@@ -6,6 +6,7 @@ const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: 
   er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10], ctr: x[11], trec: x[12], tcon: x[13], rf: x[14], rnf: x[15], rp: x[16] }))(r[25] || []) }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
+const isVidAll = o => o.f !== STORIES && o.vtr != null;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
 
 /* ===== Utilidades ===== */

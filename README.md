@@ -333,3 +333,9 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 
 - `relato.js`: `hsSel` describe la selección y `hxPlan` elige qué capítulos la cuentan y en qué orden. Una campaña, una red, una semana o el año completo no cuentan lo mismo. Un solo escenario (`#hs`) con capítulos (`#hxN`) y ramas (`#hxR`) para seguir por red, campaña o pieza.
 - Teclado: flechas para avanzar y espacio para reproducir. En 3D se gira arrastrando.
+
+### Qué pasó aquí: cualquier punto abre sus contenidos (30-dic)
+
+- `punto.js`: tocar un día, una semana, una red, un formato o una campaña en cualquier gráfica o tabla ya no cambia los filtros; abre una ventana con los contenidos de ese punto, su vista previa, sus métricas y de dónde salió la cifra. Filtrar el tablero es un botón de esa ventana.
+- Para conectar una gráfica nueva: `qpTime(desde, {unit, cols, ix}, publicaciones, índice, indicador, uso)` si va en el tiempo; `qpEnt(desde, dimensión, valor, {ids, m, use, and, src})` si es una categoría; `qpOn(elemento, función, etiqueta)` hace tocable cualquier marca (clic, Enter y espacio). La lista que se pasa ya debe venir filtrada por el centro de control (`pool`, `rpList`).
+- Las flechas del teclado y los botones ‹ › pasan al punto vecino. Al volver de la ficha de una pieza se conserva el lugar.

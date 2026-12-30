@@ -253,6 +253,8 @@ KINDS.ter = (v, spec) => { const P = v.P, sc = v.scene, c = spec.c, n = c.length
     const m = new T.Mesh(r.g, M); m.position.z = zb(g); m.castShadow = m.receiveShadow = true; RG.add(m); return r; });
   const slab = new T.Mesh(new T.BoxGeometry(1, .08, 1), new T.MeshStandardMaterial({ color: P.dark ? 0x1c1f28 : 0xc9cdd6, roughness: 1, envMapIntensity: 0 })); slab.receiveShadow = true; slab.position.y = -.045; sc.add(slab);
   const S = { k: 1, d: TD * 2 + 1.5 }, setS = () => { m0.scale.y = Math.max(.0001, S.k); m0.visible = S.k > .002; RG.scale.y = Math.max(.0001, 1 - S.k); RG.visible = S.k < .998; slab.scale.set(TL + 1.4, 1, S.d); }; setS();
+  v.onPick = (i, e) => v.spec.onPick && v.spec.onPick(i, e); v.onHover = (i, e) => v.spec.onHover && v.spec.onHover(i, e);
+  v.pick = ray => { if (S.k < .5) return null; const o = ray.ray.origin, u = ray.ray.direction, q = -o.z / u.z, x = o.x + u.x * q, y = o.y + u.y * q; if (!(q > 0) || y < -.7 || y > TH + .6) return null; const d = Math.abs(R0.xc(1) - R0.xc(0)) || 1, i = Math.round((x - R0.xc(0)) / d); return i >= 0 && i < n ? i : null; };
   let last = null; const ridD = G * RS + 1.2, camOf = st => { if (st.mode === 'rid') return v.frameBox(-1.3, 0, TL / 2 + 2.1, ridD / 2, RH, 31, 0, 1.03);
     if (st.pk >= 0) { const t = R0.top(st.pk); return v.frameBox(t.x, t.z * .5, 4.4, TD, Math.max(1.5, t.y + .9), 17, t.x > 0 ? 24 : -24, 1.02); } return v.frameBox(0, 0, TL / 2 + .5, TD + .5, Math.max(...c) * TH + 1, 16, 0, 1.03); };
   v.refit = () => { if (last) { const q = camOf(last); v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; } }; v.shadowBox(0, 0, TL / 2 + 4);
