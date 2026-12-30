@@ -140,7 +140,7 @@ function openFilters(from, key) { if (key && key !== 'm') fK = key; openSheet(fr
   const pane = () => { $('.fpT', body).innerHTML = `<b>${FL[fK][0]}</b><span class="unit" id="fpU"></span><button class="lnk" id="fpX" hidden style="min-height:28px">Quitar selección</button>${fK === 'm' ? '' : `<div class="mini" role="group" aria-label="Orden"><button data-s="n" aria-pressed="${fSort === 'n'}">Más publicaciones</button><button data-s="az" aria-pressed="${fSort === 'az'}">A a Z</button></div>`}<input type="search" placeholder="Buscar ${FL[fK][0].toLowerCase()}" aria-label="Buscar ${FL[fK][0]}">`; q = ''; list(); };
   body.innerHTML = `<div class="fp"><div class="fpH"><div><div class="eyebrow">${capT(r)}</div><h2><span id="fpN"></span> publicaciones con esta selección</h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="fClr">Limpiar todo</button><button class="btn" id="fOk">Ver resultados</button></div></div>
     <div class="fpB"><nav class="fpN" aria-label="Grupos de filtro"></nav><div class="fpL"><div class="fpT"></div><div class="fpC"><span></span><span>Opción</span><span>Peso</span><span>Posts</span></div><div class="fpR"></div></div></div></div>`;
-  nav(); pane();
+  stage(body, [nav, pane]);
   $('#fClr', body).addEventListener('click', () => { S.flt = {}; update(); nav(); list(); }); $('#fOk', body).addEventListener('click', closeSheet);
   $('.fpN', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fK = b.dataset.k; nav(); pane(); });
   $('.fpT', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fpX') { delete S.flt[fK]; update(); nav(); list(); } else if (b.dataset.s) { fSort = b.dataset.s; $$('.mini button', body).forEach(x => x.setAttribute('aria-pressed', x === b)); list(); } });
@@ -169,11 +169,14 @@ const CVHI = new Map();
 function cvHi(im) { const hi = im.dataset.hi; if (!hi) return; im.removeAttribute('data-hi'); const need = im.clientWidth * (devicePixelRatio || 1), nw = im.naturalWidth; if (need && nw >= need * 1.05) return;
   const put = w => { if (w > nw * 1.15 && im.isConnected) im.src = hi; }; if (CVHI.has(hi)) return put(CVHI.get(hi));
   const p = new Image(); p.referrerPolicy = 'no-referrer'; p.onload = () => { CVHI.set(hi, p.naturalWidth); put(p.naturalWidth); }; p.onerror = () => CVHI.set(hi, 0); p.src = hi; }
+function igLive(e, now) { const cv = e.closest('.cv'); if (!cv || !cv.classList.contains('igc')) return; cv.classList.remove('th', 'igc'); cv.classList.add('au'); cv.querySelectorAll('img,.cplay').forEach(x => x.remove()); window.cvAsk && cvAsk(cv, now); }
 function cvImg(im, err) { if (!err && im.naturalWidth >= 200) return cvHi(im); if (im.dataset.alt) { const a = im.dataset.alt; im.removeAttribute('data-alt'); im.src = a; return; } const cv = im.closest('.cv'); if (!cv) return im.remove(); cv.querySelectorAll('img').forEach(x => x.remove()); cv.classList.remove('hz'); cv.classList.add('noimg'); }
 /* El marco de cada contenido. Con link de una red, el reproductor oficial se monta solo cuando la tarjeta se acerca a la pantalla (lo hace fx.js) */
 function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '').replace(/\n{3,}/g, '\n\n').trim(), img = c => `<img${c} src="${esc(em.thumb)}"${em.alt ? ` data-alt="${esc(em.alt)}"` : ''}${em.hi ? ` data-hi="${esc(em.hi)}"` : ''}${em.out ? ' onload="cvImg(this)"' : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="cvImg(this,1)"${em.hz ? '' : ` style="object-fit:${em.fit || 'cover'}"`}>`, why = em.src ? '' : em.thumb ? 'La portada no está disponible' : o.f === STORIES ? 'Las Stories no dejan liga para verlas aquí' : o.link ? 'Esta liga no se puede mostrar aquí' : 'Sin liga en la base';
   /* Un post de texto se lee mejor como texto: con su copy en la base se arma la tarjeta aquí, sin esperar al reproductor de la red */
   if (cp && /^texto$/i.test(FM[o.f] || '')) return `<div class="cv tx${cp.length <= 90 ? ' s' : cp.length > 240 ? ' l' : ''}" style="--pc:${PCOL[o.p] || 'var(--mark)'}"><div class="txh">${pIc(o.p)}${esc(name)} · post de texto</div><blockquote>${esc(cp.slice(0, 420))}${cp.length > 420 ? '…' : ''}</blockquote></div>`;
+  /* En teléfono Instagram entra con su portada como imagen: su reproductor completo corre en el mismo hilo que mueve la página. Se abre al tocar «Ver aquí», o solo si la portada no llega. */
+  if (TCH && em.ig) return `<div class="cv th dk igc" data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}" data-ig="${em.ig}"><div class="cph"><b>${esc(name)}</b>${esc(sub)}<span class="cld">Cargando el contenido…</span></div><img src="${esc(em.src.replace('/embed/', '/media/?size=l'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="igLive(this)" style="object-fit:${em.ig === 'reel' ? 'cover' : 'contain'}"><button class="cplay" onclick="event.stopPropagation();igLive(this,1)">${em.ig === 'reel' ? '▶ Ver aquí' : 'Ver completo'}</button></div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`;
   return `<div class="cv${em.src ? ' au' : em.thumb ? ' th' : ' nl'}${em.ig ? ' dk' : ''}${em.hz ? ' hz' : ''}${em.cls ? ' ' + em.cls : ''}"${em.src ? ` data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}"${em.w ? ` data-fw="${em.w}" data-ft="${em.top || 0}"` : ''}${em.fn ? ` data-fn="${em.fn}"` : ''}${em.eh ? ` data-eh0="${em.eh}"` : ''}${em.nh ? ' data-nh="1"' : ''}${em.ig ? ` data-ig="${em.ig}"` : ''}` : em.thumb ? '' : ` style="--pc:${PCOL[o.p] || 'var(--mark)'}"`}><div class="cph"><b>${esc(name)}</b>${esc(sub)}<span class="cld"${em.src ? '' : ' data-why="1"'}>${em.src ? 'Cargando el contenido…' : why}</span></div>${em.thumb ? (em.hz ? img(' class="bg" aria-hidden="true"') : '') + img('') : ''}${em.out ? `<a class="cplay" href="${esc(o.link)}" target="_blank" rel="noopener">▶ ${em.out}</a>` : ''}</div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`; }
 
 /* ---- Hoy ---- */
@@ -184,7 +187,7 @@ const pinList = () => { try { const a = JSON.parse(localStorage.getItem('smx-fij
 const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap s12"><b>${n}</b>Lo que fijaste desde Pregúntale</h3>` + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') : ''; };
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
-  (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { if (my !== pinRun) return;
+  restRun(() => { if (my !== pinRun) return;
     (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
@@ -893,11 +896,11 @@ addEventListener('scroll', spy, { passive: true });
    para que la primera entrada a ese espacio sea tan rápida como las siguientes. Va por pedacitos y solo en ratos libres. */
 let creWarmed = false;
 function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWarmed = true;
-  const ric = window.requestIdleCallback || (fn => setTimeout(() => fn(null), 60)), key = creKey(), list = creList(), has = list.filter(o => o[key] != null), jobs = [];
+  const key = creKey(), list = creList(), has = list.filter(o => o[key] != null), jobs = [];
   CDEC.filter(D => !D.x).forEach(D => jobs.push(() => decide(D, list, key)));
   [...new Set(has.map(o => o.p))].forEach(p => { const l = has.filter(o => o.p === p); ['dur', 'wd', 't', 'cpopen', 'cplen'].forEach(k => jobs.push(() => { const D = cdec(k); D && decide(D, l, key, 'p' + p); })); });
   typeof cpHist === 'function' && jobs.push(() => cpHist(key));
-  const next = dl => { const calm = !SP.size && !document.querySelector('.sheet,.pal,.ask'); let n = 0; while (calm && jobs.length && (dl ? dl.timeRemaining() > 9 || dl.didTimeout : n < 1)) { n++; try { jobs.shift()(); } catch (e) { jobs.length = 0; } } jobs.length && (calm ? ric(next, { timeout: 4000 }) : setTimeout(() => ric(next, { timeout: 4000 }), 700)); }; ric(next, { timeout: 4000 }); }
+  const next = dl => { const calm = resting() && !document.querySelector('.sheet,.pal,.ask'); let n = 0; while (calm && jobs.length && (dl ? dl.timeRemaining() > 9 || dl.didTimeout : n < 1)) { n++; try { jobs.shift()(); } catch (e) { jobs.length = 0; } } jobs.length && setTimeout(restRun, calm ? 0 : 700, next); }; restRun(next); }
 /* ---- Armado por partes ----
    Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
    - Al entrar a un espacio, el primer cuadro solo pone el esqueleto; las tarjetas a la vista se llenan en los cuadros siguientes, unos milisegundos cada uno.
@@ -922,7 +925,7 @@ function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done:
   lzWatch(); if (!st.done && LZ === st) lzPump(st); }
 function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; const t = performance.now();
   if (st.next == null || lzNear(st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < LZB); }
-  else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420) || now - st.t0 > 3200) lzStep(st, true);
+  else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? 6000 : 3200)) lzStep(st, true);
   else return lzPump(st);
   lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
 function lzFlush() { const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
@@ -942,14 +945,14 @@ function vgTile(t) { let bad = 0;
   bad && vgNote(t, bad + (bad === 1 ? ' marca' : ' marcas')); }
 function vgRun() { VG.t = 0; if (document.hidden || LZ || SP.size || performance.now() - lzScr < 500) return vgSoon(900);
   const l = $$('.tile', main).filter(t => { if (t.hidden || t._vg === t.innerHTML.length) return false; const b = t.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; });
-  const next = () => { const t = l.shift(); if (!t) return; if (t.isConnected) { vgTile(t); t._vg = t.innerHTML.length; } l.length && (window.requestIdleCallback || setTimeout)(next); }; next(); }
-const vgSoon = ms => { clearTimeout(VG.t); VG.t = setTimeout(() => (window.requestIdleCallback || setTimeout)(vgRun), ms); };
+  const next = () => { const t = l.shift(); if (!t) return; if (t.isConnected) { vgTile(t); t._vg = t.innerHTML.length; } l.length && restRun(next); }; next(); }
+const vgSoon = ms => { clearTimeout(VG.t); VG.t = setTimeout(() => restRun(vgRun), ms); };
 addEventListener('scroll', () => vgSoon(900), { passive: true });
 function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
-function update() { LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); srcBar(); sgDom(main); folLater(); } side(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); }
-function go(s) { if (S.space === s) return; S.space = s; setSpace(s); scrollTo({ top: 0 }); update(); }
+function update() { stir(TCH ? 1200 : 500); LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); srcBar(); sgDom(main); folLater(); } side(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); }
+function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); update(); }
 
 /* ---- Buscador unificado (Ctrl K) ---- */
 
@@ -1008,29 +1011,34 @@ function openAsk(q, pin) {
   (askReady || (askReady = smxLoad(['ask-engine.js', 'ask.js']))).then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
-const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => requestIdleCallback(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ask.js']); askReady.catch(() => { askReady = null; }); }, { timeout: 8000 }), 5000); }; askWarm(3);
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ask.js']); askReady.catch(() => { askReady = null; }); }), 5000); }; askWarm(3);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }
   S.flt = flt; S.pauta = a.st.pauta; S.pt = a.st.pt; if (a.st.end) S.end = Math.min(LAST, a.st.end); fixPt(); S.space = 'res'; } } catch (e) {}
 
 /* ---- Tema ---- */
-/* El tema cambia de una sola vez: mientras dura, ninguna pieza corre su propia transición de color (antes cada una iba a su ritmo
-   y se veía un salto). En computadora la vista nueva se abre en círculo desde el botón; en teléfono, o sin transiciones de vista,
-   la pantalla pasa por el color de fondo nuevo. Todo es opacidad o recorte de una imagen ya pintada. */
-function theme() { const de = document.documentElement; if (theme.busy) return;
-  const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-  const apply = () => { de.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} };
-  const fin = () => { de.classList.remove('thsw', 'thvt'); theme.busy = false; };
-  theme.busy = true; de.classList.add('thsw');
+/* El tema cambia de una sola vez, en un solo recálculo de estilos. Lo que tiene transición propia de color se manda a su final en ese mismo cuadro (antes se apagaban con una
+   clase en la raíz: ponerla y quitarla costaba otros dos recálculos de toda la página, que eran los cuadros perdidos). Las tarjetas que no están a la vista se guardan mientras dura
+   y toman el tema después, una por cuadro. En computadora la vista nueva se abre en círculo desde el botón; en teléfono la pantalla pasa por el color de fondo nuevo. */
+const CSV = !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'hidden'));
+function thPark() { if (!CSV) return () => {}; const H = innerHeight, l = [...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (x[1].bottom < -40 || x[1].top > H + 40));
+  l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; e.style.contentVisibility = 'hidden'; }); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
+  const out = () => { const x = l.shift(); if (x) { x[0].style.contentVisibility = ''; x[0].style.height = ''; } }, all = () => { while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
+  return () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); }; }
+function theme() { const de = document.documentElement; if (theme.busy) return; stir(900);
+  const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; let free = () => {};
+  const apply = () => { const live = new Set(document.getAnimations ? document.getAnimations() : []); free = RM ? free : thPark(); de.dataset.theme = dark ? 'light' : 'dark';
+    if (document.getAnimations) for (let k = 0; k < 4; k++) { const l = document.getAnimations().filter(a => a.transitionProperty && !live.has(a) && !(a.effect && a.effect.target && a.effect.target.closest('.thm'))); if (!l.length) break; l.forEach(a => { live.add(a); try { a.finish(); } catch (e) {} }); }
+    setTimeout(() => { try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} }, 700); };
+  const fin = () => { theme.busy = false; free(); };
+  theme.busy = true;
   if (RM) { apply(); return requestAnimationFrame(() => requestAnimationFrame(fin)); }
   if (document.startViewTransition && VW > 640) {
     const b = $('#bTheme').getBoundingClientRect(), W = innerWidth, H = innerHeight, x = b.left + b.width / 2, y = b.top + b.height / 2;
     /* En porcentajes, para que no dependa de la escala de la página: el radio de circle() se mide contra la diagonal entre raíz de 2 */
-    de.style.setProperty('--thx', (x / W * 100).toFixed(2) + '%'); de.style.setProperty('--thy', (y / H * 100).toFixed(2) + '%');
-    de.style.setProperty('--thr', (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / (Math.hypot(W, H) / Math.SQRT2) * 100 + 1).toFixed(2) + '%');
-    de.classList.add('thvt');
-    try { document.startViewTransition(apply).finished.then(fin, fin); } catch (e) { apply(); fin(); }
+    const r = (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / (Math.hypot(W, H) / Math.SQRT2) * 100 + 1).toFixed(2), at = `at ${(x / W * 100).toFixed(2)}% ${(y / H * 100).toFixed(2)}%`;
+    try { const vt = document.startViewTransition(apply); vt.ready.then(() => { de.animate({ clipPath: [`circle(0% ${at})`, `circle(${r}% ${at})`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' }); }, () => {}); vt.finished.then(fin, fin); } catch (e) { apply(); fin(); }
     return; }
   const veil = h('<i class="thd" aria-hidden="true"></i>'); veil.style.background = dark ? '#F1F2F5' : '#07080E'; document.body.appendChild(veil);
   const out = () => { apply(); requestAnimationFrame(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { veil.remove(); fin(); }, () => { veil.remove(); fin(); }))); };
@@ -1110,10 +1118,10 @@ main.addEventListener('touchend', swEnd, { passive: true }); main.addEventListen
     const bar = !!e.target.closest('.bar0') || e.target === SH.el; if (!bar && (SH.body.scrollTop > 0 || e.target.closest('.chart,.scroll,svg,iframe,input,textarea,.mwrap') || hScr(e.target))) return;
     sd = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), h: SH.el.offsetHeight || 1, on: 0, bar, s: SH }; }, { passive: true });
   document.addEventListener('touchmove', e => { if (!sd) return; if (SH !== sd.s) { sd = null; return; } const dx = e.touches[0].clientX - sd.x, dy = e.touches[0].clientY - sd.y, now = performance.now();
-    if (!sd.on) { if (dy > 10 && dy > Math.abs(dx) * 1.4 && (sd.bar || SH.body.scrollTop <= 0)) { sd.on = 1; SP.delete(SH.k); SH.el.style.willChange = 'transform'; SH.scrim.style.transition = 'none'; } else { if (dy < -8 || Math.abs(dx) > 16) sd = null; return; } }
-    e.cancelable && e.preventDefault(); sd.v = (dy - (sd.dy || 0)) / Math.max(1, now - (sd.lt || sd.t)); sd.dy = dy; sd.lt = now; const t = 1 - cl(dy / sd.h); SH.ap(t); SH.scrim.style.opacity = .35 + .65 * t; }, { passive: false });
+    if (!sd.on) { if (dy > 10 && dy > Math.abs(dx) * 1.4 && (sd.bar || SH.body.scrollTop <= 0)) { sd.on = 1; SP.delete(SH.k); if (SH.mv) { SH.mv.cancel(); SH.mv = null; } SH.el.style.willChange = 'transform'; SH.scrim.style.transition = 'none'; } else { if (dy < -8 || Math.abs(dx) > 16) sd = null; return; } }
+    e.cancelable && e.preventDefault(); sd.v = (dy - (sd.dy || 0)) / Math.max(1, now - (sd.lt || sd.t)); sd.dy = dy; sd.lt = now; const t = 1 - cl(dy / sd.h); SH.t = t; SH.ap(t); SH.scrim.style.opacity = .35 + .65 * t; }, { passive: false });
   const end = () => { const d = sd; sd = null; if (!d || !d.on || SH !== d.s) return; const t = 1 - cl((d.dy || 0) / d.h); REST.set(SH.k, t); SH.scrim.style.transition = ''; SH.el.style.willChange = '';
-    if (d.dy > 120 || (d.dy > 36 && d.v > .55)) { navigator.vibrate && navigator.vibrate(8); closeSheet(); } else { SH.scrim.style.opacity = 1; spring(SH.k, 1, SH.ap, { k: 300, c: 30 }); } };
+    if (d.dy > 120 || (d.dy > 36 && d.v > .55)) { navigator.vibrate && navigator.vibrate(8); closeSheet(); } else { SH.scrim.style.opacity = 1; const s = SH; sheetGo(s, 1, () => { s.el.style.transform = ''; }); } };
   document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', end, { passive: true }); }
 /* 3. Mantener el dedo sobre una tarjeta abre su menú (imagen, liga, tabla) justo donde está el dedo, sin buscar los tres puntos */
 { let lp = null, lpAt = 0; const off = () => { if (lp) { clearTimeout(lp.t); lp = null; } };

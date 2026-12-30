@@ -135,14 +135,14 @@ function figGo(src) { if (!src || !SH) return; const el = SH.el, shw = SH.shw, b
 /* ===== Hoja de detalle: crece desde la tarjeta ===== */
 let SH = null;
 function openSheet(from, build, crumb, opt = {}) {
-  const fg = figSrc(from);
+  const phone = VW <= 640, fg = phone ? null : figSrc(from); stir(650);
   if (SH) { window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.stack.push({ build, crumb }); drawSheet(); figGo(fg); return; }
   const scrim = h('<div class="scrim"></div>'), el = h('<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><div class="bar0"><div class="crumb"></div><button class="ib" aria-label="Cerrar">✕</button></div><div class="in"></div></div></div>');
   const w = Math.min(opt.w || 880, VW - 32), hh = Math.min(VH * .9, opt.h || 760); Object.assign(el.style, { left: (VW - w) / 2 + 'px', top: (VH - hh) / 2 + 'px', width: w + 'px', height: hh + 'px' });
   document.body.append(scrim, el); requestAnimationFrame(() => scrim.style.opacity = 1);
   /* La hoja nace del elemento que se tocó: el marco crece desde su lugar y el contenido no se deforma (se compensa la escala por dentro y en las esquinas) */
   /* En teléfono la hoja sube desde abajo y no hace falta medir nada; en pantallas grandes nace del elemento tocado y sí se miden origen y destino */
-  const phone = VW <= 640, a0 = from && !phone && from.isConnected ? from.getBoundingClientRect() : null, a = a0 && a0.width > 8 && a0.height > 8 && a0.bottom > 0 && a0.top < VH ? a0 : null, b = a ? el.getBoundingClientRect() : null, shw = $('.shw', el), R = a ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22 : 22;
+  const a0 = from && !phone && from.isConnected ? from.getBoundingClientRect() : null, a = a0 && a0.width > 8 && a0.height > 8 && a0.bottom > 0 && a0.top < VH ? a0 : null, b = a ? el.getBoundingClientRect() : null, shw = $('.shw', el), R = a ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22 : 22;
   SH = { el, scrim, body: $('.in', el), stack: [{ build, crumb }], a, b, prevFocus: document.activeElement, k: {} };
   el.style.transformOrigin = a ? '0 0' : '50% 55%';
   const cl = x => Math.max(0, Math.min(1, x)), ap = t => {
@@ -152,13 +152,19 @@ function openSheet(from, build, crumb, opt = {}) {
       el.style.transform = `translate(${(a.left - b.left) * (1 - t)}px,${(a.top - b.top) * (1 - t)}px) scale(${sx},${sy})`; shw.style.transform = `scale(${1 / sx},${1 / sy})`;
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
   const rest = () => { if (!SH || SH.el !== el) return; el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
-  SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
+  SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); if (phone && !RM) { SH.t = 0; sheetGo(SH, 1, rest); } else spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
   scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); figGo(fg); $('.ib', el).focus({ preventScroll: true });
 }
-function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body.innerHTML = ''; SH.body.scrollTop = 0; SH.el.classList.remove('qpS');
+function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body._st = null; SH.body.innerHTML = ''; SH.body.scrollTop = 0; SH.el.classList.remove('qpS');
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
   $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); LK.k = top.build.pk || null; save(); }
-function closeSheet() { if (!SH) return; const s = SH; SH = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; spring(s.k, 0, s.ap, { k: 280, c: 31, done: () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); } }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
+/* En teléfono la hoja la mueve el compositor (Web Animations con la curva del resorte ya calculada): aunque el hilo principal esté ocupado armando el contenido, sube y baja sin trabarse */
+function sheetGo(s, to, done, v = 0) { const x0 = sheetAt(s), fr = [x0]; let x = x0, k = to ? 200 : 280, c = to ? 26 : 32; for (let i = 0; i < 90; i++) { for (let j = 0; j < 4; j++) { v += (-k * (x - to) - c * v) / 240; x += v / 240; } fr.push(x); if (Math.abs(x - to) < .0015 && Math.abs(v) < .02) break; } fr.push(to);
+  s.mv && s.mv.cancel(); s.t = to; const a = s.mv = s.el.animate(fr.map(y => ({ transform: `translate3d(0,${((1 - y) * 100).toFixed(2)}%,0)` })), { duration: fr.length * 16.7, easing: 'linear', fill: 'both' });
+  a.onfinish = () => { if (s.mv !== a) return; s.mv = null; s.ap(to); done && done(); a.cancel(); }; }
+/* En dónde va la hoja (1 = arriba): si se está moviendo, se lee de la pantalla */
+function sheetAt(s) { if (!s.mv) return s.t == null ? 1 : s.t; const m = new DOMMatrixReadOnly(getComputedStyle(s.el).transform); return 1 - m.m42 / (s.el.offsetHeight || 1); }
+function closeSheet() { if (!SH) return; const s = SH; SH = null; stir(500); s.body._st = null; untip(); $$('.figf').forEach(x => x.remove()); if (LK.k) { LK.k = null; save(); } s.scrim.style.opacity = 0; s.scrim.style.pointerEvents = s.el.style.pointerEvents = 'none'; if (s.a && s.shw) s.shw.style.willChange = 'transform, opacity'; const bye = () => { window.cvPark && cvPark(s.el); s.el.remove(); s.scrim.remove(); }; if (VW <= 640 && !RM) sheetGo(s, 0, bye); else spring(s.k, 0, s.ap, { k: 280, c: 31, done: bye }); s.prevFocus && s.prevFocus.focus && s.prevFocus.focus(); }
 
 /* Tabla de publicaciones */
 /* Miniatura de un renglón: el contenido real. YouTube, Instagram y las capturas de Stories dan su portada como imagen; TikTok, Facebook, X, Threads y LinkedIn no,
@@ -183,14 +189,14 @@ function openPost(o, from) { const bld = body => {
   const stats = [['Alcance', fmt(o.reach)], ['Interacciones básicas', fmt(o.basic)], ['ER básico', pct(o.er)], ['VTR', pct(o.vtr)], ['Duración', o.dur ? o.dur + ' s' : '—'], ['Nuevos seguidores', o.nf == null ? '—' : fmt(o.nf)], ...(o.imp != null ? [['Impresiones', fmt(o.imp)]] : []), ...(o.views != null ? [['Reproducciones', fmt(o.views)]] : []), ...(o.p === IG && o.erv != null ? [[term('ER con views'), pct(o.erv)]] : []), ...(o.p === IG && o.erl != null ? [[term('ER LAO'), pct(o.erl)]] : [])];
   body.innerHTML = `<div class="fic"><aside class="ficL">${cvHTML(o, PL[o.p], FM[o.f] + ' · ' + o.d)}
     <div class="ficA">${/^https:\/\//.test(o.link || '') ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Abrir publicación</a>` : ''}<button class="btn ghost" id="addCmp">${inCmp ? 'Quitar de la comparación' : other != null ? 'Comparar con la pieza elegida' : 'Elegir para comparar'}</button><button class="btn ghost" id="ficLk">Copiar liga de esta pieza</button><button class="btn ghost" id="ficFol">${typeof FOL !== 'undefined' && FOL === o ? 'Dejar de seguir' : 'Seguir en las gráficas'}</button></div></aside>
-   <div class="ficR"><div><div class="eyebrow">${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.paid ? 'con pauta' : 'orgánico'}</div><h2>${esc(camp)}${prod ? ' · ' + esc(prod) : ''}</h2><div class="note">${o.d} · ${wkTxt(o.w)}${DB.t[o.t] ? ' · ' + esc(DB.t[o.t]) : ''}</div></div>
-    <div class="ficV">${(vd(o.ix, 'interacción', o.er, s && s.mer, 'ER básico') + vd(o.vx, 'retención', o.vtr, s && s.mvtr, 'VTR')) || `<div class="na"><b>Sin base</b><span>para comparar</span><small>Su red y formato tienen menos de 8 publicaciones ${o.paid ? 'con pauta' : 'orgánicas'}.</small></div>`}</div>
-    ${kp.length ? `<div class="tags">${kp.map(k => `<span class="tag kp ${k[0] ? 'ok' : ''}">${k[0] ? '✓ ' : ''}${k[1]}</span>`).join('')}</div>` : ''}
-    <div class="kv">${stats.map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
-    ${distHTML(o)}
-    <div class="ficS"><div class="eyebrow">Decisiones creativas</div><div class="tags">${LABELS.map(L => { const k = DB.labs.indexOf(L.k), v = o.lab && o.lab[k]; return v ? `<span class="tag">${L.k}: ${esc(v)}</span>` : S.ej && !L.real && L.get(o) != null ? `<span class="tag">${L.k}: ${L.vals[L.get(o)]} (ejemplo)</span>` : `<span class="tag none">${L.k}: sin etiquetar</span>`; }).join('')}${o.inf ? '<span class="tag">Con influencer</span>' : ''}</div></div>
-    ${cp ? `<div class="ficS"><div class="eyebrow">Copy · lectura automática del texto</div><blockquote class="fcp">${esc(cp.raw)}</blockquote><div class="tags">${cpChips(cp)}</div></div>` : ''}</div></div>`;
-  $$('.fvq', body).forEach(q => gaugeN(q, +q.dataset.x, { id: o.i + q.dataset.n, noun: q.dataset.n }));
+   <div class="ficR"><div><div class="eyebrow">${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.paid ? 'con pauta' : 'orgánico'}</div><h2>${esc(camp)}${prod ? ' · ' + esc(prod) : ''}</h2><div class="note">${o.d} · ${wkTxt(o.w)}${DB.t[o.t] ? ' · ' + esc(DB.t[o.t]) : ''}</div></div></div></div>`;
+  const R = $('.ficR', body), add = x => { if (x) R.insertAdjacentHTML('beforeend', x); };
+  stage(body, [
+    () => add(`<div class="ficV">${(vd(o.ix, 'interacción', o.er, s && s.mer, 'ER básico') + vd(o.vx, 'retención', o.vtr, s && s.mvtr, 'VTR')) || `<div class="na"><b>Sin base</b><span>para comparar</span><small>Su red y formato tienen menos de 8 publicaciones ${o.paid ? 'con pauta' : 'orgánicas'}.</small></div>`}</div>`),
+    ...[0, 1].map(k => () => { const q = $$('.fvq', body)[k]; q && gaugeN(q, +q.dataset.x, { id: o.i + q.dataset.n, noun: q.dataset.n }); }),
+    () => add(`${kp.length ? `<div class="tags">${kp.map(k => `<span class="tag kp ${k[0] ? 'ok' : ''}">${k[0] ? '✓ ' : ''}${k[1]}</span>`).join('')}</div>` : ''}<div class="kv">${stats.map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`),
+    () => add(`${distHTML(o)}`),
+    () => add(`<div class="ficS"><div class="eyebrow">Decisiones creativas</div><div class="tags">${LABELS.map(L => { const k = DB.labs.indexOf(L.k), v = o.lab && o.lab[k]; return v ? `<span class="tag">${L.k}: ${esc(v)}</span>` : S.ej && !L.real && L.get(o) != null ? `<span class="tag">${L.k}: ${L.vals[L.get(o)]} (ejemplo)</span>` : `<span class="tag none">${L.k}: sin etiquetar</span>`; }).join('')}${o.inf ? '<span class="tag">Con influencer</span>' : ''}</div></div>${cp ? `<div class="ficS"><div class="eyebrow">Copy · lectura automática del texto</div><blockquote class="fcp">${esc(cp.raw)}</blockquote><div class="tags">${cpChips(cp)}</div></div>` : ''}`)]);
   $('#addCmp', body).addEventListener('click', () => { if (inCmp) { S.cmp.splice(S.cmp.indexOf(o.i), 1); cmpTray(); drawSheet(); return; } S.cmp = other != null ? [other, o.i] : [o.i]; cmpTray(); S.cmp.length === 2 ? openCompare() : closeSheet(); });
   $('#ficLk', body).addEventListener('click', e => copyLink({ k: pKey(o) }, e.currentTarget));
   $('#ficFol', body).addEventListener('click', () => { const on = FOL === o; folSet(on ? null : o); on ? drawSheet() : closeSheet(); });

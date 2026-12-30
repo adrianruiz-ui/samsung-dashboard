@@ -6,9 +6,8 @@ const XP = { fonts: null, busy: false };
 const xpData = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(''); f.readAsDataURL(blob); });
 /* Tipografías: se incrustan las mismas de la página (Poppins y Montserrat, alfabeto latino) para que el PNG salga idéntico */
 async function xpFonts() { if (XP.fonts != null) return XP.fonts; try {
-    const href = document.querySelector('link[href*="fonts.googleapis.com/css2"]').href, css = await (await fetch(href)).text();
-    const blocks = css.split('/*').filter(b => /^\s*latin(-ext)?\s*\*\//.test(b)).map(b => b.replace(/^[^*]*\*\//, ''));
-    XP.fonts = (await Promise.all(blocks.map(async b => { const u = (b.match(/url\((https:[^)]+)\)/) || [])[1]; if (!u) return ''; const d = await xpData(await (await fetch(u)).blob()); return d ? b.replace(u, d) : ''; }))).join('\n');
+    const blocks = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter(r => r instanceof CSSFontFaceRule).map(r => r.cssText);
+    XP.fonts = (await Promise.all(blocks.map(async b => { const u = (b.match(/url\(["']?([^"')]+)["']?\)/) || [])[1]; if (!u) return ''; const d = await xpData(await (await fetch(new URL(u, document.baseURI))).blob()); return d ? b.replace(u, d) : ''; }))).join('\n');
   } catch (e) { XP.fonts = ''; } return XP.fonts; }
 const xpToast = (txt, bad) => { const old = $('.toast'); old && old.remove(); const t = h(`<div class="toast${bad ? ' bad' : ''}" role="status">${esc(txt)}</div>`); document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('in')); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, 2600); };
 const XP_SKIP = /^(animation|transition|-webkit-(?!line-clamp|box-orient|text-fill-color|background-clip|mask))|^(cursor|pointer-events|will-change|user-select|caret-color|scroll-|overscroll|touch-action|view-transition|container|content-visibility|contain)/;
