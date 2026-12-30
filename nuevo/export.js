@@ -20,6 +20,8 @@ async function xpPrep(src, clone) {
   $$('.more,.xb,[data-xp],.lamx,select,.rip,.kbk', clone).forEach(e => e.remove()); $$('[hidden]', clone).forEach(e => e.remove()); $$('[contenteditable]', clone).forEach(e => e.removeAttribute('contenteditable')); $$('[data-ph]', clone).forEach(e => e.removeAttribute('data-ph'));
   await Promise.all($$('img', clone).map(async im => { const u = im.getAttribute('src') || ''; if (!/^https?:/.test(u)) return; try { const c = new AbortController(), tm = setTimeout(() => c.abort(), 2500), b = await (await fetch(u, { signal: c.signal, mode: 'cors' })).blob(); clearTimeout(tm); const d = await xpData(b); if (!d) throw 0; im.removeAttribute('onload'); im.removeAttribute('onerror'); im.src = d; } catch (e) { const d = document.createElement('div'); d.className = 'xph'; d.textContent = 'Imagen de la publicación'; im.replaceWith(d); } }));
 }
+/* Degradados que comparten las barras de toda la página: la imagen lleva su propia copia, con los colores ya resueltos */
+const xpDefs = () => { const d = $('#vgd defs'); if (!d) return ''; const c = d.cloneNode(true), a = $$('stop', d); $$('stop', c).forEach((s, i) => { s.setAttribute('style', 'stop-color:' + getComputedStyle(a[i]).stopColor); s.removeAttribute('class'); }); return new XMLSerializer().serializeToString(c); };
 /* Dibuja un nodo (ya copiado dentro de `host`) en un PNG. Devuelve un Blob */
 async function xpRender(host, w, hgt, scale) {
   const els = [host, ...$$('*', host)], css = els.map(e => xpCss(getComputedStyle(e))), ps = [];
@@ -31,9 +33,9 @@ async function xpRender(host, w, hgt, scale) {
   ps.forEach(([e, k, st, txt]) => { if (e instanceof SVGElement) return; const s = document.createElement('span'); s.setAttribute('style', st); s.textContent = txt; k === '::before' ? e.insertBefore(s, e.firstChild) : e.appendChild(s); });
   host.style.position = 'static'; host.style.left = '0'; host.style.margin = '0';
   const xml = new XMLSerializer().serializeToString(host), fonts = await xpFonts();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}"><style>${fonts}</style><foreignObject x="0" y="0" width="${w}" height="${hgt}">${xml}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}"><style>${fonts}</style>${xpDefs()}<foreignObject x="0" y="0" width="${w}" height="${hgt}">${xml}</foreignObject></svg>`;
   const img = new Image(); img.decoding = 'sync'; await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('No se pudo armar la imagen')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-  const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(hgt * scale); const g = c.getContext('2d'); g.scale(scale, scale); g.drawImage(img, 0, 0, w, hgt);
+  const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(hgt * scale); const g = c.getContext('2d'); const bg = host.style.backgroundColor; if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); } g.scale(scale, scale); g.drawImage(img, 0, 0, w, hgt);
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('El navegador no permitió guardar la imagen')), 'image/png'));
 }
 /* Escala de salida: la pedida (3 por defecto: una tarjeta ancha sale a unos 3,700 px), sin pasar del lienzo más grande que aceptan todos los navegadores */

@@ -964,7 +964,7 @@ svg.bars .bg0{stop-color:color-mix(in srgb,var(--accent) 66%,#fff)}svg.bars .bg1
 .folc{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 12px;border-radius:999px;background:#0B0C12;color:#F4F5F9;box-shadow:0 0 0 1px var(--line),0 14px 34px -10px rgba(8,10,30,.5);font:500 12.5px var(--body);white-space:nowrap;animation:rise .45s var(--ease) backwards}
 .folc>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--fol)}.folc span{display:flex;align-items:center;gap:6px;min-width:0}.folc span b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.folc .pic{width:15px;height:15px;flex:none}.folc small{color:#A8AFC4;font-size:11.5px}.folc .lnk{color:#AEB9FF}.folx{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);color:#F4F5F9;display:grid;place-items:center;font-size:12px}
 body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left:12px;transform:none;max-width:calc(100vw - 96px);bottom:86px;gap:8px;font-size:11.5px}.folc small{display:none}}
-.tile>.srcb{margin-top:auto;font:500 10.5px/1.45 var(--body);color:var(--ink3);letter-spacing:.01em}.xfb .srcb{display:none}.xff span:last-child{text-align:right}
+.tile>.srcb{margin-top:auto;font:500 10.5px/1.45 var(--body);color:var(--ink3);letter-spacing:.01em}.xfb .srcb{display:none}.xff span:last-child{text-align:right}.xff span:first-child{white-space:nowrap;flex:none}
 .hst{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.5fr);gap:14px 40px;align-items:center;padding:26px}
 .hsL{display:flex;flex-direction:column;gap:12px;min-width:0}.hsN{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}.hsN .roll{font:500 68px/1 var(--display);letter-spacing:-.035em}.hsN small{font:500 13px/1.35 var(--body);color:var(--ink2);max-width:210px}
 .hst h2{font:600 19px/1.32 var(--display);min-height:5.3em;margin:0}.hsC{display:flex;align-items:center;gap:10px;margin-top:2px}.hsC[hidden]{display:none}
@@ -1327,6 +1327,30 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
 #nv{position:fixed;left:50%;bottom:22px;z-index:70;display:flex;align-items:center;gap:12px;height:52px;padding:0 6px 0 18px;border-radius:99px;color:#F4F5F8;font:500 13px var(--body);white-space:nowrap;background:linear-gradient(180deg,#1C2030,#0D0F16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 18px 40px -14px rgba(0,0,0,.55);transform:translate(-50%,80px);opacity:0;transition:transform .5s var(--ease),opacity .3s}#nv.on{transform:translate(-50%,0);opacity:1}
 #nv i{width:8px;height:8px;border-radius:50%;background:#8FA0FF;box-shadow:0 0 0 4px rgba(143,160,255,.22)}#nv button{height:40px;min-height:40px;padding:0 18px;border-radius:99px;background:#fff;color:#0B0D12;font:600 13px var(--body)}
 @media (max-width:640px){#nv{bottom:84px;gap:9px;padding-left:14px;font-size:12px}}@media print{#nv{display:none}}
+
+/* Volumen: la misma luz de arriba en todas las barras. Se suma como capa sobre el color, así meta cumplida o no se sigue leyendo igual */
+:root{--volh:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 38%,rgba(255,255,255,0) 56%,rgba(8,12,44,.2));--volv:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 40%,rgba(8,12,44,.16));--pit:inset 0 1px 2px rgba(14,18,46,.1),inset 0 0 0 .5px rgba(14,18,46,.035)}
+[data-theme="dark"]{--volh:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 42%,rgba(0,0,0,.05) 56%,rgba(0,0,0,.34));--volv:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 42%,rgba(0,0,0,.28));--pit:inset 0 1px 2px rgba(0,0,0,.42)}
+.bar:not(.weak) .fill,.axis i:not(.sig):not(.weak),.agb u.on,.agr u,.frow .fb u,.gbar .on,.cpk:not(.weak) .cpb i,.rul:not(.sig) .rb i,.knr .rb i,.lgp i,.lvb i,.dst i,.lbt i,.cmt i,.mtr u,.pair i,.qfm i{background-image:var(--volh)!important}
+.agk i,.ltr i{background-image:var(--volv)!important}
+.track,.cpb,.rul .rb,.knr .rb,.lgp,.lvb,.dst,.lbt,.cmt,.mtr,.gbar,.agr>i,.agb i,.frow .fb{box-shadow:var(--pit)}
+.fill:not(:empty),.fill{box-shadow:0 3px 7px -4px color-mix(in srgb,var(--accent) 70%,transparent)}.fill.under{box-shadow:0 3px 7px -4px rgba(20,26,50,.4)}
+.wkc .wb.in,.wkc .wb.ok{fill:url(#vgA)}.wkc .wb.lo{fill:url(#vgM)}.wkc .wb{fill:url(#vgD)}.wkc .wb.hov{fill:var(--ink)}
+#vgd{position:absolute;width:0;height:0}#vgA .a{stop-color:color-mix(in srgb,var(--accent) 62%,#fff)}#vgA .b{stop-color:var(--accent)}#vgM .a{stop-color:color-mix(in srgb,var(--mark) 58%,var(--card))}#vgM .b{stop-color:var(--mark)}#vgD .a{stop-color:color-mix(in srgb,var(--dim) 55%,var(--card))}#vgD .b{stop-color:var(--dim)}
+/* Cumplimiento de las últimas semanas: barras chicas con la raya de la meta */
+.srow{display:flex;gap:16px 34px;flex-wrap:wrap;align-items:flex-start;flex:0 0 100%;grid-column:1/-1}.srow .ringw{min-width:0}
+.streak{position:relative;gap:4px;align-items:flex-end;height:26px;margin-top:3px}.streak i{width:8px;height:var(--h);min-height:3px;border-radius:2.5px 2.5px 0 0;box-shadow:none;background:var(--mark) var(--volv)}.streak i.y{background:var(--accent) var(--volv)}.streak i.z{background:var(--dim)}.streak::after{content:"";position:absolute;left:-2px;width:calc(12*var(--n)*1px + 0px);bottom:13px;border-top:1px dashed var(--ink2);opacity:.7}.streak span{align-self:center;white-space:nowrap}
+.cmp>div{grid-template-columns:minmax(0,1fr) 116px 92px 70px}.cmp .pill{justify-self:end}@media (max-width:640px){.cmp>div{grid-template-columns:minmax(0,1fr) 56px 88px 64px}}
+@media (min-width:641px){.sgl>div:not(.sgm){grid-template-columns:minmax(0,1fr) 64px 82px 132px}.sgl>div:not(.sgm) b{text-align:right}}
+/* Calendario corto: cada celda dice cuántas publicaciones hubo */
+.cal.num{gap:4px}.cal.num i{aspect-ratio:auto;height:34px;border-radius:8px;display:grid;place-items:center;font:600 12.5px var(--display);font-style:normal;color:var(--ink)}.cal.num i.on{color:#fff}.cal.num em{font:600 11px var(--body);font-style:normal;color:var(--ink2);text-align:center;padding-bottom:2px}[data-theme="dark"] .cal.num i.on{color:#0B0E18}
+/* Renglones con pocos datos: guardados hasta que se piden */
+.fwx[hidden]{display:none}.fwb{margin:10px 0 2px;justify-self:start}
+/* Revisiones de captura cuando todo está limpio */
+.clnG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.clnG>div{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:var(--r2);background:var(--soft);font-size:13px;font-weight:600}.clnG i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--good-bg,color-mix(in srgb,var(--good) 14%,var(--card)));color:var(--good);font:700 11px var(--body);font-style:normal}.clnG small{display:block;font:400 12px/1.45 var(--body);color:var(--ink2);margin-top:2px}@media (max-width:900px){.clnG{grid-template-columns:1fr}}
+.gloG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}.gloG .read{border-top:0;padding:0;font-size:14px}.gloG .read b{display:block}.gloG .read b::first-letter{text-transform:uppercase}.gloG .read small{margin-top:3px;line-height:1.5}@media (max-width:900px){.gloG{grid-template-columns:1fr}}
+.tbh i{flex:none}@media (max-width:640px){.tbh{flex-wrap:wrap;row-gap:0}.tbh b{flex:1 1 auto;max-width:calc(100% - 32px)}.tbh span{flex:0 0 100%;padding-left:32px}#q2B .cal{column-gap:1.5px;row-gap:6px}#q2B .cal i{aspect-ratio:auto;height:15px;border-radius:1.5px}}
+.fmi:empty{display:none}.fmi{display:grid;gap:9px;margin-top:4px}.lbl3{display:grid;grid-template-columns:104px minmax(0,1fr) 74px 58px;gap:12px;align-items:center;font-size:13px}.lbl3 b{font:500 14px var(--display);text-align:right;font-variant-numeric:tabular-nums}.lbl3 small{color:var(--ink2);font-size:11.5px;white-space:nowrap}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
@@ -1369,6 +1393,7 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
 })();</script>
 </head>
 <body>
+<svg id="vgd" aria-hidden="true" focusable="false"><defs><linearGradient id="vgA" x1="0" y1="0" x2="0" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient><linearGradient id="vgM" x1="0" y1="0" x2="0" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient><linearGradient id="vgD" x1="0" y1="0" x2="0" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs></svg>
 <button class="skip" id="skip">Saltar al contenido</button>
 <div id="gate"><div><b>Samsung MX · Performance</b><p id="gateMsg">Cargando…</p><i class="gpr" id="gatePr" aria-hidden="true"></i><button class="btn" id="gateBtn" hidden>Continuar con Google</button></div></div>
 <aside class="side" id="side" aria-label="Navegación"></aside>
@@ -1404,7 +1429,7 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
     <div class="chips" id="chips"></div>
   </div>
   <main id="main"></main>
-  <div class="note">Lee en vivo la BDD de Samsung MX (solo consulta). VTR y ER son promedio por publicación, como en el dashboard actual. <span id="who"></span> · <button id="bOut" style="min-height:0;text-decoration:underline;color:inherit">Cerrar sesión</button> · <a href="../" style="color:inherit">Dashboard anterior</a> · <button id="bFlz" style="min-height:0;text-decoration:underline;color:inherit">Probar fluidez</button></div>
+  <div class="note">Lee en vivo la BDD de Samsung MX (solo consulta). VTR y ER son promedio por publicación. <span id="who"></span> · <button id="bOut" style="min-height:0;text-decoration:underline;color:inherit">Cerrar sesión</button> · <a href="../" style="color:inherit">Dashboard anterior</a> · <button id="bFlz" style="min-height:0;text-decoration:underline;color:inherit">Probar fluidez</button></div>
 </div>
 <nav class="bnav" id="bnav" aria-label="Espacios"></nav>
 <div id="tip" role="status"></div>
