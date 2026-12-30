@@ -1072,6 +1072,10 @@ body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left
 .lbr b{font:600 13.5px var(--display);text-align:right}.lbr em{font:500 12px var(--body);font-style:normal;color:var(--ink2);white-space:nowrap}.lbr.ok em{color:var(--accent);font-weight:600}
 @media (max-width:900px){.lbg{grid-template-columns:1fr}}
 @media (max-width:640px){.lbr{grid-template-columns:minmax(0,1fr) 40px 84px}.lbr .lbt{grid-column:1/-1;order:4}}
+/* ---- Orgánico y con pauta, apoyo del total ---- */
+.opr{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}.opr[hidden]{display:none}.opr button{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:baseline;text-align:left;min-height:0;padding:7px 8px;margin:0 -8px;border-radius:10px;font:500 12px var(--body);color:var(--ink2);overflow:visible;transition:background-color .2s}.opr button:hover{background:var(--soft)}
+.opr b{font:500 15px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}.opr small{grid-column:1/-1;font-size:11.5px;color:var(--ink2);white-space:nowrap}.opb{grid-column:1/-1;position:relative;height:5px;border-radius:99px;background:var(--soft)}.opb i{position:absolute;inset:0;border-radius:99px;background:var(--mark);transform-origin:0 50%;transition:transform .6s var(--ease)}.opr .ok .opb i{background:var(--accent)}.opb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.ops{display:block;font-style:normal;margin-top:3px}
 /* ---- Hoja que nace de su lugar ---- */
 .shw{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;transform-origin:0 0}
 .sheet{will-change:transform}@media (max-width:640px){.sheet{box-shadow:0 0 0 1px var(--line)}}
@@ -1179,7 +1183,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
 /* ---- Textos que no se enciman en ningún ancho de ventana ---- */
 .mnet button{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
 .mn1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mn3{font:500 11px var(--body);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:23px}
+.mn3{font:500 11px var(--body);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:23px}.mn1:not(:has(svg))~.mn3{padding-left:0}
 .mnet b{text-align:right}.mn2{white-space:nowrap}.mnet .mtr{margin-top:5px}
 @media (min-width:641px){.stats{display:flex;flex-wrap:wrap;justify-content:space-between}.stats>.ringw,.stats>.stat:last-child{flex:0 0 100%;min-width:0}}
 .streak{flex-wrap:wrap;row-gap:6px}.streak span{white-space:nowrap}
