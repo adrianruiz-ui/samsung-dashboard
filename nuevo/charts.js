@@ -2,45 +2,56 @@
 const KO = new Map(); const kobj = id => { let o = KO.get(id); if (!o) { o = {}; KO.set(id, o); } return o; };
 const RW = 14, ST = 11, DG = 64; /* DG: margen a la derecha donde la línea de meta lleva su nombre */
 
-/* Gráfica de puntos por semana: una columna por semana, la meta dibujada, el periodo elegido en acento. */
+/* Barras contra la meta: una barra por semana (año) o por día o semana (periodo corto), la meta como línea que las cruza.
+   El color dice si esa barra cumple la meta; más tenue y con contorno, cuando el promedio sale de muy pocas piezas. */
 /* Cuando el año lleva menos de 26 semanas y existe el anterior, la gráfica arranca en sus últimas semanas para no verse vacía */
 const DOTW0 = LAST >= 40 || MINW >= 1 ? 1 : Math.max(MINW, LAST - 39);
+const BH = RW * ST;
+/* Tope de la escala: se ajusta a lo que hay para no dejar media gráfica vacía, sin pasar del tope del indicador */
+const barTop = (o, vals) => { const mx = Math.max(0, ...vals.filter(v => v != null)), st = o.meta / 5; return Math.min(o.max * 1.5, 100, Math.max(o.meta * 1.6, Math.ceil(mx * 1.08 / st) * st)); };
+const barD = (x, w, h) => { const r = Math.min(3.4, w / 2, h), f = n => +n.toFixed(2); return `M${f(x)},${BH}v${f(r - h)}q0,${f(-r)} ${f(r)},${f(-r)}h${f(w - 2 * r)}q${f(r)},0 ${f(r)},${f(r)}v${f(h - r)}z`; };
+const barDG = () => VW <= 640 ? 5 : DG;
+const barHead = (o, W, top) => { const dg = barDG(), y = +(BH - o.meta / top * BH).toFixed(1), g = o.gid || 'bc';
+  return [`<svg class="bars" viewBox="0 0 ${W + dg} ${BH + 3}" role="img" aria-label="${esc(o.aria)}"><defs><linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bg0"/><stop offset="1" class="bg1"/></linearGradient><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bm0"/><stop offset="1" class="bm1"/></linearGradient><linearGradient id="${g}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bg0" stop-opacity="0"/><stop offset=".3" class="bg0"/><stop offset="1" class="bg1"/></linearGradient></defs><line class="bbase" x1="0" x2="${W}" y1="${BH + .75}" y2="${BH + .75}"/>`,
+    `<line class="bmeta" x1="0" x2="${W + 4}" y1="${y}" y2="${y}"/>` + (dg === DG ? `<text class="dmt" x="${W + DG}" y="${(y + 3.8).toFixed(1)}" text-anchor="end">Meta ${o.meta}%</text>` : '')]; };
+const barOne = (o, top, d, x, w, cls, attr, delay, few) => { const g = o.gid || 'bc', ok = d && d.v != null && d.v >= o.meta;
+  if (!d || d.v == null) return `<g class="col ${cls}" ${attr}><rect class="bnone" x="${(x + w / 2 - Math.min(w, 5) / 2).toFixed(1)}" y="${BH - 2}" width="${Math.min(w, 5).toFixed(1)}" height="2" rx="1"/></g>`;
+  const h = Math.max(3, Math.min(1, d.v / top) * BH), out = d.v > top * 1.001 && ok && !few; /* se sale de la escala: la barra se desvanece arriba en vez de cortarse */
+  return `<g class="col ${ok ? 'ok' : 'lo'}${few ? ' thin' : ''} ${cls}" ${attr}><path class="bar" d="${out ? `M${x.toFixed(2)},${BH}V0h${w.toFixed(2)}V${BH}z` : barD(x, w, h)}" fill="url(#${g}${out ? 'o' : ok ? 'a' : 'b'})" style="transition-delay:${delay}ms"/></g>`; };
+const barLeg = (few, txt, o) => (barDG() === DG ? '' : `<span><i class="lk mt"></i>Meta ${o.meta}%</span>`) + `<span><i class="lk ok"></i>Cumple la meta</span><span><i class="lk lo"></i>Debajo de la meta</span>` + (few ? `<span><i class="lk th"></i>${txt}</span>` : '');
+const barIn = svg => requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.add('v')));
 function dotChart(el, wk, o) {
-  const W0 = DOTW0, NW = Math.max(LAST - W0 + 1, W0 < 1 ? 40 : 26), W = NW * ST, H = RW * ST, sig = o.sig;
+  const W0 = DOTW0, NW = Math.max(LAST - W0 + 1, W0 < 1 ? 40 : 26), W = NW * ST, vals = [], bw = ST - 3.6, DG = barDG();
+  for (let w = W0; w <= LAST; w++) vals.push(wk[w] ? wk[w].v : null);
+  const sig = o.sig + '|' + DG + '|' + vals.map(v => v == null ? 'x' : v.toFixed(1)).join();
   if (el.dataset.sig !== sig) {
-    el.dataset.sig = sig; let s = `<svg viewBox="0 0 ${W + DG} ${H + 2}" role="img" aria-label="${esc(o.aria)}"><line x1="0" x2="${W + 4}" y1="${H - o.meta / o.max * H}" y2="${H - o.meta / o.max * H}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 4"/><text class="dmt" x="${W + DG}" y="${(H - o.meta / o.max * H + 3.4).toFixed(1)}" text-anchor="end">Meta ${o.meta}%</text>`;
-    if (W0 < 1) s += `<line x1="${(1 - W0) * ST - .5}" x2="${(1 - W0) * ST - .5}" y1="0" y2="${H}" stroke="var(--dim)" stroke-width="1"/>`;
-    for (let w = W0; w <= LAST; w++) { const d = wk[w], n = d && d.v != null ? Math.max(1, Math.min(RW, Math.round(d.v / o.max * RW))) : 0; s += `<g class="col${d && d.n < 3 ? ' thin' : ''}${w < 1 ? ' py' : ''}" data-w="${w}" style="transition-delay:${(w - W0 + 1) * 8}ms">`;
-      for (let r = 0; r < n; r++) s += `<circle class="dot" cx="${(w - W0) * ST + 5.5}" cy="${H - r * ST - 5.5}" r="3.7"/>`;
-      if (!n) s += `<circle cx="${(w - W0) * ST + 5.5}" cy="${H - 5.5}" r="1.2" fill="var(--dim)"/>`; s += '</g>'; }
-    el.innerHTML = s + `</svg><div class="wax" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + (W0 < 1 ? `<span>S${W0 + PREVLAST} · ${YEAR - 1}</span><span>S${LAST} · ${YEAR}</span>` : (LAST >= 40 ? [1, 13, 26, 39, LAST] : [1, Math.ceil(NW / 2), NW]).map(w => '<span>S' + w + '</span>').join('')) + '</div><div class="legend">' + (W0 < 1 ? `<span><i style="background:var(--dim);border-radius:50%;opacity:.45"></i>Últimas semanas de ${YEAR - 1}</span>` : '') + '<span>Cada punto = ' + (o.max / RW) + (o.max / RW === 1 ? ' punto porcentual' : ' puntos porcentuales') + '</span></div>'; const svg = el.firstChild;
-    /* Entra por columnas, de izquierda a derecha: una animación por semana en vez de una por punto (en el año eran más de 600 a la vez) */
-    svg.classList.add('dy'); requestAnimationFrame(() => requestAnimationFrame(() => $$('.col', svg).forEach(d => d.classList.add('v'))));
+    el.dataset.sig = sig; const top = barTop(o, vals), hd = barHead(o, W, top); let s = hd[0], few = 0;
+    if (W0 < 1) s += `<line x1="${(1 - W0) * ST - .5}" x2="${(1 - W0) * ST - .5}" y1="0" y2="${BH}" stroke="var(--dim)" stroke-width="1.5"/>`;
+    for (let w = W0; w <= LAST; w++) { const d = wk[w], f = !!(d && d.v != null && d.n < 3); f && few++; s += barOne(o, top, d, (w - W0) * ST + (ST - bw) / 2, bw, w < 1 ? 'py' : '', `data-w="${w}"`, (w - W0) * 9, f); }
+    el.innerHTML = s + hd[1] + `</svg><div class="wax" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + (W0 < 1 ? `<span>S${W0 + PREVLAST} · ${YEAR - 1}</span><span>S${LAST} · ${YEAR}</span>` : (LAST >= 40 ? [1, 13, 26, 39, LAST] : [1, Math.ceil(NW / 2), NW]).map(w => '<span>S' + w + '</span>').join('')) + '</div><div class="legend">' + barLeg(few, 'Menos de 3 piezas', o) + (W0 < 1 ? `<span><i class="lk py"></i>Últimas semanas de ${YEAR - 1}</span>` : '') + '</div>'; const svg = el.firstChild;
+    barIn(svg);
     const at = e => { const r = svg.getBoundingClientRect(); return Math.max(W0, Math.min(LAST, Math.floor((e.clientX - r.left) / r.width * (W + DG) / ST) + W0)); };
-    const show = e => { const w = at(e), d = el._wk[w]; const r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.style.opacity = +c.dataset.w === w ? 1 : .45);
+    const show = e => { const w = at(e), d = el._wk[w]; const r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.classList.toggle('off', +c.dataset.w !== w));
       tip(`<b>${wkTxt(w)} · ${d && d.v != null ? pct(d.v) : 'sin dato'}</b><small>${d ? d.n : 0} ${o.unit}${d && d.n < 3 && d.n ? ' · muestra chica' : ''}</small>${(w >= 1 && typeof ctxWeek === 'function' ? ctxWeek(w) : []).map(t => `<small class="tcx">${esc(t)}</small>`).join('')}`, r.left + (w - W0 + .5) * ST / (W + DG) * r.width, r.top + 10); };
     svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });
     svg.addEventListener('pointerdown', show);
-    svg.addEventListener('pointerleave', () => { untip(); $$('.col', svg).forEach(c => c.style.opacity = ''); });
+    svg.addEventListener('pointerleave', () => { untip(); $$('.col.off', svg).forEach(c => c.classList.remove('off')); });
     svg.addEventListener('click', e => { const w = at(e); w >= 1 && o.pick(w); });
   }
-  el._wk = wk; const r = range(); $$('.col', el).forEach(c => c.classList.toggle('on', +c.dataset.w >= r[0] && +c.dataset.w <= r[1]));
+  el._wk = wk;
 }
-/* La misma gráfica de puntos cuando el periodo elegido es corto: una columna por día (semana o mes) o por semana (varios meses).
-   Todas las columnas son del periodo, así que el color dice si esa columna cumple la meta; el contorno avisa que el promedio sale de una sola pieza. */
+/* La misma gráfica cuando el periodo elegido es corto: una barra por día (semana o mes) o por semana (varios meses) */
 function dotCols(el, cols, o) {
-  const n = cols.length, W = 40 * ST, H = RW * ST, step = W / n, dw = Math.max(7.4, Math.min(step - 3.6, 34)), sig = o.sig;
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; let s = `<svg viewBox="0 0 ${W + DG} ${H + 2}" role="img" aria-label="${esc(o.aria)}"><line x1="0" x2="${W + 4}" y1="${H - o.meta / o.max * H}" y2="${H - o.meta / o.max * H}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 4"/><text class="dmt" x="${W + DG}" y="${(H - o.meta / o.max * H + 3.4).toFixed(1)}" text-anchor="end">Meta ${o.meta}%</text>`;
-    cols.forEach((d, i) => { const k = d.v != null ? Math.max(1, Math.min(RW, Math.round(d.v / o.max * RW))) : 0, cx = (i + .5) * step; s += `<g class="col ${d.v == null ? '' : d.v >= o.meta ? 'on' : 'lo'}${d.n === 1 ? ' thin' : ''}" data-i="${i}">`;
-      for (let r = 0; r < k; r++) s += `<rect class="dot" x="${(cx - dw / 2).toFixed(1)}" y="${H - r * ST - 9.2}" width="${dw.toFixed(1)}" height="7.4" rx="3.7" style="transition-delay:${i * (n > 12 ? 8 : 26) + r * 10}ms"/>`;
-      if (!k) s += `<circle cx="${cx.toFixed(1)}" cy="${H - 5.5}" r="1.2" fill="var(--dim)"/>`; s += '</g>'; });
-    el.innerHTML = s + `</svg><div class="wax ev" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + cols.map(d => `<span>${esc(d.lab || '')}</span>`).join('') + '</div><div class="legend"><span>En color, lo que cumple la meta; en gris, lo que queda debajo</span>' + (cols.some(d => d.n === 1) ? '<span><i style="background:none;box-shadow:inset 0 0 0 1.4px var(--ink3);border-radius:3px"></i>Solo contorno: una sola pieza</span>' : '') + '<span>Cada bloque = ' + (o.max / RW) + (o.max / RW === 1 ? ' punto porcentual' : ' puntos porcentuales') + '</span></div>'; const svg = el.firstChild;
-    requestAnimationFrame(() => requestAnimationFrame(() => $$('.dot', svg).forEach(d => d.classList.add('v'))));
+  const n = cols.length, W = 40 * ST, step = W / n, bw = Math.max(4.6, Math.min(step * .66, 38)), DG = barDG(), sig = o.sig + '|' + DG;
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; const top = barTop(o, cols.map(d => d.v)), hd = barHead(o, W, top); let s = hd[0];
+    cols.forEach((d, i) => { s += barOne(o, top, d, (i + .5) * step - bw / 2, bw, '', `data-i="${i}"`, i * (n > 12 ? 12 : 34), d.n === 1); });
+    el.innerHTML = s + hd[1] + `</svg><div class="wax ev" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + cols.map(d => `<span>${esc(d.lab || '')}</span>`).join('') + '</div><div class="legend">' + barLeg(cols.some(d => d.v != null && d.n === 1), 'Una sola pieza', o) + '</div>'; const svg = el.firstChild;
+    barIn(svg);
     const at = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * (W + DG) / step))); };
-    const show = e => { const i = at(e), d = el._cols[i], r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.style.opacity = +c.dataset.i === i ? 1 : .45);
+    const show = e => { const i = at(e), d = el._cols[i], r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.classList.toggle('off', +c.dataset.i !== i));
       tip(`<b>${esc(d.tip)} · ${d.v != null ? pct(d.v) : 'sin dato'}</b><small>${sg1((d.n || 0) + ' ' + o.unit)}${d.n === 1 ? ' · una sola pieza' : ''}</small>`, r.left + (i + .5) * step / (W + DG) * r.width, r.top + 10); };
     svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', show);
-    svg.addEventListener('pointerleave', () => { untip(); $$('.col', svg).forEach(c => c.style.opacity = ''); });
+    svg.addEventListener('pointerleave', () => { untip(); $$('.col.off', svg).forEach(c => c.classList.remove('off')); });
     svg.addEventListener('click', e => { const d = el._cols[at(e)]; d && d.pick && d.pick(); }); }
   el._cols = cols;
 }
