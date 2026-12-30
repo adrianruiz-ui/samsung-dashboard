@@ -201,7 +201,7 @@ Revisión de 53 pasos en escritorio (los 17 de la prueba más periodo, filtros, 
 
 Resultado en la traza (Chromium, 1,440×900): las tareas de más de 10 ms en toda la secuencia bajaron de 106 a unas 70, y pasar a año completo de 35 a 4. Lo que queda por encima de un cuadro es de una sola vez por acción: restilar toda la página al cambiar de tema (unos 20 ms), entrar y salir de presentación (20 a 30 ms) y el primer cuadro al entrar a un espacio (20 a 25 ms con la traza encendida, 8 a 12 sin ella).
 
-## Exportar a Excel (30-dic, novena tanda) en `nuevo/`
+## Exportar a Excel (29-dic, novena tanda) en `nuevo/`
 
 El tablero anterior exportaba a Excel y el nuevo no. Regresa, con un libro que ya trae formato.
 
@@ -212,3 +212,17 @@ El tablero anterior exportaba a Excel y el nuevo no. Regresa, con un libro que y
 - **Formato**: Poppins en títulos y Montserrat en celdas, encabezado oscuro fijo, filtros puestos, anchos de columna, porcentajes y fechas como números de verdad (se ordenan, se filtran y sirven en fórmulas), azul para lo que cumple la meta y gris para lo que queda debajo, liga a cada publicación y hoja lista para imprimir a lo ancho.
 - **Cómo se arma**: el `.xlsx` se escribe a mano (XML + JSZip, que ya viene dentro de `vendor/pptxgen.bundle.js`); no se agregó ninguna librería ni se pide nada a otro servidor. Los datos no salen del navegador.
 - **Fecha de cada pieza**: la base guarda día y mes; el año se deduce de la semana (la semana 1 puede empezar en diciembre del año anterior).
+
+## Historias (29-dic, décima tanda) en `nuevo/`
+
+Espacio nuevo, **Historias** (grupo Análisis de la barra lateral, tecla 7, buscador): la misma base contada con figuras, áreas y pasos. Cada historia es una sola gráfica que cambia de estado; en cada paso cambia la frase, la cifra cuenta y la unidad va rotulada. Vive en `nuevo/story.js`.
+
+- **Relato por pasos**: fichas con el nombre de cada paso, botón de reproducir y pausar. Corre solo la primera vez que la historia queda a la vista; con movimiento reducido no corre y los pasos se cambian a mano. Al cambiar periodo, pauta o filtros la historia se recalcula y se queda en el paso donde estaba.
+- **Barra al pie de cada historia**: la unidad ("1 estadio = 87,523 lugares · Cada figura = 20 estadios"), la fuente con su corte y número de publicaciones, y la nota de método.
+- **1. ¿Cuántos estadios llenó el alcance?** Un Estadio Azteca que se llena sección por sección; la vista se aleja y aparece el alcance del periodo en estadios; luego pauta y orgánico, por red (las figuras viajan a su grupo, con el color y logo de cada red), contra el periodo anterior y la pieza con más alcance (abre su ficha). Si el alcance no llena un estadio, se enciende solo la parte que corresponde.
+  - La equivalencia es una sola constante, `HS_CAP` en `story.js` (87,523, el aforo del estadio antes de su remodelación). No es un indicador nuevo: es el alcance de la base dividido entre ese aforo.
+  - Se dice "alcance", no "personas": el alcance se suma por publicación y una misma persona puede contarse más de una vez. Va escrito al pie.
+- **2. ¿Cuántos videos llegan a la meta?** Cada pantalla es un video de 0 a 30 s y se llena hasta su VTR; una raya en cada pantalla marca la meta de 25%. Pasos: los videos, cuánto se vieron (promedio contra la meta de Data), la marca, por red y los extremos. Tocar una pantalla abre la pieza. Con más de 200 videos cada pantalla junta varios de la misma red y del mismo lado de la meta.
+- **3. ¿Cuánto del resultado viene de la pauta?** Tres cuadros donde lo que cuenta es el área: qué parte de las publicaciones, del alcance y de las interacciones básicas lleva pauta, y su vuelta para lo orgánico. Con «Orgánico» o «Pauta» puestos avisa que necesita «Todo».
+- **Cómo está hecho**: SVG y HTML; solo se animan `transform`, `opacity` y `fill`. Las figuras conservan su identidad entre pasos (no se vuelve a escribir el DOM) y por eso viajan de un acomodo a otro. Sin librerías nuevas.
+- **Ligas**: el espacio viaja en la dirección como los demás (`#his-...`).

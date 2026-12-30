@@ -78,7 +78,7 @@ const linkBase = () => [S.space, S.pt, 's' + S.end + 'm' + S.mons.join('.'), S.p
 const linkQ = (x = {}) => { const q = ['y=' + YEAR], fk = typeof FL === 'undefined' ? [] : Object.keys(S.flt).filter(k => FL[k] && S.flt[k] && S.flt[k].length);
   if (fk.length) q.push('f=' + fk.map(k => k + ':' + S.flt[k].map(i => encodeURIComponent(FL[k][1][i])).join(',')).join(';')); const k = x.k || LK.k; if (k) q.push('k=' + k); if (x.t) q.push('t=' + x.t); return q.join('&'); };
 const linkURL = x => location.origin + location.pathname + '#' + linkBase() + '?' + linkQ(x);
-const linkParse = hs => { const m = String(hs || '').replace(/^#/, '').match(/^(hoy|res|rep|cre|map|ctl)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)(?:\?(.*))?$/); if (!m) return null; const q = {}; (m[6] || '').split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
+const linkParse = hs => { const m = String(hs || '').replace(/^#/, '').match(/^(hoy|res|rep|cre|map|ctl|his)-(w|m|y)-s(\d+)(?:m([\d.]+))?-(all|org|paid)(?:\?(.*))?$/); if (!m) return null; const q = {}; (m[6] || '').split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
   return { space: m[1], pt: m[2], end: +m[3], mons: m[4] ? m[4].split('.') : null, pauta: m[5], q }; };
 const linkState = L => { Object.assign(S, { space: L.space, pt: L.pt, end: Math.min(LAST, Math.max(1, L.end)), pauta: L.pauta }); if (L.mons) S.mons = normMons(L.mons); };
 /* Cambiar de año recarga la página: la liga se queda sin año para que no regrese al anterior */
