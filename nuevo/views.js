@@ -988,7 +988,9 @@ function side() { const el = $('#side'), ch = chaps(); sideInfo();
   if (!sideB) { sideB = 1;
     el.innerHTML = `<div class="sbrand"><div class="sbl"><i>${LOGO_GM}</i>${brandHTML()}</div><div class="sbt"><div><b>Data &amp; Planning</b><small>Performance · <span id="sbY"></span></small></div><button id="sMini" aria-label="Contraer o abrir la barra lateral"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button></div></div>` + SIDE.map(g => `<div class="sg"><span>${g[0]}</span></div>` + g[1].map(x => `<button class="sit" data-s="${x[0]}" aria-label="${x[1]}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[1]}</span></button><div class="ssub"><div class="ssi"></div></div>`).join('')).join('') +
       `<div class="sg"><span>Atajos</span></div><button class="sit" data-a="ask"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Pregúntale a la base</span><kbd>?</kbd></button><button class="sit" data-a="flt"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtros</span><kbd>F</kbd></button><button class="sit" data-a="vw"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Vistas guardadas</span><kbd>V</kbd></button>
-    <div class="sfoot"><span id="sbE"></span><a href="../anterior/">Dashboard anterior</a><button data-a="out">Cerrar sesión</button></div>`; }
+    <div class="sfoot"><span id="sbE"></span><a href="../anterior/">Dashboard anterior</a><button data-a="out">Cerrar sesión</button></div>`;
+    /* Si la barra no cabe completa se desvanece abajo, en lugar de mostrar una barra de desplazamiento */
+    new IntersectionObserver(q => el.classList.toggle('sfade', q[q.length - 1].intersectionRatio < .9), { root: el, threshold: [0, .9] }).observe($('.sfoot', el)); }
   $('#sbY').textContent = YEAR; $('#sbE').textContent = DB.email || '';
   $$('.sit[data-s]', el).forEach(b => { const k = b.dataset.s, on = k === S.space, sb = b.nextElementSibling;
     on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
