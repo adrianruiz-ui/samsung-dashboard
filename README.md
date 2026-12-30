@@ -603,3 +603,8 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada
 - La ficha y la vista previa de los renglones reciben el video que ya estaba cargado en la tarjeta, sin pedirlo otra vez, y lo regresan al cerrar.
 - Un reproductor nunca se ve hasta que está listo: mientras, queda su cubierta con red, texto y formato.
 - En teléfono las previews arrancan antes al dejar de desplazarse y al abrir una ficha.
+
+### Previews que terminan de cargar mientras esperan (PR 120)
+
+- Los reproductores que se preparan antes de verse ahora esperan dentro de la pantalla, sin verse. Fuera de ella el navegador los deja en pausa y, con TikTok real, algunos no terminaban su revisión hasta aparecer.
+- Al quedar listos y pintados se esconden, así que ya no usan recursos, y su primer cuadro sale de inmediato cuando aparece su tarjeta.
