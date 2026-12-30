@@ -96,13 +96,13 @@ function qpOpen(from, q) { untip(); const want = q.items.find(x => x.k === q.at)
     const step = d => { if (!d || !items[st.i + d]) return; st.i += d; st.nar = null; st.lim = LM; paint(); box.scrollTop = 0; if (!RM) $$('.qpt0,#qpI,#qpO,#qpD,#qpG,#qpTb', body).forEach(e => { try { e.animate([{ transform: `translateX(${Math.sign(d) * 18}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,.9,.25,1)' }); } catch (x) {} }); };
     bld.step = step;
     body.onclick = e => { const b = e.target.closest('button'), k = e.target.closest('.cc'); if (k) { if (!e.target.closest('a')) { st.y = box.scrollTop; openPost(P[+k.dataset.i], k); } return; } if (!b) return; const t = b.dataset;
-      if (t.g != null) return step(+t.g - st.i); if (t.d && b.closest('.qpn')) return step(+t.d); if (t.s && b.closest('#qpS')) { if (st.sort === t.s) st.asc = !st.asc; else { st.sort = t.s; st.asc = false; } st.lim = LM; return paint(); } if (t.v0 != null) { st.tab = !!+t.v0; return paint(); } if (b.id === 'qpM') { st.lim += LM; return paint(); }
+      if (t.g != null) return step(+t.g - st.i); if (t.d && b.closest('.qpn')) return step(+t.d); if (t.s && b.closest('#qpS')) { if (st.sort === t.s) st.asc = !st.asc; else { st.sort = t.s; st.asc = false; } st.lim = LM; return trv($(st.tab ? '#qpTb' : '#qpG', body), st.tab ? 'tbody tr' : '.cc', paint); } if (t.v0 != null) { st.tab = !!+t.v0; return paint(); } if (b.id === 'qpM') { st.lim += LM; return paint(); }
       if (t.u) { st.use = t.u === '1'; st.nar = null; return paint(); } if (t.dm) { st.dim = t.dm; return paint(); }
       if (t.a) { const [, f, keep] = it().acts[+t.a]; if (keep) { f(); return paint(); } closeSheet(); return setTimeout(f, 60); }
       if (t.v != null && b.closest('#qpD')) { untip(); const dm = ($('#qpD [data-dm][aria-pressed="true"]', body) || { dataset: {} }).dataset.dm, v = +t.v; st.nar = st.nar && st.nar.d === dm && st.nar.v === v ? null : { d: dm, v }; st.lim = LM; paint(); } };
     body.onpointerover = e => { const b = e.target.closest('#qpD [data-t]'); if (!b) return e.target.closest('#qpD') && untip(); const r = b.getBoundingClientRect(); tip(`<b>${esc(b.dataset.t)}</b><small>${esc(b.dataset.s)}</small>`, r.left + r.width / 2, r.top); }; body.onpointerleave = untip;
     paint(); };
-  openSheet(from, bld, items[i0].cr, { w: 1340, h: 960 }); }
+  openSheet(from, bld, items[i0].cr, { w: 1340, h: 960, dk: 1 }); }
 /* ← y → recorren los puntos vecinos mientras la ventana está al frente */
 addEventListener('keydown', e => { if (!SH || !/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input,textarea,[contenteditable]')) return; const b = SH.stack[SH.stack.length - 1].build; if (b.step) { e.preventDefault(); b.step(e.key === 'ArrowLeft' ? -1 : 1); } });
 /* Una marca que abre su punto: clic, Enter o barra espaciadora */
