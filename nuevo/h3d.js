@@ -58,8 +58,12 @@ class View {
     this.ray = new T.Raycaster();
     this.ro = new ResizeObserver(es => { const r = es[0].contentRect; this.fit(r.width, r.height); }); this.ro.observe(F);
     this.io = new IntersectionObserver(es => { if (!F.isConnected) return this.dispose(); this.vis = es[0].isIntersecting; if (this.vis) this.need(); }, { rootMargin: '160px' }); this.io.observe(F);
-    const ev = (n, f) => cv.addEventListener(n, f); ev('click', e => { const h = this.hit(e); if (h != null && this.onPick) this.onPick(h, e); });
-    ev('pointermove', e => { if (e.pointerType === 'touch') return; const h = this.hit(e); if (h !== this.hov) { this.hov = h; cv.style.cursor = h != null && this.onPick ? 'pointer' : ''; this.onHover && this.onHover(h, e); } }); ev('pointerleave', () => { if (this.hov != null) { this.hov = null; this.onHover && this.onHover(null); } });
+    const ev = (n, f) => cv.addEventListener(n, f); ev('click', e => { if (this.dragged) { this.dragged = false; return; } const h = this.hit(e); if (h != null && this.onPick) this.onPick(h, e); });
+    /* Girar la escena: arrastrar con el puntero o el dedo la mueve unos grados y al soltar vuelve a su lugar en el siguiente paso */
+    this.yaw = this.pit = 0; let g = null; cv.style.touchAction = 'pan-y'; ev('pointerdown', e => { if (e.button) return; g = { x: e.clientX, y: e.clientY, a: this.yaw, b: this.pit, on: false }; this.dragged = false; });
+    const mv = e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.on) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; g.on = true; this.dragged = true; this.driftT = 0; this.onHover && this.onHover(null); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cv.style.cursor = 'grabbing'; } const lim = spec.kind === 'race' ? .3 : .95; this.yaw = clamp(g.a - dx * .0052, -lim, lim); if (e.pointerType !== 'touch') this.pit = clamp(g.b + dy * .0034, -.28, spec.kind === 'race' ? .3 : .5); this.need(); };
+    const up = () => { if (g && g.on) { cv.style.cursor = ''; setTimeout(() => { this.dragged = false; }, 60); } g = null; }; ev('pointermove', mv); ev('pointerup', up); ev('pointercancel', up);
+    ev('pointermove', e => { if (e.pointerType === 'touch' || (g && g.on)) return; const h = this.hit(e); if (h !== this.hov) { this.hov = h; cv.style.cursor = h != null && this.onPick ? 'pointer' : ''; this.onHover && this.onHover(h, e); } }); ev('pointerleave', () => { if (this.hov != null) { this.hov = null; this.onHover && this.onHover(null); } });
     KINDS[spec.kind](this, spec); VIEWS.add(this); }
   fit(w, h) { if (!w || !h) return; const z = zoomOf(), ph = innerWidth <= 640; let d = Math.min((devicePixelRatio || 1) * z, ph ? 2 : 3); while (w * d * h * d > 5.4e6) d *= .92;
     this.w = w; this.h = h; this.pw = Math.round(w * d); this.ph = Math.round(h * d); this.cv.width = this.pw; this.cv.height = this.ph; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.refit && this.refit(); this.need(); }
@@ -79,16 +83,17 @@ class View {
       const [x0, x1, y0, y1] = ext(), up = V3(0, 1, 0).applyQuaternion(cam.quaternion), right = V3(1, 0, 0).applyQuaternion(cam.quaternion); look.addScaledVector(right, (x0 + x1) / 2 * dist * tv * cam.aspect).addScaledVector(up, (y0 + y1) / 2 * dist * tv); }
     ext(); const dp = hx + hz; return { p: cam.position.clone(), l: look.clone(), fn: dist * .97, ff: dist + dp * 7 + 40 }; }
   shadowBox(cx, cz, r) { const s = this.sun, c = s.shadow.camera; s.target.position.set(cx, 0, cz); s.position.set(cx - r * .9 - 8, r * 1.5 + 16, cz + r * .7 + 8); c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 5 + 80; c.updateProjectionMatrix(); s.target.updateMatrixWorld(); }
-  label(html, p, cls, delay) { const el = document.createElement('span'); el.className = 'h3g ' + (cls || ''); el.innerHTML = html; if (delay && !still()) el.style.animationDelay = delay + 'ms'; this.L.appendChild(el); this.labs.push({ el, p }); return el; }
+  label(html, p, cls, delay) { const el = document.createElement('span'); el.className = 'h3g ' + (cls || ''); el.innerHTML = html; if (delay && !still()) el.style.animationDelay = delay + 'ms'; this.L.appendChild(el); this.labs.push({ el, p, hd: cls === 'hd' }); return el; }
   clearLabels() { this.L.innerHTML = ''; this.labs = []; }
   project(p) { P3.copy(p).project(this.cam); return { x: (P3.x + 1) / 2 * this.w, y: (1 - P3.y) / 2 * this.h, back: P3.z > 1 }; }
   hit(e) { if (!this.pick || !this.w) return null; const b = this.cv.getBoundingClientRect(); this.ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)), this.cam); return this.pick(this.ray); }
   frame(now) { const r = rdr(); if (!r) return; for (let i = this.tw.length - 1; i >= 0; i--) { const t = this.tw[i], k = clamp((now - t.t0) / t.dur); if (now >= t.t0) t.fn(t.ease(k)); if (k >= 1) this.tw.splice(i, 1); }
     const c = this.cam, s = this.cs; c.position.copy(s.p); if (now < this.driftT && !this.noDrift) { const a = Math.sin(now * .00023) * .045, dx = s.p.x - s.l.x, dz = s.p.z - s.l.z; c.position.x = s.l.x + dx * Math.cos(a) - dz * Math.sin(a); c.position.z = s.l.z + dx * Math.sin(a) + dz * Math.cos(a); }
+    if (this.yaw || this.pit) { const o = c.position.clone().sub(s.l), sp = new T.Spherical().setFromVector3(o); sp.theta += this.yaw; sp.phi = clamp(sp.phi - this.pit, .12, 1.5); c.position.copy(s.l).add(o.setFromSpherical(sp)); }
     c.lookAt(s.l); this.scene.fog.near = s.fn; this.scene.fog.far = s.ff; c.updateMatrixWorld(); this.onFrame && this.onFrame(now);
     const d = r.domElement; if (d.width < this.pw || d.height < this.ph) r.setSize(Math.max(d.width, this.pw), Math.max(d.height, this.ph), false);
     r.setViewport(0, 0, this.pw, this.ph); r.setScissor(0, 0, this.pw, this.ph); r.clear(); r.render(this.scene, c); this.cx.clearRect(0, 0, this.pw, this.ph); this.cx.drawImage(d, 0, d.height - this.ph, this.pw, this.ph, 0, 0, this.pw, this.ph);
-    for (const l of this.labs) { const q = this.project(typeof l.p === 'function' ? l.p() : l.p); l.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; l.el.style.visibility = q.back ? 'hidden' : ''; } }
+    for (const l of this.labs) { const q = this.project(typeof l.p === 'function' ? l.p() : l.p); /* Los rótulos de grupo nunca se salen del lienzo */ if (l.hd) { if (l.hw == null) l.hw = (l.el.firstChild ? l.el.firstChild.offsetWidth : 0) / 2 + 2; q.x = l.hw * 2 > this.w ? this.w / 2 : clamp(q.x, l.hw, this.w - l.hw); } l.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; l.el.style.visibility = q.back ? 'hidden' : ''; } }
   dispose() { if (this.gone) return; this.gone = true; VIEWS.delete(this); this.ro.disconnect(); this.io.disconnect(); this.tw = [];
     this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { ['map', 'emissiveMap', 'roughnessMap', 'alphaMap'].forEach(k => m[k] && m[k].dispose()); m.dispose(); }); o.dispose && o.isInstancedMesh && o.dispose(); }); if (this.F._h3 === this) this.F._h3 = null; }
 }
@@ -262,19 +267,19 @@ KINDS.ter = (v, spec) => { const P = v.P, sc = v.scene, c = spec.c, n = c.length
 /* ================= Historia 5: la carrera ================= */
 /* Una pista con un carril por red. Cada barra avanza lo que su red lleva acumulado; la cámara abre conforme avanza la que va al frente */
 const RL = 16, RW = .92;
-function raceTex(P, n) { const W = 2048, Hh = Math.max(128, n * 96), [a, x] = cnv(W, Hh), m = 2.5, X = q => (q + m) / (RL + m * 2) * W, lane = Hh / (n + .6), y0 = lane * .3; x.fillStyle = P.dark ? '#191c25' : '#262a36'; x.fillRect(0, 0, W, Hh);
+function raceTex(P, n, m) { const W = 2048, Hh = Math.max(128, n * 96), [a, x] = cnv(W, Hh), X = q => (q + m) / (RL + m + 2.5) * W, lane = Hh / (n + .6), y0 = lane * .3; x.fillStyle = P.dark ? '#191c25' : '#262a36'; x.fillRect(0, 0, W, Hh);
   x.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 0; i < 2600; i++) x.fillRect(Math.random() * W, Math.random() * Hh, 2, 2);
   x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i <= n; i++) x.fillRect(X(0) - 3, y0 + i * lane - 1.5, X(RL) - X(0) + 6, 3); x.fillRect(X(0) - 3, y0, 6, n * lane);
   x.fillStyle = 'rgba(255,255,255,.2)'; [.25, .5, .75].forEach(q => x.fillRect(X(RL * q) - 1.5, y0, 3, n * lane));
   const cs = lane / 4; for (let r = 0; r < n * 4; r++) for (let k = 0; k < 2; k++) { x.fillStyle = (r + k) % 2 ? '#f4f5f7' : '#0c0d12'; x.fillRect(X(RL) + k * cs, y0 + r * cs, cs, cs + .5); } return tex(a); }
-KINDS.race = (v, spec) => { const P = v.P, N = spec.n, sc = v.scene, m = 2.5, D = (N + .6) * RW, zl = k => (k - (N - 1) / 2) * RW;
-  const track = new T.Mesh(new T.BoxGeometry(RL + m * 2, .12, D), [0, 1, 2, 3, 4, 5].map(i => new T.MeshStandardMaterial(i === 2 ? { map: raceTex(P, N), roughness: .92, envMapIntensity: .15 } : { color: P.dark ? 0x12141b : 0x1b1e27, roughness: 1 }))); track.position.set(RL / 2, -.06, 0); track.receiveShadow = true; track.castShadow = true; sc.add(track);
+KINDS.race = (v, spec) => { const P = v.P, N = spec.n, sc = v.scene, m = spec.m || 2.5, D = (N + .6) * RW, zl = k => (k - (N - 1) / 2) * RW;
+  const track = new T.Mesh(new T.BoxGeometry(RL + m + 2.5, .12, D), [0, 1, 2, 3, 4, 5].map(i => new T.MeshStandardMaterial(i === 2 ? { map: raceTex(P, N, m), roughness: .92, envMapIntensity: .15 } : { color: P.dark ? 0x12141b : 0x1b1e27, roughness: 1 }))); track.position.set((RL + 2.5 - m) / 2, -.06, 0); track.receiveShadow = true; track.castShadow = true; sc.add(track);
   const gb = new T.BoxGeometry(1, .34, RW * .6); gb.translate(.5, .17, 0); const gh = new T.CapsuleGeometry(.22, .3, 6, 18); gh.rotateZ(Math.PI / 2); gh.scale(1, 1.04, RW * .66 / .44); gh.translate(0, .23, 0);
   const bm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: .05, envMapIntensity: P.dark ? 1 : .8 }), bars = inst(gb, bm, N), heads = inst(gh, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .18, metalness: .1, envMapIntensity: P.dark ? 1.3 : 1 }), N); sc.add(bars, heads);
   const cols = spec.lanes.map(l => rgb(hexOf(l.col))), us = spec.lanes.map((_, k) => ({ c: { len: 0, z: zl(k) } }));
   const apply = () => { for (let i = 0; i < N; i++) { const u = us[i].c, l = Math.max(.02, u.len); bars.setMatrixAt(i, mat(0, 0, u.z, l, 1, 1)); heads.setMatrixAt(i, mat(l, 0, u.z, 1, 1, 1)); bars.setColorAt(i, C3.setRGB(cols[i].r, cols[i].g, cols[i].b)); heads.setColorAt(i, C3); } [bars, heads].forEach(x => { x.instanceMatrix.needsUpdate = true; x.instanceColor.needsUpdate = true; }); }; apply();
   const nm = spec.lanes.map((l, i) => v.label(l.html, () => P3.set(-.34, .05, us[i].c.z).clone(), 'rnm')), vl = spec.lanes.map((l, i) => v.label('', () => P3.set(Math.max(.02, us[i].c.len) + .52, .1, us[i].c.z).clone(), 'rvl'));
-  let last = null; const camOf = st => { const x1 = st.end ? RL + m : Math.min(RL + m, Math.max(6.5, st.lead + 3.2)), x0 = -m; return v.frameBox((x0 + x1) / 2, 0, (x1 - x0) / 2, D / 2 + .1, .5, 44, -9, 1.02); };
+  let last = null; const camOf = st => { const x1 = st.end ? RL + 2.5 : Math.min(RL + 2.5, Math.max(6.5, st.lead + 3.2)), x0 = -m; return v.frameBox((x0 + x1) / 2, 0, (x1 - x0) / 2, D / 2 + .1, .5, 44, -9, 1.02); };
   v.refit = () => { if (last) { const q = camOf(last); v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; } }; v.shadowBox(RL / 2, 0, RL / 2 + 4); v.noDrift = true;
   v.go = (st, now) => { now = now || v.fresh; v.stop(); last = st; const a = us.map(u => ({ ...u.c })), b = st.len.map((l, i) => ({ len: l, z: zl(st.rank[i]) })), q = camOf(st), dur = clamp(st.ms || 800, 240, 1100) * .97;
     vl.forEach((el, i) => { if (el.textContent !== st.vals[i]) el.textContent = st.vals[i]; });
@@ -285,5 +290,7 @@ KINDS.race = (v, spec) => { const P = v.P, N = spec.n, sc = v.scene, m = 2.5, D 
 
 function ok() { if (dead) return false; return !!rdr(); }
 function mount(F, spec) { let v = F._h3; const p = pal(), key = spec.kind + '|' + spec.sig + '|' + p.card + '|' + p.accent; if (v && !v.gone && v.key === key) { v.spec.onPick = spec.onPick; v.spec.onHover = spec.onHover; v.onPick = spec.onPick || v.onPick; return v; } if (v) v.dispose(); v = new View(F, spec, key); F._h3 = v; return v; }
+/* Al cambiar de paso la escena regresa sola a su encuadre */
+function settle(F) { const v = F && F._h3; if (!v || (!v.yaw && !v.pit)) return; const a = v.yaw, b = v.pit; v.tween(620, k => { v.yaw = a * (1 - k); v.pit = b * (1 - k); }); }
 function drop(F) { if (F && F._h3) { F._h3.dispose(); F.classList.remove('g3'); F.innerHTML = ''; } }
-export default { ok, mount, drop, hexOf };
+export default { ok, mount, drop, settle, hexOf };

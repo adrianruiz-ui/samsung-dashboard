@@ -322,3 +322,14 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 
 - `rowThumb` (`charts.js`): YouTube, Stories con captura e Instagram (`/p/CODE/media/?size=m`) van como imagen. TikTok, Facebook, X, Threads y LinkedIn no publican su portada: `fx.js` monta su reproductor oficial encogido (`.rth[data-mini]`), solo en computadora, solo en renglones a la vista y con tope `MIMAX`. TikTok comparte la fila de `TQ`, donde las tarjetas grandes van primero.
 - Un post de texto muestra su copy. Sin liga, o si la red no contesta, queda el dibujo del formato.
+
+### Dos hojas a la vez y semana 53 (30-dic)
+
+- `loader.js` lee en paralelo la BDD 2027 (con su copia de 2026) y la BDD 2026, donde se capturan las últimas semanas del año. `blend` las junta sin duplicar: reconoce cada publicación por su liga y, si no trae, por fecha, formato y cifras. En lo de 2026 mandan las cifras de la hoja 2026; la 2027 conserva nombres homologados, copy y etiquetas. Las medidas calculadas usan las fórmulas de la hoja 2027 y solo se recalculan si cambió una cifra de la que dependen. `blendFol` hace lo mismo con los seguidores.
+- Si la cuenta no puede abrir la hoja 2026, el tablero abre con la copia y lo dice junto al título (`DB.no26` = 1). Si solo tardó (`DB.no26` = 2), la siguiente revisión en vivo la trae.
+- El inicio de la semana 1 (`DB.w1`) sale de los renglones capturados, no del calendario. 2026 tiene 53 semanas (`DB.nw`). `moDays(M)` da los días de un mes contando los de la orilla del año: 1 y 2 de enero en semana 53 cuentan para diciembre.
+
+### Historias según los filtros (30-dic)
+
+- `relato.js`: `hsSel` describe la selección y `hxPlan` elige qué capítulos la cuentan y en qué orden. Una campaña, una red, una semana o el año completo no cuentan lo mismo. Un solo escenario (`#hs`) con capítulos (`#hxN`) y ramas (`#hxR`) para seguir por red, campaña o pieza.
+- Teclado: flechas para avanzar y espacio para reproducir. En 3D se gira arrastrando.
