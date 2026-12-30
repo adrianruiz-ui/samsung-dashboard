@@ -28,9 +28,10 @@
   }
   const load = () => loading || (loading = window.smxRaw().then(tabs => { POSTS = toPosts(tabs); return POSTS; }).catch(e => { loading = null; throw e; }));
 
-  const EXAMPLES = [...A.ASK_EXAMPLES.map(g => ({ t: g.t, q: g.q.map(x => x.replace('octubre 2025', 'octubre 2026')) })),
+  const EXQ = { '¿Cuál es el VTR de Instagram de hace 2 semanas?': '¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Alcance de TikTok vs Instagram este mes': 'Interacciones básicas de TikTok vs Instagram este mes' };
+  const EXAMPLES = [...A.ASK_EXAMPLES.map(g => ({ t: g.t, q: g.q.map(x => (EXQ[x] || x).replace('octubre 2025', 'octubre 2026')) })),
     { t: 'Creatividad y comunidad', q: ['¿Qué contenido le gusta más a la gente en Instagram?', '¿Qué gancho visual funciona mejor en TikTok?', '¿Cuántos seguidores ganamos en octubre?', '¿Cómo vamos con la meta de seguidores?'] }];
-  const CAPS = [['Métricas de posts', 'Alcance, reproducciones, interacciones, ER básico y total, VTR, CTR, comentarios, compartidos, guardados, duración y tiempo de vista. Totales, promedios por post o medianas.'],
+  const CAPS = [['Métricas de posts', 'Interacciones básicas y totales, ER básico y total, VTR, alcance, reproducciones, CTR, comentarios, compartidos, guardados, duración y tiempo de vista. Totales, promedios por post o medianas.'],
     ['Filtros en tus palabras', 'Plataforma, formato, campaña, subcampaña, producto, influencer, Stay & Play o Tendencia, orgánico o pauta, etapa, duración («menos de 30 s»), con o sin subtítulos o IA.'],
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Rankings y comparaciones', 'Mejores y peores posts; mejor formato, duración, día, horario, campaña, producto o influencer; X contra Y; contra el resto; contra el mes pasado.'],
@@ -39,14 +40,14 @@
     ['Seguidores y metas', 'Total por cuenta, cuántos se ganaron en un mes o semana, qué cuenta creció más y cómo va la meta del año.'],
     ['En tus palabras y por pasos', '«¿Qué le gusta más a la gente?» se entiende como ER básico y «¿qué retiene más?» como VTR. Después de una respuesta puedes seguir con «¿y en TikTok?», «¿y por formato?» o «¿y solo orgánico?».'],
     ['Control', 'KPIs de cuenta (también por semana o mes), anomalías, pendientes de captura, ritmo de publicación, último dato capturado y definiciones («¿qué es el VTR?»).']];
-  const HELP = ['VTR de TikTok este mes', '¿Qué formato funciona mejor en Instagram?', 'Los 10 posts con más alcance de septiembre', '¿Cuánto duran los Stay & Play?'];
+  const HELP = ['ER básico de Instagram este mes', 'Los 10 posts con más interacciones básicas de septiembre', 'VTR de TikTok este mes', '¿Qué formato funciona mejor en Instagram?'];
   const x = esc, F = A.fmt, M = A.ASK_METRICS;
 
   function delta(d) { if (!d) return ''; const flat = Math.abs(d.d) < 0.05; return `<span class="adl ${flat || d.neutral ? '' : d.up ? 'up' : 'dn'}">${flat ? '·' : d.up ? '↑' : '↓'} ${x(d.txt)}</span>`; }
   function postTable(posts, mk, ranked, limit, extra) {
-    const m = mk ? M[mk] : null, showVtr = posts.some(p => p.vtr > 0), em = m && !['reach', 'ber', 'vtr', 'posts'].includes(mk), yNow = new Date().getFullYear();
-    return `<div class="atw"><table class="atb"><thead><tr>${ranked ? '<th class="r">#</th>' : ''}<th>Fecha</th><th>Red</th><th>Formato</th><th>Campaña</th>${extra ? `<th>${x(extra.label)}</th>` : ''}${em ? `<th class="r">${x(m.label)}</th>` : ''}<th class="r">Alcance</th><th class="r">ER básico</th>${showVtr ? '<th class="r">VTR</th>' : ''}</tr></thead><tbody>` +
-      posts.slice(0, limit).map((p, i) => { const y = A.askD(p).y; return `<tr data-post="${i}" tabindex="0">${ranked ? `<td class="r dim">${i + 1}</td>` : ''}<td class="nw">${x(A.dateShort(p.date))}${y && y !== yNow ? ` '${String(y).slice(2)}` : ''}</td><td>${x(p.platform)}</td><td>${x(p.format || '—')}${p.duration > 0 && mk !== 'dur' ? `<span class="dim"> · ${x(A.askSec(p.duration))}</span>` : ''}</td><td class="cut">${x(p.campaign || p.product || '—')}${p.subcampaign && !/^(n\/?a|na)$/i.test(p.subcampaign) ? `<span class="dim"> / ${x(p.subcampaign)}</span>` : ''}</td>${extra ? `<td class="cut">${x(extra.get(p))}</td>` : ''}${em ? `<td class="r b">${x(m.fmt(A.askPV(m, p)))}</td>` : ''}<td class="r${mk === 'reach' ? ' b' : ''}">${F(p.reach)}</td><td class="r${mk === 'ber' ? ' b' : ''}">${M.ber.pv(p) != null ? A.erFmt(p.basic_er) : '—'}</td>${showVtr ? `<td class="r${mk === 'vtr' ? ' b' : ''}">${p.vtr > 0 ? A.erFmt(p.vtr) : '—'}</td>` : ''}</tr>`; }).join('') + '</tbody></table></div>';
+    const m = mk ? M[mk] : null, showVtr = posts.some(p => p.vtr > 0), em = m && !['reach', 'ber', 'vtr', 'posts', 'binter'].includes(mk), yNow = new Date().getFullYear();
+    return `<div class="atw"><table class="atb"><thead><tr>${ranked ? '<th class="r">#</th>' : ''}<th>Fecha</th><th>Red</th><th>Formato</th><th>Campaña</th>${extra ? `<th>${x(extra.label)}</th>` : ''}${em ? `<th class="r">${x(m.label)}</th>` : ''}<th class="r">Inter. básicas</th><th class="r">ER básico</th><th class="r">Alcance</th>${showVtr ? '<th class="r">VTR</th>' : ''}</tr></thead><tbody>` +
+      posts.slice(0, limit).map((p, i) => { const y = A.askD(p).y; return `<tr data-post="${i}" tabindex="0">${ranked ? `<td class="r dim">${i + 1}</td>` : ''}<td class="nw">${x(A.dateShort(p.date))}${y && y !== yNow ? ` '${String(y).slice(2)}` : ''}</td><td>${x(p.platform)}</td><td>${x(p.format || '—')}${p.duration > 0 && mk !== 'dur' ? `<span class="dim"> · ${x(A.askSec(p.duration))}</span>` : ''}</td><td class="cut">${x(p.campaign || p.product || '—')}${p.subcampaign && !/^(n\/?a|na)$/i.test(p.subcampaign) ? `<span class="dim"> / ${x(p.subcampaign)}</span>` : ''}</td>${extra ? `<td class="cut">${x(extra.get(p))}</td>` : ''}${em ? `<td class="r b">${x(m.fmt(A.askPV(m, p)))}</td>` : ''}<td class="r${mk === 'binter' ? ' b' : ''}">${p.basic_interactions != null ? F(p.basic_interactions) : '—'}</td><td class="r${mk === 'ber' ? ' b' : ''}">${M.ber.pv(p) != null ? A.erFmt(p.basic_er) : '—'}</td><td class="r${mk === 'reach' ? ' b' : ''}">${F(p.reach)}</td>${showVtr ? `<td class="r${mk === 'vtr' ? ' b' : ''}">${p.vtr > 0 ? A.erFmt(p.vtr) : '—'}</td>` : ''}</tr>`; }).join('') + '</tbody></table></div>';
   }
   function groupTable(res) {
     const mk = res.metricK || res.spec.metrics[0], m = M[mk], max = Math.max(1e-9, ...res.rows.filter(r => r.v != null && !r.low).map(r => Math.abs(r.v))), best = res.kind === 'group' ? res.best && res.best.label : res.kind === 'labf' ? res.rows[0].label : res.headline && res.headline.value;
@@ -62,7 +63,9 @@
     const put = (k, vals, names) => { if (!vals || !vals.length) return; const ix = vals.map(v => names.indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; else miss.push(FL[k][0]); };
     put('p', f.platforms, PL); put('f', f.formats, FM); put('c', f.campaigns, DB.c); put('sc', f.subcampaigns, DB.sc); put('pr', f.products, DB.pr); put('t', f.contentTypes, DB.t); put('e', f.stages, DB.e);
     if (f.months && f.months.length) flt.m = [...f.months];
-    const st = { flt, pauta: f.strategies && f.strategies.length === 1 ? (/org/i.test(f.strategies[0]) ? 'org' : 'paid') : 'all', pt: 'y', end: 0 };
+    /* Lo que la respuesta tomó del centro de control se queda como está */
+    const kp = !WIDE && !spec.periods.length, d0 = spec.dims || {}; if (!WIDE) for (const k in S.flt) if (k !== 'm' && !flt[k]) flt[k] = S.flt[k];
+    const st = { flt, pauta: f.strategies && f.strategies.length === 1 ? (/org/i.test(f.strategies[0]) ? 'org' : 'paid') : WIDE || d0.strategies ? 'all' : S.pauta, pt: kp ? S.pt : 'y', end: kp ? S.end : 0 };
     if (f.weeks && f.weeks.length === 1) { st.pt = 'w'; st.end = f.weeks[0] % 100; } else if (f.weeks && f.weeks.length > 1) miss.push('Varias semanas');
     const yr = typeof f.year === 'number' ? f.year : YEAR;
     if (yr !== YEAR) { if (!DB.years.includes(yr)) return 'La base no tiene publicaciones de ' + yr + '.'; try { sessionStorage.setItem('smx-ask-apply', JSON.stringify({ st, names: { p: f.platforms, f: f.formats, c: f.campaigns, sc: f.subcampaigns, pr: f.products, t: f.contentTypes, e: f.stages } })); } catch (e) {} goYear(yr); return ''; }
@@ -74,6 +77,7 @@
   let el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0, pend = null;
 
   /* ===== Capa propia sobre el motor ===== */
+  let WIDE = false, SC = null; /* WIDE: la persona pidió toda la base para esta sesión del buscador */
   let BASE = null, settle = 0, noFollow = '', FOL = null, folLoading = null, folErr = '';
   const hasLab = d => LVAL[d] && LVAL[d].size > 0;
   const METRIC_RE = /\b(er|engagement|vtr|alcance|reach|impresion\w*|vistas?|views|reproduccion\w*|interaccion\w*|comentarios?|compartid\w*|guardad\w*|clics?|ctr|duracion|duran?|seguidores|retencion|publicaciones|posts? por)\b/;
@@ -92,18 +96,29 @@
       else if ((m = t.match(vt))) { t = t.replace(vt, ' ') + 'vtr '; syn = `Entendí «${m[1]}» como VTR: qué tanto del video se ve.`; } }
     return { text: follow || lab || syn ? t.replace(/\s+/g, ' ').trim() : text, follow, lab, syn, explicitMetric: METRIC_RE.test(t) };
   }
+  /* Regla de la cuenta: primero interacciones básicas y ER básico. «Interacciones» sin apellido son las básicas («interacciones totales» sigue
+     dando las totales) y un ranking que no nombra métrica ordena por interacciones básicas, no por alcance. */
+  function prio(s, raw) { const f = fold(raw);
+    if (s.metrics.includes('inter') && !/\btotal(?:es)?\b/.test(f)) s.metrics = [...new Set(s.metrics.map(k => k === 'inter' ? 'binter' : k))];
+    if (s.intent === 'rank' && s.metrics.join() === 'reach' && !/alcanc|alcanz|reach|personas|gente/.test(f)) { s.metrics = ['binter']; s.dfl = 1; }
+    return s; }
+  /* Lo mismo en la respuesta: el resumen ordena sus publicaciones por interacciones básicas y su renglón abre con ellas y con el ER básico */
+  function prioR(r) { const s = r && r.stats; if (!s || !['list', 'summary'].includes(r.kind)) return r;
+    if (r.kind === 'summary' && r.list && !(r.spec && r.spec.sortDate)) r.list.sort((p, q) => (q.basic_interactions || 0) - (p.basic_interactions || 0));
+    if (r.headline && !r.headline.post && / de alcance · ER básico /.test(r.headline.sub || '')) r.headline.sub = `${F(s.binter)} interacciones básicas · ER básico ${s.nBer ? A.erFmt(s.ber) : 'sin dato'}${s.nVtr ? ` · VTR ${A.erFmt(s.vtr)}` : ''} · ${F(s.reach)} de alcance`;
+    return r; }
   /* Une la pregunta nueva con la anterior: lo que la nueva menciona reemplaza; lo demás se conserva */
   function merge(prev, nw, raw) {
     const s = { ...prev, q: raw, dims: { ...prev.dims }, unused: nw.unused, notices: nw.notices || [] };
     Object.keys(nw.dims).forEach(k => s.dims[k] = nw.dims[k]);
     if (nw.periods.length) s.periods = nw.periods; if (nw.dur) s.dur = nw.dur; if (nw.mode) s.mode = nw.mode; if (nw.topN) s.topN = nw.topN;
-    const dflt = (nw.intent === 'group' && nw.metrics.join() === 'posts') || (nw.intent === 'rank' && nw.metrics.join() === 'reach' && !/alcance|reach/.test(fold(raw)));
+    const dflt = (nw.intent === 'group' && nw.metrics.join() === 'posts') || (nw.intent === 'rank' && !!nw.dfl); s.dfl = 0;
     if (nw.metrics.length && !(dflt && prev.metrics.length)) s.metrics = nw.metrics;
     if (nw.group) s.group = nw.group; else if (nw.intent === 'rank') s.group = null;
     if (prev.intent === 'fol' || nw.intent === 'fol') { s.intent = 'fol'; const f = fold(raw); s.folGoal = /\bmetas?\b/.test(f) || (!!prev.folGoal && !nw.group && !/gan|crec/.test(f)); s.folGrowth = !!prev.folGrowth || !!nw.folGrowth || /\b(gan\w+|crec\w+|sum\w+)\b/.test(f); s.metrics = []; }
     else if (['group', 'rank', 'compare', 'kpi'].includes(nw.intent)) { s.intent = nw.intent; if (nw.intent === 'rank') s.order = nw.order; }
     else if (['list', 'summary', null].includes(prev.intent) && nw.intent) s.intent = nw.intent === 'list' && prev.intent === 'summary' ? 'summary' : nw.intent;
-    if (s.intent === 'value' && !s.metrics.length) s.intent = 'summary'; if (s.intent === 'rank' && !s.metrics.length) s.metrics = ['reach']; if (s.intent === 'group' && !s.metrics.length) s.metrics = ['posts'];
+    if (s.intent === 'value' && !s.metrics.length) s.intent = 'summary'; if (s.intent === 'rank' && !s.metrics.length) s.metrics = ['binter']; if (s.intent === 'group' && !s.metrics.length) s.metrics = ['posts'];
     const bd = Object.keys(s.dims).find(d => d !== 'dows' && d !== 'flags' && s.dims[d].length > 1); s.breakdownDim = bd || null;
     return s;
   }
@@ -201,26 +216,27 @@
   const pinned = p => p && pins().some(z => pinKey(z) === pinKey(p));
   /* Lo que el centro de control aporta a una pregunta que no lo fija */
   function scopeOf(sp) {
-    const d = sp.dims || {}, txt = []; let ps = POSTS;
-    if (sp.intent === 'fol') return { posts: POSTS, txt: sp.periods.length ? sp.periods.map(z => z.label).join(' / ') : '' };
+    const d = sp.dims || {}, txt = [], add = []; let ps = POSTS;
+    if (sp.intent === 'fol') return { posts: POSTS, txt: sp.periods.length ? sp.periods.map(z => z.label).join(' / ') : '', add: [] };
     const mm = p => { const dd = A.parseDate(p.date), m0 = dd ? dd.getMonth() + 1 : null; return p.week <= 2 && m0 === 12 ? 1 : m0; };
     if (sp.periods.length) txt.push(sp.periods.map(z => z.label).join(' / '));
-    else { ps = ps.filter(p => p._wy === YEAR && (S.pt === 'y' || (S.pt === 'w' ? +p.week === S.end : S.mons.includes(mm(p))))); txt.push(S.pt === 'y' ? `Año ${YEAR}` : S.pt === 'm' ? `${capT(range())} de ${YEAR}` : `Semana ${S.end} de ${YEAR}`);
+    else { /* Si la pregunta pide verlo por semana, mes o trimestre, un solo tramo no alcanza: se lee el año */
+      const yy = S.pt === 'y' || ['week', 'month', 'quarter', 'year'].includes(sp.group); ps = ps.filter(p => p._wy === YEAR && (yy || (S.pt === 'w' ? +p.week === S.end : S.mons.includes(mm(p))))); txt.push(yy ? `Año ${YEAR}` : S.pt === 'm' ? `${capT(range())} de ${YEAR}` : `Semana ${S.end} de ${YEAR}`); add.push(txt[0]);
       if (S.flt.m) ps = ps.filter(p => S.flt.m.includes(mm(p))); }
-    if (!d.strategies && S.pauta !== 'all') { ps = ps.filter(p => /org/i.test(p.strategy || '') === (S.pauta === 'org')); txt.push(S.pauta === 'org' ? 'solo orgánico' : 'solo pauta'); }
+    if (!d.strategies && S.pauta !== 'all') { ps = ps.filter(p => /org/i.test(p.strategy || '') === (S.pauta === 'org')); txt.push(S.pauta === 'org' ? 'solo orgánico' : 'solo pauta'); add.push(txt[txt.length - 1]); }
     const MAP = { p: ['platforms', 'platform', PL], f: ['formats', 'format', FM], c: ['campaigns', 'campaign', DB.c], sc: ['subcampaigns', 'subcampaign', DB.sc], pr: ['products', 'product', DB.pr], t: ['contentTypes', 'content_type', DB.t], e: ['stages', 'stage', DB.e] };
-    let nf = 0, miss = 0; for (const k in S.flt) { if (k === 'm') { if (!sp.periods.length) nf++; continue; } const mp = MAP[k]; if (!mp) { miss++; continue; } if (d[mp[0]]) continue; const names = S.flt[k].map(i => mp[2][i]); ps = ps.filter(p => names.includes(String(p[mp[1]] ?? '').trim() || 'NA')); nf++; }
+    let nf = 0, miss = 0; for (const k in S.flt) { if (k === 'm') { if (!sp.periods.length) nf++; continue; } const mp = MAP[k]; if (!mp) { miss++; continue; } if (d[mp[0]]) continue; const names = S.flt[k].map(i => mp[2][i]); ps = ps.filter(p => names.includes(String(p[mp[1]] ?? '').trim() || 'NA')); add.push(names.length === 1 ? names[0] : `${FL[k][0].toLowerCase()} en ${names.length} opciones`); nf++; }
     if (nf) txt.push(nf === 1 ? 'con un filtro del centro de control' : `con ${nf} filtros del centro de control`);
-    return { posts: ps, txt: txt.join(' · '), miss };
+    return { posts: ps, txt: txt.join(' · '), miss, add };
   }
   /* Vuelve a hacer la pregunta (y las que la preceden) sin tocar lo que haya abierto en la ventana */
   function replay(pin, scoped, upTo) {
     const keep = [BASE, noFollow]; let b = null, out = null; noFollow = '';
     try { const n = upTo == null ? pin.chain.length : upTo;
-      for (let i = 0; i < n; i++) { const text = pin.chain[i], lastS = i === pin.chain.length - 1; BASE = b; const u = understand(text), fw = u.follow ? b : null; let s0 = A.askParse(u.text, POSTS); s0.q = text; const own = s0;
+      for (let i = 0; i < n; i++) { const text = pin.chain[i], lastS = i === pin.chain.length - 1; BASE = b; const u = understand(text), fw = u.follow ? b : null; let s0 = prio(A.askParse(u.text, POSTS), u.text); s0.q = text; const own = s0;
         const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, text);
         let sp = lastS ? (pin.rm || []).reduce((s, id) => A.askRemoveChip(s, id), s0) : s0; const sc = scoped && lastS ? scopeOf(sp) : null;
-        let r = A.askRun(sp, sc ? sc.posts : POSTS, { ctx: { fetchedAt: Date.now() } });
+        let r = prioR(A.askRun(sp, sc ? sc.posts : POSTS, { ctx: { fetchedAt: Date.now() } }));
         if (sp.intent === 'fol') r = runFol(sp, r); else if (lab) { r = runLab(lab, sp, r, u); if (r.spec) sp = r.spec; }
         const chain = fw ? [...(fw.chain || [fw.q]), text] : [text]; r.chain = chain; b = { q: fw ? fw.q : text, spec: sp, lab: r.lab || null, chain }; out = { r, sp, sc, base: b }; }
     } finally { BASE = keep[0]; noFollow = keep[1]; }
@@ -263,22 +279,26 @@
     if (!POSTS) { body.innerHTML = '<div class="note">Leyendo la base completa…</div>'; return; }
     if (pend) { const p = pend; pend = null; try { if (p.chain.length > 1) { const o = replay(p, false, p.chain.length - 1); BASE = o ? o.base : null; } removed = [...(p.rm || [])]; } catch (e) { BASE = null; } }
     if (q.trim().length < 3) { res = null; return home(body); }
-    try { const u = understand(q), fw = u.follow ? BASE : null; let s0 = A.askParse(u.text, POSTS); s0.q = q; const own = s0;
+    try { const u = understand(q), fw = u.follow ? BASE : null; let s0 = prio(A.askParse(u.text, POSTS), u.text); s0.q = q; const own = s0;
       const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, q);
-      spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); res = A.askRun(spec, POSTS, { ctx: { fetchedAt: Date.now() } });
+      spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); SC = WIDE ? null : scopeOf(spec); res = prioR(A.askRun(spec, SC ? SC.posts : POSTS, { ctx: { fetchedAt: Date.now() } }));
       if (spec.intent === 'fol') res = runFol(spec, res); else if (lab) { res = runLab(lab, spec, res, u); if (res.spec) spec = res.spec; }
       res.follow = fw ? fw.q : ''; res.syn = u.syn; res.chain = fw ? [...(fw.chain || [fw.q]), q.trim()] : [q.trim()]; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
+    /* El renglón de periodo dice lo que de verdad se leyó */
+    if (SC && res && !spec.periods.length && SC.add.length) { const per = SC.add[0]; res.chips = (res.chips || []).map(c => c.id === 'period:none' ? { ...c, label: per } : c); if (res.scopeText) res.scopeText = res.scopeText.replace('Todo el histórico', per); }
     answer(body);
   }
   function home(body) {
     const rec = A.askRecentGet();
     body.innerHTML = (rec.length ? `<div class="aey">Recientes</div><div class="achips">${rec.map(r => `<button data-q="${x(r)}">${x(r)}</button>`).join('')}</div>` : '') +
       `<div class="aex">${EXAMPLES.map(g => `<div><div class="aey">${x(g.t)}</div>${g.q.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div>`).join('')}</div>
-       <p class="note">Entiende redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (alcance, VTR, ER, duración, compartidos). También responde sobre seguidores y metas, y sobre las etiquetas creativas conforme se clasifiquen. Después de cada respuesta puedes seguir con «¿y en TikTok?» o «¿y por formato?». Responde con la base completa, sin importar los filtros del tablero. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
+       <p class="note">Entiende redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (interacciones básicas, ER básico, VTR, alcance, duración). También responde sobre seguidores y metas, y sobre las etiquetas creativas conforme se clasifiquen. Después de cada respuesta puedes seguir con «¿y en TikTok?» o «¿y por formato?». Parte del periodo, la pauta y los filtros que tengas en el centro de control; lo que digas en la pregunta manda, y con un clic puedes usar toda la base. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
   }
   function answer(body) {
     const r = res, k = r.kind, out = [];
     out.push(`<div class="achips und"><span class="aey">Entendí</span>${r.chips.map(c => `<span><small>${x(c.kind)}:</small> ${x(c.label)}${c.fixed ? '' : `<button data-rm="${x(c.id)}" aria-label="Quitar ${x(c.label)}">×</button>`}</span>`).join('')}</div>`);
+    /* Con qué se leyó: lo que la pregunta no fija lo pone el centro de control */
+    if (!['help', 'caps', 'define', 'loading'].includes(k) && r.spec.intent !== 'fol' && (WIDE || (SC && SC.add.length))) out.push(`<div class="afol"><span>${WIDE ? 'Con toda la base, sin tomar en cuenta el centro de control' : `Del centro de control tomé: <b>${x(SC.add.join(' · '))}</b>${SC.miss ? '. Hay un filtro que aquí no aplica' : ''}`}</span><button class="lnk" data-do="wide">${WIDE ? 'Volver al centro de control' : 'Usar toda la base'}</button></div>`);
     if (r.follow) out.push(`<div class="afol"><span>Sigo con tu pregunta anterior: «${x(r.follow)}»</span><button class="lnk" data-do="alone">Preguntar aparte</button></div>`);
     if (r.syn) out.push(`<div class="note">${x(r.syn)}</div>`);
     if (k === 'caps') out.length = 0;
@@ -294,7 +314,7 @@
     if (r.kpi) { const kp = r.kpi, card = (t, v, ok, meta, n) => `<div><div class="aey">${t}</div><b class="akv">${A.erFmt(v)}</b> <span class="ast ${ok ? 'ok' : ''}">${ok ? 'Cumple' : 'No cumple'} · meta ${meta}%</span><div class="note">${n}</div></div>`;
       out.push(`<div class="arefs two">${kp.nV > 0 ? card('KPI · VTR videos 0–30 s', kp.vtr, kp.vtr >= A.KPI_VTR_MIN, A.KPI_VTR_MIN, `${F(kp.nV)} ${kp.nV === 1 ? 'video' : 'videos'} · promedio simple por video`) : ''}${kp.nI > 0 ? card('KPI · ER básico Instagram', kp.ber, kp.ber >= A.KPI_IG_ER_MIN, A.KPI_IG_ER_MIN, `${F(kp.nI)} ${kp.nI === 1 ? 'post' : 'posts'} de feed · sin Stories`) : ''}${k === 'kpi' && !kp.nV && !kp.nI ? '<div class="note">No hay videos de 0 a 30 s ni posts de Instagram en este filtro.</div>' : ''}</div>`); }
     if (k === 'value' && r.values && r.values.length > 1) out.push(`<div class="astats">${r.values.slice(1).map(v => `<div><div class="aey">${x(M[v.m].label)}</div><b>${v.v == null ? '—' : x(M[v.m].fmt(v.v))}</b></div>`).join('')}</div>`);
-    if ((k === 'list' || k === 'summary') && r.stats) { const s = r.stats; out.push(`<div class="astats">${[['Alcance', F(s.reach)], ['Interacciones', F(s.inter)], ['Reproducciones', F(s.views)], ['ER básico', s.nBer ? A.erFmt(s.ber) : '—'], ['VTR', s.nVtr ? A.erFmt(s.vtr) : '—'], ['Duración prom.', s.nDur ? A.askSec(s.dur) : '—']].map(([l, v]) => `<div><div class="aey">${l}</div><b>${x(v)}</b></div>`).join('')}</div><div class="note">${r.byPlat.map(([pl, n]) => `${x(pl)} ${F(n)}`).join(' · ')}${r.byFmt.length ? ' — ' + r.byFmt.slice(0, 6).map(([f, n]) => `${x(f)} ${F(n)}`).join(' · ') : ''}</div>`); }
+    if ((k === 'list' || k === 'summary') && r.stats) { const s = r.stats; out.push(`<div class="astats">${[['Interacciones básicas', F(s.binter)], ['ER básico', s.nBer ? A.erFmt(s.ber) : '—'], ['Alcance', F(s.reach)], ['Reproducciones', F(s.views)], ['VTR', s.nVtr ? A.erFmt(s.vtr) : '—'], ['Duración prom.', s.nDur ? A.askSec(s.dur) : '—']].map(([l, v]) => `<div><div class="aey">${l}</div><b>${x(v)}</b></div>`).join('')}</div><div class="note">${r.byPlat.map(([pl, n]) => `${x(pl)} ${F(n)}`).join(' · ')}${r.byFmt.length ? ' — ' + r.byFmt.slice(0, 6).map(([f, n]) => `${x(f)} ${F(n)}`).join(' · ') : ''}</div>`); }
     { const ch = chartOf(r); if (ch) out.push(chartHTML(ch)); }
     if (k === 'group' || k === 'compare' || k === 'labf') out.push(groupTable(r));
     if (k === 'table' && r.table) out.push(plainTable(r.table));
@@ -303,7 +323,7 @@
     if (rk && list.length) { out.push(cards(list, r.metricK, k === 'labf' ? 'Los que mejor funcionaron, con su contenido' : r.spec.order === 'asc' ? 'Los más bajos, con su contenido' : 'Los primeros lugares, con su contenido'));
       if (r.metricK === 'vtr' && list.slice(0, 5).some(p => p.vtr > 100)) out.push('<div class="note">Un VTR arriba de 100% suele ser un video que la gente repite o un dato por revisar en la hoja; tómalo con cuidado.</div>'); }
     if (list.length && !['group', 'compare', 'kpi'].includes(k)) { const lim = rk && limit === 12 ? (r.topN || 10) : limit, mk = rk || k === 'value' ? r.metricK : null;
-      const ttl = k === 'anoms' ? 'Posts que se salen de lo típico · más extremos primero' : k === 'quality' ? 'Posts con algo que corregir en la hoja · más recientes primero' : rk ? `Ranking · ${M[r.metricK].label}${r.rateFloor ? ` · posts con alcance ≥ ${F(r.rateFloor)}` : ''}` : k === 'value' ? `Posts detrás del número · ordenados por ${M[r.metricK].label.toLowerCase()}` : k === 'summary' ? 'Posts con más alcance' : 'Publicaciones · más recientes primero';
+      const ttl = k === 'anoms' ? 'Posts que se salen de lo típico · más extremos primero' : k === 'quality' ? 'Posts con algo que corregir en la hoja · más recientes primero' : rk ? `Ranking · ${M[r.metricK].label}${r.rateFloor ? ` · posts con alcance ≥ ${F(r.rateFloor)}` : ''}` : k === 'value' ? `Posts detrás del número · ordenados por ${M[r.metricK].label.toLowerCase()}` : k === 'summary' ? 'Posts con más interacciones básicas' : 'Publicaciones · más recientes primero';
       out.push(`<div class="alh"><span class="aey">${x(ttl)}</span><span class="note">${F(Math.min(lim, list.length))} de ${F(rk ? r.eligible : list.length)}</span></div>${postTable(list, mk, rk, lim, r.extraCol)}${list.length > lim ? `<button class="lnk" data-more="${lim + 50}">Ver ${F(Math.min(50, list.length - lim))} más</button>` : ''}`); }
     const sg = suggest(r); if (sg.length) out.push(`<div class="anext"><span class="aey">Sigue preguntando</span><div class="achips">${sg.map(t => `<button data-fq="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
     const pinB = () => `<button data-do="pin"${pinned(pinNow()) ? ' class="done"' : ''}>${pinned(pinNow()) ? 'Fijada en Hoy ✓' : 'Fijar en Hoy'}</button>`;
@@ -323,7 +343,7 @@
     el.addEventListener('click', e => { const t = e.target; if (t === el || t.closest('.askesc')) return close();
       if (t.closest('.askx')) { q = ''; inp.value = ''; run(); return inp.focus(); }
       const b = t.closest('[data-q],[data-fq],[data-rm],[data-more],[data-do],[data-hp],[data-post],[data-play]'); if (!b) return; const d = b.dataset;
-      if (d.fq) return ask(d.fq, true); if (d.do === 'alone') { noFollow = q; return run(); }
+      if (d.fq) return ask(d.fq, true); if (d.do === 'alone') { noFollow = q; return run(); } if (d.do === 'wide') { WIDE = !WIDE; limit = 12; return run(); }
       if (d.play) { const p = res.list[+d.play], em = embedOf(p); if (!em.src) return window.open(p.link, '_blank', 'noopener'); b.closest('.cv').innerHTML = `<iframe src="${em.src}" title="Contenido de ${x(p.platform)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
       if (d.q) return ask(d.q); if (d.rm) { removed.push(d.rm); return run(); } if (d.more) { limit = +d.more; return answer($('.askb', el)); }
       if (d.hp) return pick(res.headline.post); if (d.post) return pick(res.list[+d.post]);

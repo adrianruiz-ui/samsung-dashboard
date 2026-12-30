@@ -295,7 +295,7 @@ function updHis(sync) { lzRun(updHisG, sync); }
 const SRC_M = { kV: 'VTR = promedio de los videos de 0 a 30 s, sin Stories · meta 25%', kE: 'ER básico = promedio del feed de Instagram, sin Stories · meta 5%',
   fm: 'ER básico promedio de cada formato, solo feed de Instagram', pl: 'VTR promedio de cada red, videos de 0 a 30 s', tb: 'Sin Stories, que no generan liga' };
 const SRC_OWN = { sg: 'Fuente: captura semanal de seguidores de la BDD · los seguidores nuevos no se atribuyen a publicaciones' }, SRC_NO = { nores: 1, q4: 1, ex: 1, sgE: 1, sgM: 1 };
-function srcBar() { if (S.space === 'his' || S.space === 'rep') return; const n = pool(range()).length, base = `Fuente: BDD Samsung MX · corte ${DB.cut || ''} · ${fmt(n)} ${n === 1 ? 'publicación' : 'publicaciones'} en la selección`;
+function srcBar() { if (S.space === 'his' || S.space === 'rep') return; const cre = S.space === 'cre', n = (cre ? creList() : pool(range())).length, base = `Fuente: BDD Samsung MX · corte ${DB.cut || ''} · ${fmt(n)} ${n === 1 ? 'publicación' : 'publicaciones'}${paA(n === 1 ? 'a' : 'as')} en la selección${cre ? ', sin Stories' : ''}`;
   $$('#main .tile').forEach(t => { if (!t.id || SRC_NO[t.id] || t.classList.contains('lam') || t.classList.contains('hst') || t.parentNode !== main) return; let f = t.querySelector(':scope > .srcb'); if (!f) { f = document.createElement('div'); f.className = 'srcb'; t.appendChild(f); }
     const tx = SRC_OWN[t.id] || base + (SRC_M[t.id] ? ' · ' + SRC_M[t.id] : ''); f.textContent !== tx && (f.textContent = tx); }); }
 

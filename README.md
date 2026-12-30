@@ -258,6 +258,8 @@ Regla de Adrian: «siempre vamos a priorizar interacciones básicas y el ER bás
 
 Reporte semanal y descargas (30-dic): `rpAgg` suma `basic`; la lámina 1 titula, compara, reparte por red y dibuja las 12 semanas con interacciones básicas (el alcance queda como columna); la lámina 2 pone primero el tacómetro de ER básico; la 4 abre el renglón de cada pieza con ER básico e interacciones básicas; la 5 ordena y titula campañas por interacciones básicas. `pptx.js` y el resumen para teléfono (`rpPhone`) siguen el mismo orden. En `xlsx.js` las hojas por grupo y la de publicaciones llevan interacciones básicas y ER básico antes de alcance y VTR, y los grupos se ordenan por interacciones básicas. El reporte ya no muestra interacciones totales.
 
+Pregúntale (30-dic): `ask-engine.js` no se toca; la regla vive en `ask.js`. `prio()` corrige lo que el motor entendió: «interacciones» sin apellido son las básicas (`binter`; «interacciones totales» sigue dando las totales) y un ranking que no nombra métrica («los mejores posts de septiembre») ordena por interacciones básicas en lugar de alcance. `prioR()` ordena la lista del resumen por interacciones básicas y abre su renglón con ellas y con el ER básico. La tabla de publicaciones lleva Inter. básicas y ER básico antes de Alcance; ejemplos, ayuda y capacidades nombran primero esas dos medidas.
+
 ## Cambio de tema sin saltos (29-dic, noche) en `nuevo/`
 
 Adrian: «cuando se cambia de claro a oscuro hay algo que salta». Causa medida: al cambiar el tema, más de cien piezas corrían su propia transición de color (200 a 400 ms, cada una a su ritmo) debajo del fundido general de 380 ms. `theme()` en `views.js` ahora:
@@ -293,3 +295,13 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - **5 Carrera** (`KINDS.race`): una pista con un carril por red, línea de salida y meta. Cada barra avanza lo que su red lleva acumulado y los carriles se reordenan; la cámara abre conforme avanza la que va al frente.
 - Trampa: `.hsF svg{width:100%}` agranda cualquier ícono dentro de un rótulo 3D; por eso existe `.hsF .h3l svg.gi`. Un rótulo nuevo con ícono debe revisarse en pantalla.
 - Pendiente: la lupa de la historia 1 todavía usa la figura plana.
+
+### Todo obedece al centro de control (30-dic)
+
+- Regla: cualquier cifra, gráfica o hallazgo lee `pool(range())`, que aplica periodo, pauta y filtros. `poolSkip` solo se usa en el panel de filtros y en las sugerencias cuando no hay resultados.
+- «Contra lo normal» (`SEG`, `segKey` en `core.js`) se calcula por separado para lo orgánico y para lo que lleva pauta, siempre por red y formato y con al menos 8 publicaciones. Con Todo, cada pieza se compara contra las de su mismo tipo; con Orgánico o Pauta se leen solo esas.
+- Creatividad ya no fija «solo orgánico»: `creList()` respeta la pauta. `paA()` y `paEy()` dan el texto que corresponde a la pauta elegida.
+- «Cuándo se usa cada signal» cambia de meses a semanas o días según el periodo. La bitácora se revisa con la pauta y los filtros de arriba, pero no se recorta por periodo: cuenta desde que se guardó cada aprendizaje.
+- Pregúntale parte del centro de control (`scopeOf` en `ask.js`), dice qué tomó y ofrece usar toda la base.
+- Única excepción a propósito: el Reporte semanal muestra la última semana del periodo elegido, y «Cómo se calcula» son definiciones.
+- Barra lateral: sin anillos de avance; la sección que se está viendo queda iluminada.
