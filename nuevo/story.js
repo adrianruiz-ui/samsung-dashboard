@@ -1,0 +1,174 @@
+/* ===== Historias: la data contada con unidades, objetos y relato por pasos =====
+   Cada historia es una sola gráfica que cambia de estado: una frase por paso, la cifra que cuenta, la unidad rotulada y la fuente al pie.
+   Todo sale de pool(range()): obedece periodo, pauta y filtros del centro de control. Aquí no se calcula ningún indicador nuevo;
+   las equivalencias (estadios) son la misma cifra de alcance dividida entre un aforo que se dice en la tarjeta. */
+const HS_CAP = 87523; /* Aforo del Estadio Azteca antes de su remodelación. Es la única constante de la equivalencia: se cambia aquí. */
+const HS_MS = 4600, HS_ST = {}, HS_VIS = {}; let hsIO = null;
+const hsRR = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+/* Figuras: estadio visto desde arriba (dos anillos de gradas y la cancha con su medio campo) y pantalla vertical de un video */
+const HS_SYM = { est: [40, 30, hsRR(0, 0, 40, 30, 13) + hsRR(4.2, 4.2, 31.6, 21.6, 9.2) + hsRR(5.6, 5.6, 28.8, 18.8, 7.9) + hsRR(11, 8.5, 18, 13, 1.6) + 'M19.4 8.5h1.2v4.1h-1.2zM19.4 17.4h1.2v4.1h-1.2zM17.6 15a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM18.7 15a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
+  pan: [18, 32, hsRR(0, 0, 18, 32, 4.5) + hsRR(6.2, 2.3, 5.6, 1.8, .9)] };
+/* El estadio grande: tres niveles de gradas partidos en secciones, como un mapa de asientos. Se enciende sección por sección */
+const HS_HW = 560, HS_HH = 420; let hsHeroC = '';
+function hsHero() { if (hsHeroC) return hsHeroC; const a = HS_HW / 2, b = HS_HH / 2, n = 2.7, rad = t => 1 / (Math.abs(Math.cos(t) / a) ** n + Math.abs(Math.sin(t) / b) ** n) ** (1 / n), pt = (t, k) => (a + k * rad(t) * Math.cos(t)).toFixed(1) + ' ' + (b + k * rad(t) * Math.sin(t)).toFixed(1);
+  let w = ''; [[.45, .6, 30], [.635, .8, 40], [.835, 1, 50]].forEach(([k1, k2, N]) => { for (let i = 0; i < N; i++) { const t1 = -Math.PI / 2 + (i + .09) / N * 2 * Math.PI, t2 = -Math.PI / 2 + (i + .91) / N * 2 * Math.PI, q = [0, 1, 2, 3].map(j => t1 + (t2 - t1) * j / 3);
+    w += `<path class="w" style="--d:${Math.round((i + .5) / N * 1300)}ms" data-a="${((i + .5) / N).toFixed(4)}" d="M${q.map(t => pt(t, k2)).join('L')}L${q.reverse().map(t => pt(t, k1)).join('L')}z"/>`; } });
+  return hsHeroC = `<g class="hero">${w}<g class="pit"><rect x="${a - 96}" y="${b - 62}" width="192" height="124" rx="6"/><path d="M${a} ${b - 62}v124M${a - 96} ${b - 30}h30v60h-30M${a + 96} ${b - 30}h-30v60h30"/><circle cx="${a}" cy="${b}" r="20"/></g></g>`; }
+/* Estado del estadio grande: lit = cuánto de sus gradas se enciende (0 a 1); slot = a dónde se encoge cuando la vista se aleja */
+function hsHeroSet(F, H, lit, slot) { const g = F.querySelector('.hero'); if (!g) return; const on = !slot, k = slot ? slot.cw * .84 / HS_HW : Math.min(1, (H - 30) / HS_HH);
+  g.style.transform = slot ? `translate(${(slot.x + slot.cw * .08).toFixed(1)}px,${(slot.y + slot.cw * .06).toFixed(1)}px) scale(${k.toFixed(4)})` : `translate(${((1000 - HS_HW * k) / 2).toFixed(1)}px,${((H - HS_HH * k) / 2).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  g.classList.toggle('out', !on); const ws = g.querySelectorAll('.w'), set = () => ws.forEach(x => x.classList.toggle('on', +x.dataset.a <= lit));
+  if (!on || RM) set(); else { ws.forEach(x => x.classList.remove('on')); requestAnimationFrame(() => requestAnimationFrame(set)); } }
+const hsTile = (id, n, q) => `<h3 class="chap s12"><b>${n}</b>${q}</h3>
+  <section class="tile s12 hst" id="${id}"><div class="hsL"><div class="eyebrow" id="${id}Ey"></div>
+    <div class="hsN"><span class="roll" id="${id}N"></span><small id="${id}U"></small></div><h2 id="${id}T"></h2><button class="lnk" id="${id}A" hidden></button>
+    <div class="hsC"><button class="hsP" id="${id}P" aria-label="Reproducir el relato" title="Reproducir el relato">▶</button><div class="hsD" id="${id}D" role="group" aria-label="Pasos del relato"></div></div></div>
+    <div class="hsR"><div class="hsF" id="${id}F"></div><div class="hsG" id="${id}G"></div></div>
+    <div class="hsB"><span id="${id}K"></span><span id="${id}S"></span></div></section>`;
+/* Monta el relato de una tarjeta: conserva el paso en el que estaba si los datos cambian */
+function hsMount(id, m) { const st = HS_ST[id] || (HS_ST[id] = { i: 0, tm: 0, on: false, seen: false }); st.m = m; st.i = Math.min(st.i, m.steps.length - 1);
+  $('#' + id + 'Ey').textContent = m.ey; $('#' + id + 'K').textContent = m.key || ''; $('#' + id + 'S').textContent = m.src || '';
+  const D = $('#' + id + 'D'), sig = m.steps.map(s => s.t).join('|'); if (D.dataset.sig !== sig) { D.dataset.sig = sig; D.innerHTML = m.steps.map((s, i) => `<button data-i="${i}">${esc(s.t)}</button>`).join(''); }
+  $('#' + id + 'P').parentNode.hidden = m.steps.length < 2; if (m.steps.length < 2) hsPlay(id, false);
+  hsGo(id, st.i); hsAuto(id); }
+/* El relato corre solo la primera vez que la historia queda a la vista y ya tiene datos */
+function hsAuto(id) { const st = HS_ST[id]; if (RM || !st || st.seen || !HS_VIS[id] || !st.m || st.m.steps.length < 2) return; st.seen = true; hsPlay(id, true); }
+function hsGo(id, i) { const st = HS_ST[id], s = st.m.steps[i]; st.i = i;
+  $$('#' + id + 'D button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('run', st.on && k === i); });
+  roll($('#' + id + 'N'), s.num); $('#' + id + 'U').textContent = s.unit; head($('#' + id + 'T'), s.say);
+  const A = $('#' + id + 'A'); A.hidden = !s.act; if (s.act) { A.textContent = s.act[0]; A.onclick = e => s.act[1](e.currentTarget); }
+  s.draw($('#' + id + 'F'), $('#' + id + 'G')); }
+function hsPlay(id, on) { const st = HS_ST[id], b = $('#' + id + 'P'); if (!st) return; clearTimeout(st.tm); st.on = on;
+  if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'Pausar el relato' : 'Reproducir el relato'); b.title = on ? 'Pausar el relato' : 'Reproducir el relato'; }
+  const next = () => { if (!st.on || !document.getElementById(id)) return; if (st.i >= st.m.steps.length - 1) return hsPlay(id, false); hsGo(id, st.i + 1); st.tm = setTimeout(next, HS_MS); };
+  if (on && st.i >= st.m.steps.length - 1) hsGo(id, 0); else $$('#' + id + 'D button').forEach((x, k) => x.classList.toggle('run', on && k === st.i));
+  if (on) st.tm = setTimeout(next, HS_MS); }
+
+/* ---- Campo de figuras: cada figura conserva su identidad entre pasos y viaja a su nuevo lugar ---- */
+function hsUnits(F, sym, us, H, label, extra) { const [w0, h0, d] = HS_SYM[sym], n = us.length, sig = sym + '|' + n + '|' + H; let fresh = false;
+  if (F.dataset.sig !== sig) { F.dataset.sig = sig; fresh = true; F.className = 'hsF';
+    const unit = `<g class="u hid"><use class="b" href="#${F.id}y"/><g clip-path="url(#${F.id}c)"><rect class="f" width="${w0}" height="${h0}"/></g>${sym === 'pan' ? `<line class="mk" x1="0" x2="${w0}" y1="${h0 * (1 - META.vtr / 100)}" y2="${h0 * (1 - META.vtr / 100)}"/>` : ''}</g>`;
+    F.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="img"><defs><path id="${F.id}y" d="${d}" fill-rule="evenodd"/><clipPath id="${F.id}c"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>${extra || ''}${unit.repeat(n)}</svg>`; }
+  const svg = F.firstElementChild, gs = svg.querySelectorAll('.u'); svg.setAttribute('aria-label', label || '');
+  const put = pre => us.forEach((u, i) => { const g = gs[i], k = u.cw * .84 / w0, x = u.x + u.cw * .08, y = u.y + (u.cw / w0 * h0) * .08;
+    g.style.transitionDelay = pre || RM ? '0ms' : Math.min(i * 5, 520) + 'ms'; g.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(pre ? k * .35 : k * (u.big || 1)).toFixed(4)})`;
+    if (pre) return; g.style.color = u.col || 'var(--ink)'; g.className.baseVal = 'u' + (u.off ? ' off' : '') + (u.hid ? ' hid' : '') + (u.gh ? ' gh' : '') + (u.clk ? ' clk' : '') + (u.mk ? ' mkd' : '');
+    const f = g.children[1].firstChild; f.style.transitionDelay = g.style.transitionDelay; f.style.transform = `scale(${u.frac != null ? Math.max(.04, Math.min(1, u.frac)).toFixed(3) : 1},${u.lvl != null ? Math.max(0, Math.min(1, u.lvl)).toFixed(3) : 1})`; });
+  if (fresh && !RM) { put(true); requestAnimationFrame(() => requestAnimationFrame(() => F.dataset.sig === sig && put(false))); } else put(false); }
+/* Rejilla que aprovecha el lienzo: prueba todas las columnas y se queda con la figura más grande que cabe */
+function hsGrid(n, a, H, maxW) { let best = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), cw = Math.min(1000 / c, H / r * a, maxW), fit = Math.abs(Math.log(c * a / r / (1000 / H))); if (!best || cw > best.cw + .01 || (cw > best.cw - .01 && fit < best.fit)) best = { c, r, cw, fit }; }
+  const { c, r, cw } = best, ch = cw / a, x0 = (1000 - c * cw) / 2, y0 = (H - r * ch) / 2; return i => ({ x: x0 + (i % c) * cw, y: y0 + Math.floor(i / c) * ch, cw }); }
+/* Grupos como columnas de figuras que suben desde una misma base, con su rótulo debajo */
+function hsCols(cnts, a, H, maxW, LH) { const G = cnts.length, gap = .8, top = Math.max(...cnts), colsOf = R => cnts.reduce((t, k) => t + Math.max(1, Math.ceil(k / R)), 0) + (G - 1) * gap;
+  /* Se prueba cada alto posible y se queda con la figura más grande que cabe a lo ancho y a lo alto */
+  let best = null; for (let R = 1; R <= top; R++) { const cw = Math.min(maxW, 1000 / colsOf(R), (H - LH) / R * a); if (!best || cw > best.cw + .01) best = { R, cw }; }
+  const { R, cw } = best, ch = cw / a, base = H - LH - Math.max(0, (H - LH - Math.min(R, top) * ch) / 2); let cx = (1000 - colsOf(R) * cw) / 2; const at = [], heads = [];
+  cnts.forEach(k => { const gc = Math.max(1, Math.ceil(k / R)); heads.push({ x: cx + gc * cw / 2, y: base }); const g = []; for (let j = 0; j < k; j++) g.push({ x: cx + Math.floor(j / R) * cw, y: base - (j % R + 1) * ch, cw }); at.push(g); cx += (gc + gap) * cw; });
+  return { at, heads }; }
+const hsLab = (G, H, heads, html) => { G.innerHTML = heads.map((p, i) => `<span class="hsg" style="left:${(p.x / 10).toFixed(2)}%;top:${(p.y / H * 100).toFixed(2)}%">${html(i)}</span>`).join(''); };
+/* Reparto entero que suma exacto (resto mayor) */
+function hsSplit(vals, U) { const tot = vals.reduce((s, v) => s + v, 0) || 1, raw = vals.map(v => v / tot * U), out = raw.map(Math.floor); let left = U - out.reduce((s, v) => s + v, 0);
+  raw.map((v, i) => [v - Math.floor(v), i]).sort((x, y) => y[0] - x[0]).forEach(x => { if (left > 0) { out[x[1]]++; left--; } }); return out; }
+
+/* ---- Textos comunes ---- */
+const hsX = x => x >= 100 ? fmt(x) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+const hsPer = r => S.pt === 'y' ? String(YEAR) : S.pt === 'w' && r[0] >= 1 ? 'la semana ' + r[0] : rangeTxt(r);
+const hsShare = p => p > 0 && p < 1 ? 'menos de 1' : p > 99 && p < 100 ? 'más de 99' : String(Math.round(p));
+const hsEy = (what, r) => { const flt = Object.keys(S.flt).filter(k => FL[k] && S.flt[k].length).map(k => S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : `${S.flt[k].length} ${FL[k][0].toLowerCase()}s`).join(' · ');
+  return [what, S.pt === 'y' ? 'año ' + YEAR : S.pt === 'w' && r[0] >= 1 ? 'semana ' + r[0] + ' · ' + wkDates(r[0]) : rangeTxt(r), S.pauta === 'org' ? 'solo orgánico' : S.pauta === 'paid' ? 'solo pauta' : 'con y sin pauta', flt].filter(Boolean).join(' · '); };
+const hsSrc = (n, extra) => `Fuente: BDD Samsung MX, corte ${DB.cut} · ${fmt(n)} ${n === 1 ? 'publicación' : 'publicaciones'}${extra ? ' · ' + extra : ''}`;
+const hsUp = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---- Historia 1: el alcance contado en estadios ---- */
+function hisA(cur, prv, r, pr) { const H = 520, sumR = l => l.reduce((s, o) => s + o.reach, 0), R = sumR(cur), X = R / HS_CAP, Rp = prv ? sumR(prv) : 0, Xp = Rp / HS_CAP, per = hsPer(r);
+  const mult = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find(m => Math.max(X, Xp) / m <= 96) || 10000, U = Math.max(1, Math.ceil(X / mult - 1e-9)), frac = Math.min(1, X / mult - (U - 1));
+  /* Cada figura pertenece a una red y a pauta u orgánico, en proporción a su alcance */
+  const bk = {}; cur.forEach(o => { const k = (o.paid ? 1 : 0) + '|' + o.p; (bk[k] || (bk[k] = { paid: o.paid ? 1 : 0, p: o.p, v: 0 })).v += o.reach; });
+  const netR = PL.map((_, p) => sumR(cur.filter(o => o.p === p))), B = Object.values(bk).filter(b => b.v > 0).sort((x, y) => y.paid - x.paid || netR[y.p] - netR[x.p]), cnt = hsSplit(B.map(b => b.v), U), who = [];
+  B.forEach((b, i) => { for (let j = 0; j < cnt[i]; j++) who.push(b); });
+  const Up = prv && Rp > 0 ? Math.max(1, Math.round(Xp / mult)) : 0, N = Math.max(U, Up), grid = hsGrid(U, 1.32, H, 96), gridN = hsGrid(N, 1.32, H, 96);
+  const base = f => who.map((b, i) => ({ ...grid(i), ...f(b, i), frac: i === U - 1 ? frac : null })).concat(Array.from({ length: N - U }, (_, j) => ({ ...gridN(U + j), hid: 1 })));
+  const lbl = `${fmt(R)} de alcance, ${hsX(X)} veces el aforo del Estadio Azteca`, steps = [], hero = hsHero(), slot = grid(0), units = (F, us) => { hsUnits(F, 'est', us, H, lbl, hero); hsHeroSet(F, H, 1, slot); };
+  const key = `1 estadio = ${fmt(HS_CAP)} lugares, el aforo del Estadio Azteca antes de su remodelación${mult > 1 ? ` · Cada figura = ${fmt(mult)} estadios` : ''}`, src = hsSrc(cur.length, 'El alcance se suma por publicación: una misma persona puede contarse más de una vez');
+  const hid = () => who.map((b, i) => ({ ...grid(i), hid: 1 })).concat(Array.from({ length: N - U }, (_, j) => ({ ...gridN(U + j), hid: 1 })));
+  steps.push({ t: 'Un estadio', num: fmt(HS_CAP), unit: 'lugares tiene el Estadio Azteca', say: 'Esta es la unidad de la historia: un Estadio Azteca lleno, sección por sección.',
+    draw: (F, G) => { G.innerHTML = ''; hsUnits(F, 'est', hid(), H, lbl, hero); hsHeroSet(F, H, 1); } });
+  if (X < 1) { steps.push({ t: 'El total', num: String(Math.round(X * 100)), unit: '% de un Estadio Azteca', say: !R ? `En ${per} no hay alcance registrado con esta selección.` : `En ${per} el alcance fue de ${fmt(R)}. Llenaría ${Math.round(X * 100)}% de un Estadio Azteca.`,
+    draw: (F, G) => { G.innerHTML = ''; hsUnits(F, 'est', hid(), H, lbl, hero); hsHeroSet(F, H, R ? Math.max(X, .0101) : 0); } }); return { ey: hsEy('Alcance', r), steps, key: key.split(' · ')[0], src }; }
+  steps.push({ t: 'El total', num: X >= 1 ? hsX(X) : String(Math.round(X * 100)), unit: X >= 1 ? 'veces se llena el Estadio Azteca' : '% de un Estadio Azteca',
+    say: !R ? `En ${per} no hay alcance registrado con esta selección.` : `En ${per} el alcance fue de ${fmt(R)}. ${X >= 1 ? `Llenaría el Estadio Azteca ${hsX(X)} veces` : `Llenaría ${Math.round(X * 100)}% de un Estadio Azteca`}.`,
+    draw: (F, G) => { G.innerHTML = ''; units(F, base(() => ({}))); } });
+  const Ro = sumR(cur.filter(o => !o.paid)), Rpa = R - Ro;
+  if (S.pauta === 'all' && Ro > 0 && Rpa > 0) steps.push({ t: 'Pauta y orgánico', num: hsX(Ro / HS_CAP), unit: 'estadios llenó el contenido orgánico',
+    say: `La pauta llenó ${hsX(Rpa / HS_CAP)}. El contenido orgánico, ${hsX(Ro / HS_CAP)}: ${hsShare(Ro / R * 100)}% del alcance.${!who.some(b => !b.paid) ? ' En esta escala no llega a una figura.' : !who.some(b => b.paid) ? ' En esta escala la pauta no llega a una figura.' : ''}`,
+    draw: (F, G) => { G.innerHTML = ''; units(F, base(b => ({ col: b.paid ? 'var(--mark)' : 'var(--accent)' }))); } });
+  const nets = PL.map((name, p) => ({ p, name, v: netR[p], u: who.filter(b => b.p === p).length })).filter(x => x.v > 0).sort((x, y) => y.v - x.v);
+  if (nets.length > 1) { const shown = nets.filter(x => x.u > 0), tiny = nets.filter(x => !x.u), L = hsCols(shown.map(x => x.u), 1.32, H, 74, 64), t = nets[0];
+    steps.push({ t: 'Por red', num: hsX(t.v / HS_CAP), unit: `estadios llenó ${t.name}`,
+      say: `${t.name} llenó ${hsX(t.v / HS_CAP)} de los ${hsX(X)}: ${hsShare(t.v / R * 100)}% del alcance.${nets[1] ? ` Le sigue ${nets[1].name} con ${hsX(nets[1].v / HS_CAP)}.` : ''}${tiny.length ? ` ${tiny.map(x => x.name).join(', ').replace(/, ([^,]*)$/, ' y $1')} no ${tiny.length === 1 ? 'llega' : 'llegan'} a una figura.` : ''}`,
+      draw: (F, G) => { const seen = {}; units(F, who.map((b, i) => { const gi = shown.findIndex(x => x.p === b.p), j = seen[gi] = (seen[gi] || 0) + 1; return { ...L.at[gi][j - 1], col: PCOL[b.p], frac: i === U - 1 ? frac : null }; }).concat(Array.from({ length: N - U }, (_, j) => ({ ...gridN(U + j), hid: 1 }))));
+        hsLab(G, H, L.heads, i => `${pIc(shown[i].p)}<b>${hsX(shown[i].v / HS_CAP)}</b>`); } }); }
+  if (Up) { const d = X - Xp, pt = hsPer(pr), more = d >= 0;
+    steps.push({ t: 'Contra ' + (S.pt === 'w' ? 'la semana anterior' : 'el mes anterior'), num: (more ? '+' : '−') + hsX(Math.abs(d)), unit: `estadios ${more ? 'más' : 'menos'} que en ${pt}`,
+      say: `En ${pt} fueron ${hsX(Xp)}; en ${per}, ${hsX(X)}. Son ${hsX(Math.abs(d))} estadios ${more ? 'más' : 'menos'}.`,
+      draw: (F, G) => { G.innerHTML = ''; units(F, Array.from({ length: N }, (_, i) => ({ ...gridN(i), col: i < Math.min(U, Up) ? 'var(--ink)' : 'var(--accent)', off: i >= U, frac: i === U - 1 && U > Up ? frac : null }))); } }); }
+  const top = cur.slice().sort((x, y) => y.reach - x.reach)[0];
+  if (cur.length > 1 && top && top.reach > 0) { const k = Math.max(1, Math.round(top.reach / HS_CAP / mult));
+    steps.push({ t: 'La pieza más grande', num: hsX(top.reach / HS_CAP), unit: 'estadios llenó una sola publicación',
+      say: `La publicación con más alcance llenó ${hsX(top.reach / HS_CAP)} ella sola: ${PL[top.p]}, ${FM[top.f]} del ${top.d}${top.paid ? ', con pauta' : ''}.`, act: ['Ver la pieza', el => openPost(top, el)],
+      draw: (F, G) => { G.innerHTML = ''; units(F, base((b, i) => ({ col: i < k ? 'var(--accent)' : 'var(--dim)' }))); } }); }
+  return { ey: hsEy('Alcance', r), steps, key, src }; }
+
+/* ---- Historia 2: cada pantalla es un video, contra la meta de VTR ---- */
+function hisB(cur, r) { const H = 520, per = hsPer(r), vids = cur.filter(isVid).sort((x, y) => y.vtr - x.vtr), n = vids.length, av = vtrOf(cur).v, okN = vids.filter(o => o.vtr >= META.vtr).length;
+  const src = hsSrc(cur.length, 'La meta de Data es el VTR promedio de los videos de 0 a 30 s; las Stories no cuentan');
+  if (!n) return { ey: hsEy('VTR · videos de 0 a 30 s', r), key: '', src, steps: [{ t: 'Sin videos', num: '0', unit: 'videos de 0 a 30 s', say: `En ${per} no hay videos de 0 a 30 segundos con esta selección.`, draw: (F, G) => { G.innerHTML = ''; F.dataset.sig = ''; F.innerHTML = ''; } }] };
+  const mult = [1, 2, 5, 10, 20, 50].find(m => n / m <= 200) || 50, one = mult === 1, U = Math.max(1, Math.round(n / mult));
+  /* Con muchos videos cada pantalla junta varios de la misma red y del mismo lado de la meta, y se llena hasta su promedio */
+  const who = one ? vids.map(o => ({ o, p: o.p, ok: o.vtr >= META.vtr, lvl: o.vtr / 100 })) : (() => { const B = [], a = []; [1, 0].forEach(ok => PL.forEach((_, p) => { const l = vids.filter(o => o.p === p && (o.vtr >= META.vtr) === !!ok); l.length && B.push({ p, ok: !!ok, l, v: l.length }); }));
+    const cnt = hsSplit(B.map(b => b.v), U); B.forEach((b, i) => { for (let j = 0; j < cnt[i]; j++) { const sl = b.l.slice(Math.floor(j * b.v / cnt[i]), Math.max(Math.floor(j * b.v / cnt[i]) + 1, Math.floor((j + 1) * b.v / cnt[i]))); a.push({ p: b.p, ok: b.ok, lvl: mean(sl.map(o => o.vtr)) / 100 }); } }); return a.sort((x, y) => y.lvl - x.lvl); })();
+  const grid = hsGrid(U, .66, H, 60), base = f => who.map((b, i) => ({ ...grid(i), clk: one, lvl: b.lvl, ...f(b, i) })), lbl = `${n} videos de 0 a 30 segundos, ${okN} llegan a ${META.vtr}% de VTR`, steps = [];
+  const wire = F => { if (!one || F._w) return; F._w = 1; const hit = e => { const g = e.target.closest && e.target.closest('.u'); return g && F._who ? F._who[[...g.parentNode.querySelectorAll('.u')].indexOf(g)] : null; };
+    F.addEventListener('click', e => { const b = hit(e); if (b && b.o) { untip(); openPost(b.o, F); } });
+    F.addEventListener('pointerover', e => { const b = hit(e); if (!b || !b.o) return untip(); const c = e.target.closest('.u').getBoundingClientRect(); tip(`<b>VTR ${pct(b.o.vtr)}</b><small>${PL[b.o.p]} · ${FM[b.o.f]} · ${b.o.d}</small>`, c.left + c.width / 2, c.top); });
+    F.addEventListener('pointerleave', untip); };
+  const draw = (us, lab) => (F, G) => { F._who = one ? who : null; hsUnits(F, 'pan', us, H, lbl); lab ? lab(G) : G.innerHTML = ''; wire(F); };
+  const tone = b => ({ col: b.ok ? 'var(--accent)' : 'var(--mark)', mk: 1 });
+  steps.push({ t: 'Los videos', num: fmt(n), unit: n === 1 ? 'video de 0 a 30 s' : 'videos de 0 a 30 s', say: `En ${per} se ${n === 1 ? 'publicó' : 'publicaron'} ${fmt(n)} ${n === 1 ? 'video' : 'videos'} de 0 a 30 segundos. Cada pantalla es ${one ? 'uno' : mult + ' videos'}.`, draw: draw(base(() => ({ lvl: 0 }))) });
+  steps.push({ t: 'Cuánto se vieron', num: av.toFixed(2), unit: `% de VTR promedio · meta ${META.vtr}%`, say: `Cada pantalla se llena hasta su VTR. En promedio, ${pct(av)}: ${Math.abs(av - META.vtr).toFixed(2)} puntos ${av >= META.vtr ? 'arriba' : 'debajo'} de la meta de ${META.vtr}%.`, draw: draw(base(() => ({}))) });
+  steps.push({ t: `La marca de ${META.vtr}%`, num: fmt(okN), unit: `de ${fmt(n)} pasan la marca de ${META.vtr}%`, say: `La raya en cada pantalla es la meta. ${fmt(okN)} de ${fmt(n)} ${okN === 1 ? 'la pasa' : 'la pasan'}${n - okN ? ` y ${fmt(n - okN)} ${n - okN === 1 ? 'queda' : 'quedan'} debajo` : ''}.`, draw: draw(base(tone)) });
+  const nets = PL.map((name, p) => { const l = vids.filter(o => o.p === p); return { p, name, n: l.length, ok: l.filter(o => o.vtr >= META.vtr).length, u: who.filter(b => b.p === p).length }; }).filter(x => x.u > 0).sort((x, y) => y.n - x.n);
+  if (nets.length > 1) { const L = hsCols(nets.map(x => x.u), .66, H, 50, 64), best = nets.filter(x => x.n >= 3).sort((x, y) => y.ok / y.n - x.ok / x.n || y.n - x.n)[0] || nets[0];
+    steps.push({ t: 'Por red', num: fmt(best.ok), unit: `de ${fmt(best.n)} videos de ${best.name} pasan la marca`, say: `${best.name} es la red donde más videos pasan la marca: ${fmt(best.ok)} de ${fmt(best.n)}.`,
+      draw: (F, G) => { const seen = {}, ord = who.map(b => { const gi = nets.findIndex(x => x.p === b.p), j = seen[gi] = (seen[gi] || 0) + 1; return { ...L.at[gi][j - 1], clk: one, lvl: b.lvl, ...tone(b) }; });
+        F._who = one ? who : null; hsUnits(F, 'pan', ord, H, lbl); hsLab(G, H, L.heads, i => `${pIc(nets[i].p)}<b>${fmt(nets[i].ok)} de ${fmt(nets[i].n)}</b>`); wire(F); } }); }
+  const sane = vids.filter(o => o.vtr <= 100), hi = sane[0], lo = sane[sane.length - 1];
+  if (one && hi && lo && hi !== lo) steps.push({ t: 'Los extremos', num: hi.vtr.toFixed(2), unit: '% de VTR, el video más alto', say: `El más alto llegó a ${pct(hi.vtr)}: ${PL[hi.p]}, ${FM[hi.f]} del ${hi.d}. El más bajo quedó en ${pct(lo.vtr)}: ${PL[lo.p]}, ${FM[lo.f]} del ${lo.d}.`, act: ['Ver el video más alto', el => openPost(hi, el)],
+    draw: draw(base(b => ({ mk: 1, col: b.o === hi ? 'var(--accent)' : b.o === lo ? 'var(--ink)' : 'var(--mark)', off: b.o !== hi && b.o !== lo, big: b.o === hi || b.o === lo ? 1.16 : 1 }))) });
+  return { ey: hsEy('VTR · videos de 0 a 30 s', r), steps, key: `Cada pantalla = ${one ? '1 video' : mult + ' videos'} de 0 a 30 s, llena hasta su VTR${one ? '' : ' promedio'} · La raya es la meta de ${META.vtr}%${one ? ' · Toca una pantalla para ver la pieza' : ''}`, src }; }
+
+/* ---- Historia 3: pauta y orgánico en áreas proporcionales ---- */
+function hisC(cur, r) { const per = hsPer(r), n = cur.length, paid = cur.filter(o => o.paid), sum = (l, k) => l.reduce((s, o) => s + (o[k] || 0), 0);
+  const M = [['publicaciones', paid.length, n, 'de las publicaciones'], ['alcance', sum(paid, 'reach'), sum(cur, 'reach'), 'del alcance'], ['interacciones', sum(paid, 'basic'), sum(cur, 'basic'), 'de las interacciones básicas']].map(m => ({ k: m[0], sh: m[2] ? m[1] / m[2] : 0, lab: m[3] }));
+  const numOf = sh => { const p = sh * 100; return p > 0 && p < .1 ? 'menos de 0.1' : p > 99.9 && p < 100 ? 'más de 99.9' : p > 0 && p < 10 || p > 90 && p < 100 ? p.toFixed(1) : String(Math.round(p)); }, pc = numOf;
+  const paint = (on, org) => (F, G) => { G.innerHTML = ''; if (F.dataset.sig !== 'sq') { F.dataset.sig = 'sq'; F.className = 'hsF hq3'; F.innerHTML = M.map(m => `<figure class="hq"><div class="hqS"><i></i></div><figcaption><b></b><span></span></figcaption></figure>`).join(''); }
+    F.classList.toggle('org', !!org); [...F.children].forEach((f, i) => { const m = M[i], show = i <= on; f.classList.toggle('on', show); f.firstChild.firstChild.style.transform = `scale(${show ? Math.sqrt(m.sh).toFixed(4) : 0})`; f.lastChild.firstChild.textContent = pc(org ? 1 - m.sh : m.sh) + '%'; f.lastChild.lastChild.textContent = `${m.lab} ${org ? 'es orgánico' : 'lleva pauta'}`.replace('alcance lleva', 'alcance viene de').replace('básicas lleva pauta', 'básicas vienen de pauta').replace('básicas es orgánico', 'básicas son orgánicas').replace('publicaciones lleva pauta', 'publicaciones llevan pauta').replace('publicaciones es orgánico', 'publicaciones son orgánicas'); }); };
+  const key = 'El cuadro completo es el total; el cuadro oscuro, la parte con pauta. Lo que cuenta es el área', src = hsSrc(n, 'Interacciones básicas tal como vienen en la base');
+  if (S.pauta !== 'all' || !paid.length || paid.length === n) return { ey: hsEy('Pauta y orgánico', r), key, src, steps: [{ t: 'Sin comparación', num: pc(M[0].sh), unit: '% de las publicaciones con pauta',
+    say: S.pauta !== 'all' ? 'Esta historia compara pauta y orgánico. Pon «Todo» en el centro de control para verla completa.' : !paid.length ? `En ${per} ninguna publicación de esta selección llevó pauta.` : `En ${per} todas las publicaciones de esta selección llevaron pauta.`, draw: paint(2) }] };
+  return { ey: hsEy('Pauta y orgánico', r), key, src, steps: [
+    { t: 'Publicaciones', num: numOf(M[0].sh), unit: '% de las publicaciones llevan pauta', say: `En ${per}, ${fmt(paid.length)} de ${fmt(n)} publicaciones llevaron pauta: ${pc(M[0].sh)}%.`, draw: paint(0) },
+    { t: 'Alcance', num: numOf(M[1].sh), unit: '% del alcance viene de pauta', say: `Esas ${fmt(paid.length)} publicaciones hicieron ${pc(M[1].sh)}% del alcance.`, draw: paint(1) },
+    { t: 'Interacciones', num: numOf(M[2].sh), unit: '% de las interacciones básicas vienen de pauta', say: `Y ${pc(M[2].sh)}% de las interacciones básicas.`, draw: paint(2) },
+    { t: 'Lo orgánico', num: numOf(1 - M[0].sh), unit: '% de las publicaciones son orgánicas', say: `El contenido orgánico es ${pc(1 - M[0].sh)}% de las publicaciones, ${pc(1 - M[1].sh)}% del alcance y ${pc(1 - M[2].sh)}% de las interacciones básicas.`, draw: paint(2, 1) }] }; }
+
+/* ---- El espacio ---- */
+const HIS = [['h1', '¿Cuántos estadios llenó el alcance?', (c, p, r, pr) => hisA(c, p, r, pr)], ['h2', '¿Cuántos videos llegan a la meta?', (c, p, r) => hisB(c, r)], ['h3', '¿Cuánto del resultado viene de la pauta?', (c, p, r) => hisC(c, r)]];
+function buildHis() { Object.keys(HS_ST).forEach(k => { clearTimeout(HS_ST[k].tm); delete HS_ST[k]; }); hsIO && hsIO.disconnect();
+  main.className = 'grid'; main.innerHTML = `<p class="brg s12" id="hsI">La misma base, contada con figuras, áreas y pasos. Cada historia obedece el periodo, la pauta y los filtros del centro de control.</p>` + HIS.map((h, i) => hsTile(h[0], i + 1, h[1])).join('');
+  HIS.forEach(h => { const id = h[0]; $('#' + id + 'D').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hsPlay(id, false); hsGo(id, +b.dataset.i); });
+    $('#' + id + 'P').addEventListener('click', () => hsPlay(id, !HS_ST[id].on)); });
+  if (!RM && 'IntersectionObserver' in window) { hsIO = new IntersectionObserver(es => es.forEach(e => { HS_VIS[e.target.id] = e.isIntersecting; hsAuto(e.target.id); }), { threshold: .55 }); HIS.forEach(h => { HS_VIS[h[0]] = false; hsIO.observe($('#' + h[0])); }); } }
+function* updHisG() { const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
+  for (const h of HIS) { yield h[0]; hsMount(h[0], h[2](cur, prv, r, pr)); } }
+function updHis(sync) { lzRun(updHisG, sync); }
