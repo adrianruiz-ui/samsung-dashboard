@@ -2,16 +2,14 @@
 Dashboard de performance — redes sociales Samsung MX
 
 ## Páginas
-- `index.html` — dashboard maestro (raíz del sitio).
-- `mapa-3d.html` — mapa de campañas: árbol 3D de los posts contra los KPIs (VTR ≥ 25% en videos de 0–30 s; ER básico de todas las plataformas, con meta de 5% solo en IG), con filtros, línea de tiempo y viaje de producto. Lee el Sheet ÚLTIMA en vivo con el mismo acceso @ganem.mx del dashboard.
-- `graficas.html` — gráficas de desempeño: flujo del alcance (pauta → plataforma → formato → campaña), ola semanal, el año en espiral y duración contra retención. Mismo acceso y filtros que el mapa.
-- `mapa.html` — redirige a `mapa-3d.html` (la versión plana se retiró).
+- `nuevo/` — el tablero vigente. La raíz del sitio y las ligas viejas (`index.html`, `mapa-3d.html`, `mapa.html`, `graficas.html`) llevan aquí.
+- `anterior/` — el dashboard v90 tal como estaba, guardado sin cambios: `anterior/index.html`, `anterior/mapa-3d.html`, `anterior/graficas.html` y `anterior/mapa.html`. Se abre desde «Dashboard anterior», al pie del tablero.
 
-> **Al subir una versión nueva de `index.html`:** parte de la versión que está en `main`. El encabezado y la barra lateral tienen los accesos a `mapa-3d.html` y `graficas.html` (marcados con «NO QUITAR»); si se sube una copia anterior, desaparecen.
+> **No subir versiones de v90 a la raíz:** los archivos de la raíz solo redirigen. Si hay que corregir el anterior, se cambia dentro de `anterior/`.
 
-## Tablero nuevo (en construcción): `nuevo/`
+## Tablero: `nuevo/`
 
-Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-dashboard/nuevo/`. El dashboard de la raíz no cambia.
+Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-dashboard/nuevo/`. El dashboard v90 se conserva en `anterior/`.
 
 - Mismo acceso con Google (@ganem.mx) y mismo permiso de solo lectura que el dashboard actual; comparte la sesión.
 - Lee en vivo la hoja «Samsung MX | Base De Datos | 2027», que ya trae el histórico de 2026. Las siete pestañas de red se leen por nombre de encabezado (fila 2), así que mover columnas no lo rompe; si falta un encabezado obligatorio, avisa en pantalla.
@@ -22,7 +20,7 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 
 ### Pregúntale a la base en `nuevo/`
 
-- `nuevo/ask-engine.js` es el motor del dashboard de la raíz (v90) copiado tal cual con sus dependencias, sin React. Está generado: no se edita a mano. Si el motor cambia en la raíz, se vuelve a extraer.
+- `nuevo/ask-engine.js` es el motor del dashboard anterior (v90) copiado tal cual con sus dependencias, sin React. Está generado: no se edita a mano. Si el motor cambia en `anterior/`, se vuelve a extraer.
 - `nuevo/ask.js` adapta las filas de la BDD 2027 a la forma que el motor espera (Intención ocupa el lugar de Objetivo) y dibuja las respuestas.
 - Los dos archivos se cargan hasta el primer uso (botón «Pregúntale a la base», tecla `?` o una pregunta escrita en Ctrl K).
 - Pendiente: preguntas de seguidores y metas, sinónimos del registro y el voto de utilidad.
@@ -39,7 +37,7 @@ Versión rediseñada del dashboard, en `https://adrianruiz-ui.github.io/samsung-
 
 ### Mapa de campañas en `nuevo/`
 
-`nuevo/mapa.js` dibuja el árbol de campañas dentro del tablero nuevo, sin librerías (lienzo 2D con proyección propia). Cada punto es una publicación, su altura es el indicador (VTR de 0 a 30 s o ER básico sin Stories) y el aro punteado marca la meta. Se arma por campaña y subcampaña, producto y campaña o red y formato, obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. El `mapa-3d.html` de la raíz sigue igual.
+`nuevo/mapa.js` dibuja el árbol de campañas dentro del tablero nuevo, sin librerías (lienzo 2D con proyección propia). Cada punto es una publicación, su altura es el indicador (VTR de 0 a 30 s o ER básico sin Stories) y el aro punteado marca la meta. Se arma por campaña y subcampaña, producto y campaña o red y formato, obedece al centro de control (periodo, pauta y filtros) y se puede recorrer semana a semana. El mapa 3D del dashboard anterior sigue en `anterior/mapa-3d.html`.
 
 ## Referencias de visualización del 29-dic en `nuevo/`
 
