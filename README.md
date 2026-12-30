@@ -533,3 +533,16 @@ Al abrir «Exportar a Excel» hay un cuadro para escribir qué datos se quieren,
 Corregido de paso: «Alcance de seguidores» y «Alcance de no seguidores» salían en el Excel como enteros; ahora salen como porcentaje.
 
 Probado en contenedor con Chromium: claro, oscuro y teléfono, y el libro contra un cálculo aparte. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
+
+### Oscuro de entrada, menús distintos del fondo y textos alineados (PR 113)
+
+- **Tema oscuro en la primera visita.** Quien ya eligió claro lo conserva (`smx-tema`).
+- **La raíz lleva al tablero nuevo.** El v90 se movió sin cambios a `anterior/` y las cuatro ligas viejas redirigen.
+- **Teléfono**: lista de filtros por partes, guardado diferido, menos trabajo por cuadro al cambiar de semana y al entrar a Resultados. Botones del encabezado redondos y completos; el tacómetro de cuatro cifras ya no toca sus marcas.
+- **Ventanas y menús**: superficie propia (`--over`, `--over-soft`, `--over-line`), velo más denso (`--scrim`), contorno y sombra (`--oshadow`, `--ohalo`). Todo menú nuevo entra en ese grupo de reglas. `menuAt()` los abre abajo o arriba según el espacio.
+- **Tira de meses**: nombre completo cuando cabe, tinta más clara y selección con fondo propio. `onWide()` vuelve a medir cualquier pastilla que se desliza cuando su control cambia de ancho.
+- **Contraste**: tintas secundarias más claras en oscuro y más firmes en claro.
+- **Alineación**: una sola sangría para renglones de lista, encabezados de tabla sobre su columna, separadores rectos, leyendas y botones en su línea.
+- Una barra sin meta ya no usa el color de «debajo de la meta».
+
+Probado en contenedor con Chromium: siete espacios, claro y oscuro, 402, 1200, 1470 y 1714 px, ventanas y menús. Sin probar en Safari ni en iPhone.
