@@ -26,23 +26,24 @@ const hsTile = (id, n, q) => `<h3 class="chap s12"><b>${n}</b>${q}</h3>
     <div class="hsR"><div class="hsF" id="${id}F"></div><div class="hsG" id="${id}G"></div></div>
     <div class="hsB"><span id="${id}K"></span><span id="${id}S"></span></div></section>`;
 /* Monta el relato de una tarjeta: conserva el paso en el que estaba si los datos cambian */
-function hsMount(id, m) { const st = HS_ST[id] || (HS_ST[id] = { i: 0, tm: 0, on: false, seen: false }); st.m = m; st.i = Math.min(st.i, m.steps.length - 1);
+function hsMount(id, m) { const st = HS_ST[id] || (HS_ST[id] = { i: 0, tm: 0, on: false, seen: false }); st.m = m; if (m.scrub ? !st.on : st.sc) st.i = m.scrub ? m.steps.length - 1 : 0; st.sc = !!m.scrub; st.i = Math.min(st.i, m.steps.length - 1);
   $('#' + id + 'Ey').textContent = m.ey; $('#' + id + 'K').textContent = m.key || ''; $('#' + id + 'S').textContent = m.src || '';
-  const D = $('#' + id + 'D'), sig = m.steps.map(s => s.t).join('|'); if (D.dataset.sig !== sig) { D.dataset.sig = sig; D.innerHTML = m.steps.map((s, i) => `<button data-i="${i}">${esc(s.t)}</button>`).join(''); }
+  const D = $('#' + id + 'D'), sig = (m.scrub ? 'scr' : m.steps.map(s => s.t).join('|')); D.classList.toggle('scr', !!m.scrub); if (D.dataset.sig !== sig) { D.dataset.sig = sig; D.innerHTML = m.scrub ? '<div class="hsK"><i></i></div><span class="hsKl"></span>' : m.steps.map((s, i) => `<button data-i="${i}">${esc(s.t)}</button>`).join(''); }
   $('#' + id + 'P').parentNode.hidden = m.steps.length < 2; if (m.steps.length < 2) hsPlay(id, false);
   hsGo(id, st.i); hsAuto(id); }
 /* El relato corre solo la primera vez que la historia queda a la vista y ya tiene datos */
 function hsAuto(id) { const st = HS_ST[id]; if (RM || !st || st.seen || !HS_VIS[id] || !st.m || st.m.steps.length < 2) return; st.seen = true; hsPlay(id, true); }
 function hsGo(id, i) { const st = HS_ST[id], s = st.m.steps[i]; st.i = i;
-  $$('#' + id + 'D button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('run', st.on && k === i); });
+  if (st.m.scrub) { const D = $('#' + id + 'D'); D.firstChild.firstChild.style.transform = `scaleX(${((i + 1) / st.m.steps.length).toFixed(4)})`; D.lastChild.textContent = s.t; }
+  else $$('#' + id + 'D button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('run', st.on && k === i); });
   roll($('#' + id + 'N'), s.num); $('#' + id + 'U').textContent = s.unit; head($('#' + id + 'T'), s.say);
   const A = $('#' + id + 'A'); A.hidden = !s.act; if (s.act) { A.textContent = s.act[0]; A.onclick = e => s.act[1](e.currentTarget); }
   s.draw($('#' + id + 'F'), $('#' + id + 'G')); }
 function hsPlay(id, on) { const st = HS_ST[id], b = $('#' + id + 'P'); if (!st) return; clearTimeout(st.tm); st.on = on;
   if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'Pausar el relato' : 'Reproducir el relato'); b.title = on ? 'Pausar el relato' : 'Reproducir el relato'; }
-  const next = () => { if (!st.on || !document.getElementById(id)) return; if (st.i >= st.m.steps.length - 1) return hsPlay(id, false); hsGo(id, st.i + 1); st.tm = setTimeout(next, HS_MS); };
+  const next = () => { if (!st.on || !document.getElementById(id)) return; if (st.i >= st.m.steps.length - 1) return hsPlay(id, false); hsGo(id, st.i + 1); st.tm = setTimeout(next, st.m.ms || HS_MS); };
   if (on && st.i >= st.m.steps.length - 1) hsGo(id, 0); else $$('#' + id + 'D button').forEach((x, k) => x.classList.toggle('run', on && k === st.i));
-  if (on) st.tm = setTimeout(next, HS_MS); }
+  if (on) st.tm = setTimeout(next, st.m.ms || HS_MS); }
 
 /* ---- Campo de figuras: cada figura conserva su identidad entre pasos y viaja a su nuevo lugar ---- */
 function hsUnits(F, sym, us, H, label, extra) { const [w0, h0, d] = HS_SYM[sym], n = us.length, sig = sym + '|' + n + '|' + H; let fresh = false;
@@ -100,8 +101,8 @@ function hisA(cur, prv, r, pr) { const H = 520, sumR = l => l.reduce((s, o) => s
     draw: (F, G) => { G.innerHTML = ''; units(F, base(() => ({}))); } });
   const Ro = sumR(cur.filter(o => !o.paid)), Rpa = R - Ro;
   if (S.pauta === 'all' && Ro > 0 && Rpa > 0) steps.push({ t: 'Pauta y orgánico', num: hsX(Ro / HS_CAP), unit: 'estadios llenó el contenido orgánico',
-    say: `La pauta llenó ${hsX(Rpa / HS_CAP)}. El contenido orgánico, ${hsX(Ro / HS_CAP)}: ${hsShare(Ro / R * 100)}% del alcance.${!who.some(b => !b.paid) ? ' En esta escala no llega a una figura.' : !who.some(b => b.paid) ? ' En esta escala la pauta no llega a una figura.' : ''}`,
-    draw: (F, G) => { G.innerHTML = ''; units(F, base(b => ({ col: b.paid ? 'var(--mark)' : 'var(--accent)' }))); } });
+    say: `La pauta llenó ${hsX(Rpa / HS_CAP)}. El contenido orgánico, ${hsX(Ro / HS_CAP)}: ${hsShare(Ro / R * 100)}% del alcance.${!who.some(b => !b.paid) ? ' En esta escala no llega a una figura: la lupa lo acerca.' : !who.some(b => b.paid) ? ' En esta escala la pauta no llega a una figura.' : ''}`,
+    draw: (F, G) => { G.innerHTML = who.some(b => !b.paid) ? '' : hsLens(F.id, Ro / HS_CAP, 'orgánico'); units(F, base(b => ({ col: b.paid ? 'var(--mark)' : 'var(--accent)' }))); } });
   const nets = PL.map((name, p) => ({ p, name, v: netR[p], u: who.filter(b => b.p === p).length })).filter(x => x.v > 0).sort((x, y) => y.v - x.v);
   if (nets.length > 1) { const shown = nets.filter(x => x.u > 0), tiny = nets.filter(x => !x.u), L = hsCols(shown.map(x => x.u), 1.32, H, 74, 64), t = nets[0];
     steps.push({ t: 'Por red', num: hsX(t.v / HS_CAP), unit: `estadios llenó ${t.name}`,
@@ -162,11 +163,84 @@ function hisC(cur, r) { const per = hsPer(r), n = cur.length, paid = cur.filter(
     { t: 'Interacciones', num: numOf(M[2].sh), unit: '% de las interacciones básicas vienen de pauta', say: `Y ${pc(M[2].sh)}% de las interacciones básicas.`, draw: paint(2) },
     { t: 'Lo orgánico', num: numOf(1 - M[0].sh), unit: '% de las publicaciones son orgánicas', say: `El contenido orgánico es ${pc(1 - M[0].sh)}% de las publicaciones, ${pc(1 - M[1].sh)}% del alcance y ${pc(1 - M[2].sh)}% de las interacciones básicas.`, draw: paint(2, 1) }] }; }
 
+/* Lupa: cuando una parte es demasiado chica para la unidad, se acerca con su propia escala, rotulada */
+function hsLens(id, X, what) { const lm = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(m => X / m <= 12) || 1000, k = Math.max(1, Math.ceil(X / lm - 1e-9)), fr = Math.max(.05, X / lm - (k - 1)), [w0, h0, d] = HS_SYM.est, cols = Math.ceil(Math.sqrt(k * 1.3)), rows = Math.ceil(k / cols);
+  return `<span class="hslu"><svg viewBox="0 0 ${cols * 46 - 6} ${rows * 36 - 6}" style="max-width:${cols * 46 - 6}px"><defs><clipPath id="${id}lz"><rect width="${(w0 * fr).toFixed(1)}" height="${h0}"/></clipPath></defs>${Array.from({ length: k }, (_, i) => `<g transform="translate(${(i % cols) * 46},${Math.floor(i / cols) * 36})"><path d="${d}" fill-rule="evenodd" class="lb"/><path d="${d}" fill-rule="evenodd" class="lf"${i === k - 1 && fr < 1 ? ` clip-path="url(#${id}lz)"` : ''}/></g>`).join('')}</svg><b>${hsX(X)} ${X === 1 ? 'estadio' : 'estadios'}</b><small>Lupa · ${what} · cada figura = ${lm === 1 ? '1 estadio' : fmt(lm) + ' estadios'}</small></span>`; }
+
+/* ---- Tiempo: el periodo partido en días o en semanas, según lo que se esté viendo ---- */
+function hsBk(r) { const z = q => String(q).padStart(2, '0'), M = r.ms && r.ms.length === 1 ? r.ms[0] : 0, inR = o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o)));
+  let B; const days = ds => { const keys = ds.map(d => z(d.getDate()) + '/' + z(d.getMonth() + 1)), mid = (r[0] + r[1]) / 2;
+    return { n: ds.length, u: 'día', us: 'días', of: o => { const i = keys.indexOf(o.d); return i >= 0 ? i : o.w <= mid ? 0 : ds.length - 1; }, short: i => ds[i].getDate() + ' ' + MES[ds[i].getMonth() + 1].slice(0, 3), long: i => `el ${ds[i].getDate()} de ${MES[ds[i].getMonth() + 1]}` }; };
+  if (S.pt === 'w') B = days([0, 1, 2, 3, 4, 5, 6].map(k => wkDay(r[0], k)));
+  else if (S.pt === 'm' && M) { const y = r[1] < 1 ? YEAR - 1 : YEAR; B = days(Array.from({ length: new Date(y, M, 0).getDate() }, (_, i) => new Date(y, M - 1, i + 1))); }
+  else B = { n: r[1] - r[0] + 1, u: 'semana', us: 'semanas', of: o => o.w - r[0], short: i => wkTxt(r[0] + i), long: i => r[0] + i >= 1 ? `la semana ${r[0] + i} (${wkDates(r[0] + i)})` : 'la semana ' + wkTxt(r[0] + i).slice(1) };
+  /* Lo que queda después del corte de la base no es silencio: todavía no existe */
+  let last = 1; P.forEach(o => { if (inR(o)) last = Math.max(last, Math.min(B.n - 1, B.of(o))); }); B.n = Math.max(2, last + 1); B.at = o => Math.max(0, Math.min(B.n - 1, B.of(o))); return B; }
+const hsBig = q => q >= 1e9 ? [(q / 1e9).toFixed(2), 'mil millones'] : q >= 1e6 ? [(q / 1e6).toFixed(1), 'millones'] : q >= 1e4 ? [fmt(q / 1e3), 'mil'] : [fmt(q), ''];
+const hsSh = q => q >= 1e6 ? (q / 1e6).toFixed(1) + ' M' : q >= 1e4 ? fmt(q / 1e3) + ' mil' : fmt(q);
+const hsCamp = o => { const c = typeof FL !== 'undefined' && FL.c ? FL.c[1][o.c] : ''; return c && !/^(sin|n\/?a|-|—|otro)/i.test(c) ? `, campaña ${c}` : ''; };
+const hsNone = (r, what, t, say, src) => ({ ey: hsEy(what, r), key: '', src, steps: [{ t, num: '0', unit: '', say, draw: (F, G) => { G.innerHTML = ''; F.dataset.sig = ''; F.className = 'hsF'; F.style.height = ''; F.innerHTML = ''; } }] });
+
+/* ---- Historia 4: el relieve del periodo. Una cordillera con sus picos anotados y, al final, un relieve por red ---- */
+function hisD(cur, r) { const H = 520, per = hsPer(r), B = hsBk(r), n = B.n, v = new Array(n).fill(0), by = Array.from({ length: n }, () => []);
+  cur.forEach(o => { const i = B.at(o); v[i] += o.reach; by[i].push(o); });
+  const tot = v.reduce((a, b) => a + b, 0), src = hsSrc(cur.length, `Alcance sumado por ${B.u}; una misma persona puede contarse más de una vez`);
+  if (!tot) return hsNone(r, 'Alcance en el tiempo', 'Sin relieve', `En ${per} no hay alcance registrado con esta selección.`, src);
+  const mx = Math.max(...v), X0 = 26, X1 = 974, dx = (X1 - X0) / n, base = 456, top = 104, f1 = q => q.toFixed(1), x = i => X0 + (i + .5) * dx, hOf = (q, m, A) => base - q / m * A, ys = v.map(q => hOf(q, mx, base - top));
+  const XR = 168, xr = i => XR + (i + .5) * (X1 - XR) / n, line = (yy, a, b, xf = x) => { let d = ''; for (let i = a; i <= b; i++) d += `L${f1(xf(i))} ${f1(yy[i])}`; return d; }, edge = (yy, i, side) => side < 0 ? (i === 0 ? [X0, base] : [x(i) - dx / 2, (yy[i - 1] + yy[i]) / 2]) : (i === n - 1 ? [X1, base] : [x(i) + dx / 2, (yy[i] + yy[i + 1]) / 2]);
+  const sil = (yy, xf = x, x0 = X0) => `M${x0} ${base}${line(yy, 0, n - 1, xf)}L${X1} ${base}z`;
+  const slices = v.map((_, i) => { const a = edge(ys, i, -1), b = edge(ys, i, 1); return `<path class="ms" d="M${f1(a[0])} ${base}L${f1(a[0])} ${f1(a[1])}L${f1(x(i))} ${f1(ys[i])}L${f1(b[0])} ${f1(b[1])}L${f1(b[0])} ${base}z"/>`; }).join('');
+  /* Ladera en sombra a la derecha de cada cima, para que se lea como relieve */
+  let shades = ''; for (let p = 0; p < n; p++) { if (v[p] < mx * .05 || (p > 0 && v[p - 1] >= v[p]) || (p < n - 1 && v[p + 1] > v[p])) continue; let j = p; while (j + 1 < n && v[j + 1] <= v[j]) j++; const xe = j === n - 1 ? X1 : x(j);
+    if (j > p || j === n - 1) shades += `<path class="msh" d="M${f1(x(p))} ${f1(ys[p])}${j > p ? line(ys, p + 1, j) : ''}L${f1(xe)} ${base}L${f1(x(p) + (xe - x(p)) * .28)} ${base}z"/>`; }
+  /* Picos: los tres mayores que no estén pegados entre sí */
+  const minD = Math.max(2, Math.ceil(46 / dx)), pk = []; v.map((q, i) => [q, i]).sort((a, b) => b[0] - a[0]).forEach(([q, i]) => { if (q >= tot * .03 && pk.length < 3 && pk.every(j => Math.abs(j - i) >= minD)) pk.push(i); });
+  /* Un relieve por red, cada uno con su propia escala */
+  const nets = PL.map((name, p) => { const c = new Array(n).fill(0); cur.forEach(o => { if (o.p === p) c[B.at(o)] += o.reach; }); const m = Math.max(...c); return { p, name, c, m, tot: c.reduce((a, b) => a + b, 0), at: c.indexOf(m) }; }).filter(q => q.tot > 0).sort((a, b) => b.tot - a.tot);
+  const rowH = Math.min(84, (base - top + 40) / Math.max(1, nets.length)), yb = g => base - (nets.length - 1 - g) * rowH;
+  const ridges = nets.map((q, g) => `<g class="rd" style="--y:${f1(yb(g) - base)}px;transition-delay:${g * 60}ms"><path d="${sil(q.c.map(c => hOf(c, q.m, rowH * 1.3)), xr, XR)}" style="fill:${PCOL[q.p]}"/><path class="rb" d="M${XR} ${base}H${X1}"/></g>`).join('');
+  const build = F => { const sig = 'mt|' + v.join(',') + '|' + nets.map(q => q.p + ':' + q.tot).join(','); if (F.dataset.sig === sig) return; F.dataset.sig = sig; F.className = 'hsF hmt' + (RM ? '' : ' an');
+    F.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="Alcance por ${B.u} en ${per}"><g class="mt"><path class="mb" d="${sil(ys)}"/>${shades}${slices}</g><g class="rg">${ridges}</g><path class="mbase" d="M${X0} ${base}H${X1}"/></svg>`; };
+  const ax = `<span class="hsax" style="left:${(x(0) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(0)}</span><span class="hsax" style="left:${(x(n - 1) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(n - 1)}</span>`;
+  const flag = (i, k, open) => `<span class="hsfl${open ? ' on' : ''}${x(i) < 170 ? ' l' : x(i) > 830 ? ' r' : ''}" style="left:${(x(i) / 10).toFixed(2)}%;top:${(ys[i] / H * 100).toFixed(2)}%"><i>${k + 1}</i>${open ? `<b>${B.short(i)}</b><small>${hsSh(v[i])}</small>` : ''}</span>`;
+  const axR = `<span class="hsax" style="left:${(xr(0) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(0)}</span><span class="hsax" style="left:${(xr(n - 1) / 10).toFixed(2)}%;top:${base / H * 100}%">${B.short(n - 1)}</span>`;
+  const set = (on, rid) => (F, G) => { build(F); F.classList.toggle('pk', on >= 0); F.classList.toggle('rid', !!rid); F.querySelectorAll('.ms').forEach((e, i) => e.classList.toggle('on', i === on));
+    G.innerHTML = rid ? nets.map((q, g) => `<span class="hsrl" style="top:${(yb(g) / H * 100).toFixed(2)}%">${pIc(q.p)}<b>${B.short(q.at)}</b><small>${hsSh(q.m)}</small></span>`).join('') + axR : pk.map((i, k) => flag(i, k, on === i)).join('') + ax; };
+  const big = hsBig(tot), sh3 = pk.reduce((a, i) => a + v[i], 0) / tot * 100, steps = [];
+  steps.push({ t: 'El relieve', num: big[0], unit: `${big[1]} de alcance en ${per}`.trim(), say: `El alcance de ${per}, ${B.u} por ${B.u}.${pk.length > 1 ? ` ${pk.length === 2 ? 'Dos' : 'Tres'} ${B.us} juntan ${hsShare(sh3)}% del total.` : ''}`, draw: set(-1) });
+  pk.forEach((i, k) => { const t = by[i].slice().sort((a, b) => b.reach - a.reach)[0], b = hsBig(v[i]);
+    steps.push({ t: 'Pico ' + (k + 1), num: b[0], unit: `${b[1]} de alcance ${B.long(i)}`.trim(), act: ['Ver la pieza', el => openPost(t, el)],
+      say: `${hsUp(B.long(i))}: ${hsShare(v[i] / tot * 100)}% del alcance de ${per}. ${by[i].length === 1 ? 'Lo hizo una sola publicación' : `De ${fmt(by[i].length)} publicaciones, la mayor hizo ${hsShare(t.reach / v[i] * 100)}%`}: ${PL[t.p]}, ${FM[t.f]}${t.paid ? ', con pauta' : ''}${hsCamp(t)}.`, draw: set(i) }); });
+  if (nets.length > 1) steps.push({ t: 'Por red', num: String(nets.length), unit: 'redes, cada una con su propio relieve', say: `Cada red con su propia escala, para ver cuándo tuvo su pico: ${nets.slice(0, 3).map(q => `${q.name} ${B.long(q.at)}`).join('; ')}.`, draw: set(-1, 1) });
+  return { ey: hsEy('Alcance en el tiempo', r), steps, key: `Cada cima es ${B.u === 'día' ? 'un día' : 'una semana'}; la altura es su alcance · En «Por red» cada relieve usa su propia escala: compara el cuándo, no el cuánto`, src }; }
+
+/* ---- Historia 5: la carrera de las redes. El periodo se reproduce y las barras acumulan y se rebasan ---- */
+function hisE(cur, r) { const per = hsPer(r), B = hsBk(r), n = B.n, src = hsSrc(cur.length, 'Alcance acumulado por red; una misma persona puede contarse más de una vez');
+  const L = PL.map((name, p) => ({ p, name, c: new Array(n).fill(0), inc: null })).filter(q => { cur.forEach(o => { if (o.p === q.p) q.c[B.at(o)] += o.reach; }); q.inc = q.c.slice(); let a = 0; q.c = q.c.map(z => a += z); q.tot = a; return a > 0; }).sort((a, b) => b.tot - a.tot);
+  if (L.length < 2) return hsNone(r, 'Alcance acumulado por red', 'Sin carrera', L.length ? `En ${per} solo ${L[0].name} tiene alcance con esta selección: no hay carrera que contar.` : `En ${per} no hay alcance registrado con esta selección.`, src);
+  const mx = L[0].tot, RH = 52, tk = Math.max(240, Math.min(1100, Math.round(9000 / n))), totAt = i => L.reduce((a, q) => a + q.c[i], 0), lead = i => L.reduce((a, q) => q.c[i] > a.c[i] ? q : a, L[0]);
+  const build = F => { const sig = 'race|' + n + '|' + L.map(q => q.p + ':' + q.tot).join(','); if (F.dataset.sig === sig) return; F.dataset.sig = sig; F.className = 'hsF hrc'; F.style.height = L.length * RH + 'px'; F.style.setProperty('--tk', (RM ? 0 : tk) + 'ms');
+    F.innerHTML = L.map(q => `<div class="hrw" style="--c:${PCOL[q.p]}">${pIc(q.p)}<span class="hrn">${esc(q.name)}</span><div class="hrt"><i class="hrb"></i><b class="hrv"><span></span></b></div></div>`).join(''); };
+  let say = ''; const steps = [];
+  for (let i = 0; i < n; i++) { const ld = lead(i), jump = L.filter(q => q.inc[i] >= mx * .2).sort((a, b) => b.inc[i] - a.inc[i])[0];
+    if (i === n - 1) say = `Cierre de ${per}: ${ld.name} termina al frente con ${hsSh(ld.c[i])}, ${hsShare(ld.c[i] / totAt(i) * 100)}% del alcance.`;
+    else if (jump) say = `${hsUp(B.long(i))} ${jump.name} suma ${hsSh(jump.inc[i])} de golpe${ld === jump && i > 0 && lead(i - 1) !== ld ? ' y toma la delantera' : ''}.`;
+    else if (i > 0 && lead(i - 1) !== ld && ld.c[i] > 0) say = `${hsUp(B.long(i))} ${ld.name} toma la delantera.`;
+    else if (!say) say = `Arranca ${per}. Cada barra acumula el alcance de una red, ${B.u} por ${B.u}.`;
+    const b = hsBig(totAt(i)), order = L.map((q, k) => [q.c[i], -k, k]).sort((a, c) => c[0] - a[0] || c[1] - a[1]).map(q => q[2]);
+    steps.push({ t: hsUp(B.short(i)), num: b[0], unit: `${b[1]} de alcance acumulado al ${B.short(i)}`.trim(), say, draw: (F, G) => { G.innerHTML = ''; build(F);
+      [...F.children].forEach((row, k) => { const q = L[k], sc = q.c[i] / mx, t = row.lastChild; row.style.transform = `translateY(${order.indexOf(k) * RH}px)`; t.firstChild.style.transform = `scaleX(${Math.max(.004, sc).toFixed(4)})`; t.lastChild.style.transform = `translateX(${(sc * 100).toFixed(2)}%)`; const tx = hsSh(q.c[i]); t.lastChild.firstChild.textContent !== tx && (t.lastChild.firstChild.textContent = tx); }); } }); }
+  return { ey: hsEy('Alcance acumulado por red', r), steps, scrub: true, ms: tk, key: `Cada barra acumula el alcance de su red, ${B.u} por ${B.u} · Toca o arrastra la línea de tiempo para ir a un momento`, src }; }
+
 /* ---- El espacio ---- */
-const HIS = [['h1', '¿Cuántos estadios llenó el alcance?', (c, p, r, pr) => hisA(c, p, r, pr)], ['h2', '¿Cuántos videos llegan a la meta?', (c, p, r) => hisB(c, r)], ['h3', '¿Cuánto del resultado viene de la pauta?', (c, p, r) => hisC(c, r)]];
+const HIS = [['h1', '¿Cuántos estadios llenó el alcance?', (c, p, r, pr) => hisA(c, p, r, pr)], ['h2', '¿Cuántos videos llegan a la meta?', (c, p, r) => hisB(c, r)], ['h3', '¿Cuánto del resultado viene de la pauta?', (c, p, r) => hisC(c, r)],
+  ['h4', '¿Qué días levantaron el alcance?', (c, p, r) => hisD(c, r)], ['h5', '¿Qué red llegó primero?', (c, p, r) => hisE(c, r)]];
 function buildHis() { Object.keys(HS_ST).forEach(k => { clearTimeout(HS_ST[k].tm); delete HS_ST[k]; }); hsIO && hsIO.disconnect();
   main.className = 'grid'; main.innerHTML = `<p class="brg s12" id="hsI">La misma base, contada con figuras, áreas y pasos. Cada historia obedece el periodo, la pauta y los filtros del centro de control.</p>` + HIS.map((h, i) => hsTile(h[0], i + 1, h[1])).join('');
-  HIS.forEach(h => { const id = h[0]; $('#' + id + 'D').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hsPlay(id, false); hsGo(id, +b.dataset.i); });
+  HIS.forEach(h => { const id = h[0]; const D = $('#' + id + 'D'); D.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hsPlay(id, false); hsGo(id, +b.dataset.i); });
+    /* Línea de tiempo: tocar o arrastrar lleva el relato a ese momento */
+    const seek = e => { const st = HS_ST[id], k = D.querySelector('.hsK'); if (!k || !st || !st.m.scrub) return; const c = k.getBoundingClientRect(), n = st.m.steps.length, i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - c.left) / c.width * n))); hsPlay(id, false); i !== st.i && hsGo(id, i); };
+    D.addEventListener('pointerdown', e => { if (!e.target.closest('.hsK')) return; D._dn = true; try { D.setPointerCapture(e.pointerId); } catch (x) {} seek(e); }); D.addEventListener('pointermove', e => D._dn && seek(e)); ['pointerup', 'pointercancel'].forEach(t => D.addEventListener(t, () => { D._dn = false; }));
     $('#' + id + 'P').addEventListener('click', () => hsPlay(id, !HS_ST[id].on)); });
   if (!RM && 'IntersectionObserver' in window) { hsIO = new IntersectionObserver(es => es.forEach(e => { HS_VIS[e.target.id] = e.isIntersecting; hsAuto(e.target.id); }), { threshold: .55 }); HIS.forEach(h => { HS_VIS[h[0]] = false; hsIO.observe($('#' + h[0])); }); } }
 function* updHisG() { const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
