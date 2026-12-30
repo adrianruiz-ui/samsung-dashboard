@@ -180,5 +180,5 @@ window.PLT = X => {
   const list = () => saved().slice(0, 6).map((x, i) => `<span class="xqv"><button class="xqe" data-s="${i}" title="${esc(x.q)}">${svg('mk')}<span>${esc(x.n)}</span></button><button class="xx" data-sx="${i}" aria-label="Borrar ${esc(x.n)}">${svg('x')}</button></span>`).join('');
   const listClick = b => { if (b.dataset.s) { const x = saved()[+b.dataset.s]; x && X.send(x.q, x.ov || {}, { act: 0 }); return true; } if (b.dataset.sx) { const a = saved(), x = a.splice(+b.dataset.sx, 1)[0]; keep(a); X.redraw(); x && xpToast(`Borré «${x.n}»`); return true; } return false; };
 
-  return { suggest, tell, undo, draw, acOn, acOff, acKey, save, svOff, list, listClick, link };
+  return { suggest, tell, undo, draw, acOn, acOff, acOpen: I => !!ac && ac.inp === I, acKey, save, svOff, list, listClick, link };
 };
