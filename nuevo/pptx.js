@@ -35,7 +35,7 @@
 
   async function build(w) {
     const D = rpData(w), { A, B, hasPrev, pw } = D, pres = new window.PptxGenJS(), dates = wkDates(w), cutD = clean(DB.cut || '');
-    const dR = hasPrev ? rpD(A.reach, B.reach) : null, dI = hasPrev ? rpD(A.it, B.it) : null, dN = hasPrev ? rpD(A.n, B.n) : null;
+    const dR = hasPrev ? rpD(A.reach, B.reach) : null, dI = hasPrev ? rpD(A.basic, B.basic) : null, dN = hasPrev ? rpD(A.n, B.n) : null;
     const okV = D.v.v != null && D.v.v >= META.vtr, okE = D.e.v != null && D.e.v >= META.er, nk = (D.v.v != null) + (D.e.v != null), met = okV + okE;
     pres.layout = 'LAYOUT_WIDE'; pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
     pres.title = `Reporte semanal · Semana ${w} de ${YEAR}`; pres.subject = 'Samsung MX · Performance'; pres.author = TEAM; pres.company = 'Ganem Group';
@@ -95,23 +95,23 @@
     /* --- 1. Resultados de la semana --- */
     { const s = slide(0, `Resultados de la semana ${w}`), cw = (W - 42) / 4, fol = D.fol;
       const fd = fol ? (fol.d == null ? { t: 'sin semana anterior', c: K.ink3 } : { t: `${fol.d >= 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(fol.d))} en la semana`, c: fol.d >= 0 ? K.accent : K.ink2, b: true }) : { t: 'sin captura de esta semana', c: K.ink3 };
-      [['Publicaciones', fmt(A.n), dlt(rpDt(dN, pw))], ['Alcance', rpSh(A.reach), dlt(rpDt(dR, pw))], ['Interacciones totales', rpSh(A.it), dlt(rpDt(dI, pw))], ['Seguidores', fol ? rpSh(fol.tot) : '—', fd]].forEach((c, i) =>
+      [['Publicaciones', fmt(A.n), dlt(rpDt(dN, pw))], ['Interacciones básicas', rpSh(A.basic), dlt(rpDt(dI, pw))], ['Alcance', rpSh(A.reach), dlt(rpDt(dR, pw))], ['Seguidores', fol ? rpSh(fol.tot) : '—', fd]].forEach((c, i) =>
         s.addText([{ text: c[0], options: { fontSize: 9.5, color: K.ink2, breakLine: true } }, { text: c[1], options: { fontFace: HEAD, fontSize: 23, bold: true, color: K.ink, breakLine: true } }, { text: c[2].t, options: { fontSize: 9.5, bold: !!c[2].b, color: c[2].c } }],
           { shape: pres.ShapeType.roundRect, rectRadius: I(12), x: I(M + i * (cw + 14)), y: I(172), w: I(cw), h: I(96), fill: { color: K.soft }, line: { type: 'none' }, fontFace: BODY, margin: 13, valign: 'middle', align: 'left' }));
       sub(s, 'Por red', M, 290, 300);
-      table(s, [[th('Red'), th('Publicaciones'), th('Alcance'), th('Parte del alcance'), th('Interacciones'), th('Alcance vs ' + pw)],
-        ...D.nets.map(x => { const d = x.b.reach ? dlt(rpDt(rpD(x.a.reach, x.b.reach))) : { t: '—', c: K.ink3 }; return [td([dot(x.p), { text: x.n }]), td(fmt(x.a.n)), td(rpSh(x.a.reach), { bold: true }), td(A.reach ? rpShare(x.a.reach, A.reach) : '—', { color: K.ink2 }), td(rpSh(x.a.it)), td(d.t, { color: d.c, bold: !!d.b, fontSize: 9.5 })]; })], M, 312, [118, 96, 82, 128, 98, 110], 33);
+      table(s, [[th('Red'), th('Publicaciones'), th('Interacciones básicas'), th('Parte del total'), th('Cambio vs ' + pw), th('Alcance')],
+        ...D.nets.map(x => { const d = x.b.basic ? dlt(rpDt(rpD(x.a.basic, x.b.basic))) : { t: '—', c: K.ink3 }; return [td([dot(x.p), { text: x.n }]), td(fmt(x.a.n)), td(rpSh(x.a.basic), { bold: true }), td(A.basic ? rpShare(x.a.basic, A.basic) : '—', { color: K.ink2 }), td(d.t, { color: d.c, bold: !!d.b, fontSize: 9.5 }), td(rpSh(x.a.reach))]; })], M, 312, [104, 96, 150, 108, 100, 74], 33);
       const tr = D.trend, xr = 728, wr = 1280 - M - xr;
-      sub(s, `Alcance de las últimas ${tr.length} semanas`, xr, 290, wr);
-      s.addChart(pres.ChartType.bar, [{ name: 'Alcance', labels: tr.map(x => x.w >= 1 ? 'S' + x.w : 'S' + (x.w + PREVLAST)), values: tr.map(x => x.reach || 0) }], { x: I(xr - 8), y: I(312), w: I(wr + 16), h: I(286), barDir: 'col', barGapWidthPct: 28, chartColors: tr.length > 1 ? tr.map(x => x.w === w ? K.accent : K.dim) : [K.accent], dataLabelPosition: 'outEnd', dataLabelFormatCode: '[>=1000000]0.0,," M";[>=1000]0," mil";0', valAxisMinVal: 0, ...AX, dataLabelFontSize: 8 });
+      sub(s, `Interacciones básicas de las últimas ${tr.length} semanas`, xr, 290, wr);
+      s.addChart(pres.ChartType.bar, [{ name: 'Interacciones básicas', labels: tr.map(x => x.w >= 1 ? 'S' + x.w : 'S' + (x.w + PREVLAST)), values: tr.map(x => x.basic || 0) }], { x: I(xr - 8), y: I(312), w: I(wr + 16), h: I(286), barDir: 'col', barGapWidthPct: 28, chartColors: tr.length > 1 ? tr.map(x => x.w === w ? K.accent : K.dim) : [K.accent], dataLabelPosition: 'outEnd', dataLabelFormatCode: '[>=1000000]0.0,," M";[>=1000]0," mil";0', valAxisMinVal: 0, ...AX, dataLabelFontSize: 8 });
       note(s, domT('#rp0B .lnt'), xr, 604, wr, 46); }
 
     /* --- 2. KPIs de cuenta --- */
     { const s = slide(1, `KPIs de cuenta de la semana ${w}`), sc = 1.2, gw = 220 * sc, x2 = M + gw + 28, yF = 172 + 184 * sc + 14;
-      gauge(s, M, 170, sc, D.v.v, { meta: META.vtr, max: 50, dec: 1, label: 'VTR · videos de 0 a 30 s', na: 'Sin videos de 0 a 30 s' }); gauge(s, x2, 170, sc, D.e.v, { meta: META.er, max: 10, label: 'ER básico · feed de Instagram', na: 'Sin feed de Instagram' });
+      gauge(s, x2, 170, sc, D.v.v, { meta: META.vtr, max: 50, dec: 1, label: 'VTR · videos de 0 a 30 s', na: 'Sin videos de 0 a 30 s' }); gauge(s, M, 170, sc, D.e.v, { meta: META.er, max: 10, label: 'ER básico · feed de Instagram', na: 'Sin feed de Instagram' });
       const facts = (x, rows) => s.addTable(rows.map(r => [{ text: r[0], options: { fontSize: 9.5, color: K.ink2, valign: 'middle', margin: [3, 4, 3, 0], border: brd(1) } }, { text: r[1], options: { fontSize: 9.5, bold: true, color: K.ink, align: 'right', valign: 'middle', margin: [3, 0, 3, 4], border: brd(1) } }]), { x: I(x), y: I(yF), w: I(gw), colW: [I(gw * .66), I(gw * .34)], rowH: I(28), fontFace: BODY, autoPage: false });
-      facts(M, [['Videos de 0 a 30 s', fmt(D.v.n)], ['Contra ' + pw, rpPts(D.v.v != null && D.vp.v != null ? D.v.v - D.vp.v : null)], ['VTR de todos los videos', pct(D.vt, 1)], ['Llegan solos a la meta', D.v.n ? Math.round(D.v.a.filter(x => x >= META.vtr).length / D.v.n * 100) + '%' : '—']]);
-      facts(x2, [['Publicaciones de feed', fmt(D.e.n)], ['Contra ' + pw, rpPts(D.e.v != null && D.ep.v != null ? D.e.v - D.ep.v : null)], ['ER con views · lo típico', pct(D.e3[0], 0)], ['ER LAO', pct(D.e3[1])]]);
+      facts(x2, [['Videos de 0 a 30 s', fmt(D.v.n)], ['Contra ' + pw, rpPts(D.v.v != null && D.vp.v != null ? D.v.v - D.vp.v : null)], ['VTR de todos los videos', pct(D.vt, 1)], ['Llegan solos a la meta', D.v.n ? Math.round(D.v.a.filter(x => x >= META.vtr).length / D.v.n * 100) + '%' : '—']]);
+      facts(M, [['Publicaciones de feed', fmt(D.e.n)], ['Contra ' + pw, rpPts(D.e.v != null && D.ep.v != null ? D.e.v - D.ep.v : null)], ['ER con views · lo típico', pct(D.e3[0], 0)], ['ER LAO', pct(D.e3[1])]]);
       const xr = 688, wr = 1280 - M - xr, rows = D.nets.filter(x => x.vn).sort((a, b) => b.v - a.v), mxV = Math.max(50, ...D.nets.map(x => x.v || 0)) * 1.04, bx = xr + 118, bw = 232;
       sub(s, `VTR por red · videos de 0 a 30 s · la línea marca la meta de ${META.vtr}%`, xr, 172, wr);
       rows.forEach((x, i) => { const y = 204 + i * 44, ok = x.v >= META.vtr, wv = Math.max(8, Math.min(1, x.v / mxV) * bw), xm = bx + META.vtr / mxV * bw;
@@ -144,7 +144,7 @@
           s.addText(String(i + 1), { shape: pres.ShapeType.ellipse, x: I(x), y: I(y + 34), w: I(28), h: I(28), fill: { color: K.soft }, line: { type: 'none' }, fontFace: HEAD, fontSize: 9.5, bold: true, color: K.ink, align: 'center', valign: 'middle', margin: 0 });
           tx(s, [dot(o.p), { text: cut(`${PL[o.p]} · ${FM[o.f]} · ${o.d}${cam}`, 62), options: { fontSize: 9, color: K.ink2, breakLine: true } },
             { text: cp ? cut(cp.raw, 104) : cut(`${DB.t[o.t] || 'Publicación'}${DB.pr[o.pr] && DB.pr[o.pr] !== 'NA' ? ' · ' + DB.pr[o.pr] : ''}`, 104), options: { fontSize: 10.5, color: K.ink, breakLine: true } },
-            { text: `Alcance ${rpSh(o.reach)}${k === 'e' ? ` · ER básico ${pct(o.er)}` : ` · dura ${Math.round(o.dur)} s${o.paid ? ' · con pauta' : ''}`}`, options: { fontSize: 9, color: K.ink3 } },
+            { text: k === 'e' ? `ER básico ${pct(o.er)} · ${fmt(o.basic || 0)} interacciones básicas · alcance ${rpSh(o.reach)}` : `Alcance ${rpSh(o.reach)} · dura ${Math.round(o.dur)} s${o.paid ? ' · con pauta' : ''}`, options: { fontSize: 9, color: K.ink3 } },
             ...(url ? [{ text: ' · ', options: { fontSize: 9, color: K.ink3 } }, { text: 'Ver publicación', options: { fontSize: 9, hyperlink: { url, tooltip: 'Abrir la publicación' } } }] : [])], x + 42, y + 6, cw - 42 - 118, 84, { valign: 'middle' });
           tx(s, [{ text: k === 'e' ? (o.ix >= 10 ? Math.round(o.ix) : o.ix.toFixed(1)) + '×' : pct(o.vtr, 1), options: { fontFace: HEAD, fontSize: 19, bold: true, color: K.accent, breakLine: true } }, { text: k === 'e' ? 'lo normal' : 'VTR', options: { fontSize: 8.5, color: K.ink3 } }], x + cw - 112, y + 6, 112, 84, { align: 'right', valign: 'middle' });
           if (i < list.length - 1) ln(s, x, y + 102, x + cw, y + 102, K.line, .75); }); };
@@ -154,9 +154,9 @@
     /* --- 5. Campañas de la semana --- */
     { const s = slide(4, `Campañas de la semana ${w}`), show = D.cams.slice(0, 7), kp = (v, m, d, none) => v == null ? [{ text: none, options: { color: K.ink3, fontSize: 9.5 } }] : [{ text: pct(v, d), options: { bold: true, color: v >= m ? K.accent : K.ink } }, { text: v >= m ? '  cumple' : '  debajo', options: { fontSize: 9, color: K.ink3 } }];
       if (!show.length) s.addText([{ text: 'Sin campañas', options: { fontFace: HEAD, fontSize: 16, bold: true, color: K.ink, breakLine: true } }, { text: 'Ninguna publicación de la semana trae campaña.', options: { fontSize: 11, color: K.ink2 } }], { shape: pres.ShapeType.roundRect, rectRadius: I(12), x: I(M), y: I(176), w: I(W), h: I(160), fill: { color: K.soft }, line: { type: 'none' }, fontFace: BODY, margin: 22, valign: 'middle', align: 'left' });
-      else { table(s, [[th('Campaña'), th('Publicaciones'), th('Alcance'), th('Interacciones'), th('VTR · 0 a 30 s'), th('ER básico · feed IG'), th('Pieza con más interacciones')],
-          ...show.map(x => [td(cut(x.k, 40), { bold: true }), td(fmt(x.n)), td(rpSh(x.reach)), td(rpSh(x.it)), td(kp(x.v, META.vtr, 1, 'sin videos')), td(kp(x.e, META.er, 2, 'sin feed')), td([dot(x.top.p), { text: cut(`${PL[x.top.p]} · ${FM[x.top.f]} · ${x.top.d}`, 34) }], { fontSize: 10 })])], M, 172, [282, 112, 104, 116, 150, 160, 244], 52);
-        note(s, D.cams.length > show.length ? `Se muestran las ${show.length} campañas con más alcance de ${D.cams.length}.` : '', M, 604, W, 46); } }
+      else { table(s, [[th('Campaña'), th('Publicaciones'), th('Interacciones básicas'), th('ER básico · feed IG'), th('Alcance'), th('VTR · 0 a 30 s'), th('Pieza con más interacciones')],
+          ...show.map(x => [td(cut(x.k, 37), { bold: true }), td(fmt(x.n)), td(rpSh(x.basic), { bold: true }), td(kp(x.e, META.er, 2, 'sin feed')), td(rpSh(x.reach)), td(kp(x.v, META.vtr, 1, 'sin videos')), td([dot(x.top.p), { text: cut(`${PL[x.top.p]} · ${FM[x.top.f]} · ${x.top.d}`, 31) }], { fontSize: 10 })])], M, 172, [262, 112, 160, 160, 104, 150, 220], 52);
+        note(s, D.cams.length > show.length ? `Se muestran las ${show.length} campañas con más interacciones básicas de ${D.cams.length}.` : '', M, 604, W, 46); } }
 
     /* --- 6. Notas de la semana --- */
     { let nt = {}; try { nt = JSON.parse(localStorage.getItem(rpNoteKey(w)) || '{}') || {}; } catch (e) {}
