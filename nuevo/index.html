@@ -498,13 +498,16 @@ body.tv.present #main>*{opacity:.12}body.tv.present #main>.chap,body.tv.present 
 /* Hoy como relato continuo: el periodo en un párrafo y una frase puente bajo cada pregunta */
 .rel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:start;padding:2px 2px 4px}
 .rel .eyebrow{grid-column:1;grid-row:1}#rlC{grid-column:2;grid-row:1;align-self:center;min-height:0;white-space:nowrap}
-.relp{grid-column:1/-1;grid-row:2;margin:0;max-width:1040px;font:400 17.5px/1.66 var(--display);letter-spacing:-.008em;color:var(--ink2);text-wrap:pretty}
+.relp{grid-column:1/-1;grid-row:2;margin:0;font:400 14px/1.6 var(--display);letter-spacing:-.004em;color:var(--ink2);text-wrap:pretty}
+/* En pantalla ancha cada punto del relato es un bloque que no se parte entre columnas */
+@media (min-width:900px){.relp{column-count:2;column-gap:44px;font-size:13.5px;line-height:1.52}.relp>span,.relp>a{display:block;break-inside:avoid;margin:0 0 7px}}
+@media (min-width:1200px){.relp{column-count:3}}
 .relp b{font-weight:600;color:var(--ink)}.relp a{color:inherit;cursor:pointer;border-radius:4px;transition:color .2s var(--ease)}.relp a:hover,.relp a:focus-visible{color:var(--ink)}
-.relp a>span{white-space:nowrap}.relp a i{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--card);font:600 10.5px/1 var(--display);margin-right:7px;vertical-align:.16em;transition:background .2s var(--ease)}
+.relp a>span{white-space:nowrap}.relp a i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--card);font:600 9.5px/1 var(--display);margin-right:6px;vertical-align:.12em;transition:background .2s var(--ease)}
 .relp a:hover i,.relp a:focus-visible i{background:var(--accent);color:#fff}
 .brg{margin:-8px 0 0 34px;max-width:880px;font-size:13px;line-height:1.5;color:var(--ink2)}.brg:empty{display:none}
 #rlM{display:none}
-@media (max-width:760px){.relp{font-size:15.5px;line-height:1.58}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
+@media (max-width:760px){.relp{font-size:13.5px;line-height:1.56}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
 .rv{opacity:0;transform:translateY(28px) scale(.985);animation:none!important}.rv.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .75s var(--ease)}
 body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv.in b{transform:none;transition:transform .6s var(--boing) .15s}
 /* Orbe de Pregúntale */
