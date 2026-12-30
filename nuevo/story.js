@@ -5,9 +5,9 @@
 const HS_CAP = 87523; /* Aforo del Estadio Azteca antes de su remodelación. Es la única constante de la equivalencia: se cambia aquí. */
 const HS_MS = 4600, HS_ST = {}, HS_VIS = {}; let hsIO = null;
 const hsRR = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
-/* Figuras: estadio visto desde arriba (dos anillos de gradas y la cancha con su medio campo) y pantalla vertical de un video */
+/* Figuras: estadio visto desde arriba (dos anillos de gradas y la cancha con su medio campo) y pantalla vertical de un video. La pantalla es de un Galaxy: esquinas poco redondeadas y cámara de punto centrada, nunca una isla ni una muesca */
 const HS_SYM = { est: [40, 30, hsRR(0, 0, 40, 30, 13) + hsRR(4.2, 4.2, 31.6, 21.6, 9.2) + hsRR(5.6, 5.6, 28.8, 18.8, 7.9) + hsRR(11, 8.5, 18, 13, 1.6) + 'M19.4 8.5h1.2v4.1h-1.2zM19.4 17.4h1.2v4.1h-1.2zM17.6 15a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM18.7 15a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
-  pan: [18, 32, hsRR(0, 0, 18, 32, 4.5) + hsRR(6.2, 2.3, 5.6, 1.8, .9)] };
+  pan: [18, 32, hsRR(0, 0, 18, 32, 2.6) + 'M8.05 2.9a.95.95 0 1 0 1.9 0a.95.95 0 1 0-1.9 0z'] };
 /* El estadio grande: tres niveles de gradas partidos en secciones, como un mapa de asientos. Se enciende sección por sección */
 const HS_HW = 560, HS_HH = 420; let hsHeroC = '';
 function hsHero() { if (hsHeroC) return hsHeroC; const a = HS_HW / 2, b = HS_HH / 2, n = 2.7, rad = t => 1 / (Math.abs(Math.cos(t) / a) ** n + Math.abs(Math.sin(t) / b) ** n) ** (1 / n), pt = (t, k) => (a + k * rad(t) * Math.cos(t)).toFixed(1) + ' ' + (b + k * rad(t) * Math.sin(t)).toFixed(1);
