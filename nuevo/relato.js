@@ -69,6 +69,8 @@ function hxPlan(cur, prv, r, pr) { const sel = hsSel(), n = cur.length, N = sel.
   if (cut && B) { const t = cut.ids[0], c = cut.sum(t) / B; out.top = { id: t, c }; big('race', 44 + c * 42 - few, 'Por ' + (cut.k === 't' ? 'tipo' : cut.one), `¿Qué ${cut.one} ${sel.all ? 'sumó más' : 'sostuvo ' + hsCl(sel.a, 36)}?`, `${cut.name(t)} aportó ${hxP(c)} de las interacciones básicas${sel.all ? '' : ' ' + sel.de}.`, () => hisE(cur, rb, X9)); }
   const pz = cur.filter(o => o.basic > 0).sort((a, b) => b.basic - a.basic); if (pz.length > 2) { const c = pz[0].basic / B; big('pie', 46 + c * 70, 'Las piezas', '¿Qué piezas mandan?', `Una sola pieza, ${PL[pz[0].p]}, ${FM[pz[0].f]} del ${pz[0].d}, juntó ${hxP(c)} de las interacciones básicas${sel.all ? '' : ' ' + sel.de}.`, () => hisP(cur, r, X9)); }
   if (R) { const q = R / HS_CAP; big('est', q >= 1 ? 50 : 24, 'Alcance', q < 1 ? `¿Qué tanto de un estadio ${vb('llenó', 'llenaron')} ${sel.all ? 'el alcance' : S1}?` : `¿Cuántos estadios ${vb('llenó', 'llenaron')} ${sel.all ? 'el alcance' : S1}?`, `El alcance ${sel.de} equivale a ${q < 1 ? hxP(q) + ' de un Estadio Azteca lleno' : hsX(q) + ' veces el Estadio Azteca lleno'}.`, () => hisA(cur, prv, r, pr, X9)); }
+  /* Con una semana elegida, manda lo que más cambió contra una semana típica */
+  if (S.pt === 'w') { const ws = smRead(r[0]); if (ws) { out.ws = ws; big('sem', 400, 'Lo que cambió', `¿Qué cambió en la semana ${ws.w}?`, ws.top.line + '.', () => smCh(ws)); } }
   out.pz = pz[0]; L.sort((a, b) => b.sc - a.sc);
   if (!L.length) big('nada', 1, 'Sin datos', 'Sin resultados', `${UN} ${n === 1 ? 'tiene 1 publicación' : 'tiene ' + fmt(n) + ' publicaciones'} en ${per}, todavía sin resultados.`, () => hsNone(r, 'Sin datos', 'Sin datos', 'Las publicaciones de esta selección todavía no tienen resultados en la base.', hsSrc(n)));
   out.title = n === 1 ? `Una sola publicación: ${PL[cur[0].p]}, ${FM[cur[0].f]} del ${cur[0].d}, con ${hsSh(B)} interacciones básicas.` : L[0].line;
@@ -81,7 +83,8 @@ function hxPlan(cur, prv, r, pr) { const sel = hsSel(), n = cur.length, N = sel.
 const hxSig = () => JSON.stringify([S.flt, S.pauta]), hxFull = () => hxSig() + '|' + S.pt + '|' + (S.pt === 'w' ? S.end : S.pt === 'm' ? S.mons : ''), hxAt = () => Math.max(0, HX.list.findIndex(c => c.id === HX.ch));
 const hxChaps = () => HX.list.map((c, i) => ({ textContent: i + 1 + c.q }));
 function buildHis() { Object.keys(HS_ST).forEach(k => { clearTimeout(HS_ST[k].tm); delete HS_ST[k]; }); hsIO && hsIO.disconnect(); HX.sig = ''; HX.full = ''; HX.pick = false;
-  main.className = 'grid'; main.innerHTML = `<header class="s12 hxH"><div class="hxh"><div class="eyebrow" id="hxE"></div><h2 id="hxT"></h2><p id="hxL"></p></div><div class="hxa"><button class="hxbk" id="hxBk" hidden></button><button class="hxpl" id="hxPl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Contar todo</span></button></div></header>
+  main.className = 'grid'; main.innerHTML = `<header class="s12 hxH"><div class="hxh"><div class="eyebrow" id="hxE"></div><h2 id="hxT"></h2><p id="hxL"></p></div><div class="hxa"><button class="hxbk" id="hxBk" hidden></button><button class="hxpl" id="hxPl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Contar todo</span></button><button class="hxpl vd" id="hxVd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.500" width="10" height="17" rx="2.200"/><path d="M12 8v6M9.500 11.800L12 14.300l2.500-2.500"/></svg><span>Exportar video</span></button></div></header>
+  ${smBar()}
   <nav class="s12 hxN" id="hxN" aria-label="Capítulos de la historia"></nav>` + hsTile('hs', 1, '').replace(/^<h3[^]*?<\/h3>\s*/, '') + `<section class="s12 hxR" id="hxR" aria-label="Sigue la historia"></section>`;
   const T = $('#hs'), D = $('#hsD'), id = 'hs'; T.insertAdjacentHTML('beforeend', '<button class="hxar l" data-hx="-1" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6L8.5 12l6 6"/></svg></button><button class="hxar r" data-hx="1" aria-label="Capítulo siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>');
   D.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hsPlay(id, false); hsGo(id, +b.dataset.i); });
@@ -92,6 +95,7 @@ function buildHis() { Object.keys(HS_ST).forEach(k => { clearTimeout(HS_ST[k].tm
   $('#hxN').addEventListener('click', e => { const b = e.target.closest('button'); b && hxGo(+b.dataset.i); });
   $('#hxPl').addEventListener('click', () => { const st = HS_ST[id]; if (st && st.film) return hsPlay(id, false); hxGo(0, true); });
   $('#hxBk').addEventListener('click', hxBack);
+  $('#hxVd').addEventListener('click', e => vidGo(e.currentTarget));
   T.addEventListener('click', e => { const a = e.target.closest('[data-hx]'); if (a) return hxGo(hxAt() + +a.dataset.hx); const k = e.target.closest('[data-fk]'); if (k) { const [d, v] = k.dataset.fk.split(':'); return hxOnly(d, +v); } const z = e.target.closest('[data-pi]'); if (z) openPost(P[+z.dataset.pi], z); });
   $('#hxR').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) HX.br[+b.dataset.b].go(b); });
   /* En el teléfono, deslizar sobre el texto cambia de capítulo; sobre la escena, la gira */
@@ -131,13 +135,16 @@ function hxBranches(pl, cur, r) { const out = [], { cut, B, sel } = pl, sh = q =
 
 function* updHisG() { const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null, full = hxFull(), sig = hxSig(), moved = full !== HX.full;
   if (HX.stack.length && HX.at && HX.at.split('|')[0] !== sig) { HX.stack = []; HX.at = ''; } if (HX.keep) { HX.keep = false; HX.pick = true; } else if (sig !== HX.sig) HX.pick = false;
-  HX.sel = hsSel(); const pl = hxPlan(cur, prv, r, pr); HX.sel = pl.sel; HX.list = pl.L; HX.full = full; HX.sig = sig; if (!HX.pick || !pl.L.some(c => c.id === HX.ch)) HX.ch = pl.L[0].id;
+  HX.sel = hsSel(); const pl = hxPlan(cur, prv, r, pr); HX.sel = pl.sel; HX.pl = pl; HX.list = pl.L; HX.full = full; HX.sig = sig; if (!HX.pick || !pl.L.some(c => c.id === HX.ch)) HX.ch = pl.L[0].id;
   $('#hxE').textContent = `La historia ${pl.sel.de} · ${S.pt === 'y' ? 'año ' + YEAR : S.pt === 'w' ? 'semana ' + r[0] + ', ' + wkDates(r[0]) : rangeTxt(r)} · ${fmt(cur.length)} ${cur.length === 1 ? 'publicación' : 'publicaciones'}`;
   head($('#hxT'), pl.title); const Le = $('#hxL'); Le.textContent !== pl.lede && (Le.textContent = pl.lede);
   const bk = $('#hxBk'), la = HX.stack[HX.stack.length - 1]; bk.hidden = !la; if (la) bk.textContent = '← Volver a ' + hsCl(la.n, 30);
   const N = $('#hxN'), ns = pl.L.map(c => c.id + c.seg).join('|'); if (N.dataset.sig !== ns) { N.dataset.sig = ns; N.innerHTML = pl.L.map((c, i) => `<button data-i="${i}" title="${esc(c.q)}"><i><s></s></i><span>${esc(c.seg)}</span></button>`).join(''); N.hidden = pl.L.length < 2; } else $$('button', N).forEach((b, i) => b.title = pl.L[i].q);
+  smDraw(r);
   yield 'hs'; hxShow(moved ? 0 : null);
   yield 'hxR'; const br = HX.br = hxBranches(pl, cur, r), R = $('#hxR'), bs = JSON.stringify(br.map(b => [b.ey, b.t, b.s, b.ic])); R.hidden = !br.length;
   if (R.dataset.sig !== bs) { R.dataset.sig = bs; R.innerHTML = `<h3>Sigue la historia</h3><div class="hxg">${br.map((b, i) => `<button class="hxb" data-b="${i}" style="--i:${i}"><span class="eyebrow">${esc(b.ey)}</span>${b.ic && b.ic[0] === 'T' ? rowThumb(P[+b.ic.slice(1)]) : ''}<b>${b.ic && b.ic[0] !== 'T' ? b.ic : ''}<span>${esc(b.t)}</span></b><small>${esc(b.s)}</small><i class="hxm"><s style="transform:scaleX(${Math.max(b.v ? .02 : 0, Math.min(1, b.v)).toFixed(3)})"></s></i></button>`).join('')}</div>`; }
   }
 function updHis(sync) { lzRun(updHisG, sync); }
+/* Exportar como video: el archivo que lo dibuja se lee hasta que se pide */
+const vidGo = from => (window.vidReady || (window.vidReady = smxLoad('video.js'))).then(() => vidOpen(from)).catch(err => { window.vidReady = null; console.error(err); xpToast('No se pudo abrir el video. Intenta de nuevo.', true); });
