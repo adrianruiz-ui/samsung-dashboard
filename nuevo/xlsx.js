@@ -21,7 +21,7 @@
     tx: [0, 0, 1, 0, 'left', 0], txW: [0, 0, 1, 0, 'left', 1], mu: [3, 0, 1, 0, 'left', 0], b: [4, 0, 1, 0, 'left', 0], lnk: [5, 0, 1, 0, 'left', 0],
     int: [0, 0, 1, 'int', 'right', 0], pct: [0, 0, 1, 'pct', 'right', 0], date: [0, 0, 1, 'date', 'left', 0], dec: [0, 0, 1, 'dec', 'right', 0], pts: [0, 0, 1, 'pts', 'right', 0],
     pctOk: [6, 0, 1, 'pct', 'right', 0], pctLo: [3, 0, 1, 'pct', 'right', 0], ok: [6, 0, 1, 0, 'left', 0], lo: [3, 0, 1, 0, 'left', 0],
-    totT: [4, 3, 2, 0, 'left', 0], totI: [4, 3, 2, 'int', 'right', 0], totP: [4, 3, 2, 'pct', 'right', 0] };
+    totT: [4, 3, 2, 0, 'left', 0], totI: [4, 3, 2, 'int', 'right', 0], totP: [4, 3, 2, 'pct', 'right', 0], totD: [4, 3, 2, 'dec', 'right', 0] };
   const SI = {}; Object.keys(ST).forEach((k, i) => SI[k] = i);
   const stylesXml = () => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
     + `<numFmts count="${Object.keys(FMT).length}">${Object.values(FMT).map(f => `<numFmt numFmtId="${f[0]}" formatCode="${X(f[1])}"/>`).join('')}</numFmts>`
@@ -91,7 +91,7 @@
     ['Tipo de contenido', 16, o => [raw('t', o.t), 'tx']], ['Campaña', 26, o => [raw('c', o.c), 'tx']], ['Subcampaña', 22, o => [raw('sc', o.sc), 'tx']], ['Etapa', 14, o => [raw('e', o.e), 'tx']], ['Producto', 20, o => [raw('pr', o.pr), 'tx']], ['Influencer', 11, o => [o.inf ? 'Sí' : 'No', 'tx']],
     ['Duración (s)', 11, o => [o.dur, 'int'], 1], ['Interacciones básicas', 14, o => [o.basic, 'int'], 1], ['ER básico', 11, o => [f100(o.er), 'pct'], 1], ['Alcance', 14, o => [o.reach, 'int'], 1], ['VTR', 11, o => [f100(o.vtr), 'pct'], 1], ['Liga', 13, o => o.link ? ['Abrir pieza', 'lnk', o.link] : ['', 'tx']]];
   const XCOLS = [['Impresiones', 'imp', 'int'], ['Views', 'views', 'int'], ['Interacciones totales', 'it', 'int'], ['Reacciones', 'rx', 'int'], ['Comentarios', 'cmt', 'int'], ['Compartidos', 'sh', 'int'], ['Guardados', 'sv', 'int'], ['Clics', 'clk', 'int'], ['Tiempo promedio de vista', 'tw', 'dec'],
-    ['ER Views', 'erv', 'pct'], ['ER LAO', 'erl', 'pct'], ['CTR', 'ctr', 'pct'], ['Tasa de recomendación', 'trec', 'pct'], ['Tasa de conversación', 'tcon', 'pct'], ['Alcance de seguidores', 'rf', 'int'], ['Alcance de no seguidores', 'rnf', 'int'], ['Repost', 'rp', 'int'], ['Nuevos seguidores', 'nf', 'int']];
+    ['ER Views', 'erv', 'pct'], ['ER LAO', 'erl', 'pct'], ['CTR', 'ctr', 'pct'], ['Tasa de recomendación', 'trec', 'pct'], ['Tasa de conversación', 'tcon', 'pct'], ['Alcance de seguidores', 'rf', 'pct'], ['Alcance de no seguidores', 'rnf', 'pct'], ['Repost', 'rp', 'int'], ['Nuevos seguidores', 'nf', 'int']];
   const postTab = (list, full) => { const cs = PCOLS.slice(); if (full) { XCOLS.forEach(x => cs.push([x[0], 14, o => [x[2] === 'pct' ? f100(o[x[1]]) : o[x[1]], x[2]], 1])); (DB.labs || []).forEach((n, i) => cs.push([n, 18, o => [o.lab ? o.lab[i] : '', 'tx']])); cs.push(['Copy (primeros 700 caracteres)', 60, o => [o.copy || '', 'tx']]); }
     return { id: 'pub', name: 'Publicaciones', kind: 'p', pre: [], total: null, def: ['Fecha', 1], quick: ['Fecha', 'Interacciones básicas', 'ER básico', 'Alcance', 'VTR'],
       cols: cs.map(c => ({ id: c[0], w: c[1], num: c[3], get: o => { const x = c[2](o); return x[0] == null ? ['', x[1] === 'lnk' ? 'tx' : x[1]] : x; } })),
@@ -119,10 +119,45 @@
     return { T, file, n: list.length, per };
   }
 
+  /* ---- El libro de un pedido escrito (pedido.js lo lee). Trae solo lo que se pidió: las publicaciones con esas métricas, un corte por tiempo o por red cuando
+     hay más de uno, los desgloses que se nombraron y un resumen que dice qué se pidió. No toma los filtros del tablero: la frase manda ---- */
+  const PC = new Map(PCOLS.map(c => [c[0], c]));
+  function reqTables(Q) {
+    const list = PED.rows(Q), mets = Q.mets.map(k => PED.MI.get(k)), T = [], mi = PED.mix, us = (f, l = list) => [...new Set(l.map(f))].sort((a, b) => a - b), MT = i => cap1(PED.MN[i % 12 + 1]), cap1 = capF;
+    const wT = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`, ms = us(mi), ws = us(o => o.w), ys = us(PED.yOf), long = list.some(isVid), allV = !long && list.some(isVidAll), /* sin un solo video de 0 a 30 s en todo el pedido, el VTR es el de todos y así se rotula */ hd = m => m.id === 'VTR' ? !allV ? 'VTR · videos de 0 a 30 s' : 'VTR · todos los videos' : m.id;
+    /* La meta solo pinta donde aplica: ER básico en feed de Instagram y VTR en videos de 0 a 30 s */
+    const cell = (m, l, tot) => { const x = m.agg(l, allV), st = m.st; if (x.v == null) return ['', tot ? 'totT' : 'mu']; const v = st === 'pct' ? x.v / 100 : x.v, k = m.meta && !tot && (m.meta === 'er' ? l.every(o => o.p === IG) : l.some(isVid)); return [v, tot ? { int: 'totI', pct: 'totP', dec: 'totD' }[st] : k ? x.v >= META[m.meta] ? 'pctOk' : 'pctLo' : st]; };
+    const per = capF(Q.pers.map(p => p.t).join(' y ')), what = [...new Set(Q.items.filter(x => ['ent', 'copy', 'p', 'f', 't', 'pa', 'inf'].includes(x.kind)).sort((a, b) => ORDK.indexOf(a.kind) - ORDK.indexOf(b.kind)).map(x => x.t))], sc = [...what, per].join(' · ');
+    const gT = (id, name, dim, gs, time) => ({ id: 'g' + id, name, kind: 'g', time, pre: [[[`${dim} · ${sc}`, 'h2']], [[mets.some(m => m.meta) ? 'En marino y negritas, lo que cumple la meta de Data (ER básico 5% en feed de Instagram, VTR 25% en videos de 0 a 30 s).' : 'Total de cada renglón según lo que pediste.', 'sub']], null],
+      cols: [{ id: dim, w: Math.min(46, Math.max(22, ...gs.map(g => String(g[0]).length + 3))), lock: 1, get: r => r.c[0] }, ...['Publicaciones', ...mets.map(hd)].map((t, i) => ({ id: t, w: Math.max(15, Math.min(26, t.length + 3)), num: 1, get: r => r.c[i + 1] }))],
+      rows: gs.map(g => ({ k: String(g[0]), c: [[g[0], 'b'], [g[1].length, 'int'], ...mets.map(m => cell(m, g[1]))] })), total: { c: [['Total', 'totT'], [list.length, 'totI'], ...mets.map(m => cell(m, list, 1))] }, def: time ? [dim, 1] : [mets.length ? hd(mets[0]) : 'Publicaciones', -1], quick: [...new Set([time ? dim : 'Publicaciones', ...mets.slice(0, 3).map(hd)])] });
+    const big = (k, f) => { const m = new Map(); list.forEach(o => { const i = f(o); (m.get(i) || m.set(i, []).get(i)).push(o); }); return [...m].map(([i, l]) => [k ? nm(k, i) : i, l]).sort((a, b) => b[1].length - a[1].length); };
+    const G = { m: () => gT('mes', 'Por mes', 'Mes', ms.map(i => [MT(i) + (ys.length > 1 ? ' ' + Math.floor(i / 12) : ''), list.filter(o => mi(o) === i)]), 1), w: () => gT('sem', 'Por semana', 'Semana', ws.map(w => [wT(w), list.filter(o => o.w === w)]), 1),
+      pa: () => gT('pa', 'Por pauta', 'Pauta', big(0, o => o.paid ? 'Con pauta' : 'Orgánico')), per: () => gT('per', 'Comparación', 'Periodo', Q.pers.map(p => [p.t, list.filter(p.test)]), 1) };
+    const g = k => G[k] ? G[k]() : gT(k, 'Por ' + PED.GRP[k][0], PED.GRP[k][2], big(k, o => k === 'inf' ? o.inf ? 1 : 0 : o[k]));
+    const own = Q.grp.map(g), auto = [...(Q.pers.length > 1 ? ['per'] : []), ...(ms.length > 1 ? ['m'] : ws.length > 1 ? ['w'] : []), ...(us(o => o.p).length > 1 ? ['p'] : [])].filter(k => !Q.grp.includes(k)).map(g);
+    /* Publicaciones: lo que identifica a cada una, lo que se pidió y su liga */
+    const base = ['Fecha', 'Red', 'Formato', 'Pauta', 'Campaña', 'Subcampaña', 'Producto', ...Q.xc.filter(k => PC.has(k))], ord = Q.order && PED.MI.get(Q.order[0]).id, C = (id, w, num, get) => ({ id, w, num, get });
+    const pub = { id: 'pub', name: 'Publicaciones', kind: 'p', pre: [], total: null, def: ord ? [ord, Q.order[1]] : ['Fecha', 1], quick: ['Fecha', ...mets.slice(0, 5).map(m => m.id)], cols: [...base.map(k => PC.get(k)).map(c => C(c[0], c[1], c[3], o => { const x = c[2](o); return x[0] == null ? ['', x[1]] : x; })),
+        ...mets.map(m => C(m.id, 14, 1, o => { const v = m.get(o); return v == null ? ['', m.st] : [m.st === 'pct' ? v / 100 : v, m.st]; })), C('Liga', 13, 0, o => PC.get('Liga')[2](o)), ...(Q.xc.some(k => /^Copy/.test(k)) ? [C('Copy (primeros 700 caracteres)', 60, 0, o => [o.copy || '', 'tx'])] : [])],
+      rows: list.slice().sort((a, b) => (serial(a) || 0) - (serial(b) || 0) || a.p - b.p || a.i - b.i) };
+    const now = new Date(), p2 = x => String(x).padStart(2, '0'), note = t => ({ k: '', c: [[t, 'note']] }), tags = Q.ents.map(e => { const by = {}; e.opts.forEach(x => x.on && (by[x.k] || (by[x.k] = [])).push(x.n)); return [e.t, Object.keys(by).map(k => PED.DIM[k][0] + ': ' + by[k].join(', ')).join(' · ')]; });
+    const say = (k, v) => ({ k, c: [[k, 'b'], [v, 'sub']] }), kd = (k, n) => { const v = [...new Set(Q.items.filter(x => x.kind === k).map(x => x.t))]; return v.length ? [say(n, v.join(', '))] : []; };
+    const res = { id: 'res', name: 'Resumen', kind: 'r', widths: [40, 17, 15, 20, 40, 14, 14], pre: [[['Samsung MX · redes sociales', 'ttl']], [[sc, 'sub']], [[`Generado el ${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())} desde el tablero${DB.cut ? ' · base con corte al ' + DB.cut : ''} · Data & Planning`, 'sub']]],
+      cols: [{ id: 'En cifras', head: [['Medida', 'hd'], ['Valor', 'hdR'], ['Meta', 'hdR'], ['Publicaciones con dato', 'hdR'], ['Cómo se calcula', 'hd']], rows: [{ k: 'Publicaciones', c: [['Publicaciones', 'b'], [list.length, 'int'], ['', 'mu'], ['', 'mu'], ['Las que cumplen todo lo pedido', 'mu']] }, ...mets.map(m => { const c = cell(m, list), mt = /^pct(Ok|Lo)$/.test(c[1]); return { k: hd(m), c: [[hd(m), 'b'], c, mt ? [META[m.meta] / 100, 'pct'] : ['', 'mu'], [m.agg(list, allV).n, 'int'], [m.id === 'VTR' && allV ? 'Promedio de todos los videos' : m.how, 'mu']] }; })] },
+        { id: 'Lo que pediste', rows: [say('Tu frase', Q.raw.trim()), ...tags.map(([a, b]) => say(a, b)), ...kd('copy', 'Texto'), ...kd('p', 'Red'), ...kd('f', 'Formato'), say('Periodo', per), ...kd('t', 'Tipo de contenido'), ...kd('pa', 'Pauta'), ...kd('inf', 'Influencers'), ...kd('ord', 'Orden')] },
+        { id: 'Cómo leer este libro', fix: 1, rows: [note('Los promedios son simples, publicación por publicación. Las Stories cuentan en las sumas y no en los porcentajes.'), note('Los porcentajes y las fechas son números de verdad: se pueden ordenar, filtrar y usar en fórmulas.'), note('Este libro sigue la frase de arriba, no los filtros que estaban puestos en el tablero.')] }] };
+    const file = clean(`Samsung MX ${[...what, per].join(' ')}`).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+    return { T: list.length ? [...own, pub, ...auto, res] : [], file, n: list.length, per, Q };
+  }
+  const ORDK = ['ent', 'copy', 'p', 'f', 't', 'pa', 'inf'];
+
   /* ---- Acomodo: se guarda en este navegador. t: orden de pestañas, x: pestañas fuera, n: nombres, s: por pestaña { c: orden de columnas o bloques, x: fuera, o: [columna, sentido] o 'hand', r: renglones a mano } ---- */
   const LK0 = 'smx-xls', empty = () => ({ t: null, x: {}, n: {}, s: {} });
   let L = empty(); try { const x = JSON.parse(localStorage.getItem(LK0)); if (x && x.s && x.x && x.n) L = x; } catch (e) {}
-  const keep = () => { try { localStorage.setItem(LK0, JSON.stringify(L)); } catch (e) {} };
+  /* Un pedido lleva su propio acomodo, que dura mientras la ventana está abierta; el guardado es el del libro del tablero */
+  let LP = null; const ownL = on => { if (on && !LP) { LP = L; L = empty(); } else if (!on && LP) { L = LP; LP = null; } };
+  const keep = () => { if (LP) return; try { localStorage.setItem(LK0, JSON.stringify(L)); } catch (e) {} };
   const cf = id => L.s[id] || (L.s[id] = {}), dirty = () => !!(L.t || Object.keys(L.x).length || Object.keys(L.n).length || Object.values(L.s).some(s => Object.keys(s).length));
   const ordBy = (arr, ids, key) => { if (!ids) return arr.slice(); const p = new Map(ids.map((x, i) => [x, i])); return arr.map((a, i) => [a, p.has(key(a)) ? p.get(key(a)) : 1e4 + i]).sort((a, b) => a[1] - b[1]).map(x => x[0]); };
   const tabsAll = T => ordBy(T, L.t, t => t.id), tabsOn = T => tabsAll(T).filter(t => !L.x[t.id]), nameOf = t => L.n[t.id] || t.name;
@@ -168,11 +203,12 @@
   const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
   const val = (v, st) => { if (v === '' || v == null) return ''; if (typeof v !== 'number') return esc(v); const f = ST[st][3]; return f === 'pct' ? (v * 100).toFixed(2) + '%' : f === 'int' ? Math.round(v).toLocaleString('en-US') : f === 'dec' ? v.toFixed(1) : f === 'pts' ? (v > 0 ? '+' : '') + v.toFixed(2) : f === 'date' ? new Date((v - 25569) * 864e5).toISOString().slice(0, 10).split('-').reverse().join('/') : String(v); };
   const opt = { scope: 'view', cols: 'ess' };
-  window.xlsOpen = from => {
-    window.xlsZip || (window.xlsZip = window.JSZip ? Promise.resolve() : smxLoad('vendor/pptxgen.bundle.js')); window.xlsZip.catch(() => { window.xlsZip = null; }); opt.scope = 'view';
-    openSheet(from, body => { const r = range(), perV = S.pt === 'y' ? `Año ${YEAR}` : capF(rangeTxt(r)) + (r[1] >= 1 ? ' de ' + YEAR : ''); let B = tables(opt), cur = '', file = null;
+  window.xlsOpen = (from, ask) => {
+    window.xlsZip || (window.xlsZip = window.JSZip ? Promise.resolve() : smxLoad('vendor/pptxgen.bundle.js')); window.xlsZip.catch(() => { window.xlsZip = null; }); opt.scope = 'view'; ownL(false);
+    openSheet(from, body => { const r = range(), perV = S.pt === 'y' ? `Año ${YEAR}` : capF(rangeTxt(r)) + (r[1] >= 1 ? ' de ' + YEAR : ''); let B = tables(opt), cur = '', file = null, R = { txt: '', ov: {} }, sg = '', UI = null;
       SH && SH.el.classList.add('xlS');
-      body.innerHTML = `<div class="xlH"><div><h2 id="xlH"></h2><p class="note">${esc(pautaTxt())} · ${esc(fltTxt())}</p></div>${S.pt === 'y' ? '' : `<div class="xlo" data-g="scope" role="group" aria-label="Periodo del libro"><button data-v="view">${esc(perV)}</button><button data-v="year">Todo ${YEAR}</button></div>`}<button class="btn" id="xlGo">Descargar Excel</button></div>
+      body.innerHTML = `<div class="xlH"><div><h2 id="xlH"></h2><p class="note" id="xlS"></p></div>${S.pt === 'y' ? '' : `<div class="xlo" id="xlP" data-g="scope" role="group" aria-label="Periodo del libro"><button data-v="view">${esc(perV)}</button><button data-v="year">Todo ${YEAR}</button></div>`}<button class="btn" id="xlGo">Descargar Excel</button></div>
+        <div class="xq" id="xlA"></div>
         <div class="xlM"><div class="xw"><div class="xwt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.500" width="16" height="17" rx="3"/><path d="M4 9h16M10 9v11.500M4 14.800h16"/></svg><label class="xfn"><input id="xlF" spellcheck="false" autocomplete="off" maxlength="80" aria-label="Nombre del archivo"><span>.xlsx</span></label><em id="xlN"></em></div>
           <div class="xg" id="xlG" tabindex="0" role="region" aria-label="Vista previa de la pestaña"><div class="xgi"></div></div><div class="xwb" id="xlB" role="tablist" aria-label="Pestañas del libro"></div></div>
           <aside class="xpn"><section><header><b>Pestañas</b><button class="lnk" id="xlR">Restablecer</button></header><div class="xll" id="xlT"></div></section>
@@ -181,9 +217,9 @@
       const G = $('#xlG', body), GI = $('.xgi', G), tb = () => B.T.find(t => t.id === cur); let geo = { x: [], y: [] };
 
       /* La hoja: una tira por columna, para que mover una columna sea mover una sola pieza */
-      const sheet = how => { const t = tb(); if (!t) { GI.innerHTML = '<p class="xnone">Deja al menos una pestaña a la vista.</p>'; GI.style.width = ''; return; }
+      const sheet = how => { const t = tb(); if (!t) { GI.className = 'xgi'; GI.style.width = ''; $('#xlN', body).textContent = ''; if (B.Q && !B.n) { const y = UI.why(); GI.innerHTML = `<div class="xnone xzr"><b>No hay publicaciones con todo esto</b><p>${esc(y.t)}</p>${y.out.map(o => `<button data-free="${o.k}">${esc(o.t)}</button>`).join('')}</div>`; } else GI.innerHTML = '<p class="xnone">Deja al menos una pestaña a la vista.</p>'; return; }
         const s = lay(t, LIM), W = s.cols.map(w => Math.round(w * KX)), Y = s.rows.map((_, i) => Math.round((s.heights[i] || 18) * KY)), xs = []; let x = GUT; W.forEach(w => { xs.push(x); x += w; }); let y = 0; const ys = Y.map(h0 => { const a = y; y += h0; return a; }); geo = { x: xs, w: W, y: ys, h: Y, s };
-        const old = how === 'flip' ? new Map($$('.xco', GI).map(e => [e.dataset.c, e.offsetLeft])) : null, so = t.kind === 'r' ? null : sortOf(t), wide = {}; s.merges.forEach(m => { const q = m.match(/^A(\d+):([A-Z]+)/); wide[q[1] - 1] = W.slice(0, q[2].charCodeAt(0) - 64).reduce((a, b) => a + b, 0); });
+        const old = how === 'flip' || how === 'build' ? new Map($$('.xco', GI).map(e => [e.dataset.c, e.offsetLeft])) : null, so = t.kind === 'r' ? null : sortOf(t), wide = {}; s.merges.forEach(m => { const q = m.match(/^A(\d+):([A-Z]+)/); wide[q[1] - 1] = W.slice(0, q[2].charCodeAt(0) - 64).reduce((a, b) => a + b, 0); });
         const cell = (c, i, ri) => { const st = c ? c[1] : '', hd = ri === s.head, a = hd && so !== 'hand' && so && so[0] === s.ids[i] ? `<svg class="xar${so[1] > 0 ? ' up' : ''}" viewBox="0 0 24 24"><path d="M12 5v14M6.500 13.500L12 19l5.500-5.500"/></svg>` : '', w = !i && wide[ri] ? `width:${wide[ri]}px;` : '';
           return `<div class="xc${st ? ' x-' + st : ''}${hd ? ' xhd' : ''}" style="${w}height:${Y[ri]}px"${s.mt[ri] ? ` data-r="${ri}"` : ''}${hd && st ? ' role="button" tabindex="0"' : ''}>${c ? hd ? `<span>${val(c[0], st)}</span>${a}` : val(c[0], st) : ''}</div>`; };
         GI.style.width = x + 'px'; GI.className = 'xgi xk' + t.kind;
@@ -193,6 +229,7 @@
         $('#xlN', body).textContent = t.kind === 'r' ? '' : `${fmt(s.total)} ${s.total === 1 ? 'renglón' : 'renglones'} · ${s.ids.length} ${s.ids.length === 1 ? 'columna' : 'columnas'}`;
         if (RM) return; if (how === 'tab') { G.scrollTop = G.scrollLeft = 0; GI.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
         else if (how === 'fade') $$('.xco', GI).forEach(e => [...e.children].forEach((c, k) => k > s.head + 1 && k < 34 && c.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 200, delay: (k - s.head) * 7, fill: 'backwards' })));
+        else if (how === 'build') $$('.xco', GI).forEach((e, i) => { const a = old.get(e.dataset.c); if (a == null) [...e.children].forEach((c, k) => k < 32 && c.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i, 12) * 26 + k * 9, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); else if (a !== e.offsetLeft) e.animate([{ transform: `translateX(${a - e.offsetLeft}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
         else if (old) $$('.xco', GI).forEach(e => { const a = old.get(e.dataset.c); if (a == null) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 }); else if (a !== e.offsetLeft) e.animate([{ transform: `translateX(${a - e.offsetLeft}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); };
 
       /* Listas de la derecha: mismo renglón para pestañas y para columnas */
@@ -201,9 +238,9 @@
         $('#xlB', body).innerHTML = on.map(t => `<button role="tab" class="xtb" data-k="${t.id}" aria-selected="${t.id === cur}" title="Doble clic para cambiar el nombre">${esc(nameOf(t))}</button>`).join('');
         $('#xlT', body).innerHTML = tabsAll(B.T).map(t => li(t.id, nameOf(t), L.x[t.id], 0, on.length === 1 && !L.x[t.id], t.id === cur)).join(''); };
       const panel = () => { const t = tb(); $('.xpc', body).hidden = !t; if (!t) return; const x = (L.s[t.id] || {}).x || {}, on = colsOn(t).length;
-        $('#xlCt', body).textContent = t.kind === 'r' ? 'Bloques del resumen' : `Columnas de ${nameOf(t)}`; $('#xlE', body).hidden = t.kind !== 'p'; $('#xlC', body).innerHTML = colsAll(t).map(c => li(c.id, c.id, x[c.id] && !c.lock, c.lock, on === 1 && !x[c.id])).join('');
+        $('#xlCt', body).textContent = t.kind === 'r' ? 'Bloques del resumen' : `Columnas de ${nameOf(t)}`; $('#xlE', body).hidden = t.kind !== 'p' || !!B.Q; $('#xlC', body).innerHTML = colsAll(t).map(c => li(c.id, c.id, x[c.id] && !c.lock, c.lock, on === 1 && !x[c.id])).join('');
         const so = t.kind === 'r' ? null : sortOf(t), q = so && so !== 'hand' && !t.quick.includes(so[0]) ? [...t.quick, so[0]] : t.quick; $('#xlO', body).innerHTML = so ? '<span>Ordenar por</span>' + q.map(c => { const a = so !== 'hand' && so[0] === c; return `<button data-s="${esc(c)}" aria-pressed="${a}">${esc(c.split(' · ')[0])}${a ? `<svg class="xar${so[1] > 0 ? ' up' : ''}" viewBox="0 0 24 24"><path d="M12 5v14M6.500 13.500L12 19l5.500-5.500"/></svg>` : ''}</button>`; }).join('') + (so === 'hand' ? '<button aria-pressed="true" disabled>A mano</button>' : '') : ''; };
-      const sync = () => { $$('.xlo button', body).forEach(b => b.setAttribute('aria-pressed', opt[b.parentNode.dataset.g] === b.dataset.v)); $('#xlH', body).textContent = B.n ? `${fmt(B.n)} ${B.n === 1 ? 'publicación' : 'publicaciones'}, así se verá tu Excel` : 'No hay publicaciones con este periodo y estos filtros';
+      const sync = () => { $$('.xlo button', body).forEach(b => b.setAttribute('aria-pressed', opt[b.parentNode.dataset.g] === b.dataset.v)); { const q = !!B.Q, p = $('#xlP', body); if (p) p.hidden = q; $('#xlS', body).textContent = q ? 'Tu pedido manda: aquí no se aplican los filtros del tablero' : `${pautaTxt()} · ${fltTxt()}`; } $('#xlH', body).textContent = B.n ? `${fmt(B.n)} ${B.n === 1 ? 'publicación' : 'publicaciones'}, así se verá tu Excel` : B.Q ? 'Tu pedido no encontró publicaciones' : 'No hay publicaciones con este periodo y estos filtros';
         $('#xlR', body).hidden = !dirty(); $('#xlGo', body).disabled = !(B.n && cur); if (file == null) $('#xlF', body).value = B.file; };
       const all = how => { tabs(); panel(); sheet(how); sync(); }, done = how => { keep(); all(how); };
       const pick = k => { if (k === cur) return; cur = k; $$('.xtb', body).forEach(b => b.setAttribute('aria-selected', b.dataset.k === k)); $$('#xlT .xi', body).forEach(b => b.classList.toggle('on', b.dataset.k === k)); panel(); sheet('tab'); };
@@ -233,10 +270,10 @@
           if (b.classList.contains('xey')) { const lst = row.parentNode, y = lst.scrollTop; toggle(cols ? t.id : null, k); if (!cols && !L.x[k]) cur = k; const bf = cur; done(cols ? 'flip' : 'tab'); lst.scrollTop = y; const n = $$('.xi', $(cols ? '#xlC' : '#xlT', body)).find(x => x.dataset.k === k); n && $('.xey', n) && $('.xey', n).focus({ preventScroll: true }); return bf; }
           if (b.classList.contains('xnm')) { if (!cols) { if (L.x[k]) toggle(null, k), cur = '', keep(), (cur = k), all('tab'); else pick(k); } else if (t.kind !== 'r') { const i = geo.s.ids.indexOf(k); if (i >= 0) { G.scrollTo({ left: Math.max(0, geo.x[i] - G.clientWidth / 2 + geo.w[i] / 2), behavior: RM ? 'auto' : 'smooth' }); const c = $$('.xco', GI)[i]; c.classList.remove('hi'); void c.offsetWidth; c.classList.add('hi'); } } }
           return; }
-        if (g) { opt[g] = b.dataset.v; B = tables(opt); all('tab'); } else if (b.dataset.s) sortBy(b.dataset.s);
-        else if (b.id === 'xlR') { L = empty(); try { localStorage.removeItem(LK0); } catch (x) {} all('flip'); }
+        if (g) { opt[g] = b.dataset.v; B = tables(opt); all('tab'); } else if (b.dataset.free) UI.free(b.dataset.free); else if (b.dataset.s) sortBy(b.dataset.s);
+        else if (b.id === 'xlR') { L = empty(); if (!LP) try { localStorage.removeItem(LK0); } catch (x) {} all('flip'); }
         else if (b.id === 'xlGo') { b.disabled = true; b.textContent = 'Armando el libro…'; const nameF = clean($('#xlF', body).value).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\.xlsx$/i, '').trim() || B.file;
-          try { const blob = await bookBlob(tabsOn(B.T).map(x => lay(x))), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nameF + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); xpToast('Listo: Excel descargado'); closeSheet(); }
+          try { const blob = await bookBlob(tabsOn(B.T).map(x => lay(x))), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nameF + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); UI.keep(); xpToast('Listo: Excel descargado'); closeSheet(); }
           catch (err) { console.error(err); window.xlsZip = null; xpToast('No se pudo armar el Excel. Intenta de nuevo.', true); b.textContent = 'Descargar Excel'; sync(); } } });
       body.addEventListener('dblclick', e => { const b = e.target.closest('.xtb'); b && rename(b); });
       body.addEventListener('input', e => { if (e.target.id === 'xlF') file = e.target.value; });
@@ -245,5 +282,10 @@
         if (hd && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return sortBy(hd.closest('.xco').dataset.c); } if (xtb && e.key === 'F2') { e.preventDefault(); return rename(xtb); }
         const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0; if (!gp || !d) return; e.preventDefault(); const row = gp.closest('.xi'), box = row.parentNode, id = box.id, ks = $$('.xi', box).map(x => x.dataset.k), i = ks.indexOf(row.dataset.k), lk = $('.xgp', box).disabled ? 1 : 0, j = i + d; if (j < lk || j >= ks.length) return;
         ks.splice(j, 0, ks.splice(i, 1)[0]); id === 'xlC' ? saveCols(tb(), ks) : (L.t = ks); done(id === 'xlC' ? 'flip' : ''); const n = $$('.xi', $('#' + id, body))[j]; n && $('.xgp', n).focus(); });
-      all(); }, 'Exportar a Excel', { w: 1360, h: 860 }); };
+      /* La frase cambió: se vuelve a leer y el libro se rearma en su lugar. Mientras se escribe, solo se pinta si lo entendido cambió */
+      const ask1 = (txt, ov, o = {}) => { R = { txt, ov: ov || {} }; const q = txt.trim() ? PED.parse(txt, { ov: R.ov, live: o.live }) : null, on = !!(q && q.any), s = q ? JSON.stringify([on && q.items.map(x => [x.kind, x.id, x.not, x.t, x.or, x.p && x.p.t, x.opts && x.opts.filter(z => z.on).map(z => z.key)]), q.mets, !o.live && q.miss.map(m => m.t)]) : ''; if (s === sg) { if (q) UI.draw(q, o.live); return; } sg = s;
+        const was = new Set(B.T.map(t => t.id)), wasQ = !!B.Q; if (on !== wasQ) { ownL(on); file = null; } B = on ? reqTables(q) : tables(opt); UI.draw(q, o.live);
+        if (on !== wasQ || !was.size) cur = B.T.length ? B.T[0].id : ''; else if (on) { const nw = B.T.find(t => q.grp.length && t.kind === 'g' && !was.has(t.id) && t.id === B.T[Math.min(q.grp.length, B.T.length) - 1].id); if (nw) cur = nw.id; }
+        all('build'); };
+      UI = PED.mount($('#xlA', body), { get: () => R, set: ask1 }); UI.draw(null); all(); if (ask) UI.send(ask, {}); else if (!TCH) setTimeout(() => body.isConnected && UI.focus(), 60); }, 'Exportar a Excel', { w: 1360, h: 860 }); };
 })();

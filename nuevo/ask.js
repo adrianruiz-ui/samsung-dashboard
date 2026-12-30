@@ -302,7 +302,7 @@
     if (r.follow) out.push(`<div class="afol"><span>Sigo con tu pregunta anterior: «${x(r.follow)}»</span><button class="lnk" data-do="alone">Preguntar aparte</button></div>`);
     if (r.syn) out.push(`<div class="note">${x(r.syn)}</div>`);
     if (k === 'caps') out.length = 0;
-    if (k !== 'caps' && r.spec.unused && r.spec.unused.length) out.push(`<div class="note">No usé: ${r.spec.unused.map(w => `«${x(w)}»`).join(', ')}. Si era importante, prueba con otra palabra.</div>`);
+    const nu = (r.spec.unused || []).filter(w => !/^(?:excel|xlsx)$/i.test(w)); if (k !== 'caps' && nu.length) out.push(`<div class="note">No usé: ${nu.map(w => `«${x(w)}»`).join(', ')}. Si era importante, prueba con otra palabra.</div>`);
     (r.notices || []).forEach(n => out.push(`<div class="awarn">${x(n.txt)}</div>`));
     if (k === 'help') out.push(`<div class="abox"><b>No identifiqué qué buscar en «${x(r.spec.q.trim())}»</b><div class="note">Menciona una red, un periodo, una campaña o una métrica. Por ejemplo:</div><div class="achips">${HELP.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
     if (k === 'caps') out.push(`<div class="acaps">${CAPS.map(([t, d]) => `<div><div class="aey">${t}</div><div>${d}</div></div>`).join('')}</div>`);
@@ -329,6 +329,7 @@
     const pinB = () => `<button data-do="pin"${pinned(pinNow()) ? ' class="done"' : ''}>${pinned(pinNow()) ? 'Fijada en Hoy ✓' : 'Fijar en Hoy'}</button>`;
     if (['table', 'define'].includes(k)) out.push(`<div class="aact"><button data-do="copy">Copiar respuesta</button>${k === 'table' ? pinB() : ''}<span class="note" id="askMsg"></span></div>`);
     else if (!['empty', 'notice', 'help', 'caps', 'loading', 'labempty'].includes(k)) out.push(`<div class="aact"><button class="pri" data-do="dash">Ver en el tablero</button><button data-do="copy">Copiar respuesta</button>${pinB()}<button data-do="csv">Descargar CSV (${F(r.posts.length)})</button><span class="note" id="askMsg">${x(r.lab ? 'El tablero no filtra por etiqueta: se abre con el resto de los criterios.' : skippedTxt(spec))}</span></div>`);
+    if (/\b(?:excel|xlsx)\b/i.test(q)) out.unshift(`<div class="abox axl"><div><b>¿Lo quieres en Excel?</b><div class="note">Armo el libro con lo que escribiste y lo revisas antes de bajarlo.</div></div><button class="btn" data-xl="1">Armar el Excel</button></div>`);
     body.innerHTML = out.join(''); body.scrollTop = 0;
   }
   /* Las publicaciones de un grupo de la respuesta, en la ventana de contenidos. El tablero solo trae el año que se está viendo: si el grupo suma otros años, se dice */
@@ -348,9 +349,10 @@
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.post || e.target.dataset.gr)) e.target.click(); e.stopPropagation(); });
     el.addEventListener('click', e => { const t = e.target; if (t === el || t.closest('.askesc')) return close();
       if (t.closest('.askx')) { q = ''; inp.value = ''; run(); return inp.focus(); }
-      const b = t.closest('[data-q],[data-fq],[data-rm],[data-more],[data-do],[data-hp],[data-post],[data-play],[data-gr]'); if (!b) return; const d = b.dataset;
+      const b = t.closest('[data-q],[data-fq],[data-rm],[data-more],[data-do],[data-hp],[data-post],[data-play],[data-gr],[data-xl]'); if (!b) return; const d = b.dataset;
       if (d.gr) return openRow(res, +d.gr, q);
       if (d.fq) return ask(d.fq, true); if (d.do === 'alone') { noFollow = q; return run(); } if (d.do === 'wide') { WIDE = !WIDE; limit = 12; return run(); }
+      if (d.xl) { const t = q; close(); return xlsGo(null, t); }
       if (d.play) { const p = res.list[+d.play], em = embedOf(p); if (!em.src) return window.open(p.link, '_blank', 'noopener'); b.closest('.cv').innerHTML = `<iframe src="${em.src}" title="Contenido de ${x(p.platform)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
       if (d.q) return ask(d.q); if (d.rm) { removed.push(d.rm); return run(); } if (d.more) { limit = +d.more; return answer($('.askb', el)); }
       if (d.hp) return pick(res.headline.post); if (d.post) return pick(res.list[+d.post]);
