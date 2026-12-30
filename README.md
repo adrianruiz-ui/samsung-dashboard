@@ -518,3 +518,20 @@ Afinado en el camino:
 - **Creatividad**: la nota de lectura distingue «primera señal» (con rayas) de «puede ser casualidad» (lila claro).
 
 Probado en contenedor con Chromium: los siete espacios en semana, mes y año, ventanas, teléfono, 1024 a 2200 px, claro, oscuro y tema del sistema. Sin probar en Safari, iPhone ni en la sesión real.
+
+### Pedir el Excel con una frase (PR 112)
+
+Al abrir «Exportar a Excel» hay un cuadro para escribir qué datos se quieren, por ejemplo «SmartThings en Instagram de enero a junio con alcance, views, VTR y ER básico». La vista previa se arma mientras se escribe y es la misma que se descarga.
+
+- **Sin IA y sin mandar nada fuera**: `nuevo/pedido.js` lee la frase en el navegador contra los catálogos de la base. Se carga hasta que se abre la ventana.
+- **Qué entiende**: tema (campaña, subcampaña, producto o etapa), red, formato, tipo de contenido, pauta, influencer, periodo (meses, rangos, trimestres, semanas, «últimos 3 meses», comparaciones con «vs»), métricas, «los 20 con más…», desgloses («por mes», «por red»), exclusiones («sin Stories») y texto del copy («que digan «x»»). Tolera acentos y errores de dedo.
+- **Etiquetas corregibles**: lo entendido aparece como etiquetas. Cambiar una reescribe la frase, que es la única fuente. La del tema deja ver qué campañas o productos cuentan.
+- **No adivina**: lo que no reconoce se dice («No reconocí…») con opciones. Si no hay resultados, explica qué parte del pedido lo deja vacío y cuántas publicaciones habría sin ella.
+- **Lo que se asume** se ve con etiqueta de contorno: sin periodo, todo el año; sin métricas, interacciones básicas, ER básico, alcance y VTR.
+- **El pedido manda** sobre los filtros del tablero. Al borrarlo regresa el libro de siempre, con su acomodo guardado intacto.
+- **Libro**: Publicaciones, los desgloses pedidos (o por mes, semana o red según el caso) y un Resumen con la frase, las cifras y cómo se calcula cada una. Las metas solo se juzgan donde aplican.
+- **También desde** «Pregúntale a la base» y el buscador, al escribir «excel». Los últimos 5 pedidos quedan en el equipo (`smx-xls-pedidos`).
+
+Corregido de paso: «Alcance de seguidores» y «Alcance de no seguidores» salían en el Excel como enteros; ahora salen como porcentaje.
+
+Probado en contenedor con Chromium: claro, oscuro y teléfono, y el libro contra un cálculo aparte. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
