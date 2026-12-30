@@ -5,7 +5,7 @@
    Las cifras salen de las mismas funciones del tablero (vtrOf, erOf, pool): VTR = promedio de los videos de 0 a 30 s; ER básico = promedio del feed de Instagram.
    Se carga solo cuando se pide; para comprimir usa JSZip, que ya viene dentro de vendor/pptxgen.bundle.js. */
 (() => {
-  const K = { ink: '0C0E14', ink2: '565C6B', ink3: '636978', soft: 'F3F4F7', line: 'E6E7EB', accent: '2441E0', white: 'FFFFFF' };
+  const K = { ink: '17163F', ink2: '55547A', ink3: '66658A', soft: 'F1F1F9', line: 'E4E4F0', accent: '302E87', head: '302E87', white: 'FFFFFF' };
   /* Texto seguro para XML: sin caracteres de control ni mitades de emoji */
   const clean = s => Array.from(String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')).filter(c => { const k = c.charCodeAt(0); return c.length > 1 || k < 0xD800 || k > 0xDFFF; }).join('');
   const X = s => clean(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -13,7 +13,7 @@
 
   /* ---- Estilos: se declaran por nombre y el libro arma sus tablas de tipografías, rellenos, bordes y formatos ---- */
   const FONTS = [['Montserrat', 10, K.ink, 0, 0], ['Montserrat', 10, K.white, 1, 0], ['Poppins', 18, K.ink, 1, 0], ['Montserrat', 10, K.ink2, 0, 0], ['Montserrat', 10, K.ink, 1, 0], ['Montserrat', 10, K.accent, 0, 1], ['Montserrat', 10, K.accent, 1, 0], ['Montserrat', 9, K.ink3, 0, 0], ['Poppins', 12, K.ink, 1, 0]];
-  const FILLS = [null, null, K.ink, K.soft], BORDERS = [null, ['bottom', K.line], ['top', K.ink]];
+  const FILLS = [null, null, K.head, K.soft], BORDERS = [null, ['bottom', K.line], ['top', K.ink]];
   const FMT = { int: [164, '#,##0'], pct: [165, '0.00%'], date: [166, 'dd/mm/yyyy'], dec: [167, '0.0'], pts: [168, '+0.00;-0.00;0.00'] };
   /* nombre: [tipografía, relleno, borde, formato, alineación horizontal, ajustar texto] */
   const ST = { def: [0, 0, 0, 0, '', 0], ttl: [2, 0, 0, 0, '', 0], sub: [3, 0, 0, 0, '', 0], h2: [8, 0, 0, 0, '', 0], note: [7, 0, 0, 0, '', 1],
@@ -82,7 +82,7 @@
   const GW = [15, 12, 20, 26, 24, 16, 22, 18], isNum = c => c.num;
   const sumB = l => l.reduce((x, o) => x + (o.basic || 0), 0);
   const groupTab = (id, name, dim, list, groups, scopeTxt, time) => ({ id, name, kind: 'g', time,
-    pre: [[[`${dim} · ${scopeTxt}`, 'h2']], [['En azul, lo que cumple la meta de Data (ER básico 5%, VTR 25%); en gris, lo que queda debajo. El ER básico solo aplica al feed de Instagram.', 'sub']], null],
+    pre: [[[`${dim} · ${scopeTxt}`, 'h2']], [['En marino y negritas, lo que cumple la meta de Data (ER básico 5%, VTR 25%); en gris, lo que queda debajo. El ER básico solo aplica al feed de Instagram.', 'sub']], null],
     cols: [{ id: dim, w: Math.min(46, Math.max(22, ...groups.map(g => String(g[0]).length + 3))), lock: 1, get: r => r.c[0] }, ...GH.map((t, i) => ({ id: t, w: GW[i], num: 1, get: r => r.c[i + 1] }))],
     rows: groups.map(g => ({ k: String(g[0]), c: gRow(g[0], agg(g[1])) })), total: { c: gRow('Total', agg(list), 1) }, def: time ? [dim, 1] : ['Interacciones básicas', -1], quick: time ? [dim, 'Interacciones básicas', GH[3]] : ['Interacciones básicas', GH[3], 'Publicaciones'] });
   const byDim = (list, k) => { const m = new Map(); list.forEach(o => { const i = k === 'm' ? mo(o) : o[k]; (m.get(i) || m.set(i, []).get(i)).push(o); }); return [...m.entries()].map(([i, l]) => [nm(k, i), l]).sort((a, b) => sumB(b[1]) - sumB(a[1])); };
@@ -108,7 +108,7 @@
       { id: 'El periodo en cifras', head: [['Medida', 'hd'], ['Valor', 'hdR'], ...hp],
         rows: [mRow('Interacciones básicas', A.basic, B && B.basic), mRow('Publicaciones', A.n, B && B.n), mRow('Con pauta', A.paid, B && B.paid), mRow('Orgánicas', A.n - A.paid, B && B.n - B.paid), mRow('Alcance', A.reach, B && B.reach), mRow('VTR total · todos los videos (contexto, sin meta)', vAll(list), B && vAll(prev), 'pct')] },
       { id: 'Cómo leer este libro', fix: 1, rows: [note('ER básico: promedio simple del ER básico de cada pieza de feed de Instagram. Es la única red con meta de ER; las Stories no cuentan.'), note('VTR: promedio simple del VTR de cada video de 0 a 30 segundos, en todas las redes con video. Las Stories no cuentan.'),
-        note('Los porcentajes y las fechas son números de verdad: se pueden ordenar, filtrar y usar en fórmulas. En azul, lo que cumple la meta; en gris, lo que queda debajo.'), note(`Este libro respeta lo que estaba puesto en el tablero al exportar: ${per}, ${pautaTxt().toLowerCase()}, ${fltTxt() === 'Sin filtros' ? 'sin filtros' : fltTxt()}.`)] }] }; };
+        note('Los porcentajes y las fechas son números de verdad: se pueden ordenar, filtrar y usar en fórmulas. En marino y negritas, lo que cumple la meta; en gris, lo que queda debajo.'), note(`Este libro respeta lo que estaba puesto en el tablero al exportar: ${per}, ${pautaTxt().toLowerCase()}, ${fltTxt() === 'Sin filtros' ? 'sin filtros' : fltTxt()}.`)] }] }; };
 
   function tables(o) {
     const yr = o.scope === 'year', r = yr ? [1, LAST] : range(), pr = yr ? null : prevRange(), list = pool(r), prev = pr ? pool(pr) : null, A = agg(list), B = prev ? agg(prev) : null, per = yr || S.pt === 'y' ? `Año ${YEAR}` : capF(rangeTxt(r)) + (r[1] >= 1 ? ' de ' + YEAR : ''), sc = `${per} · ${pautaTxt()}`;
