@@ -54,6 +54,11 @@
   fab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(!open); open && rts[0].focus(); } });
   rts.forEach((b, i) => { b.addEventListener('pointerenter', () => open && !drag && setAct(i)); b.addEventListener('focus', () => open && setAct(i)); b.addEventListener('click', () => { if (!TOOLS[i].subs) return run(TOOLS[i].f); setAct(i); const f = $('.rs', col); f && f.focus(); }); });
   col.addEventListener('click', e => { const s = e.target.closest('.rs'); s && subs[+s.dataset.k] && run(subs[+s.dataset.k].f); });
+  /* Al bajar, el botón se aparta para no tapar cifras; vuelve al subir, al final de la página o al acercar el puntero a su esquina */
+  let ry = scrollY, away = false; const aw = v => { if (v === away) return; away = v; rad.classList.toggle('aw', v); };
+  addEventListener('scroll', () => { const y = scrollY, d = y - ry; if (Math.abs(d) < 6) return; ry = y; if (open) return; aw(d > 0 && y > 80 && y + VH < document.documentElement.scrollHeight - 60); }, { passive: true });
+  if (!TCH) document.addEventListener('pointermove', e => { if (away && e.clientX > innerWidth - 110 && e.clientY > innerHeight - 110) aw(false); }, { passive: true });
+  fab.addEventListener('focus', () => aw(false));
   document.addEventListener('pointerdown', e => { if (open && !rad.contains(e.target)) show(false); }); document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { show(false); fab.focus(); } });
 
   /* 6. Desplegables propios: el <select> guarda el valor, pero lo que se ve y se abre es del tablero */

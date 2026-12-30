@@ -518,7 +518,7 @@ body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv
 @media (prefers-reduced-motion:reduce){.orb::before{animation:none}}
 /* Menú radial de acciones */
 .rad{position:fixed;right:24px;bottom:24px;width:52px;height:52px;z-index:24}body.present .rad{display:none}
-.rfab{position:absolute;inset:0;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;box-shadow:0 14px 28px -12px rgba(10,16,50,.55);touch-action:none;transition:transform .4s var(--boing)}
+.rfab{position:absolute;inset:0;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;box-shadow:0 14px 28px -12px rgba(10,16,50,.55);touch-action:none;transition:transform .4s var(--boing),opacity .22s}.rad.aw:not(.open) .rfab{opacity:0;transform:scale(.7);pointer-events:none}
 .rfab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .45s var(--boing)}.rad.open .rfab svg{transform:rotate(45deg)}.rfab:active{transform:scale(.94)}
 .rt{position:absolute;left:6px;top:6px;width:40px;height:40px;min-height:0;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line),0 10px 22px -12px rgba(10,16,50,.5);opacity:0;pointer-events:none;transform:scale(.3);transition:transform .5s var(--boing) var(--d),opacity .2s var(--d),background-color .2s,color .2s}
 .rt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
