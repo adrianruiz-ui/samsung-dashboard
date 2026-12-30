@@ -396,3 +396,12 @@ Cuatro lecturas nuevas en Resultados. Obedecen a periodo, pauta y filtros, y cad
 - Las gráficas se vuelven a dibujar a su ancho nuevo para que sus textos no se encojan, y las marcas de las notas quedan en su sitio tras ese cambio.
 
 Todo se mueve solo con transform y opacity.
+
+### Lupa sobre el año y ruta del año (PR 101)
+
+- **Lupa sobre el año** (Resultados, punto 2, vista Año): debajo de las 52 semanas aparece una en grande, día por día. Sigue al cursor cuando se detiene en una barra y se mueve con las flechas; las otras 51 semanas siguen a la vista. Tocar un día abre sus contenidos.
+- **Ruta del año** (Resultados, punto 6): enero a diciembre como una sola línea. La altura es el promedio acumulado contra la meta y las estaciones son las campañas en su semana con más interacciones básicas. Tocar una estación abre sus contenidos.
+- Las dos leen la selección del centro de control (pauta, tipo de contenido y filtros).
+- Corregido: al cambiar de indicador o periodo, la gráfica semanal podía escribir etiquetas sobre la versión que iba de salida.
+
+Archivo nuevo: `nuevo/recorrido.js`.
