@@ -546,3 +546,11 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, y el libro contra
 - Una barra sin meta ya no usa el color de «debajo de la meta».
 
 Probado en contenedor con Chromium: siete espacios, claro y oscuro, 402, 1200, 1470 y 1714 px, ventanas y menús. Sin probar en Safari ni en iPhone.
+
+### Barras, contornos y arranque de 2027 (PR 114)
+
+- Barras que se perdían: las del panel de filtros, los comparativos y las barras secundarias tienen un tono propio con filo, visible en claro y oscuro, y son más gruesas.
+- Contornos: el centro de control y todas las tarjetas cambian la línea gris pareja por un filo de luz, con profundidad, en las siete secciones y en ambos temas.
+- Una semana o un mes sin terminar ya no se lee como caída: dice hasta qué día va, en Hoy, Resultados, Historias, el reporte y el PowerPoint.
+- Arranque de 2027 ensayado con cero, uno, pocos y dos semanas de datos, y con publicaciones registradas todavía sin métricas: textos claros en lugar de ceros y caídas de 100%.
+- La semana 1 de 2027 se cuenta del 3 al 9 de enero también cuando todavía no hay datos.

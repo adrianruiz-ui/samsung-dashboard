@@ -58,7 +58,7 @@
     const years = [...new Set(all.map(r => r[1]))].sort(), cur = all.filter(r => r[1] === year), prev = all.filter(r => r[1] === year - 1), last = Math.max(0, ...cur.map(r => r[2])), prevLast = Math.max(0, ...prev.map(r => r[2]));
     /* En qué domingo empieza la semana 1: lo dicen los renglones capturados (fecha contra número de semana), para que el calendario del tablero coincida con la hoja. Sin renglones, sigue al cierre del año anterior */
     const ry = r => r[1] + (r[21] === 12 && r[2] <= 2 ? -1 : r[21] === 1 && r[2] >= 52 ? 1 : 0), sun = (r, w) => { const d = new Date(ry(r), r[21] - 1, +r[3].slice(0, 2)); d.setDate(d.getDate() - d.getDay() - (w - 1) * 7); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
-    const vote = {}; if (cur.length) cur.forEach(r => { const k = sun(r, r[2]); vote[k] = (vote[k] || 0) + 1; }); else prev.filter(r => r[2] === prevLast && prevLast >= 52).forEach(r => { const k = sun(r, 0); vote[k] = (vote[k] || 0) + 1; });
+    const vote = {}; if (cur.length) cur.forEach(r => { const k = sun(r, r[2]); vote[k] = (vote[k] || 0) + 1; }); else prev.filter(r => r[2] === prevLast && prevLast >= 52).forEach(r => { const k = sun(r, prevLast - (NWK[year - 1] || prevLast)); vote[k] = (vote[k] || 0) + 1; });
     const w1 = Object.keys(vote).sort((a, b) => vote[b] - vote[a])[0];
     const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || '', r[23] || 0, r[24] || 0];
     const rows = cur.map(r => mk(r, r[2])).concat(prev.map(r => mk(r, r[2] - prevLast)));

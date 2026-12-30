@@ -74,7 +74,7 @@ function bars(el, items, o) {
   /* Lista larga: lo que sigue queda guardado detrás de un botón, sin salir de la página */
   const cut = (l, keep, k, txt) => l.length <= keep + 1 ? l.map(row).join('') : l.slice(0, keep).map(row).join('') + `<div class="fwx"${fw[k] ? '' : ' hidden'}>${l.slice(keep).map(row).join('')}</div><button class="lnk fwb" data-k="${k}" data-t="${txt(l.length - keep)}">${fw[k] ? 'Ver menos' : txt(l.length - keep)}</button>`;
   const was = new Map($$('.bar[data-key]', el).map((e, k) => [e.dataset.key, k]));
-  el.innerHTML = sg1(!items.length ? '<div class="empty"><b>Sin publicaciones</b>No hay datos con estos filtros en el periodo.</div>' :
+  el.innerHTML = sg1(!items.length ? (o.none || '<div class="empty"><b>Sin publicaciones</b>No hay datos con estos filtros en el periodo.</div>') :
     (o.meta ? `<div class="bar bhd" aria-hidden="true"><span></span><div class="track0"><em style="left:${mp}%">Meta ${o.fmt(o.meta).replace(/\.0+%/, '%')}</em></div><span></span><span></span></div>` : '') + cut(big, o.cap || 1e9, 'b', n => `Ver las otras ${n}`) + (!few.length ? '' : thin ? cut(few, o.cap || 1e9, 'f', n => `Ver las otras ${n}`) + `<div class="bsn">Con menos de ${MINN} ${o.unit || 'posts'} es una primera pista, no un patrón.</div>`
       : `<div class="bsep">Con menos de ${MINN} ${o.unit || 'posts'}: todavía no se pueden leer</div>` + cut(few, 3, 'f', n => `Ver las otras ${n} con pocos datos`)));
   $$('.fwb', el).forEach(fb => fb.addEventListener('click', e => { e.stopPropagation(); const x = fb.previousElementSibling, k = fb.dataset.k; fw[k] = x.hidden; x.hidden = !x.hidden; fb.textContent = fw[k] ? 'Ver menos' : fb.dataset.t; }));
