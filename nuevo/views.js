@@ -127,11 +127,15 @@ function ctx() {
   fRail(r, fk, n);
   { const x = [S.pauta === 'org' ? 'Orgánico' : S.pauta === 'paid' ? 'Pauta' : '', hsAnd((S.flt.t || []).map(i => FL.t[1][i])), nfl ? `${nfl} ${nfl === 1 ? 'filtro' : 'filtros'}` : ''].filter(Boolean); $('#ctsA').textContent = isY ? `Año ${YEAR}` : isM ? `${capT(r)} de ${YEAR}` : `Semana ${S.end} · ${wkDates(S.end)}`; const s = $('#ctsB'); s.textContent = x.length ? x.join(' · ') : 'Todo el contenido, con y sin pauta'; s.classList.toggle('on', !!x.length); }
   $('#state').textContent = `En vivo · corte ${DB.cut} · ${fmt(n)} posts${DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? ' · falta traer la hoja 2026' : ' · sin la hoja 2026' : ''}`; $('#state').title = DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? 'La BDD 2026 tardó en contestar. El tablero la vuelve a pedir solo en la siguiente revisión, cada minuto.' : 'Tu cuenta no pudo abrir la BDD 2026, donde se siguen capturando las últimas semanas del año: aquí ves la copia que hay en la BDD 2027. Pide a Data que te comparta la hoja 2026 como lector.' : '';
-  $$('#bnav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.space));
+  ctxNav(); ctxK = ctxSig();
 }
+const ctxNav = () => $$('#bnav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.space));
+/* Al pasar de un espacio a otro el centro de control no cambia: se vuelve a escribir solo si cambió el periodo, un filtro o la base */
+let ctxK = '', ctxP = null; const ctxSig = () => { ctxP = P; return [YEAR, LAST, MLAST, S.pt, S.end, S.mons, S.pauta, JSON.stringify(S.flt), P.length, DB.cut, DB.no26, EMPTY].join('|'); };
 /* Con la página abajo, el renglón de filtros se guarda para dejar más alto a las gráficas; vuelve al pasar el cursor, al llegar con el teclado o al subir */
-{ const c = $('#ctx'); let ov = false, t = 0; const set = () => { c.classList.toggle('small', scrollY > 60); c.classList.toggle('fold', scrollY > 60 && !ov && !c.querySelector(':focus-visible')); };
-  addEventListener('scroll', set, { passive: true }); c.addEventListener('focusin', set); c.addEventListener('focusout', () => setTimeout(set, 0));
+{ const c = $('#ctx'); let ov = false, t = 0; /* En teléfono el tablero ya es un renglón: no hay nada que guardar y su sombra es siempre la misma. Solo se escribe cuando algo cambia */
+  const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), at = y => { const dn = y > 60 && VW > 640; put('small', dn); put('fold', dn && !ov && !c.querySelector(':focus-visible')); }, set = () => at(scrollY);
+  onScr(y => () => at(y)); c.addEventListener('focusin', set); c.addEventListener('focusout', () => setTimeout(set, 0));
   c.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(() => { ov = true; set(); }, c.classList.contains('fold') ? 90 : 0); }); c.addEventListener('pointerleave', () => { clearTimeout(t); t = setTimeout(() => { ov = false; set(); }, 420); }); }
 
 /* ---- Panel de filtros: dimensiones a la izquierda, opciones en lista alineada a la derecha ---- */
@@ -148,10 +152,10 @@ function openFilters(from, key) { if (key && key !== 'm') fK = key; openSheet(fr
     srt.length > n0 && setTimeout(() => { box._sg === sg && box.isConnected && box.insertAdjacentHTML('beforeend', srt.slice(n0).map(row).join('')); }, 620);
     $('#fpU', body).textContent = `${ids.length} ${ids.length === 1 ? 'opción' : 'opciones'}${S.flt[fK] ? ' · ' + S.flt[fK].length + (S.flt[fK].length === 1 ? ' elegida' : ' elegidas') : ''}`; $('#fpX', body).hidden = !S.flt[fK]; };
   const nav = () => { $('.fpN', body).innerHTML = FGRP.map(g => `<div class="sg">${g[0]}</div>` + g[1].map(k => `<button data-k="${k}" aria-pressed="${k === fK}"><span>${FL[k][0]}</span>${S.flt[k] ? `<em>${S.flt[k].length}</em>` : `<small>${opts(k).ids.length}</small>`}</button>`).join('')).join(''); $('#fpN', body).textContent = fmt(pool(r).length); };
-  const pane = () => { $('.fpT', body).innerHTML = `<b>${FL[fK][0]}</b><span class="unit" id="fpU"></span><button class="lnk" id="fpX" hidden style="min-height:28px">Quitar selección</button>${fK === 'm' ? '' : `<div class="mini" role="group" aria-label="Orden"><button data-s="n" aria-pressed="${fSort === 'n'}">Más publicaciones</button><button data-s="az" aria-pressed="${fSort === 'az'}">A a Z</button></div>`}<input type="search" placeholder="Buscar ${FL[fK][0].toLowerCase()}" aria-label="Buscar ${FL[fK][0]}">`; q = ''; list(); };
+  let go1 = false; const pane = () => { $('.fpT', body).innerHTML = `<b>${FL[fK][0]}</b><span class="unit" id="fpU"></span><button class="lnk" id="fpX" hidden style="min-height:28px">Quitar selección</button>${fK === 'm' ? '' : `<div class="mini" role="group" aria-label="Orden"><button data-s="n" aria-pressed="${fSort === 'n'}">Más publicaciones</button><button data-s="az" aria-pressed="${fSort === 'az'}">A a Z</button></div>`}<input type="search" placeholder="Buscar ${FL[fK][0].toLowerCase()}" aria-label="Buscar ${FL[fK][0]}">`; q = ''; go1 || list(); };
   body.innerHTML = `<div class="fp"><div class="fpH"><div><div class="eyebrow">${capT(r)}</div><h2><span id="fpN"></span> publicaciones con esta selección</h2></div><div style="display:flex;gap:8px"><button class="btn ghost" id="fClr">Limpiar todo</button><button class="btn" id="fOk">Ver resultados</button></div></div>
     <div class="fpB"><nav class="fpN" aria-label="Grupos de filtro"></nav><div class="fpL"><div class="fpT"></div><div class="fpC"><span></span><span>Opción</span><span>Peso</span><span>Posts</span></div><div class="fpR"></div></div></div></div>`;
-  stage(body, [nav, pane]);
+  stage(body, [nav, () => { go1 = true; pane(); go1 = false; }, list]);
   $('#fClr', body).addEventListener('click', () => { S.flt = {}; update(); nav(); list(); }); $('#fOk', body).addEventListener('click', closeSheet);
   $('.fpN', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fK = b.dataset.k; nav(); pane(); });
   $('.fpT', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fpX') { delete S.flt[fK]; update(); nav(); list(); } else if (b.dataset.s) { fSort = b.dataset.s; $$('.mini button', body).forEach(x => x.setAttribute('aria-pressed', x === b)); list(); } });
@@ -200,13 +204,15 @@ const ccHit = e => !!e.target.closest('[data-ficha]') || !e.target.closest('a,bu
 /* La cubierta de cada contenido: red, texto de la pieza y formato, con el color de su red. Está desde el primer cuadro y es lo que se ve hasta que entra la portada o el reproductor */
 function cvCov(o, name, sub, cp, why) { const ps = o.p != null && PL[o.p] ? o.p : PL.indexOf(o.platform), camp = o.campaign || (DB.c[o.c] && DB.c[o.c] !== 'NA' ? DB.c[o.c] : ''), t = cp.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim() || camp || sub;
   return `<div class="cph cvr" style="--pc:${PCOL[ps] || '#5b6b8c'}"><i class="cvg">${ps >= 0 ? pIc(ps) : ''}</i><span class="cvh">${ps >= 0 ? pIc(ps) : ''}<b>${esc(name)}</b></span><q${t.length > 90 ? ' class="l"' : ''}>${esc(t.slice(0, 170))}${t.length > 170 ? '…' : ''}</q><small>${esc(sub)}</small><span class="cld"${why ? ' data-why="1"' : ''}>${why || ''}</span><u></u></div>`; }
-function cvImg(im, err) { if (!err && im.naturalWidth >= 200) { im.classList.add('pok'); pstKeep(im.src); return cvHi(im); } if (im.dataset.alt) { const a = im.dataset.alt; im.removeAttribute('data-alt'); im.src = a; return; } const cv = im.closest('.cv'); if (!cv) return im.remove(); cv.querySelectorAll('img').forEach(x => x.remove()); cv.classList.remove('hz'); cv.classList.add('noimg'); }
+/* La portada aparece ya descifrada: una de 1080 por 1920 que se descifra al pintarse le quitaba un cuadro a la hoja que venía subiendo */
+const cvShow = im => { const f = () => im.classList.add('pok'); im.decode ? im.decode().then(f, f) : f(); };
+function cvImg(im, err) { if (!err && im.naturalWidth >= 200) { cvShow(im); pstKeep(im.src); return cvHi(im); } if (im.dataset.alt) { const a = im.dataset.alt; im.removeAttribute('data-alt'); im.src = a; return; } const cv = im.closest('.cv'); if (!cv) return im.remove(); cv.querySelectorAll('img').forEach(x => x.remove()); cv.classList.remove('hz'); cv.classList.add('noimg'); }
 /* El marco de cada contenido. Con link de una red, el reproductor oficial se monta solo cuando la tarjeta se acerca a la pantalla (lo hace fx.js) */
-function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '').replace(/\n{3,}/g, '\n\n').trim(), img = c => `<img${c && pstHas(pstUrl(em)) ? c.replace('bg', 'bg pok') : c}${pstHas(pstUrl(em)) ? (c ? '' : ' class="pok"') : ''} src="${esc(pstUrl(em))}"${em.alt ? ` data-alt="${esc(em.alt)}"` : ''}${em.hi ? ` data-hi="${esc(em.hi)}"` : ''} onload="${em.out ? 'cvImg(this)' : 'this.classList.add(\'pok\')'}" alt="" loading="${pstHas(pstUrl(em)) ? 'eager' : 'lazy'}" referrerpolicy="no-referrer" onerror="cvImg(this,1)"${em.hz ? '' : ` style="object-fit:${em.fit || 'cover'}"`}>`, why = em.src ? '' : em.thumb ? 'La portada no está disponible' : o.f === STORIES ? 'Las Stories no dejan liga para verlas aquí' : o.link ? 'Esta liga no se puede mostrar aquí' : 'Sin liga en la base';
+function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '').replace(/\n{3,}/g, '\n\n').trim(), img = c => `<img${c && pstHas(pstUrl(em)) ? c.replace('bg', 'bg pok') : c}${pstHas(pstUrl(em)) ? (c ? '' : ' class="pok"') : ''} src="${esc(pstUrl(em))}"${em.alt ? ` data-alt="${esc(em.alt)}"` : ''}${em.hi ? ` data-hi="${esc(em.hi)}"` : ''} onload="${em.out ? 'cvImg(this)' : 'cvShow(this)'}" alt="" loading="${pstHas(pstUrl(em)) ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="cvImg(this,1)"${em.hz ? '' : ` style="object-fit:${em.fit || 'cover'}"`}>`, why = em.src ? '' : em.thumb ? 'La portada no está disponible' : o.f === STORIES ? 'Las Stories no dejan liga para verlas aquí' : o.link ? 'Esta liga no se puede mostrar aquí' : 'Sin liga en la base';
   /* Un post de texto se lee mejor como texto: con su copy en la base se arma la tarjeta aquí, sin esperar al reproductor de la red */
   if (cp && /^texto$/i.test(FM[o.f] || '')) return `<div class="cv tx${cp.length <= 90 ? ' s' : cp.length > 240 ? ' l' : ''}" style="--pc:${PCOL[o.p] || 'var(--mark)'}"><div class="txh">${pIc(o.p)}${esc(name)} · texto</div><blockquote>${esc(cp.slice(0, 420))}${cp.length > 420 ? '…' : ''}</blockquote></div>`;
   /* Instagram entra con su portada en alta (medio segundo, o al instante si ya se preparó) en vez de su página completa, que tardaba varios segundos y trababa la entrada del muro. El reproductor se abre al tocar «Ver aquí», o solo si la portada no llega. */
-  if (em.ig) return `<div class="cv th dk igc" data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}" data-ig="${em.ig}">${cvCov(o, name, sub, cp)}<img${pstHas(pstUrl(em)) ? ' class="pok"' : ''} src="${esc(pstUrl(em))}" alt="" loading="${pstHas(pstUrl(em)) ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('pok');pstKeep(this.src)" onerror="igLive(this)" style="object-fit:${em.ig === 'reel' ? 'cover' : 'contain'}"><button class="cplay" onclick="event.stopPropagation();igLive(this,1)">${em.ig === 'reel' ? '▶ Ver aquí' : 'Ver completo'}</button></div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`;
+  if (em.ig) return `<div class="cv th dk igc" data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}" data-ig="${em.ig}">${cvCov(o, name, sub, cp)}<img${pstHas(pstUrl(em)) ? ' class="pok"' : ''} src="${esc(pstUrl(em))}" alt="" loading="${pstHas(pstUrl(em)) ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onload="cvShow(this);pstKeep(this.src)" onerror="igLive(this)" style="object-fit:${em.ig === 'reel' ? 'cover' : 'contain'}"><button class="cplay" onclick="event.stopPropagation();igLive(this,1)">${em.ig === 'reel' ? '▶ Ver aquí' : 'Ver completo'}</button></div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`;
   return `<div class="cv${em.src ? ' au' : em.thumb ? ' th' : ' nl'}${em.ig ? ' dk' : ''}${em.hz ? ' hz' : ''}${em.cls ? ' ' + em.cls : ''}"${em.src ? ` data-src="${esc(em.src)}" data-ttl="Contenido de ${esc(name)}"${em.w ? ` data-fw="${em.w}" data-ft="${em.top || 0}"` : ''}${em.fn ? ` data-fn="${em.fn}"` : ''}${em.eh ? ` data-eh0="${em.eh}"` : ''}${em.nh ? ' data-nh="1"' : ''}${em.ig ? ` data-ig="${em.ig}"` : ''}` : em.thumb ? '' : ` style="--pc:${PCOL[o.p] || 'var(--mark)'}"`}>${em.src || em.thumb ? cvCov(o, name, sub, cp, em.src ? '' : why) : `<div class="cph"><b>${esc(name)}</b>${esc(sub)}<span class="cld" data-why="1">${why}</span></div>`}${em.thumb ? (em.hz ? img(' class="bg" aria-hidden="true"') : '') + img('') : ''}${em.out ? `<a class="cplay" href="${esc(o.link)}" target="_blank" rel="noopener">▶ ${em.out}</a>` : ''}</div>${cp ? `<div class="ccp">${esc(cp.slice(0, 180))}</div>` : ''}`; }
 
 /* ---- Hoy ---- */
@@ -541,6 +547,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     const wkQ = $('#wkQ'), wkOne = S.pt === 'w', wkMon = S.pt === 'm' && r.ms && r.ms.length === 1;
     wkQ.textContent = S.pt === 'y' ? '¿Cómo se movió el año, semana por semana?' : wkOne ? `¿Cómo se movió la semana ${S.end}, día por día?` : wkMon ? `¿Cómo se movió ${MES[r.ms[0]]}, día por día?` : `¿Cómo se movieron ${rangeTxt(r)}, semana por semana?`;
     lupa(null);
+    cwOf($('#wkB')); /* el ancho se lee antes de escribir nada en este cuadro */
     if (S.pt !== 'y') { const DN = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], pr = prevRange(), okR = o => !rate || RT[0](o), byDay = wkOne || wkMon, m0 = wkMon ? r.ms[0] : 0;
       const mD = wkMon ? moDays(m0) : null, mAt = {}; mD && mD.forEach((d, i) => mAt[dKey(d)] = i);
       const n = wkOne ? 7 : wkMon ? mD.length : r[1] - r[0] + 1, ix = wkOne ? o => o.wd : wkMon ? o => mAt[o.d] ?? -1 : o => o.w - r[0];
@@ -556,6 +563,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
         { const l = curL.filter(o => ix(o) === hi), by = {}, k = l.filter(o => o.paid).length; l.forEach(o => { const c = DB.c[o.c]; if (c && c !== 'NA') by[c] = (by[c] || 0) + val(o); }); const tp = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
           withD.length > 1 && notes.push({ i: hi, t: `${byDay ? capS(dayTxt(hi)).replace(/ de \S+$/, '') : 'S' + (r[0] + hi)} · ${byDay ? 'el día más alto' : 'la semana más alta'}`, s: rate ? `${fv(cur[hi])} en promedio en ${fmt(l.length)} ${RT[3]}.` : `${tp && wkM !== 'n' && cur[hi] ? `${tp[0]} aportó ${shareTxt(tp[1] / cur[hi])} ${art}. ` : ''}${fmt(l.length)} ${l.length === 1 ? 'publicación' : 'publicaciones'}, ${k ? k + ' con pauta' : 'ninguna con pauta'}.` }); }
         const dy = d => Math.round((d - new Date(YEAR, 0, 1)) / 864e5), dom = wkOne ? [dy(wkDay(S.end, 0)), dy(wkDay(S.end, 0)) + 7] : wkMon ? [dy(mD[0]), dy(mD[n - 1]) + 1] : [dy(wkDay(r[0], 0)), dy(wkDay(r[1], 0)) + 7];
+        yield 'wk';
         weekChart($('#wkB'), cur, line ? prev : prev.map(() => null), { dom, r: [1, n], year: YEAR, fmt: fv, notes, meta: rate ? RT[1] : null, floor: rate ? (RT[1] || 20) * 1.5 : 0, cap: rate, sh: rate ? v => +v.toFixed(v < 10 ? 1 : 0) + '%' : null, cnt: nC, unit: rate ? RT[3] : 'publicaciones', aria: `${nm} por ${unitB} de ${perT}${line ? ' contra ' + prevT : ''}`, ctx: ctxMap(n, o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))), ix, w => wkOne ? (w === S.end ? [0, 6] : null) : wkMon ? (a => a.length ? [a[0], a[a.length - 1]] : null)([0, 1, 2, 3, 4, 5, 6].map(k => mD.findIndex(d => +d === +wkDay(w, k))).filter(i => i >= 0)) : [w - r[0], w - r[0]]),
           lab, lsig: S.pt + '|' + (wkOne ? S.end : r.ms.join('.')), tipT: i => capS(barTxt(i)), names: [perC, line ? prevC : null], vals: n <= 12, maxBar: n <= 12 ? 64 : 0, outTxt: `Algunos promedios de ${prevT} se salen de la escala; pasa el cursor para ver su valor.`,
           span: { tip: (a, b) => spanTip({ ...perCols(r), ix }, pool(r), a, b, wkM), done: (a, b) => spanOpen($('#wkB'), { ...perCols(r), ix }, pool(r), a, b, wkM, QPU[wkM]) }, pick: i => qpTime($(`#wkB [data-i="${i}"]`) || $('#wkB'), { ...perCols(r), ix }, pool(r), i - 1, wkM, QPU[wkM]) });
@@ -816,7 +824,9 @@ function* updCreG() {
     el.innerHTML = (ap.length ? `<div class="note" style="margin:0 0 6px">${up ? 'Esto es lo que más se acerca, pero con estas piezas todavía puede ser casualidad.' : 'Esto es lo que más abajo queda, pero con estas piezas todavía puede ser casualidad.'}</div>` : '') + show.map((x, i) => evRow(x, i, up, key, K)).join('') || `<div class="empty"><b>${empty ? 'Sin lectura todavía' : up ? 'Nada destaca hacia arriba todavía' : 'Nada queda claramente debajo'}</b>${empty ? 'Hacen falta al menos 8 publicaciones' + paA() + '.' : 'Las diferencias que hay caben dentro de lo normal. Con más publicaciones se irán aclarando.'}</div>`;
     evWire(el, show, ex); };
   $('#cuE').textContent = `Haz más de esto · rinde arriba de ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · rinde debajo de ${vs.t}`;
-  fill('cu', ups, 1); fill('cw', dns, 0);
+  fill('cu', ups, 1);
+  yield 'cw';
+  fill('cw', dns, 0);
   head($('#cuT'), ups.length ? `${say(ups[0].D, ups[0].v)} es lo que más ayuda: ${eff(ups[0].x.med)} de ${noun}` : 'Todavía no hay una opción que gane con claridad');
   head($('#cwT'), dns.length ? `${say(dns[0].D, dns[0].v)} es lo que más resta: ${eff(dns[0].x.med)} de ${noun}` : 'Ninguna opción queda claramente debajo');
   yield 'dcB';
@@ -961,7 +971,7 @@ function sideInfo() { const r = range(), l = EMPTY ? [] : pool(r), v = vtrOf(l).
   Object.assign(STIP, { hoy: ms.length ? `${met} de ${ms.length} ${ms.length === 1 ? 'meta cumplida' : 'metas cumplidas'} en ${per}` : 'Sin publicaciones en el periodo', res: nets[1] ? `${nets[0]} de ${nets[1]} redes cumplen la meta de VTR en ${per}` : `${fmt(l.length)} publicaciones en ${per}`, cre: org.length ? `${fmt(lab)} de ${fmt(org.length)} publicaciones${paA()} de ${per} rinden arriba de lo normal` : 'Qué decisiones creativas rinden más', map: cams[1] ? `${cams[0]} de ${cams[1]} campañas cumplen la meta de VTR en ${per}` : 'Cada punto es una publicación, por campaña', ctl: l.length ? `${act} de ${PL.length} redes con publicaciones en ${per}` : 'Calidad de la captura y avisos', his: l.length ? `${fmt(l.length)} publicaciones de ${per} contadas con figuras y pasos` : 'La data contada con figuras y pasos', ask: 'Escribe tu duda · tecla ?', flt: (nf ? `${nf} ${nf === 1 ? 'filtro activo' : 'filtros activos'}` : 'Sin filtros') + ' · tecla F' }); }
 let sideB = 0;
 /* Los capítulos del espacio: títulos dentro de la página o, en Historias, los del relato (un solo escenario) */
-const chaps = () => S.space === 'his' && built === 'his' ? main.classList.contains('nores') ? [] : hxChaps() : $$('.chap', main);
+const chaps = () => S.space === 'his' && built === 'his' ? main.classList.contains('nores') ? [] : hxChaps() : $$('.chap', main).filter(c => !c.hidden); /* un capítulo sin datos en este periodo no se pinta: tampoco va en el menú, ni cuenta para saber dónde se está leyendo */
 function side() { const el = $('#side'), ch = chaps(); sideInfo();
   /* La barra se arma una sola vez y después solo se actualiza: así las listas de capítulos se abren y cierran con movimiento, sin redibujar todo */
   if (!sideB) { sideB = 1;
@@ -974,17 +984,19 @@ function side() { const el = $('#side'), ch = chaps(); sideInfo();
     if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
   if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; spyLater(); }
+/* En teléfono la barra lateral no se ve: se pone al día con la página quieta */
+let sideT = 0; const sideSoon = () => { if (VW > 1020) return side(); clearTimeout(sideT); sideT = setTimeout(restRun, 900, () => side()); };
 /* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
 let spyT = 0; const spyLater = () => { spyT || (spyT = requestAnimationFrame(() => setTimeout(() => { spyT = 0; spy(); }, 0))); };
-function spy() { const bs = $$('#side .ssub.open button'); if (!bs.length) return; if (S.space === 'his') { const k = hxAt(); return bs.forEach((b, i) => b.classList.toggle('on', i === k)); } const ch = $$('.chap', main); let k = 0; const lim = Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) k = ch.length - 1; bs.forEach((b, i) => b.classList.toggle('on', i === k)); }
+function spy(lazy) { if (VW <= 1020) return; const bs = $$('#side .ssub.open button'); if (!bs.length) return; if (S.space === 'his') { const k = hxAt(); return bs.forEach((b, i) => b.classList.toggle('on', i === k)); } const ch = chaps(); let k = 0; const lim = Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) k = ch.length - 1; const w = () => bs.forEach((b, i) => b.classList.contains('on') !== (i === k) && b.classList.toggle('on', i === k)); if (lazy === 1) return w; w(); }
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') { /* Un solo acomodo de la página y después solo se desliza: el contenido no se recalcula en cada cuadro */
     const W = $('.wrap'), a = W.getBoundingClientRect(), m = document.body.classList.toggle('mini'); try { localStorage.setItem('smx-side', m ? 'mini' : ''); } catch (x) {}
     const r = W.getBoundingClientRect(); dispatchEvent(new Event('resize'));
     if (!RM && W.animate && r.width) { sideAn && sideAn.cancel(); const o = { transformOrigin: '0 0' }; sideAn = W.animate([{ ...o, transform: `translateX(${(a.left - r.left).toFixed(2)}px) scaleX(${(a.width / r.width).toFixed(5)})` }, { ...o, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }); sideAn.onfinish = sideAn.oncancel = () => sideAn = null; }
     return; }
-  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { lzFlush(); const c = $$('.chap', main)[+b.dataset.c]; return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }
+  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }
   if (b.dataset.a === 'ask') openAsk(); if (b.dataset.a === 'flt') openFilters(b); if (b.dataset.a === 'vw') openViews(b); if (b.dataset.a === 'out') smxSignOut(); });
-addEventListener('scroll', spy, { passive: true });
+onScr(() => spy(1));
 /* Con la barra plegada, cada icono muestra su nombre y su estado al pasar el cursor */
 { const st = h('<div class="stip" role="tooltip"></div>'); document.body.appendChild(st); const off = () => st.classList.remove('on');
   $('#side').addEventListener('pointerover', e => { const b = e.target.closest('.sit'); if (!b || !document.body.classList.contains('mini')) return off(); const k = b.dataset.s || b.dataset.a, rc = b.getBoundingClientRect(); st.innerHTML = `<b>${esc(SNAME[k] || $('span', b).textContent)}</b><small>${esc(STIP[k] || '')}</small>`; st.style.left = Math.min(rc.right, $('#side').getBoundingClientRect().right - 12) + 12 + 'px'; st.style.top = rc.top + rc.height / 2 + 'px'; st.classList.add('on'); });
@@ -998,6 +1010,12 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
   [...new Set(has.map(o => o.p))].forEach(p => { const l = has.filter(o => o.p === p); ['dur', 'wd', 't', 'cpopen', 'cplen'].forEach(k => jobs.push(() => { const D = cdec(k); D && decide(D, l, key, 'p' + p); })); });
   typeof cpHist === 'function' && jobs.push(() => cpHist(key0));
   const next = dl => { const calm = resting() && !document.querySelector('.sheet,.pal,.ask'); let n = 0; while (calm && jobs.length && (dl ? dl.timeRemaining() > 9 || dl.didTimeout : n < 1)) { n++; try { jobs.shift()(); } catch (e) { jobs.length = 0; } } jobs.length && setTimeout(restRun, calm ? 0 : 700, next); }; restRun(next); }
+/* El esqueleto de un espacio entra por partes: el primer cuadro solo pinta por dentro las tarjetas que caben en la pantalla; las demás ya ocupan su lugar y se abren una por cuadro */
+function inPark() { if (!CSV || RM || document.body.classList.contains('present')) return; const l = [...main.children].slice(VW <= 640 ? 3 : 6).filter(e => !e.hidden && e.classList.contains('tile') && !e.querySelector('iframe,canvas')); if (!l.length) return;
+  l.forEach(e => { e.style.contentVisibility = 'hidden'; e.style.containIntrinsicSize = 'auto 420px'; });
+  const one = () => { const e = l.shift(); if (e) { e.style.contentVisibility = ''; e.style.containIntrinsicSize = ''; } }, all = () => { while (l.length) one(); }; inPark.all = all;
+  /* En teléfono esperan a que termine la entrada (o a que se empiece a bajar): están a más de una pantalla */
+  const t0 = performance.now(); requestAnimationFrame(function n(t) { if (!TCH || t - t0 > 520 || scrollY > 40) one(); l.length && requestAnimationFrame(n); }); }
 /* ---- Armado por partes ----
    Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
    - Al entrar a un espacio, el primer cuadro solo pone el esqueleto; las tarjetas a la vista se llenan en los cuadros siguientes, unos milisegundos cada uno.
@@ -1007,7 +1025,7 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
    lzFlush() termina todo de una vez: lo llama lo que necesita la página completa (saltar a un capítulo, presentar, imprimir, abrir una liga).
    Quien necesite el resultado en el mismo cuadro (por ejemplo, para animar un reacomodo) llama a su función con `true`. */
 let LZ = null, LZF = false, lzScr = 0; const LZB = 5;
-addEventListener('scroll', () => { lzScr = performance.now(); }, { passive: true });
+onScr(() => { lzScr = performance.now(); });
 /* Qué bloques de la página están a la vista (o arriba de ella) lo lleva un observador: preguntarle la posición a cada bloque obligaba a recalcular la página en cada cuadro.
    Un bloque del que todavía no hay noticia (acaba de crearse) espera un cuadro. */
 const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => LZP.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '0px 0px 30% 0px' }) : null;
@@ -1016,16 +1034,16 @@ const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(i
 const lzSig = () => chaps().map(c => c.textContent).join('|');
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
-  if (LZF && !RM) return lzPump(st);
+  if ((LZF || TCH && !sync) && !RM) return lzPump(st); /* en teléfono el cuadro del toque solo mueve el control; las cifras entran en el siguiente */
   lzStep(st);
   while (!st.done && LZ === st && lzNear(st.next) && (sync === true || performance.now() - st.t0 < LZB)) lzStep(st);
   lzWatch(); if (!st.done && LZ === st) lzPump(st); }
-function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; const t = performance.now();
+function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; rdNow(); const t = performance.now();
   if (st.next == null || lzNear(st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < LZB); }
   else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? 6000 : 3200)) lzStep(st, true);
   else return lzPump(st);
-  lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
-function lzFlush() { const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
+  lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
+function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
 addEventListener('beforeprint', lzFlush);
 /* ---- Revisor de gráficas ----
    Ninguna gráfica puede quedarse en blanco sin que el tablero se dé cuenta. Con la página quieta y en un rato libre se revisan las tarjetas a la vista:
@@ -1044,12 +1062,13 @@ function vgRun() { VG.t = 0; if (document.hidden || LZ || SP.size || performance
   const l = $$('.tile', main).filter(t => { if (t.hidden || t._vg === t.innerHTML.length) return false; const b = t.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; });
   const next = () => { const t = l.shift(); if (!t) return; if (t.isConnected) { vgTile(t); t._vg = t.innerHTML.length; } l.length && restRun(next); }; next(); }
 const vgSoon = ms => { clearTimeout(VG.t); VG.t = setTimeout(() => restRun(vgRun), ms); };
-addEventListener('scroll', () => vgSoon(900), { passive: true });
+onScr(() => vgSoon(900));
 function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
-function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1200 : 500); LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); srcBar(); sgDom(main); folLater(); } side(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
-function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); update(); }
+function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
+function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); goT = true; try { update(); } finally { goT = false; } }
+let goT = false;
 
 /* ---- Buscador unificado (Ctrl K) ---- */
 
@@ -1119,14 +1138,17 @@ try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); i
    clase en la raíz: ponerla y quitarla costaba otros dos recálculos de toda la página, que eran los cuadros perdidos). Las tarjetas que no están a la vista se guardan mientras dura
    y toman el tema después, una por cuadro. En computadora la vista nueva se abre en círculo desde el botón; en teléfono la pantalla pasa por el color de fondo nuevo. */
 const CSV = !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'hidden'));
-function thPark() { if (!CSV) return () => {}; const H = innerHeight, l = [...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (x[1].bottom < -40 || x[1].top > H + 40));
-  l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; e.style.contentVisibility = 'hidden'; }); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
-  const out = () => { const x = l.shift(); if (x) { x[0].style.contentVisibility = ''; x[0].style.height = ''; } }, all = () => { while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
-  return () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); }; }
+const thFin = live => { if (document.getAnimations) for (let k = 0; k < 4; k++) { const l = document.getAnimations().filter(a => a.transitionProperty && !live.has(a) && !(a.effect && a.effect.target && a.effect.target.closest('.thm'))); if (!l.length) break; l.forEach(a => { live.add(a); try { a.finish(); } catch (e) {} }); } };
+const thLive = () => new Set(document.getAnimations ? document.getAnimations() : []);
+/* all: también las que están a la vista (en teléfono el color nuevo las cubre mientras cambian). open(fn) abre primero esas, una por cuadro, y avisa */
+function thPark(every) { if (!CSV) return Object.assign(() => {}, { open: f => f() }); const H = innerHeight, vis = x => x[1].bottom >= -40 && x[1].top <= H + 40, l = [...(every && $('#ctx') ? [$('#ctx')] : []), ...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (every || !vis(x))), see = every ? l.filter(vis) : [];
+  l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; e.style.contentVisibility = 'hidden'; }); see.forEach(x => l.splice(l.indexOf(x), 1)); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
+  const show = x => { x[0].style.contentVisibility = ''; x[0].style.height = ''; }, out = () => { const x = l.shift(); x && show(x); }, all = () => { while (see.length) show(see.shift()); while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
+  const free = () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); };
+  free.open = f => { const n = () => { if (!see.length) return f(); const live = thLive(); show(see.shift()); thFin(live); requestAnimationFrame(n); }; requestAnimationFrame(n); }; return free; }
 function theme() { const de = document.documentElement; if (theme.busy) return; stir(900);
   const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; let free = () => {};
-  const apply = () => { const live = new Set(document.getAnimations ? document.getAnimations() : []); free = RM ? free : thPark(); de.dataset.theme = dark ? 'light' : 'dark';
-    if (document.getAnimations) for (let k = 0; k < 4; k++) { const l = document.getAnimations().filter(a => a.transitionProperty && !live.has(a) && !(a.effect && a.effect.target && a.effect.target.closest('.thm'))); if (!l.length) break; l.forEach(a => { live.add(a); try { a.finish(); } catch (e) {} }); }
+  const apply = every => { const live = thLive(); if (!RM && !free.open) free = thPark(every === 1); de.dataset.theme = dark ? 'light' : 'dark'; thFin(live);
     setTimeout(() => { try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} }, 700); };
   const fin = () => { theme.busy = false; free(); };
   theme.busy = true;
@@ -1135,12 +1157,12 @@ function theme() { const de = document.documentElement; if (theme.busy) return; 
     const b = $('#bTheme').getBoundingClientRect(), W = innerWidth, H = innerHeight, x = b.left + b.width / 2, y = b.top + b.height / 2;
     /* En porcentajes, para que no dependa de la escala de la página: el radio de circle() se mide contra la diagonal entre raíz de 2 */
     const r = (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / (Math.hypot(W, H) / Math.SQRT2) * 100 + 1).toFixed(2), at = `at ${(x / W * 100).toFixed(2)}% ${(y / H * 100).toFixed(2)}%`;
-    try { const vt = document.startViewTransition(apply); vt.ready.then(() => { de.animate({ clipPath: [`circle(0% ${at})`, `circle(${r}% ${at})`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' }); }, () => {}); vt.finished.then(fin, fin); } catch (e) { apply(); fin(); }
+    free = thPark(); /* guardar lo que no se ve es un cuadro aparte: el del cambio solo repinta lo que está a la vista */ requestAnimationFrame(() => { try { const vt = document.startViewTransition(apply); vt.ready.then(() => { de.animate({ clipPath: [`circle(0% ${at})`, `circle(${r}% ${at})`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' }); }, () => {}); vt.finished.then(fin, fin); } catch (e) { apply(); fin(); } });
     return; }
   /* En teléfono el tema nuevo se abre como una mancha de luz desde el botón: crece sola en la tarjeta gráfica y, ya que cubre todo, se cambian los colores debajo y se levanta */
   const b = $('#bTheme').getBoundingClientRect(), x = b.left + b.width / 2, y = Math.max(-60, b.top + b.height / 2), R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), at = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, c = dark ? '#F1F2F5' : '#07080E';
   const veil = h('<i class="thd" aria-hidden="true"></i>'); veil.style.background = `radial-gradient(closest-side,${c} 66%,${c}00)`; document.body.appendChild(veil); const big = `${at} scale(${(R / 118).toFixed(3)})`;
-  const off = () => { veil.remove(); fin(); }, out = () => { apply(); requestAnimationFrame(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off))); };
+  const off = () => { veil.remove(); fin(); }, out = () => { apply(1); free.open(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off))); };
   veil.animate({ transform: [`${at} scale(.02)`, big] }, { duration: 340, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' }).finished.then(out, out); }
 try { const t = localStorage.getItem('smx-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 $('#bTheme').addEventListener('click', theme);

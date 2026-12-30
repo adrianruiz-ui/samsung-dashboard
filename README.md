@@ -462,3 +462,14 @@ Medido en un navegador real desde la dirección del tablero: la portada de Insta
 - **Cerrar la ficha en teléfono**: un reproductor que apenas arranca se quita antes de mover la hoja.
 - Un clic en la portada abre la ficha también en Hoy, Creatividad, Resultados y Mapa.
 - «Probar fluidez» dice en qué momento cayó el cuadro más lento.
+
+### Fluidez en iPhone y Mac (PR 108)
+
+- **Bajar por la página**: un solo oyente de desplazamiento (`onScr`) que primero lee y luego escribe; antes, varias piezas leían lo que otra acababa de cambiar y la página se acomodaba de nuevo a medio movimiento. En teléfono la sombra del centro de control ya no se anima al bajar y la barra inferior ya no lleva desenfoque (era 92% opaca, no se veía y se calculaba en cada cuadro).
+- **Abrir filtros en teléfono**: la hoja se llena en tres partes, una por cuadro, y ya no choca con el trabajo de fondo del cambio de semana.
+- **Cambiar de semana en teléfono**: el cuadro del toque mueve el control y las cifras entran en el siguiente. La letra de cada cifra se recuerda por lugar (`rollF`).
+- **Entrar a Resultados, Creatividad y Hoy**: las tarjetas que no se ven se guardan (`inPark`) y se abren una por cuadro; el centro de control no se reescribe si nada cambió (`ctxSig`).
+- **Cambiar de tema**: en teléfono, con la pantalla cubierta por el color nuevo, cada tarjeta cambia en su propio cuadro. En computadora, guardar lo que no se ve pasa a un cuadro aparte.
+- **Abrir la ficha en computadora**: las portadas se descifran antes de mostrarse (`cvShow`) y la capa del contenido ya no se repinta al llegar. Los reproductores se miden con el observador de tamaño y no a media entrada.
+- **Menú izquierdo**: un capítulo sin datos en el periodo ya no aparece ni marca un punto equivocado.
+- **«Repetir y repensar»** en ventanas angostas: vuelve el nombre de la opción y nada se sale de la tarjeta.
