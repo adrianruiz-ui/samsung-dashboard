@@ -204,7 +204,9 @@ const SG1 = { posts: 'post', videos: 'video', publicaciones: 'publicación', pie
   SGR = new RegExp('(?<![\\d.,])\\b1 (' + Object.keys(SG1).join('|') + ')\\b( orgánic[oa]s| nuev[oa]s)?', 'g');
 const SGX = 'blockquote,textarea,input,.fcp,.kec,.cv,#ksK,.kqc blockquote,[contenteditable]';
 const sg1 = t => t.indexOf('1 ') < 0 ? t : t.replace(SGR, (m, u, adj) => '1 ' + SG1[u] + (adj ? adj.slice(0, -1) : ''));
-function sgDom(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.data; if (t.length > 3 && t.indexOf('1 ') >= 0) { const f = sg1(t); if (f !== t && !(n.parentElement && n.parentElement.closest(SGX))) n.data = f; } }
+/* Un texto recién pintado: concordancia («1 video», no «1 videos») y los puntos que separan datos se quedan al final de su renglón, así ninguno empieza con «·»; la cifra que sigue va junto a su unidad («58 videos» no se parte) */
+function txFix(n) { const t = n.data; if (t.length < 4) return; let f = t.indexOf('1 ') >= 0 ? sg1(t) : t; if (f.indexOf(' · ') >= 0) f = f.replace(/ · ([\d,.]+) (?=[a-záéíóúñ])/gi, '\u00a0· $1\u00a0').replace(/ · /g, '\u00a0· '); if (f !== t && !(n.parentElement && n.parentElement.closest(SGX))) n.data = f; }
+function sgDom(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) txFix(n);
   $$('[aria-label*="1 "]', root).forEach(e => { const t = e.getAttribute('aria-label'), f = sg1(t); if (f !== t) e.setAttribute('aria-label', f); }); }
 /* Titular: solo cambian las palabras que cambian */
 function head(el, txt) { txt = sg1(txt);

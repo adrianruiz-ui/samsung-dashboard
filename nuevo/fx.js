@@ -195,6 +195,6 @@
   window.cvAsk = (cv, now) => now ? queue(cv) : eio ? eio.observe(cv) : ask(cv);
   const scan = n => { if (n.nodeType !== 1) return; if (!CALM) n.querySelectorAll('.ficL .cv.igc').forEach(cv => setTimeout(restRun, 500, () => cv.isConnected && cv.classList.contains('igc') && cv.classList.contains('th') && igLive(cv.querySelector('.cplay'), 1))); if (mio && !CALM) (n.matches('.rth[data-mini]') ? [n] : n.querySelectorAll('.rth[data-mini]')).forEach(t => mio.observe(t)); if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.dataset.lent || cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : ask(cv); }); };
   /* Concordancia de número en todo lo que se pinta ("1 videos" pasa a "1 video"), venga de donde venga */
-  const agree = n => { if (n.nodeType === 1) sgDom(n); else if (n.nodeType === 3 && n.data.length > 3 && n.data.indexOf('1 ') >= 0) { const t = sg1(n.data); if (t !== n.data && !(n.parentElement && n.parentElement.closest(SGX))) n.data = t; } };
+  const agree = n => { if (n.nodeType === 1) sgDom(n); else if (n.nodeType === 3) txFix(n); };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { scan(n); agree(n); n.isConnected && giDom(n); }))).observe(document.body, { subtree: true, childList: true }); scan(document.body); giDom(document.body);
 })();
