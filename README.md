@@ -343,3 +343,4 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Resultados: el punto 1 es solo el resumen de la selección (sin vistas previas; cada cifra abre la ventana). El punto 3 elige con qué comparar: redes si hay varias; con una sola red, formatos; con un solo formato, campañas (`cutOf`, `cutWho`). Las redes sin publicaciones van en una línea.
 - `qpSet(desde, {n, l, m, main, say, acts, ix, tab})` abre la ventana con una lista ya armada (Creatividad, Control, Pregúntale). `qpFol` es para listas de seguidores y aclara que no se atribuyen a publicaciones.
 - Aviso de versión nueva: `newVer` en `loader.js`; sale cuando la página publicada es más reciente que la abierta.
+- Filtros elegidos (`fRail` en `views.js`, `.frl` en el CSS): un riel con una celda por filtro que se actualiza por celda.
