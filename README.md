@@ -588,3 +588,9 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada
 - Historias en teléfono: la escena en 3D se dibuja a toda la nitidez de la pantalla en cuanto queda quieta.
 - Textos sobre tarjetas celestes con más contraste en oscuro, cuadritos de leyenda parejos y comparaciones extremas escritas con palabras ("más de 10 veces").
 - En Historias, "la marca de 5%" se llama igual que en el resto del tablero: "la meta de 5%".
+
+### Imágenes limpias y nitidez pareja (PR 118)
+
+- Las imágenes que se descargan ya no llevan botones, flechas, ligas ni ayudas de "Toca…": de cada selector queda escrito lo que estaba elegido, y las piezas de TikTok, X y demás salen con su portada en lugar de un recuadro vacío.
+- Hoy, comparativo contra el periodo anterior: los cambios muy grandes se escriben cortos (">99%", "12×") y ya no tapan la cifra de al lado; en teléfono la columna tiene más aire.
+- Historias en 3D se dibuja a los pixeles exactos de la pantalla también en monitores anchos, donde antes trabajaba de más.

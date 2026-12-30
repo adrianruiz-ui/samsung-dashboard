@@ -10,7 +10,6 @@ const eout = k => 1 - Math.pow(1 - k, 3);
 const eback = k => { const c = 1.35; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const still = () => { try { return typeof RM !== 'undefined' && RM; } catch (e) { return false; } };
-const zoomOf = () => { try { return window.smxZoom ? window.smxZoom() || 1 : 1; } catch (e) { return 1; } };
 
 /* ---- Colores del tema: se leen de las variables CSS, ya compuestos sobre el fondo de la tarjeta ---- */
 let pc = null, BG = '#fff';
@@ -66,7 +65,7 @@ class View {
     ev('pointermove', e => { if (e.pointerType === 'touch' || (g && g.on)) return; const h = this.hit(e); if (h !== this.hov) { this.hov = h; cv.style.cursor = h != null && this.onPick ? 'pointer' : ''; this.onHover && this.onHover(h, e); } }); ev('pointerleave', () => { if (this.hov != null) { this.hov = null; this.onHover && this.onHover(null); } });
     KINDS[spec.kind](this, spec); VIEWS.add(this); }
   /* En teléfono se dibuja a 2 pixeles por punto mientras algo se mueve y, ya quieta, una vez más a toda la nitidez de la pantalla */
-  res() { const z = zoomOf(), ph = innerWidth <= 640; let d = Math.min((devicePixelRatio || 1) * z, ph && !this.hi ? 2 : 3); while (this.w * d * this.h * d > 5.4e6) d *= .92; this.pw = Math.round(this.w * d); this.ph = Math.round(this.h * d); this.cv.width = this.pw; this.cv.height = this.ph; }
+  res() { const ph = innerWidth <= 640; let d = Math.min(devicePixelRatio || 1, ph && !this.hi ? 2 : 3); while (this.w * d * this.h * d > 5.4e6) d *= .92; this.pw = Math.round(this.w * d); this.ph = Math.round(this.h * d); this.cv.width = this.pw; this.cv.height = this.ph; }
   low() { clearTimeout(this.ct); if (this.hi) { this.hi = 0; this.res(); } }
   calm() { if (this.hi || innerWidth > 640 || !(devicePixelRatio > 2)) return; clearTimeout(this.ct); this.ct = setTimeout(() => { if (this.gone || !this.vis || this.tw.length || performance.now() < this.driftT || this.dragged) return; this.hi = 1; this.res(); this.need(); }, 420); }
   fit(w, h) { if (!w || !h) return; this.w = w; this.h = h; this.res(); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.refit && this.refit(); this.need(); }
