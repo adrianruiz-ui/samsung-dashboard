@@ -35,12 +35,12 @@
 
   async function build(w) {
     const D = rpData(w), { A, B, hasPrev, pw } = D, pres = new window.PptxGenJS(), dates = wkDates(w), cutD = clean(DB.cut || '');
-    const dR = hasPrev ? rpD(A.reach, B.reach) : null, dI = hasPrev ? rpD(A.basic, B.basic) : null, dN = hasPrev ? rpD(A.n, B.n) : null;
+    const nm = noMx(D.cur), ec = enCurso([w, w]), dR = nm ? NaN : hasPrev ? rpD(A.reach, B.reach) : null, dI = nm ? NaN : hasPrev ? rpD(A.basic, B.basic) : null, dN = hasPrev ? rpD(A.n, B.n) : null;
     const okV = D.v.v != null && D.v.v >= META.vtr, okE = D.e.v != null && D.e.v >= META.er, nk = (D.v.v != null) + (D.e.v != null), met = okV + okE;
     pres.layout = 'LAYOUT_WIDE'; pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
     pres.title = `Reporte semanal · Semana ${w} de ${YEAR}`; pres.subject = 'Samsung MX · Performance'; pres.author = TEAM; pres.company = 'Ganem Group';
     const [gD, sD, gL, sL] = await Promise.all([logo(LOGO_G, K.ink, 26, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, '1428A0', 13), logo(LOGO_G, 'FFFFFF', 34, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, 'FFFFFF', 17)]);
-    const hdr = `Reporte semanal · Semana ${w} · ${dates} de ${YEAR}`, foot = `${TEAM} · Performance · Samsung MX${rpScope() ? ' · Filtro: ' + rpScope() : ''}`;
+    const hdr = `Reporte semanal · Semana ${w} · ${dates} de ${YEAR}${ec ? ` · en curso, corte al ${ec}` : ''}`, foot = `${TEAM} · Performance · Samsung MX${rpScope() ? ' · Filtro: ' + rpScope() : ''}`;
     const notes = `Fuente: BDD Samsung MX, corte ${cutD || 'sin fecha'}. Semana ${w} (${dates} de ${YEAR}) comparada contra ${sem(pw)}. ${rpScope() ? 'Acotado con los filtros del tablero: ' + rpScope() + '.' : 'Incluye todas las publicaciones, con y sin pauta, sin filtros.'} VTR: videos de 0 a 30 segundos, meta ${META.vtr}%. ER básico: publicaciones de feed de Instagram, meta ${META.er}%.`;
 
     /* --- Dos diseños: portada y lámina. Encabezado, logos, pie y número de lámina viven en el diseño, no en cada lámina --- */
@@ -100,7 +100,7 @@
           { shape: pres.ShapeType.roundRect, rectRadius: I(12), x: I(M + i * (cw + 14)), y: I(172), w: I(cw), h: I(96), fill: { color: K.soft }, line: { type: 'none' }, fontFace: BODY, margin: 13, valign: 'middle', align: 'left' }));
       sub(s, 'Por red', M, 290, 300);
       table(s, [[th('Red'), th('Publicaciones'), th('Interacciones básicas'), th('Parte del total'), th('Cambio vs ' + pw), th('Alcance')],
-        ...D.nets.map(x => { const d = x.b.basic ? dlt(rpDt(rpD(x.a.basic, x.b.basic))) : { t: '—', c: K.ink3 }; return [td([dot(x.p), { text: x.n }]), td(fmt(x.a.n)), td(rpSh(x.a.basic), { bold: true }), td(A.basic ? rpShare(x.a.basic, A.basic) : '—', { color: K.ink2 }), td(d.t, { color: d.c, bold: !!d.b, fontSize: 9.5 }), td(rpSh(x.a.reach))]; })], M, 312, [104, 96, 150, 108, 100, 74], 33);
+        ...D.nets.map(x => { const d = x.b.basic && !nm ? dlt(rpDt(rpD(x.a.basic, x.b.basic))) : { t: '—', c: K.ink3 }; return [td([dot(x.p), { text: x.n }]), td(fmt(x.a.n)), td(rpSh(x.a.basic), { bold: true }), td(A.basic ? rpShare(x.a.basic, A.basic) : '—', { color: K.ink2 }), td(d.t, { color: d.c, bold: !!d.b, fontSize: 9.5 }), td(rpSh(x.a.reach))]; })], M, 312, [104, 96, 150, 108, 100, 74], 33);
       const tr = D.trend, xr = 728, wr = 1280 - M - xr;
       sub(s, `Interacciones básicas de las últimas ${tr.length} semanas`, xr, 290, wr);
       s.addChart(pres.ChartType.bar, [{ name: 'Interacciones básicas', labels: tr.map(x => x.w >= 1 ? 'S' + x.w : 'S' + (x.w + PREVLAST)), values: tr.map(x => x.basic || 0) }], { x: I(xr - 8), y: I(312), w: I(wr + 16), h: I(286), barDir: 'col', barGapWidthPct: 28, chartColors: tr.length > 1 ? tr.map(x => x.w === w ? K.volb : K.dim) : [K.volb], dataLabelPosition: 'outEnd', dataLabelFormatCode: '[>=1000000]0.0,," M";[>=1000]0," mil";0', valAxisMinVal: 0, ...AX, dataLabelFontSize: 8 });
@@ -124,10 +124,10 @@
         if (i < list.length - 1) ln(s, xr, y + 34, xr + wr, y + 34, K.line, .75); }); };
       const mxE = Math.max(META.er * 2, ...D.erf.map(x => x.v)) * 1.04, yV = 172 + 26 + Math.max(1, D.erf.length) * 35 + 14;
       blk(`ER básico por formato · feed de Instagram · la línea es la meta de ${META.er}%`, D.erf, 172, mxE, META.er, x => x.n, x => x.v, 2, x => `${x.en} ${x.en === 1 ? 'post' : 'posts'}`);
-      if (!D.erf.length) tx(s, 'Sin feed de Instagram en la semana.', xr, 198, wr, 30, { color: K.ink2 });
+      if (!D.erf.length) tx(s, domT('#rp1B .lvr.e .lnt') || 'Sin feed de Instagram en la semana.', xr, 198, wr, 30, { color: K.ink2 });
       blk(`VTR por red · videos de 0 a 30 s · la línea es la meta de ${META.vtr}%`, rows, yV, mxV, META.vtr, x => [dot(x.p), { text: x.n }], x => x.v, 1, x => `${x.vn} ${x.vn === 1 ? 'video' : 'videos'}`);
-      if (!rows.length) tx(s, 'Sin videos de 0 a 30 s en la semana.', xr, yV + 26, wr, 30, { color: K.ink2 });
-      note(s, domT('#rp1B .lnt'), xr, 596, wr, 54); }
+      if (!rows.length) tx(s, domT('#rp1B .lvr.v .lnt') || 'Sin videos de 0 a 30 s en la semana.', xr, yV + 26, wr, 30, { color: K.ink2 });
+      note(s, domT('#rp1B .lvr.v+.lnt'), xr, 596, wr, 54); }
 
     /* --- 3. Seguidores --- */
     { const s = slide(2, `Seguidores en la semana ${w}`), f = D.fol;

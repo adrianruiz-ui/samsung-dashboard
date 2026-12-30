@@ -76,7 +76,7 @@ function hxPlan(cur, prv, r, pr) { const sel = hsSel(), n = cur.length, N = sel.
   out.title = n === 1 ? `Una sola publicación: ${PL[cur[0].p]}, ${FM[cur[0].f]} del ${cur[0].d}, con ${hsSh(B)} interacciones básicas.` : L[0].line;
   /* La bajada: los dos ángulos que siguen, el cambio contra el periodo anterior y, si son pocas piezas, el aviso */
   const ex = (n === 1 ? L.filter(x => x.id === 'er' || x.id === 'vtr') : L.slice(1, 3)).map(x => sel.all ? x.line : x.line.replace(' ' + sel.de + ' ', ' ').replace(' ' + sel.de + '.', '.'));
-  if (prv && prv.length && B) { const a = hsSum(prv, 'basic'), d = a ? B / a - 1 : 0; if (a) ex.push(`Contra ${hsPer(pr)}, las interacciones básicas ${Math.abs(d) < .005 ? 'quedaron igual' : d > 9 ? `son ${(d + 1).toFixed(0)} veces las de entonces` : `${d > 0 ? 'subieron' : 'bajaron'} ${hxP(Math.abs(d))}`}.`); }
+  if (prv && prv.length && B) { const a = hsSum(prv, 'basic'), d = a ? B / a - 1 : 0; const ec = enCurso(range()); if (a && ec && d < 0) ex.push(`Al ${ec} lleva ${hxP(B / a)} de las interacciones básicas con las que cerró ${hsPer(pr)}.`); else if (a) ex.push(`Contra ${hsPer(pr)}, las interacciones básicas ${Math.abs(d) < .005 ? 'quedaron igual' : d > 9 ? `son ${(d + 1).toFixed(0)} veces las de entonces` : `${d > 0 ? 'subieron' : 'bajaron'} ${hxP(Math.abs(d))}`}.`); }
   if (n > 1 && n < MINN) ex.push(`Son ${n} publicaciones: léelo como caso, no como tendencia.`); out.lede = ex.join(' '); return out; }
 
 /* ---- El espacio: un solo escenario, los capítulos arriba y las ramas abajo ---- */

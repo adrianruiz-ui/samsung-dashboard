@@ -52,10 +52,10 @@ LABELS.forEach((L, li) => { const k = DB.labs.indexOf(L.k), cnt = {}; P.forEach(
   if (vals.length) { L.real = 1; L.vals = vals; L.get = o => { const i = o.lab ? vals.indexOf(o.lab[k]) : -1; return i < 0 ? null : i; }; return; }
   L.get = o => { if (o.w < Math.max(1, LAST - 11) || o.paid || o.f === STORIES) return null; const b = (o.ix || 1) > 1.15 ? .35 : 0, r = rnd(o.i * 13 + li * 7); return Math.min(3, Math.floor((r * (1 - b) + (li % 2 ? b : 0)) * 4)); }; });
 
-/* Meses: la semana 1 empieza el domingo que dice la base (DB.w1: fecha contra número de semana); sin capturas, el domingo de la semana que contiene el 1 de enero.
+/* Meses: la semana 1 empieza el domingo que dice la base (DB.w1: fecha contra número de semana); sin capturas, el domingo de la semana que contiene el 1 de enero, o el siguiente si esa semana ya es la 53 del año anterior (2027 empieza el 3 de enero).
    Un post de fines de diciembre que cae en las semanas 1 o 2 cuenta para enero, y uno del 1 o 2 de enero que cae en la semana 53 cuenta para diciembre: igual que cuentan para el año. */
 const MES = [, 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const W1D = (() => { if (DB.w1) return new Date(DB.w1[0], DB.w1[1], DB.w1[2]); const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay()); return d; })(), W1 = W1D.getTime(), NWY = DB.nw || 52, wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
+const W1D = (() => { if (DB.w1) return new Date(DB.w1[0], DB.w1[1], DB.w1[2]); const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay() + (d.getDay() > 4 ? 7 : 0)); return d; })(), W1 = W1D.getTime(), NWY = DB.nw || 52, wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
 const mo = o => { const w = o.w >= 1 ? o.w : o.w + PREVLAST; return o.m === 12 && w <= 2 ? 1 : o.m === 1 && w >= 52 ? 12 : o.m; };
 /* Los días que forman un mes en las gráficas día por día: los del calendario y, si la base trae publicaciones de la orilla del año que cuentan para ese mes (28 al 31 de diciembre en enero, 1 y 2 de enero en diciembre), también esos */
 const moDays = (M, y = YEAR) => { const l = Array.from({ length: new Date(y, M, 0).getDate() }, (_, i) => new Date(y, M - 1, i + 1)); if ((M !== 1 && M !== 12) || y !== YEAR) return l;
@@ -118,6 +118,9 @@ const POOLC = new Map();
 const pool = (r, extra) => { let k = r[0] + '|' + r[1] + '|' + (r.ms || '') + '|' + S.pauta; for (const f in S.flt) k += '|' + f + ':' + S.flt[f].join('\u0001'); let a = POOLC.get(k); if (!a) { POOLC.size > 60 && POOLC.clear(); POOLC.set(k, a = poolRaw(r)); } return extra ? a.filter(extra) : a.slice(); };
 const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
 const rangeTxt = r => r.ms ? monTxt(r.ms) + (r[1] < 1 ? ' de ' + (YEAR - 1) : '') : r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
+/* Un periodo que todavía no termina no se lee como caída: devuelve hasta qué día van sus publicaciones, o vacío si ya cerró. Vale para la última semana y el último mes con datos */
+const CUTD = (() => { const m = /^(\d+) (\w{3})/.exec(DB.cut || ''), k = m ? ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'].indexOf(m[2]) : -1; return k < 0 ? null : new Date(YEAR + (k === 0 && LAST > 50 ? 1 : k === 11 && LAST < 3 ? -1 : 0), k, +m[1]); })();
+const enCurso = r => { if (!CUTD || r[1] !== LAST) return ''; const m = r.ms ? r.ms[r.ms.length - 1] : 0, end = m ? new Date(YEAR, m, 0) : new Date(W1D.getFullYear(), W1D.getMonth(), W1D.getDate() + LAST * 7 - 1), hoy = new Date(); hoy.setHours(0, 0, 0, 0); return end >= hoy && CUTD < end ? DB.cut : ''; };
 const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1); };
 
 /* ===== Muelles: posición y velocidad por valor; una interrupción conserva la inercia ===== */
