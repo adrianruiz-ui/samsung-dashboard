@@ -187,7 +187,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .sheet .bar0{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0 22px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12px;background:var(--soft);padding:5px 10px;border-radius:var(--r3)}.tag.none{color:var(--ink3);border:1px dashed var(--dim);background:none}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
-@media (max-width:640px){.sheet{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;height:calc(86*var(--vh))!important;border-radius:var(--r1) var(--r1) 0 0}.sheet::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--dim);margin:8px auto 0}}
+@media (max-width:640px){.sheet{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;height:calc(86*var(--vh))!important;border-radius:var(--r1) var(--r1) 0 0}.sheet::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--dim);margin:8px auto 0}.sheet .in>*{animation:none}}
 /* Tooltip, glosario, comando, navegación inferior */
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:8px 11px;border-radius:10px;z-index:70;opacity:0;transition:opacity .15s;max-width:260px;line-height:1.4}
 #tip b{font:500 13px var(--display)}#tip small{display:block;opacity:.75}
@@ -1074,7 +1074,7 @@ body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left
 @media (max-width:640px){.lbr{grid-template-columns:minmax(0,1fr) 40px 84px}.lbr .lbt{grid-column:1/-1;order:4}}
 /* ---- Hoja que nace de su lugar ---- */
 .shw{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;transform-origin:0 0}
-.sheet{will-change:transform}
+.sheet{will-change:transform}@media (max-width:640px){.sheet{box-shadow:0 0 0 1px var(--line)}}
 /* ---- Ficha de la publicación ---- */
 .fic{display:grid;grid-template-columns:minmax(200px,268px) minmax(0,1fr);gap:26px;align-items:start}
 .ficL{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;min-width:0}.ficL .ccp{display:none}.ficL .cv{width:100%}

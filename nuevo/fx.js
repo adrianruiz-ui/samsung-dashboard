@@ -152,7 +152,7 @@
      Ninguno espera más de 6 s. En computadora cada reproductor corre aparte y se pide de inmediato. */
   const CALM = TCH;
   const CQ = []; let cqT = 0, cqL = null, cqAt = 0; /* cqL: el último que se pidió; el siguiente espera a que ese termine de cargar */
-  const cqRun = () => { cqT = 0; if (!CQ.length) return; const now = performance.now(), free = !cqL || !cqL.isConnected || cqL.classList.contains('on') && now - cqAt > 700 || now - cqAt > 3500, calm = now > MOVT && (!SP.size || now - CQ[0].t > 900);
+  const cqRun = () => { cqT = 0; if (!CQ.length) return; const now = performance.now(), free = !cqL || !cqL.isConnected || cqL.classList.contains('on') && now - cqAt > 700 || now - cqAt > 3500, calm = now > MOVT + (CQ[0].cv.closest('.sheet') ? 350 : 0) && (!SP.size || now - CQ[0].t > 900);
     if (free && (calm || now - CQ[0].t > 6000)) { const x = CQ.shift(); if (x.cv.isConnected && x.cv.parentNode !== PARK) { cqL = x.cv; cqAt = now; queue(x.cv); } } if (CQ.length) cqT = setTimeout(cqRun, 90); };
   /* En computadora no esperan a que la página esté quieta, pero entran de uno por cuadro: diez marcos creados en el mismo instante (el muro de Creatividad) ocupaban un cuadro entero */
   const DQ = []; let dqT = 0; const dqRun = () => { dqT = 0; let cv; while ((cv = DQ.shift()) && !(cv.isConnected && cv.parentNode !== PARK && !cv.querySelector('iframe'))); cv && queue(cv); if (DQ.length) dqT = requestAnimationFrame(dqRun); };

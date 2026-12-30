@@ -137,13 +137,15 @@ function openSheet(from, build, crumb, opt = {}) {
     else { const sx = Math.max(.02, a.width / b.width + (1 - a.width / b.width) * t), sy = Math.max(.02, a.height / b.height + (1 - a.height / b.height) * t);
       el.style.transform = `translate(${(a.left - b.left) * (1 - t)}px,${(a.top - b.top) * (1 - t)}px) scale(${sx},${sy})`; shw.style.transform = `scale(${1 / sx},${1 / sy})`;
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
-  const rest = () => { if (!SH || SH.el !== el) return; el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
+  const rest = () => { if (!SH || SH.el !== el) return; phone && !el.contains(document.activeElement) && $('.ib', el).focus({ preventScroll: true }); el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
   SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); if (phone && !RM) { SH.t = 0; sheetGo(SH, 1, rest); } else spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
-  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); drawSheet(); figGo(fg); $('.ib', el).focus({ preventScroll: true });
+  scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); 
+  /* En teléfono el primer cuadro solo carga con la hoja vacía; el contenido entra en el siguiente, y el foco cuando ya llegó arriba */
+  if (phone && !RM) { drawSheet(1); return; } drawSheet(); figGo(fg); $('.ib', el).focus({ preventScroll: true });
 }
-function drawSheet() { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body._st = null; SH.body.innerHTML = ''; SH.body.scrollTop = 0; SH.el.classList.remove('qpS');
+function drawSheet(late) { untip(); const top = SH.stack[SH.stack.length - 1]; window.cvPark && cvPark(SH.body); SH.body._st = null; SH.body.innerHTML = ''; SH.body.scrollTop = 0; SH.el.classList.remove('qpS');
   $('.crumb', SH.el).innerHTML = SH.stack.map((s, i) => i < SH.stack.length - 1 ? `<button data-i="${i}">${esc(s.crumb)}</button><span>›</span>` : `<span>${esc(s.crumb)}</span>`).join('');
-  $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); top.build(SH.body); sgDom(SH.body); LK.k = top.build.pk || null; save(); }
+  $$('.crumb button', SH.el).forEach(b => b.addEventListener('click', () => { SH.stack.length = +b.dataset.i + 1; drawSheet(); })); const s = SH, fill = () => { if (SH !== s || s.stack[s.stack.length - 1] !== top) return; top.build(s.body); sgDom(s.body); LK.k = top.build.pk || null; late ? setTimeout(save, 700) : save(); }; late ? requestAnimationFrame(fill) : fill(); }
 /* En teléfono la hoja la mueve el compositor (Web Animations con la curva del resorte ya calculada): aunque el hilo principal esté ocupado armando el contenido, sube y baja sin trabarse */
 function sheetGo(s, to, done, v = 0) { const x0 = sheetAt(s), fr = [x0]; let x = x0, k = to ? 200 : 280, c = to ? 26 : 32; for (let i = 0; i < 90; i++) { for (let j = 0; j < 4; j++) { v += (-k * (x - to) - c * v) / 240; x += v / 240; } fr.push(x); if (Math.abs(x - to) < .0015 && Math.abs(v) < .02) break; } fr.push(to);
   s.mv && s.mv.cancel(); s.t = to; const a = s.mv = s.el.animate(fr.map(y => ({ transform: `translate3d(0,${((1 - y) * 100).toFixed(2)}%,0)` })), { duration: fr.length * 16.7, easing: 'linear', fill: 'both' });
