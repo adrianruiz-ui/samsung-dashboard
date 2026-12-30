@@ -35,7 +35,7 @@ function env() { if (ENV) return ENV; const s = new T.Scene(), g = new T.BoxGeom
   const pm = new T.PMREMGenerator(R); ENV = pm.fromScene(s, .035).texture; pm.dispose(); g.dispose(); return ENV; }
 function loop() { if (!raf) raf = requestAnimationFrame(tick); }
 function tick(now) { raf = 0; let more = false;
-  VIEWS.forEach(v => { if (!v.F.isConnected) return v.dispose(); if (!v.vis || !v.w) return; if (!(v.tw.length || v.dirty || now < v.driftT)) return; v.dirty = false; v.frame(now); if (v.tw.length || now < v.driftT) more = true; });
+  VIEWS.forEach(v => { if (!v.F.isConnected) return v.dispose(); if (!v.vis || !v.w) return; if (!(v.tw.length || v.dirty || now < v.driftT)) return v.calm(); v.dirty = false; if (v.tw.length || now < v.driftT) v.low(); v.frame(now); if (v.tw.length || now < v.driftT) more = true; else v.calm(); });
   if (more) loop(); }
 
 const M4 = new T.Matrix4(), M5 = new T.Matrix4(), Q4 = new T.Quaternion(), E3 = new T.Euler(), P3 = new T.Vector3(), S3 = new T.Vector3(), C3 = new T.Color();
@@ -61,12 +61,15 @@ class View {
     const ev = (n, f) => cv.addEventListener(n, f); ev('click', e => { if (this.dragged) { this.dragged = false; return; } const h = this.hit(e); if (h != null && this.onPick) this.onPick(h, e); });
     /* Girar la escena: arrastrar con el puntero o el dedo la mueve unos grados y al soltar vuelve a su lugar en el siguiente paso */
     this.yaw = this.pit = 0; let g = null; cv.style.touchAction = 'pan-y'; ev('pointerdown', e => { if (e.button) return; g = { x: e.clientX, y: e.clientY, a: this.yaw, b: this.pit, on: false }; this.dragged = false; });
-    const mv = e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.on) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; g.on = true; this.dragged = true; this.driftT = 0; this.onHover && this.onHover(null); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cv.style.cursor = 'grabbing'; } const lim = spec.kind === 'race' ? .3 : .95; this.yaw = clamp(g.a - dx * .0052, -lim, lim); if (e.pointerType !== 'touch') this.pit = clamp(g.b + dy * .0034, -.28, spec.kind === 'race' ? .3 : .5); this.need(); };
+    const mv = e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.on) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; g.on = true; this.low(); this.dragged = true; this.driftT = 0; this.onHover && this.onHover(null); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cv.style.cursor = 'grabbing'; } const lim = spec.kind === 'race' ? .3 : .95; this.yaw = clamp(g.a - dx * .0052, -lim, lim); if (e.pointerType !== 'touch') this.pit = clamp(g.b + dy * .0034, -.28, spec.kind === 'race' ? .3 : .5); this.need(); };
     const up = () => { if (g && g.on) { cv.style.cursor = ''; setTimeout(() => { this.dragged = false; }, 60); } g = null; }; ev('pointermove', mv); ev('pointerup', up); ev('pointercancel', up);
     ev('pointermove', e => { if (e.pointerType === 'touch' || (g && g.on)) return; const h = this.hit(e); if (h !== this.hov) { this.hov = h; cv.style.cursor = h != null && this.onPick ? 'pointer' : ''; this.onHover && this.onHover(h, e); } }); ev('pointerleave', () => { if (this.hov != null) { this.hov = null; this.onHover && this.onHover(null); } });
     KINDS[spec.kind](this, spec); VIEWS.add(this); }
-  fit(w, h) { if (!w || !h) return; const z = zoomOf(), ph = innerWidth <= 640; let d = Math.min((devicePixelRatio || 1) * z, ph ? 2 : 3); while (w * d * h * d > 5.4e6) d *= .92;
-    this.w = w; this.h = h; this.pw = Math.round(w * d); this.ph = Math.round(h * d); this.cv.width = this.pw; this.cv.height = this.ph; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.refit && this.refit(); this.need(); }
+  /* En teléfono se dibuja a 2 pixeles por punto mientras algo se mueve y, ya quieta, una vez más a toda la nitidez de la pantalla */
+  res() { const z = zoomOf(), ph = innerWidth <= 640; let d = Math.min((devicePixelRatio || 1) * z, ph && !this.hi ? 2 : 3); while (this.w * d * this.h * d > 5.4e6) d *= .92; this.pw = Math.round(this.w * d); this.ph = Math.round(this.h * d); this.cv.width = this.pw; this.cv.height = this.ph; }
+  low() { clearTimeout(this.ct); if (this.hi) { this.hi = 0; this.res(); } }
+  calm() { if (this.hi || innerWidth > 640 || !(devicePixelRatio > 2)) return; clearTimeout(this.ct); this.ct = setTimeout(() => { if (this.gone || !this.vis || this.tw.length || performance.now() < this.driftT || this.dragged) return; this.hi = 1; this.res(); this.need(); }, 420); }
+  fit(w, h) { if (!w || !h) return; this.w = w; this.h = h; this.res(); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.refit && this.refit(); this.need(); }
   need() { this.dirty = true; loop(); }
   drift(ms) { this.driftT = still() ? 0 : performance.now() + ms; loop(); }
   /* Movimiento con tiempo: fn(k) con k de 0 a 1. Con movimiento reducido salta al final */
@@ -94,7 +97,7 @@ class View {
     const d = r.domElement; if (d.width < this.pw || d.height < this.ph) r.setSize(Math.max(d.width, this.pw), Math.max(d.height, this.ph), false);
     r.setViewport(0, 0, this.pw, this.ph); r.setScissor(0, 0, this.pw, this.ph); r.clear(); r.render(this.scene, c); this.cx.clearRect(0, 0, this.pw, this.ph); this.cx.drawImage(d, 0, d.height - this.ph, this.pw, this.ph, 0, 0, this.pw, this.ph);
     for (const l of this.labs) { const q = this.project(typeof l.p === 'function' ? l.p() : l.p); /* Los rótulos de grupo nunca se salen del lienzo */ if (l.hd) { if (l.hw == null) l.hw = (l.el.firstChild ? l.el.firstChild.offsetWidth : 0) / 2 + 2; q.x = l.hw * 2 > this.w ? this.w / 2 : clamp(q.x, l.hw, this.w - l.hw); } l.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; l.el.style.visibility = q.back ? 'hidden' : ''; } }
-  dispose() { if (this.gone) return; this.gone = true; VIEWS.delete(this); this.ro.disconnect(); this.io.disconnect(); this.tw = [];
+  dispose() { if (this.gone) return; this.gone = true; clearTimeout(this.ct); VIEWS.delete(this); this.ro.disconnect(); this.io.disconnect(); this.tw = [];
     this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { ['map', 'emissiveMap', 'roughnessMap', 'alphaMap'].forEach(k => m[k] && m[k].dispose()); m.dispose(); }); o.dispose && o.isInstancedMesh && o.dispose(); }); if (this.F._h3 === this) this.F._h3 = null; }
 }
 

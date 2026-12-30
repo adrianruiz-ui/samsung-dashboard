@@ -580,3 +580,11 @@ Decisiones que se pueden cambiar: sin periodo es todo el año; una tabla sin mé
 Para quien edite: `nuevo/pedido.js` tiene `lex()` (una solicitud), `split()` (dónde se corta la frase), `fin()` (contexto) y `mount()` (la ventana). `reqTables()` en `nuevo/xlsx.js` arma las pestañas.
 
 Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada etiqueta, y las cifras de 17 pestañas contra un cálculo aparte hecho desde la hoja. El libro abre en LibreOffice. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
+
+### El centro de control siempre arriba (PR 117)
+
+- Las piezas del abanico (Hoy y Mapa de campañas) ya no se enciman en la barra de filtros al bajar: el contenido se apila por dentro y la barra va siempre encima, en cualquier espacio.
+- La vista previa que sale al señalar un renglón se acomoda debajo de la barra; en ventanas bajas se hace un poco más chica en lugar de taparla.
+- Historias en teléfono: la escena en 3D se dibuja a toda la nitidez de la pantalla en cuanto queda quieta.
+- Textos sobre tarjetas celestes con más contraste en oscuro, cuadritos de leyenda parejos y comparaciones extremas escritas con palabras ("más de 10 veces").
+- En Historias, "la marca de 5%" se llama igual que en el resto del tablero: "la meta de 5%".
