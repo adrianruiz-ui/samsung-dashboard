@@ -11,7 +11,7 @@
 
   /* 2. Tarjetas de contenido con profundidad: se inclinan hacia el cursor; en pantallas angostas, la del centro queda al frente */
   if (!RM && matchMedia('(hover:hover)').matches) { let cur = null; const rst = () => { if (cur) { cur.style.transform = ''; cur = null; } };
-    document.addEventListener('pointermove', e => { const c = e.target.closest ? e.target.closest('.cc') : null; if (cur && cur !== c) rst(); if (!c || c.querySelector('iframe')) return; cur = c; const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+    document.addEventListener('pointermove', e => { const c = e.target.closest ? e.target.closest('.ccs:not(.fan) .cc') : null; /* en el abanico no: su lugar va en el mismo transform y la carta saltaba al centro */ if (cur && cur !== c) rst(); if (!c || c.querySelector('iframe')) return; cur = c; const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
       c.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 5).toFixed(2)}deg) translateY(-4px)`; c.style.setProperty('--gx', ((x + .5) * 100).toFixed(0) + '%'); c.style.setProperty('--gy', ((y + .5) * 100).toFixed(0) + '%'); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', rst); }
   if (!RM) document.addEventListener('scroll', e => { const g = e.target; if (!g.classList || !g.classList.contains('ccs') || g.scrollWidth <= g.clientWidth + 4) return; const b = g.getBoundingClientRect(), mid = b.left + b.width / 2;

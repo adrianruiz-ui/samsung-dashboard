@@ -473,3 +473,10 @@ Medido en un navegador real desde la dirección del tablero: la portada de Insta
 - **Abrir la ficha en computadora**: las portadas se descifran antes de mostrarse (`cvShow`) y la capa del contenido ya no se repinta al llegar. Los reproductores se miden con el observador de tamaño y no a media entrada.
 - **Menú izquierdo**: un capítulo sin datos en el periodo ya no aparece ni marca un punto equivocado.
 - **«Repetir y repensar»** en ventanas angostas: vuelve el nombre de la opción y nada se sale de la tarjeta.
+
+### Abanico de contenidos firme bajo el mouse, también en Hoy (PR 109)
+
+- **Causa de que las piezas se escondieran**: la inclinación 3D de las tarjetas también se aplicaba al abanico y borraba el lugar de la carta (saltaba al centro); además, al señalar una las demás se recorrían 40 px.
+- **Regla nueva** (`fan` en `acomodo.js`): ninguna carta cambia de lugar ni de giro. Señalar una solo la pone encima y la agranda 5% desde su centro. Cruzar de paso no cambia nada (70 ms de espera) y la pieza se decide al presionar.
+- Toda la carta abre la ficha: dentro del abanico se quitaron los botones «Ver aquí» y «Ver completo», que hacían otra cosa bajo el mismo cursor.
+- **Hoy, «¿Qué piezas lo explican?»**: las 5 más altas y las 5 más bajas quedan frente a frente, cada grupo en su abanico y con su lectura debajo. La sección mide casi la mitad. En teléfono y ventanas angostas se queda la rejilla de siempre.
