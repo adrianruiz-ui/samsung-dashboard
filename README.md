@@ -346,3 +346,4 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Filtros elegidos (`fRail` en `views.js`, `.frl` en el CSS): un riel con una celda por filtro que se actualiza por celda.
 
 - Centro de control al bajar: con filtros elegidos y la página abajo, el riel se guarda (`.ctx.hf.fold`) y su resumen pasa junto al botón Filtros (`#fltS`). El alto del bloque no cambia, solo la opacidad de dos fondos iguales, así que nada de lo de abajo se mueve. El riel dice cuántas publicaciones quedan "de" cuántas hay con el periodo, la pauta y el tipo.
+- Hoy, "cuántas publicaciones llegan a la meta" (`#gr` en `views.js`): cuenta las publicaciones reales ("2 de 24"), nunca "de cada 100". Una barra por publicación, de la más alta a la más baja, con la línea de la meta; arriba de 96 (60 en teléfono) cada barra reúne vecinas. Tocar una barra abre la ficha o la ventana con sus contenidos. El mismo criterio aplica en Creatividad, Control y los rótulos del menú.
