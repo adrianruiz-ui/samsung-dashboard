@@ -1116,7 +1116,7 @@ function palette() { if ($('.pal')) return; const el = h('<div class="pal"><div>
   el.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); b ? run(+b.dataset.i) : e.target === el && close(); }); draw(); }
 $('#bSearch').addEventListener('click', palette);
 /* Exportar a Excel: el archivo que lo arma se lee hasta que se pide */
-const xlsGo = (from, ask) => (window.xlsReady || (window.xlsReady = smxLoad(['pedido.js', 'xlsx.js']))).then(() => xlsOpen(from, ask)).catch(err => { window.xlsReady = null; console.error(err); xpToast('No se pudo abrir la exportación. Intenta de nuevo.', true); });
+const xlsGo = (from, ask) => (window.xlsReady || (window.xlsReady = smxLoad(['pedido.js', 'grafica.js', 'xlsx.js']))).then(() => xlsOpen(from, ask)).catch(err => { window.xlsReady = null; console.error(err); xpToast('No se pudo abrir la exportación. Intenta de nuevo.', true); });
 $('#bXls').addEventListener('click', e => xlsGo(e.currentTarget));
 /* ---- Vista previa al pasar por la miniatura de un renglón: la pieza en su marco de siempre, sin abrir la ficha ---- */
 { let pvT = null, pvEl = null, pvRow = null; const off = () => { clearTimeout(pvT); pvRow = null; if (pvEl) { const e = pvEl; pvEl = null; e.classList.remove('in'); setTimeout(() => { window.cvPark && cvPark(e); e.remove(); }, 180); } };
