@@ -360,10 +360,15 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Semana y año tienen su propia lectura. En Año, el capítulo 3 de Hoy es "¿Cómo se movió el año?" (`qtA`, `qtT`): cuatro trimestres con interacciones básicas, ER básico y VTR, y la tabla por red (o por formato y campaña si ya hay una red elegida). En Semana, Resultados muestra una rejilla red por día en lugar del calendario del año.
 - Con menos de 8 publicaciones, los titulares dicen quién va arriba y con cuántas piezas (`thinT`), y `bars()` usa el modo de pocas piezas: barras rayadas y una sola nota, sin repetir "Pocos datos".
 - Seguidores ganados (Hoy): cambio neto de la captura semanal en el periodo elegido, por red. La columna de nuevos seguidores de la base se menciona aparte porque mide otra cosa.
-- Mapa en ER básico: el 5% es meta solo del feed de Instagram; en las demás redes la lista dice "arriba/debajo de 5%" como referencia.
 - El detalle de las tarjetas con meta (`goDet` en `views.js`) abre la ventana de contenidos de `punto.js`; "Ver datos en tabla" abre solo la tabla. La gráfica de granos ya no existe.
 - Reporte con un filtro que deja la semana vacía: lo dice en el titular y ofrece ir a la última semana con publicaciones de esa selección.
 
 ### Botón de acciones que no tapa cifras (PR 94)
 
 El botón flotante de acciones rápidas se aparta al bajar (clase `aw` en `.rad`, solo opacidad y escala) y vuelve al subir, al llegar al final de la página, al recibir el foco del teclado o al acercar el puntero a su esquina. Antes quedaba encima de las cifras del borde derecho en pantallas de 1470 px.
+
+### ER con y sin pauta, y Mapa solo con feed (PR 97)
+
+- El ER básico y el VTR se siguen midiendo con el total. `opOf(lista, de)` (`views.js`) separa orgánico y con pauta solo cuando la selección mezcla las dos cosas; `opRow` lo dibuja bajo el número grande en Hoy y `opTxt` lo escribe en Resultados, la ventana de contenidos, el Reporte y el PowerPoint. Con el filtro de Pauta en Orgánico o Pauta, o si un grupo está vacío, no aparece.
+- Mapa en ER básico: el árbol, la lista y las tarjetas usan solo el feed de Instagram (`MAPM.er.ok = isFeed`). Como ahí no hay redes que comparar, `mapMode()` guarda las vistas por red y el color por red, ofrece «Formato y campaña» y las regresa al pasar a Retención. Si la selección no tiene feed de Instagram, lo dice y ofrece Retención.
+- En los selectores propios (`dd` en `fx.js`) una `<option hidden>` no se lista.

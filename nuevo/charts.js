@@ -137,7 +137,7 @@ function openSheet(from, build, crumb, opt = {}) {
     else { const sx = Math.max(.02, a.width / b.width + (1 - a.width / b.width) * t), sy = Math.max(.02, a.height / b.height + (1 - a.height / b.height) * t);
       el.style.transform = `translate(${(a.left - b.left) * (1 - t)}px,${(a.top - b.top) * (1 - t)}px) scale(${sx},${sy})`; shw.style.transform = `scale(${1 / sx},${1 / sy})`;
       el.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`; shw.style.opacity = cl((t - .1) / .45); el.style.opacity = cl(.5 + t * 3); } };
-  const rest = () => { if (!SH || SH.el !== el) return; phone && !el.contains(document.activeElement) && $('.ib', el).focus({ preventScroll: true }); el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
+  const rest = () => { if (!SH || SH.el !== el) return; if (phone && !el.contains(document.activeElement)) { el.tabIndex = -1; el.style.outline = 'none'; el.focus({ preventScroll: true }); } el.style.transform = ''; shw.style.transform = ''; el.style.borderRadius = ''; shw.style.opacity = ''; el.style.opacity = ''; shw.style.willChange = ''; };
   SH.ap = ap; SH.shw = shw; if (a) shw.style.willChange = 'transform, opacity'; ap(0); if (phone && !RM) { SH.t = 0; sheetGo(SH, 1, rest); } else spring(SH.k, 1, ap, { from: 0, k: 200, c: 24, delay: 34, done: rest }); /* dos cuadros de espera: el contenido se pinta antes de que la hoja empiece a moverse */
   scrim.addEventListener('click', closeSheet); $('.ib', el).addEventListener('click', closeSheet); 
   /* En teléfono el primer cuadro solo carga con la hoja vacía; el contenido entra en el siguiente, y el foco cuando ya llegó arriba */

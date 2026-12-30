@@ -71,11 +71,11 @@
     Object.defineProperty(sel, 'value', { configurable: true, get() { return vDesc.get.call(sel); }, set(v) { vDesc.set.call(sel, v); sync(); } });
     new MutationObserver(sync).observe(sel, { childList: true, attributes: true, attributeFilter: ['style'] }); sel.addEventListener('change', sync); sync();
     const open = () => { ddClose(); const m = document.createElement('div'), cur = sel.selectedIndex; m.className = 'ddm'; m.setAttribute('role', 'listbox'); lab && m.setAttribute('aria-label', lab);
-      m.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === cur}"><span>${esc(o.textContent)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
+      m.innerHTML = [...sel.options].map((o, i) => o.hidden ? '' : `<button type="button" role="option" data-i="${i}" aria-selected="${i === cur}"><span>${esc(o.textContent)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
       document.body.appendChild(m); const r = b.getBoundingClientRect(), mh = Math.min(m.scrollHeight + 12, 336), up = r.bottom + mh + 12 > innerHeight && r.top - mh - 12 > 0;
       m.style.minWidth = Math.max(r.width, 176) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = (up ? r.top - mh - 6 : r.bottom + 6) + 'px'; m.classList.toggle('up', up);
-      const its = [...m.children], pick = i => { ddClose(); if (i !== sel.selectedIndex) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } b.focus({ preventScroll: true }); };
-      if (its[cur]) m.scrollTop = its[cur].offsetTop - mh / 2 + 17; (its[cur] || its[0]) && (its[cur] || its[0]).focus({ preventScroll: true });
+      const its = [...m.children], at = its.findIndex(x => +x.dataset.i === cur), pick = i => { ddClose(); if (i !== sel.selectedIndex) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } b.focus({ preventScroll: true }); };
+      if (its[at]) m.scrollTop = its[at].offsetTop - mh / 2 + 17; (its[at] || its[0]) && (its[at] || its[0]).focus({ preventScroll: true });
       requestAnimationFrame(() => m.classList.add('in')); b.setAttribute('aria-expanded', 'true'); ddOpen = { m, b };
       m.addEventListener('click', e => { const t = e.target.closest('button'); t && pick(+t.dataset.i); });
       m.addEventListener('keydown', e => { const k = its.indexOf(document.activeElement), to = n => { const t = its[Math.max(0, Math.min(its.length - 1, n))]; t && t.focus(); };
