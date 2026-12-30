@@ -449,3 +449,16 @@ Probado en contenedor con Chromium: S1 de 2027 simulada en los tres periodos y s
 - Ahora abre en el último año con datos y su última semana, sin filtros ni pauta elegida, en el espacio donde se quedó.
 - La vista se respeta solo cuando debe: actualización automática del tablero, cambio de año, y ligas copiadas con «Copiar liga» (llevan `l=1`).
 - Comprobado: dirección vieja con mes y filtros, recarga, liga copiada, cambio de año, y base con 2027 en su semana 2.
+
+### Previsualizaciones inmediatas en todo el tablero (PR 107)
+
+Medido en un navegador real desde la dirección del tablero: la portada de Instagram llega en alta (1080×1920) en alrededor de medio segundo y la de YouTube en 0.4 s; pedida otra vez en la misma sesión, en 0 ms. TikTok, Facebook, X, Threads y LinkedIn no dan su portada a otros sitios (se probaron sus vías públicas).
+
+- **Cubierta desde el primer cuadro**: red, texto de la pieza y formato con el color de su red (`cvCov`), en vez de «Cargando el contenido…». La portada o el reproductor entran encima sin parpadeo.
+- **Instagram en computadora** ya no monta su página completa en cada tarjeta: muestra la portada y el reproductor se abre con «Ver aquí», por detrás de la imagen, que se queda hasta que está listo. En la ficha entra solo.
+- **Portadas del periodo listas de antemano** (`pstPlan`): con la página quieta se bajan las de las piezas más altas y más bajas y luego el resto. En computadora también se dejan montados fuera de pantalla los reproductores de esas piezas en las redes sin portada (`cvPre`).
+- Miniaturas de renglón: menos espera (de 420 a 160 ms) y menos retraso al mostrarse.
+- **Entrar a Creatividad**: los reproductores ya no se crean durante la entrada, que era de donde salían los cuadros lentos tardíos en Mac.
+- **Cerrar la ficha en teléfono**: un reproductor que apenas arranca se quita antes de mover la hoja.
+- Un clic en la portada abre la ficha también en Hoy, Creatividad, Resultados y Mapa.
+- «Probar fluidez» dice en qué momento cayó el cuadro más lento.

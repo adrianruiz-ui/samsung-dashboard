@@ -476,8 +476,8 @@ body.y2027 .ctg>.cg:not(.cgp),body.y2027 #perSeg,body.y2027 #pstep,body.y2027 .c
 .cho .wb:nth-of-type(3n){animation-delay:calc(var(--cd,0ms) + 300ms)}.cho .wb:nth-of-type(3n+1){animation-delay:calc(var(--cd,0ms) + 360ms)}
 .cho .wkc .bv,.cho .wkc .nd,.cho .wkc .nl,.cho .wkc .wn,.cho .wkc .pl,.cho .wkc .plt{animation:choF .4s ease-out backwards;animation-delay:calc(var(--cd,0ms) + 820ms)}
 .cho .gg{animation:choP .6s var(--boing) backwards;animation-delay:calc(var(--cd,0ms) + 220ms)}
-.cho .cc{animation:choR .55s var(--ease) backwards;animation-delay:calc(var(--cd,0ms) + 180ms)}
-.cho .cc:nth-child(2){animation-delay:calc(var(--cd,0ms) + 250ms)}.cho .cc:nth-child(3){animation-delay:calc(var(--cd,0ms) + 320ms)}.cho .cc:nth-child(4){animation-delay:calc(var(--cd,0ms) + 390ms)}.cho .cc:nth-child(n+5){animation-delay:calc(var(--cd,0ms) + 460ms)}
+.cho .cc{animation:choR .4s var(--ease) backwards;animation-delay:calc(var(--cd,0ms) + 60ms)}
+.cho .cc:nth-child(2){animation-delay:calc(var(--cd,0ms) + 95ms)}.cho .cc:nth-child(3){animation-delay:calc(var(--cd,0ms) + 130ms)}.cho .cc:nth-child(4){animation-delay:calc(var(--cd,0ms) + 165ms)}.cho .cc:nth-child(n+5){animation-delay:calc(var(--cd,0ms) + 200ms)}
 .cho .tbl tbody tr{animation:choR .45s var(--ease) backwards;animation-delay:calc(var(--cd,0ms) + 220ms)}
 .cho .tbl tbody tr:nth-child(2){animation-delay:calc(var(--cd,0ms) + 260ms)}.cho .tbl tbody tr:nth-child(3){animation-delay:calc(var(--cd,0ms) + 300ms)}.cho .tbl tbody tr:nth-child(4){animation-delay:calc(var(--cd,0ms) + 340ms)}.cho .tbl tbody tr:nth-child(5){animation-delay:calc(var(--cd,0ms) + 380ms)}.cho .tbl tbody tr:nth-child(6){animation-delay:calc(var(--cd,0ms) + 420ms)}.cho .tbl tbody tr:nth-child(n+7){animation-delay:calc(var(--cd,0ms) + 460ms)}
 /* Gestos en teléfono: pastilla que dice a qué periodo se va al deslizar */
@@ -754,6 +754,19 @@ body.mini .sfoot{opacity:0;visibility:hidden;transition:opacity .15s,visibility 
 .cv.tx .txh i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pc)}
 .cv.tx blockquote{margin:auto 0;min-height:0;overflow:hidden;font:500 15px/1.42 var(--display);letter-spacing:-.005em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12}
 .cv.tx.s blockquote{font-size:19px;line-height:1.3;-webkit-line-clamp:9}.cv.tx.l blockquote{font-size:13px;line-height:1.45;-webkit-line-clamp:14}
+/* Cubierta: lo primero que se ve de cada contenido, desde el primer cuadro. Color de su red, su texto y su formato; la portada o el reproductor entran encima sin parpadeo */
+.cv .cvr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:14px;text-align:left;overflow:hidden;color:#c3c8d6;animation:none!important;background:radial-gradient(120% 70% at 100% 0,color-mix(in srgb,var(--pc) 62%,#0c0d12),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--pc) 26%,#0c0d12),#0c0d12 78%);transition:visibility 0s .5s}
+.cv .cvr .cvg{position:absolute;right:-20%;top:9%;width:84%;opacity:.12;transform:rotate(-8deg)}.cv .cvr .cvg .pic{width:100%;height:auto;margin:0;display:block;color:#fff!important}
+.cv .cvr .cvh{display:flex;align-items:center;gap:8px}.cv .cvr .cvh .pic{width:18px;height:18px;margin:0;color:#fff!important}.cv .cvr .cvh b{font:600 13px var(--display);color:#fff}
+.cv .cvr q{quotes:none;margin:auto 0 0;font:500 16px/1.34 var(--display);letter-spacing:-.005em;color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;overflow-wrap:anywhere}.cv .cvr q.l{font-size:14px;line-height:1.4}
+.cv .cvr small{font:500 11.5px/1.4 var(--body);color:#c3c8d6}.cv .cvr .cld{margin:0;color:#c3c8d6}.cv .cvr .cld:empty{display:none}
+.cv .cvr u{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden;opacity:0;transition:opacity .3s}.cv .cvr u::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-100%)}
+.cv.ld .cvr u,.cv.th:has(>img:not(.pok)) .cvr u{opacity:1}.cv.ld .cvr u::after,.cv.th:has(>img:not(.pok)) .cvr u::after{animation:cvb 1.25s ease-in-out infinite}@keyframes cvb{to{transform:translateX(100%)}}
+.cv.on:not(.pc):not(.tk) .cvr u,.cv.rdy .cvr u,.cv.tko .cvr u,.cv.gone .cvr u{opacity:0}.cv.on:not(.pc):not(.tk) .cvr u::after,.cv.rdy .cvr u::after,.cv.tko .cvr u::after,.cv.gone .cvr u::after{animation:none}
+.cv.th>img{opacity:0;transition:opacity .22s}.cc[data-i] .cv{cursor:pointer}.cv.th>img.pok{opacity:1}
+.cv.igw>img,.cv.igw>.cplay{z-index:2}.cv.igw>.cplay{pointer-events:none;opacity:.75}.cv.igw.ok>img,.cv.igw.ok>.cplay{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.cv.igw.gone>.cplay{display:none}
+.cv.th:has(>img.pok) .cvr{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.cv .cvr u::after{animation:none!important}}
 .ccp{font-size:11.5px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .ccp{min-height:2.8em}.ccs:has(.ccp) .cc:not(:has(.ccp))>.cv{margin-bottom:calc(2.8 * 11.5px + 8px)}
 /* Isotipo de Ganem con la barra plegada */

@@ -35,7 +35,7 @@
     requestAnimationFrame(tick); await raf(); await raf();
     fr.length = 0; act(); await wait(ms); on = false; await raf();
     const worst = fr.length ? Math.max(...fr) : 0;
-    const slow = fr.filter(d => d > budget).length; return { n: fr.length, worst, slow, bad: slow >= 3 || worst > budget * 4 };
+    const slow = fr.filter(d => d > budget).length; let at = 0; for (const d of fr) { at += d; if (d === worst) break; } return { n: fr.length, worst, at: Math.round(at), slow, bad: slow >= 3 || worst > budget * 4 };
   }
   /* El presupuesto depende de la pantalla: un cuadro y medio de su ritmo normal (25 ms a 60 Hz) */
   async function pace() { const fr = []; let last = 0; for (let i = 0; i < 24; i++) { const t = await raf(); if (last) fr.push(t - last); last = t; } fr.sort((a, b) => a - b); return fr[Math.floor(fr.length / 2)] || 16.7; }
@@ -81,7 +81,7 @@
     const bad = out.filter(x => x.bad || x.err), lost = out.filter(x => !x.bad && x.slow).length, worst = out.reduce((a, x) => x.worst > a.worst ? x : a, out[0]);
     ttl.textContent = !bad.length ? (lost ? `Sin tropiezos en los ${out.length} pasos; ${lost === 1 ? 'en 1 se perdió' : 'en ' + lost + ' se perdieron'} uno o dos cuadros` : `Fluido en los ${out.length} pasos: ningún cuadro se pasó de ${Math.round(budget)} ms`) : `${bad.length} de ${out.length} pasos con tropiezos: ${bad.map(x => x.name.toLowerCase()).slice(0, 3).join(', ')}${bad.length > 3 ? ' y más' : ''}`;
     foot.textContent = `Pantalla a ${Math.round(1000 / hz)} cuadros por segundo. El cuadro más lento fue de ${Math.round(worst.worst)} ms, al ${worst.name.toLowerCase()}. ${typeof VG === 'undefined' ? '' : VG.n ? `El revisor tuvo que reparar ${VG.n} ${VG.n === 1 ? 'gráfica' : 'gráficas'}: copia el resultado y pásamelo.` : 'Ninguna gráfica necesitó reparación.'}`;
-    const txt = [`Prueba de fluidez · ${new Date().toLocaleString('es-MX')} · ${innerWidth}×${innerHeight} · ${Math.round(1000 / hz)} Hz · ${P.length} publicaciones · gráficas reparadas: ${typeof VG === 'undefined' ? 'sin dato' : VG.n + (VG.log.length ? ' ' + JSON.stringify(VG.log) : '')}`, ...out.map(x => `${x.name}: ${x.n} cuadros, peor ${Math.round(x.worst)} ms, ${x.err ? 'no se pudo medir' : x.bad ? 'TROPIEZO, ' + x.slow + ' lentos' : x.slow ? x.slow + ' perdidos' : 'fluido'}`)].join('\n');
+    const txt = [`Prueba de fluidez · ${new Date().toLocaleString('es-MX')} · ${innerWidth}×${innerHeight} · ${Math.round(1000 / hz)} Hz · ${P.length} publicaciones · gráficas reparadas: ${typeof VG === 'undefined' ? 'sin dato' : VG.n + (VG.log.length ? ' ' + JSON.stringify(VG.log) : '')}`, ...out.map(x => `${x.name}: ${x.n} cuadros, peor ${Math.round(x.worst)} ms${x.slow ? ' (a los ' + x.at + ')' : ''}, ${x.err ? 'no se pudo medir' : x.bad ? 'TROPIEZO, ' + x.slow + ' lentos' : x.slow ? x.slow + ' perdidos' : 'fluido'}`)].join('\n');
     el._txt = txt; el.querySelector('.cp').hidden = false; btn.disabled = false; btn.textContent = 'Repetir'; busy = false;
   }
 
