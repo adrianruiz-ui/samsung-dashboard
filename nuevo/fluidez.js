@@ -33,7 +33,7 @@
     const fr = []; let on = true, last = 0;
     const tick = t => { if (last) fr.push(t - last); last = t; if (on) requestAnimationFrame(tick); };
     requestAnimationFrame(tick); await raf(); await raf();
-    fr.length = 0; act(); await wait(ms); on = false; await raf();
+    fr.length = 0; stir(ms); act(); await wait(ms); on = false; await raf();
     const worst = fr.length ? Math.max(...fr) : 0;
     const slow = fr.filter(d => d > budget).length; let at = 0; for (const d of fr) { at += d; if (d === worst) break; } return { n: fr.length, worst, at: Math.round(at), slow, bad: slow >= 3 || worst > budget * 4 };
   }

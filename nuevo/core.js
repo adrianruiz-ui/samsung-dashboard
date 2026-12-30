@@ -125,6 +125,11 @@ let VW = innerWidth, VH = innerHeight, RWV = 0; addEventListener('resize', () =>
 const FONTS = document.fonts ? document.fonts.ready : Promise.resolve(); FONTS.then(() => RWV++);
 const RDQ = []; let rdT = 0;
 function rd(read) { RDQ.push(read); if (!rdT) rdT = requestAnimationFrame(() => { rdT = 0; const w = RDQ.splice(0).map(f => { try { return f(); } catch (e) { setTimeout(() => { throw e; }); } }); w.forEach(f => { if (typeof f === 'function') try { f(); } catch (e) { setTimeout(() => { throw e; }); } }); }); }
+/* Lo que ya se pidió leer se atiende antes de que alguien escriba en este cuadro: la página sigue acomodada y leer no cuesta */
+function rdNow() { if (!rdT) return; cancelAnimationFrame(rdT); rdT = 0; const w = RDQ.splice(0).map(f => { try { return f(); } catch (e) { setTimeout(() => { throw e; }); } }); w.forEach(f => { if (typeof f === 'function') try { f(); } catch (e) { setTimeout(() => { throw e; }); } }); }
+/* Un solo oyente para bajar por la página: primero todos leen y luego todos escriben. Con uno por pieza, el segundo leía lo que el primero acababa de cambiar y el navegador
+   volvía a acomodar la página entera a medio desplazamiento */
+const SCR = [], onScr = f => SCR.push(f); addEventListener('scroll', () => { const y = scrollY; SCR.map(f => f(y)).forEach(f => typeof f === 'function' && f()); }, { passive: true });
 const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0, LZOFF = false;
 /* Reposo. Safari no tiene requestIdleCallback y ahí el trabajo de fondo (dejar listas las lecturas de Creatividad, revisar gráficas, comparar la base) corría cada 60 ms aunque
    la página se estuviera moviendo: de ahí salían los tropiezos en iPhone. restRun(fn) espera a que nadie haya tocado ni movido nada en un rato y entonces corre un solo pedacito.
@@ -162,13 +167,16 @@ function count(el, to, dec = 0, suf = '') { spring(el, to, v => { el.textContent
 /* Dígitos que ruedan (cifras cortas). Cada columna toma el ancho real de su cifra: así el 1 no deja hueco. */
 const rollCv = document.createElement('canvas').getContext('2d');
 const rollM = new Map();
-function rollW(el, c) { if (el._rv !== RWV) { const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16; el._rv = RWV; el._rf = [`${cs.fontWeight} ${fs}px ${cs.fontFamily}`, fs, (parseFloat(cs.letterSpacing) || 0) / fs]; }
+/* La letra de una cifra depende de dónde está, no de cuál es: se guarda por lugar, para no preguntar estilos a medio armado cada vez que se vuelve a un espacio */
+const rollF = new Map(), rollK = el => { let k = RWV + '|' + el.className, e = el.parentElement; for (let i = 0; e && i < 5 && e !== document.body; i++, e = e.parentElement) k += '|' + e.className + (e.id ? '#' + e.id : ''); return k; };
+const rollG = el => { if (el._rv === RWV) return true; const f = el.isConnected && rollF.get(rollK(el)); if (!f) return false; el._rf = f; el._rv = RWV; return true; };
+function rollW(el, c) { if (el._rv !== RWV) { const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16; el._rv = RWV; el._rf = [`${cs.fontWeight} ${fs}px ${cs.fontFamily}`, fs, (parseFloat(cs.letterSpacing) || 0) / fs]; if (el.isConnected) { rollF.size > 300 && rollF.clear(); rollF.set(rollK(el), el._rf); } }
   const f = el._rf, k = RWV + f[0] + c; let w = rollM.get(k); if (w == null) { rollCv.font = f[0]; w = rollCv.measureText(c).width / f[1]; rollM.set(k, w); } return w + f[2]; }
 function roll(el, txt) {
   const chars = [...txt], dig = '<b>' + [0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('') + '</b>'; el._txt = txt;
   if (el.dataset.len != chars.length) { el.dataset.len = chars.length; el.innerHTML = chars.map(c => /\d/.test(c) ? `<i>${dig}</i>` : `<i><b><span>${esc(c)}</span></b></i>`).join(''); }
   el.setAttribute('aria-label', txt);
-  const known = el._rv === RWV; known || rd(() => { const ws = [...(el._txt || '')].map(c => rollW(el, c)); return () => ws.forEach((w, i) => el.children[i] && (el.children[i].style.width = w.toFixed(4) + 'em')); });
+  const known = rollG(el); known || rd(() => { const ws = [...(el._txt || '')].map(c => rollW(el, c)); return () => ws.forEach((w, i) => el.children[i] && (el.children[i].style.width = w.toFixed(4) + 'em')); });
   chars.forEach((c, i) => { const col = el.children[i]; if (known) col.style.width = rollW(el, c).toFixed(4) + 'em'; const b = col.firstChild; if (!/\d/.test(c)) { if (b.children.length !== 1) col.innerHTML = '<b><span></span></b>'; col.firstChild.firstChild.textContent = c; col.firstChild.style.transform = ''; return; }
     if (b.children.length !== 10) col.innerHTML = dig; const strip = col.firstChild;
     spring(strip, +c, v => { strip.style.transform = `translateY(${-v}em)`; }, { from: 0, kind: 'agil', k: 170, c: 20, delay: T.num + (chars.length - i) * 25 }); });

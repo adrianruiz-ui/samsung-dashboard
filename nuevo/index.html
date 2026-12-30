@@ -43,7 +43,7 @@ button{cursor:pointer;border:0;background:none;position:relative;overflow:hidden
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .brand b{font:600 18px var(--display);letter-spacing:-.01em;display:block}
 .brand span{color:var(--ink2);font-size:12.5px}
-.ctx{position:sticky;top:8px;z-index:20;background:var(--card);border-radius:var(--r1);box-shadow:0 0 0 1px var(--line);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:box-shadow .3s}
+.ctx{position:sticky;top:8px;z-index:20;background:var(--card);border-radius:var(--r1);box-shadow:0 0 0 1px var(--line);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctx.small{box-shadow:0 0 0 1px var(--line),var(--shadow)}
 .seg{position:relative;display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
 .seg button{z-index:1;font:500 13px var(--body);color:var(--ink2);padding:6px 14px;border-radius:999px;white-space:nowrap;transition:color .25s}
@@ -196,7 +196,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .pal input{width:100%;border:0;background:none;padding:16px 20px;font:500 16px var(--body);outline:none;border-bottom:1px solid var(--line)}
 .pal button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 20px;font-size:13.5px}.pal button.on,.pal button:hover{background:var(--soft)}.pal small{color:var(--ink2)}
 .bnav{display:none}
-@media (max-width:640px){.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 0 0 1px var(--line),var(--shadow);padding:6px}.bnav button{flex:1;font:600 12px var(--body);color:var(--ink2);border-radius:999px;min-height:44px}.bnav button[aria-pressed="true"]{background:var(--ink);color:var(--card)}#spaceSeg{display:none}.ib,.seg button{min-height:40px}}
+@media (max-width:640px){.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:var(--card);border-radius:999px;box-shadow:0 0 0 1px var(--line),var(--shadow);padding:6px}.bnav button{flex:1;font:600 12px var(--body);color:var(--ink2);border-radius:999px;min-height:44px}.bnav button[aria-pressed="true"]{background:var(--ink);color:var(--card)}#spaceSeg{display:none}.ib,.seg button{min-height:40px}}
 .fly{position:fixed;z-index:80;pointer-events:none;background:var(--accent);color:#fff;font:600 12px var(--body);padding:6px 12px;border-radius:999px;left:0;top:0}
 /* Modo presentación */
 body.present .ctx,body.present .top,body.present .bnav{opacity:0;pointer-events:none}
@@ -1311,7 +1311,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
 @container (min-width:1000px) and (max-width:1120px){.ctg{flex-wrap:nowrap}.cg{padding:0 8px}.cgp{flex:0 1 auto}.cgp+.cg::before{display:block}.cgr{gap:6px}.ctx .seg button{padding:0 7px;font-size:12.5px}.cgp .pstep{flex:none}.pstep .ib{width:26px!important}#perBtn{flex:none;width:112px;font-size:12px;letter-spacing:-.01em}.ctx .flt{min-width:96px;padding:0 8px}.ctx .dd{padding:0 6px 0 10px}}
 @container (max-width:640px){.cg+.cg::before{display:none}}
 /* Teléfono: un renglón dice qué se está viendo; al tocarlo baja el tablero completo */
-@media (max-width:640px){.ctx{padding:0;border-radius:20px;container-type:normal}
+@media (max-width:640px){.ctx{padding:0;border-radius:20px;container-type:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px var(--line),0 -10px 0 9px var(--bg),0 18px 34px -18px rgba(12,14,20,.5)}
   .cts{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left}.cts>svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.cts>svg:last-child{transition:transform .3s var(--ease)}
   .cts span{flex:1;min-width:0;display:grid;gap:1px}.cts b{font:600 15px/1.3 var(--display);color:var(--ink)}.cts small{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cts small.on{color:var(--accent);font-weight:600}
   .ctx.open .cts>svg:last-child{transform:rotate(180deg)}
@@ -1444,7 +1444,8 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
 .evr.up .h u{background:var(--accent)}.evr.dn .h u{background:var(--mark)}.evr.sig .h u{opacity:.6}.rul .evm small{margin-top:6px;font-size:11px;color:var(--ink2);white-space:nowrap}.apx .evr .h u{opacity:.45}
 @keyframes evg{from{transform:scaleY(0)}}@media (prefers-reduced-motion:no-preference){.evg u{animation:evg .5s var(--ease) backwards}}
 .evx{display:flex;gap:6px}.evr small s{text-decoration:none;white-space:nowrap}.evt{position:relative;overflow:visible;min-height:0;padding:0;border-radius:10px;transition:transform .2s var(--ease)}.evt:hover{transform:translateY(-2px)}.evt .rth{width:36px;height:48px}.evt .pic{position:absolute;right:-4px;bottom:-4px;margin:0;width:15px;height:15px;padding:2px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line)}
-@media (max-width:760px){.rul.evr{grid-template-columns:minmax(0,1fr) 132px;gap:8px 14px}.evr .rvl{grid-row:1;grid-column:2}.evr .evx{justify-content:flex-end}}
+@media (max-width:760px){.rul.evr{grid-template-columns:minmax(0,1fr) 132px;gap:8px 14px}.evr .rvl{grid-row:1;grid-column:2}.evr .rvl small{white-space:normal}.evr .evx{justify-content:flex-end}}
+@container (max-width:419.98px){.rul.evr{grid-template-columns:minmax(0,1fr) 132px;gap:8px 14px}.evr .rvl{grid-row:1;grid-column:2}.evr .rvl small{white-space:normal}.evr .evx{justify-content:flex-end}}
 @container (min-width:420px) and (max-width:560px){.rul.evr{grid-template-columns:minmax(0,1fr) 136px 78px 88px;gap:10px;padding:10px 4px}.evr .rvl small{white-space:normal}.evr .rvl b{font-size:17px}.evr .evm small{white-space:normal;line-height:1.25}.evg{gap:2px}}
 #cuB,#cwB{container-type:inline-size}
 .mtime{align-items:flex-end}.mtime .ib{flex:none;margin-bottom:10px}#mpPlay svg{width:20px;height:20px}#mpPlay .pl{fill:currentColor}#mpPlay .pa{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:0}.mtime.on .pa{opacity:1!important}.mtime.on .pl{opacity:0}
