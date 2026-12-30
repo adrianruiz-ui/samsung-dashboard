@@ -405,3 +405,12 @@ Todo se mueve solo con transform y opacity.
 - Corregido: al cambiar de indicador o periodo, la gráfica semanal podía escribir etiquetas sobre la versión que iba de salida.
 
 Archivo nuevo: `nuevo/recorrido.js`.
+
+### Evidencia de patrones, crecimiento del árbol y cierre de campaña (PR 102)
+
+- **Creatividad, cada patrón con su evidencia**: en «Haz más de esto» y «Piénsalo dos veces» cada renglón enseña cuántas publicaciones lo respaldan, en cuántos meses se sostiene (con 3 piezas o más por mes) y dos ejemplos a la vista. Tocar un ejemplo abre su ficha; tocar el renglón abre todas sus piezas.
+- **Mapa, ver crecer el árbol**: el botón de reproducir recorre el periodo semana a semana. Las ramas brotan la semana de su primera publicación, un contador dice semana, campañas y promedio, y una tira arriba de la barra marca cuándo nació cada una. Mientras corre solo se mueve el árbol; las tarjetas se actualizan al terminar.
+- **Mapa, cierre de campaña**: al abrir una rama aparece qué se buscaba (intención, etapas, producto), qué pasó (interacciones básicas por semana, ER básico y VTR contra su meta), la mejor pieza y qué repetir.
+- Todo obedece al periodo, la pauta y los filtros.
+
+Archivo nuevo: `nuevo/evidencia.js`.
