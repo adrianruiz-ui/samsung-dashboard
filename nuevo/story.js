@@ -246,3 +246,13 @@ function buildHis() { Object.keys(HS_ST).forEach(k => { clearTimeout(HS_ST[k].tm
 function* updHisG() { const r = range(), pr = prevRange(), cur = pool(r), prv = pr ? pool(pr) : null;
   for (const h of HIS) { yield h[0]; hsMount(h[0], h[2](cur, prv, r, pr)); } }
 function updHis(sync) { lzRun(updHisG, sync); }
+
+/* ===== Fuente y método al pie de cada tarjeta =====
+   Una línea discreta: de dónde sale el dato, con qué corte, cuántas publicaciones tiene la selección y, donde aplica, cómo se calcula.
+   Historias lleva su propia barra; el Reporte semanal tiene su formato. Solo se cambia el texto, nunca se vuelve a escribir la tarjeta. */
+const SRC_M = { kV: 'VTR = promedio de los videos de 0 a 30 s, sin Stories · meta 25%', kE: 'ER básico = promedio del feed de Instagram, sin Stories · meta 5%',
+  fm: 'ER básico promedio de cada formato, solo feed de Instagram', pl: 'VTR promedio de cada red, videos de 0 a 30 s', tb: 'Sin Stories, que no generan liga' };
+const SRC_OWN = { sg: 'Fuente: captura semanal de seguidores de la BDD · los seguidores nuevos no se atribuyen a publicaciones' }, SRC_NO = { nores: 1, q4: 1, ex: 1, sgE: 1, sgM: 1 };
+function srcBar() { if (S.space === 'his' || S.space === 'rep') return; const n = pool(range()).length, base = `Fuente: BDD Samsung MX · corte ${DB.cut || ''} · ${fmt(n)} ${n === 1 ? 'publicación' : 'publicaciones'} en la selección`;
+  $$('#main .tile').forEach(t => { if (!t.id || SRC_NO[t.id] || t.classList.contains('lam') || t.classList.contains('hst') || t.parentNode !== main) return; let f = t.querySelector(':scope > .srcb'); if (!f) { f = document.createElement('div'); f.className = 'srcb'; t.appendChild(f); }
+    const tx = SRC_OWN[t.id] || base + (SRC_M[t.id] ? ' · ' + SRC_M[t.id] : ''); f.textContent !== tx && (f.textContent = tx); }); }
