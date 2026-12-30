@@ -699,12 +699,13 @@ button.rcl:hover{background:var(--soft)}
 #cvPark .cv{width:190px;margin-bottom:8px}
 .cv.tk{background:#0c0d12}
 .cv.tk iframe{background:transparent}
+.cv.tk.on:not(.rdy) iframe{opacity:0;pointer-events:none}
 .cv.tk .cph{color:#8d93a6}
 .cv.tk .cph b{color:#e9ebf2}
 .cv.tk .cph .cld{color:#8d93a6}
 .cv.tk.on .cph{visibility:visible}
 .cv.tk.ld:not(.rdy) .cph{animation:cvp 1.4s ease-in-out infinite}
-.cv.tk.rdy .cph{visibility:hidden;animation:none}
+.cv.tk.rdy .cph{visibility:hidden;animation:none;transition:visibility 0s .45s}
 .cv.tk.tko .cph{animation:none}
 .cv.nl{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .cv .cph .cld[data-why]{max-width:15em;line-height:1.4;color:var(--ink3)}
@@ -1618,6 +1619,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 </div>
 <nav class="bnav" id="bnav" aria-label="Espacios"></nav>
 <div id="tip" role="status"></div>
+<script>if ('serviceWorker' in navigator) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 400); }); /* guarda en este equipo las portadas ya vistas (sw.js) */</script>
 <script>window.SMXW['loader.js'].then(function () { var s = document.createElement('script'); s.src = 'loader.js?v=' + window.SMXV; document.body.appendChild(s); });</script>
 </body>
 </html>
