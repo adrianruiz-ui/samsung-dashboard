@@ -1143,6 +1143,18 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
 .streak{flex-wrap:wrap;row-gap:6px}.streak span{white-space:nowrap}
 .rep .tile>.hd{flex-wrap:wrap;row-gap:14px}.rep .tile>.hd>div:first-child{flex:1 1 320px;min-width:min(100%,260px)}.rep .tile>.hd>.hdr{flex:0 1 auto;min-width:0}
 @media (max-width:640px){.wkm .pills button{padding:0 8px;font-size:12px}}
+
+/* ---- Historias en 3D: el lienzo ocupa el campo de la historia y los rótulos se proyectan encima ---- */
+.hsF.g3{position:relative;aspect-ratio:1000/520}
+.h3c{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px}
+.h3l{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.h3g{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;animation:h3in .5s ease-out backwards}
+@keyframes h3in{from{opacity:0}}
+.hsg3{display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,6px);font:600 12px var(--body);color:var(--ink)}
+.hsg3 .pic{width:18px;height:18px}.hsg3 b{font-weight:600}
+.h3g.fl>.hsfl{position:static;display:inline-block;transform:translate(-50%,-135%)}
+@media(max-width:640px){.hsF.g3{aspect-ratio:1000/680}.hsg3{font-size:10.5px}.hsg3 .pic{width:14px;height:14px}}
+@media (prefers-reduced-motion:reduce){.h3g{animation:none}}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.

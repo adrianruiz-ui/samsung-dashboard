@@ -237,3 +237,14 @@ Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al p
 ### Sigue una pieza (misma tanda)
 
 Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
+
+## Historias en 3D (29-dic, undécima tanda) en `nuevo/`
+
+Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y cámara.
+
+- **Motor**: `nuevo/h3d.js` (módulo) sobre `nuevo/vendor/three.min.js` (three.js 0.188.0, licencia MIT, el paquete de npm unido en un archivo). Se lee solo al entrar a Historias. Hay un solo contexto WebGL: cada tarjeta tiene su lienzo 2D y recibe la imagen ya dibujada. Solo dibuja mientras algo se mueve y la tarjeta está a la vista. El fondo es transparente y el piso solo recibe sombras, así la escena se funde con la tarjeta en tema claro y oscuro.
+- **Cómo se conecta**: en `story.js` cada historia puede devolver `g3` (qué escena y con cuántas figuras) y cada paso un `g3()` con el estado de la escena. `hsGo` monta la escena y le pasa el paso. Sin WebGL, cada historia cae a su dibujo plano de antes (`draw`). `h3W` y `h3Heads` pasan el acomodo plano al piso de la escena.
+- **1 Estadios** (`KINDS.est`): estadio modelado (gradas en dos niveles, cubierta, fachada, cancha, explanada) que se llena por secciones; al alejarse la cámara aparece el campo de estadios, que se colorea por pauta o por red y se reagrupa.
+- **2 Videos** (`KINDS.pan`): teléfonos Galaxy (marco de metal, cristal, cámara de punto centrada) acostados; la pantalla se llena hasta su VTR, la raya es la meta y los que la pasan se levantan. Se puede tocar un teléfono para abrir la pieza; la pieza que se sigue lleva marco naranja y su rótulo.
+- **Regla**: todo teléfono que se dibuje es un Galaxy. Nunca isla ni muesca.
+- Pendientes de esta tanda: historias 3, 4 y 5 en 3D; la lupa todavía usa la figura plana.
