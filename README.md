@@ -247,7 +247,8 @@ Regla de Adrian: «siempre vamos a priorizar interacciones básicas y el ER bás
 - **Mapa de campañas**: abre en Interacción (ER básico) (`MP.mode`).
 - **Reporte semanal**: el titular de KPIs nombra primero el ER básico.
 - Los selectores dicen «Interacción (ER básico)» completo.
-- Pendiente con la misma regla: Historias, Pregúntale y el orden de columnas de las descargas.
+- **Historias**: la 4 (relieve) y la 5 (carrera de redes) cuentan interacciones básicas en lugar de alcance (`hsIb` arma la unidad); la 3 (ciudad) muestra primero el paso de interacciones y después el de alcance. La 1 sigue en alcance: es la equivalencia en estadios que pidió Adrian.
+- Pendiente con la misma regla: Pregúntale y el orden de columnas de las descargas.
 
 ## Cambio de tema sin saltos (29-dic, noche) en `nuevo/`
 
