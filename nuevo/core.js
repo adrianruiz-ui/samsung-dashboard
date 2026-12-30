@@ -19,13 +19,15 @@ const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, 
 const median = a => quant(a, .5);
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
-/* Lo típico de cada segmento: red y formato, solo orgánico y sin Stories. */
+/* Lo típico de cada segmento: red y formato, sin Stories. Lo orgánico se compara contra lo orgánico y lo que lleva pauta contra lo que lleva pauta
+   (segKey): la pauta cambia el alcance y con él las tasas, así que mezclarlas castigaría a una de las dos. */
+const segKey = o => o.p + '|' + o.f + (o.paid ? '|$' : '');
 const SEG = {};
-{ const mk = list => { const g = {}; list.filter(o => !o.paid && o.f !== STORIES).forEach(o => { const k = o.p + '|' + o.f; (g[k] ||= { er: [], vtr: [] }); if (o.er != null) g[k].er.push(o.er); if (o.vtr != null) g[k].vtr.push(o.vtr); }); return g; };
+{ const mk = list => { const g = {}; list.filter(o => o.f !== STORIES).forEach(o => { const k = segKey(o); (g[k] ||= { er: [], vtr: [] }); if (o.er != null) g[k].er.push(o.er); if (o.vtr != null) g[k].vtr.push(o.vtr); }); return g; };
   const cur = mk(P.filter(o => o.w >= 1)), prev = mk(P.filter(o => o.w < 1));
   new Set([...Object.keys(cur), ...Object.keys(prev)]).forEach(k => { const c = cur[k] || { er: [], vtr: [] }, p = prev[k] || { er: [], vtr: [] }, er = c.er.length >= MINN ? c.er : p.er, vtr = c.vtr.length >= MINN ? c.vtr : p.vtr;
     SEG[k] = { er, vtr, mer: er.length >= MINN ? median(er) : null, mvtr: vtr.length >= MINN ? median(vtr) : null, base: c.er.length >= MINN ? YEAR : YEAR - 1 }; }); }
-P.forEach(o => { const s = SEG[o.p + '|' + o.f]; o.ix = (!o.paid && s && s.mer && o.er != null) ? o.er / s.mer : null; o.vx = (!o.paid && s && s.mvtr && o.vtr != null) ? o.vtr / s.mvtr : null; });
+P.forEach(o => { const s = SEG[segKey(o)]; o.ix = (s && s.mer && o.er != null) ? o.er / s.mer : null; o.vx = (s && s.mvtr && o.vtr != null) ? o.vtr / s.mvtr : null; });
 
 /* Etiquetas creativas. Las que ya tienen datos en la BDD se leen de ahí; las demás solo aparecen en modo ejemplo. */
 const LABELS = [
@@ -91,6 +93,12 @@ const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { con
 const passF = o => { for (const k in S.flt) if (!S.flt[k].includes(o[k])) return false; return true; };
 const fHas = (k, v) => !!S.flt[k] && S.flt[k].includes(v), fOnly = k => S.flt[k] && S.flt[k].length === 1 ? S.flt[k][0] : null;
 const passA = o => S.pauta === 'all' || (S.pauta === 'org') === !o.paid;
+/* Las piezas se ordenan por su ER básico o VTR real; «N× lo normal» es contexto y se corta en 10 (con bases muy chicas la razón se dispara). A igualdad, primero la de más interacciones básicas
+   o, entre las más bajas, la de más alcance */
+const rawK = key => key === 'ix' ? 'er' : 'vtr', xN = v => v == null ? '' : (v >= 10 ? 'más de 10' : v.toFixed(1)) + '×';
+const byTop = key => { const k = rawK(key); return (a, b) => b[k] - a[k] || (b.basic || 0) - (a.basic || 0); }, byLow = key => { const k = rawK(key); return (a, b) => a[k] - b[k] || (b.reach || 0) - (a.reach || 0); };
+/* La pauta elegida, en palabras: «publicaciones» + paA() → «publicaciones orgánicas», «publicaciones con pauta» o «publicaciones» */
+const paA = (g = 'as') => S.pauta === 'org' ? ' orgánic' + g : S.pauta === 'paid' ? ' con pauta' : '', paEy = () => S.pauta === 'org' ? 'solo orgánico' : S.pauta === 'paid' ? 'solo pauta' : 'con y sin pauta';
 const poolRaw = r => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))) && passF(o) && passA(o));
 /* La selección se guarda por combinación de periodo, pauta y filtros: cada tarjeta la pide y recorrer toda la base cada vez era lo más caro de un cambio. Se entrega una copia, porque hay quien la ordena. */
 const POOLC = new Map();
@@ -201,10 +209,10 @@ function fly(txt, fromEl, toEl) { if (RM || !fromEl || !toEl) return; const a = 
 const GLOS = {
   'ER básico': 'En simple: de cada 100 personas que vieron la publicación, cuántas reaccionaron, comentaron, compartieron o guardaron. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Facebook, X y LinkedIn suman clics y en Instagram suman repost. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
   'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
-  'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts orgánicos de la misma red y formato en el año. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
+  'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts de la misma red y formato en el año: los orgánicos contra los orgánicos y los que llevan pauta contra los que llevan pauta. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
   'ER con views': 'En simple: la interacción más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Aquí se muestra lo típico (la mediana), porque unas cuantas piezas con pauta disparan el promedio.',
   'ER LAO': 'En simple: la interacción más el crecimiento. Cálculo de la base: (interacciones básicas + seguidores ganados) ÷ alcance. Solo existe en Instagram y no tiene meta; sirve para ver si una pieza, además de gustar, sumó comunidad.',
-  'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso las comparaciones creativas se hacen solo con orgánico.',
+  'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso cada pieza se compara contra las de su mismo tipo: orgánico contra orgánico y pauta contra pauta.',
 };
 const term = t => `<span class="term" data-term="${t}" tabindex="0">${t}</span>`;
 document.addEventListener('click', e => { const t = e.target.closest('.term'); if (t) { const r = t.getBoundingClientRect(); tip(`<b>${t.dataset.term}</b><small>${GLOS[t.dataset.term]}</small>`, r.left + r.width / 2, r.top); e.stopPropagation(); setTimeout(() => addEventListener('click', untip, { once: true }), 0); } });

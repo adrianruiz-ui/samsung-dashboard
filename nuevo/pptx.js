@@ -144,11 +144,11 @@
           s.addText(String(i + 1), { shape: pres.ShapeType.ellipse, x: I(x), y: I(y + 34), w: I(28), h: I(28), fill: { color: K.soft }, line: { type: 'none' }, fontFace: HEAD, fontSize: 9.5, bold: true, color: K.ink, align: 'center', valign: 'middle', margin: 0 });
           tx(s, [dot(o.p), { text: cut(`${PL[o.p]} · ${FM[o.f]} · ${o.d}${cam}`, 62), options: { fontSize: 9, color: K.ink2, breakLine: true } },
             { text: cp ? cut(cp.raw, 104) : cut(`${DB.t[o.t] || 'Publicación'}${DB.pr[o.pr] && DB.pr[o.pr] !== 'NA' ? ' · ' + DB.pr[o.pr] : ''}`, 104), options: { fontSize: 10.5, color: K.ink, breakLine: true } },
-            { text: k === 'e' ? `ER básico ${pct(o.er)} · ${fmt(o.basic || 0)} interacciones básicas · alcance ${rpSh(o.reach)}` : `Alcance ${rpSh(o.reach)} · dura ${Math.round(o.dur)} s${o.paid ? ' · con pauta' : ''}`, options: { fontSize: 9, color: K.ink3 } },
+            { text: k === 'e' ? `${fmt(o.basic || 0)} interacciones básicas · ${o.ix != null ? xN(o.ix) + ' lo normal · ' : ''}alcance ${rpSh(o.reach)}${o.paid ? ' · con pauta' : ''}` : `Alcance ${rpSh(o.reach)} · dura ${Math.round(o.dur)} s${o.paid ? ' · con pauta' : ''}`, options: { fontSize: 9, color: K.ink3 } },
             ...(url ? [{ text: ' · ', options: { fontSize: 9, color: K.ink3 } }, { text: 'Ver publicación', options: { fontSize: 9, hyperlink: { url, tooltip: 'Abrir la publicación' } } }] : [])], x + 42, y + 6, cw - 42 - 118, 84, { valign: 'middle' });
-          tx(s, [{ text: k === 'e' ? (o.ix >= 10 ? Math.round(o.ix) : o.ix.toFixed(1)) + '×' : pct(o.vtr, 1), options: { fontFace: HEAD, fontSize: 19, bold: true, color: K.accent, breakLine: true } }, { text: k === 'e' ? 'lo normal' : 'VTR', options: { fontSize: 8.5, color: K.ink3 } }], x + cw - 112, y + 6, 112, 84, { align: 'right', valign: 'middle' });
+          tx(s, [{ text: k === 'e' ? pct(o.er) : pct(o.vtr, 1), options: { fontFace: HEAD, fontSize: 19, bold: true, color: K.accent, breakLine: true } }, { text: k === 'e' ? 'ER básico' : 'VTR', options: { fontSize: 8.5, color: K.ink3 } }], x + cw - 112, y + 6, 112, 84, { align: 'right', valign: 'middle' });
           if (i < list.length - 1) ln(s, x, y + 102, x + cw, y + 102, K.line, .75); }); };
-      col(M, 'Más interacción · ER básico contra lo normal de su red y formato, solo orgánico', D.byE, 'e', 'Sin publicaciones orgánicas con base para comparar.');
+      col(M, `Más interacción · ER básico de mayor a menor, ${paEy()}`, D.byE, 'e', `Sin publicaciones${paA()} con base para comparar.`);
       col(1280 - M - cw, 'Mejor retención · VTR en videos de 0 a 30 s', D.byV, 'v', 'Sin videos de 0 a 30 s en la semana.'); }
 
     /* --- 5. Campañas de la semana --- */
