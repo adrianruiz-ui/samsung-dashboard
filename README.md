@@ -341,3 +341,5 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Las flechas del teclado y los botones ‹ › pasan al punto vecino. Al volver de la ficha de una pieza se conserva el lugar.
 - La ventana (`.qp*`): portada oscura con el color de la red, cifras contra su meta, reparto y contenidos ordenados por la métrica elegida (número de lugar, palomita si cumple la meta y barra contra la pieza más alta).
 - Resultados: el punto 1 es solo el resumen de la selección (sin vistas previas; cada cifra abre la ventana). El punto 3 elige con qué comparar: redes si hay varias; con una sola red, formatos; con un solo formato, campañas (`cutOf`, `cutWho`). Las redes sin publicaciones van en una línea.
+- `qpSet(desde, {n, l, m, main, say, acts, ix, tab})` abre la ventana con una lista ya armada (Creatividad, Control, Pregúntale). `qpFol` es para listas de seguidores y aclara que no se atribuyen a publicaciones.
+- Aviso de versión nueva: `newVer` en `loader.js`; sale cuando la página publicada es más reciente que la abierta.
