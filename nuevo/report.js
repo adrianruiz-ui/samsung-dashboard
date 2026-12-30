@@ -40,7 +40,7 @@ function gaugeN(el, x, o) {
   const tOf = v => GGK.cl((Math.log2(Math.max(v, .001)) + 2) / 4), t = tOf(x), ok = x >= 1;
   el.innerHTML = `<div class="gg gx ${ok ? 'ok' : 'lo'}"><svg viewBox="-8 -26 236 198" role="img" aria-label="${esc(xTxt(x))} lo normal en ${esc(o.noun)}${x > 4 || x < .25 ? ', fuera de la escala del tacómetro' : ''}">${GGK.face({ id: 'x' + o.id, mark: .5, markTxt: 'Lo normal', e0: '¼×', e1: x > 4 ? '4× o más' : '4×', mid: [[.25, '½×'], [.75, '2×']] })}</svg><div class="ggc"><b></b><span>lo normal en ${esc(o.noun)}</span></div></div>`;
   const g = $('.gg', el), num = $('.ggc b', el), cap = 6 / (GG.r * GG.SW * Math.PI / 180), draw = tt => tt >= .5 ? GGK.paint(g, .5 + cap, Math.max(.5 + cap, tt), tt) : GGK.paint(g, Math.min(.5 - cap, tt), .5 - cap, tt);
-  if (RM) { draw(t); num.textContent = xTxt(x); return; }
+  if (RM || TCH) { draw(t); num.textContent = xTxt(x); return; } /* en teléfono la ficha ya viene subiendo: el tacómetro llega con su lectura puesta en vez de repintarse cuadro por cuadro */
   draw(.5); num.textContent = xTxt(1); spring(kobj('gx' + o.id), t, draw, { from: .5, k: 90, c: 13, delay: T.chart });
   spring(kobj('gxn' + o.id), x, v => num.textContent = xTxt(Math.max(0, v)), { from: 1, delay: T.num });
 }
