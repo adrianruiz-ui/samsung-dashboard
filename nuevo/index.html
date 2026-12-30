@@ -858,7 +858,7 @@ button.kmc:hover{transform:translateY(-1px);box-shadow:0 0 0 1.5px var(--ink)}
 @media (max-width:1100px){.ksg{grid-template-columns:1fr}.ksl,.ksg.wide .ksl{position:static;display:flex}.kqg{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.kqg,.kwg{grid-template-columns:1fr}.knr{grid-template-columns:1fr auto}.knr .rb{display:none}#ks .hd,#kl .hd{flex-direction:column;align-items:flex-start;gap:10px}}
 /* ---- Exportar como imagen ---- */
-.xhost{position:fixed;left:-20000px;top:0;z-index:-1;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--body);padding:20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;pointer-events:none}
+.xpSel{box-shadow:inset 0 0 0 1px var(--line);display:inline-flex;align-items:center;align-self:flex-start;flex:none;box-sizing:border-box;width:max-content;min-height:28px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 12px var(--body);white-space:nowrap}.xhost{position:fixed;left:-20000px;top:0;z-index:-1;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--body);padding:20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;pointer-events:none}
 .xhost.raw{padding:0;display:block;background:var(--card)}
 .xhost *,.xhost *::before,.xhost *::after{animation:none!important;transition:none!important}
 .xhost .tile,.xhost .rv,.xhost .rv b{opacity:1!important;transform:none!important}
@@ -1442,7 +1442,7 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
 /* Cumplimiento de las últimas semanas: barras chicas con la raya de la meta */
 .srow{display:flex;gap:16px 32px;flex-wrap:wrap;align-items:flex-start;flex:0 0 100%;grid-column:1/-1}.srow .ringw{min-width:0}
 .streak{position:relative;gap:4px;align-items:flex-end;height:26px;margin-top:3px}.streak i{width:8px;height:var(--h);min-height:3px;border-radius:2.5px 2.5px 0 0;box-shadow:none;background:var(--mark) var(--volv)}.streak i.y{background:var(--accent) var(--volv)}.streak i.z{background:var(--dim)}.streak::after{content:"";position:absolute;left:-2px;width:calc(12*var(--n)*1px + 0px);bottom:13px;border-top:1px dashed var(--ink2);opacity:.7}.streak span{align-self:center;white-space:nowrap}
-.cmp>div{grid-template-columns:minmax(0,1fr) 116px 92px 70px}.cmp .pill{justify-self:end}@media (max-width:640px){.cmp>div{grid-template-columns:minmax(0,1fr) 56px 88px 64px}}
+.cmp>div{grid-template-columns:minmax(0,1fr) 116px 92px 70px}.cmp .pill{justify-self:end}@media (max-width:640px){.cmp>div{grid-template-columns:minmax(0,1fr) 48px 88px 68px}}
 @media (min-width:641px){.sgl>div:not(.sgm){grid-template-columns:minmax(0,1fr) 64px 82px 132px}.sgl>div:not(.sgm) b{text-align:right}}
 /* Calendario corto: cada celda dice cuántas publicaciones hubo */
 .cal.num{gap:4px}.cal.num i{aspect-ratio:auto;height:34px;border-radius:10px;display:grid;place-items:center;font:600 12.5px var(--display);font-style:normal;color:var(--ink)}.cal.num i.on{color:#fff}.cal.num em{font:600 11px var(--body);font-style:normal;color:var(--ink2);text-align:center;padding-bottom:2px}[data-theme="dark"] .cal.num i.on{color:#14133A}
