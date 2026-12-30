@@ -58,7 +58,7 @@
     const years = [...new Set(all.map(r => r[1]))].sort(), cur = all.filter(r => r[1] === year), prev = all.filter(r => r[1] === year - 1), last = Math.max(0, ...cur.map(r => r[2])), prevLast = Math.max(0, ...prev.map(r => r[2]));
     /* En qué domingo empieza la semana 1: lo dicen los renglones capturados (fecha contra número de semana), para que el calendario del tablero coincida con la hoja. Sin renglones, sigue al cierre del año anterior */
     const ry = r => r[1] + (r[21] === 12 && r[2] <= 2 ? -1 : r[21] === 1 && r[2] >= 52 ? 1 : 0), sun = (r, w) => { const d = new Date(ry(r), r[21] - 1, +r[3].slice(0, 2)); d.setDate(d.getDate() - d.getDay() - (w - 1) * 7); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
-    const vote = {}; if (cur.length) cur.forEach(r => { const k = sun(r, r[2]); vote[k] = (vote[k] || 0) + 1; }); else prev.filter(r => r[2] === prevLast && prevLast >= 52).forEach(r => { const k = sun(r, 0); vote[k] = (vote[k] || 0) + 1; });
+    const vote = {}; if (cur.length) cur.forEach(r => { const k = sun(r, r[2]); vote[k] = (vote[k] || 0) + 1; }); else prev.filter(r => r[2] === prevLast && prevLast >= 52).forEach(r => { const k = sun(r, prevLast - (NWK[year - 1] || prevLast)); vote[k] = (vote[k] || 0) + 1; });
     const w1 = Object.keys(vote).sort((a, b) => vote[b] - vote[a])[0];
     const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || '', r[23] || 0, r[24] || 0];
     const rows = cur.map(r => mk(r, r[2])).concat(prev.map(r => mk(r, r[2] - prevLast)));
@@ -67,7 +67,7 @@
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'barra.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   /* Lo que ya llegó se corre directo de la memoria, sin volver a pedirlo; si un archivo no llegó, se pide como siempre */
   const runJs = (src, txt) => new Promise((res, rej) => { const s = document.createElement('script'); if (txt != null) { s.textContent = txt + '\n//# sourceURL=' + src; document.body.appendChild(s); return res(); }
