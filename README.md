@@ -421,3 +421,13 @@ Archivo nuevo: `nuevo/evidencia.js`.
 - **Exportar como video (106).** Un video vertical de 1080 por 1920 con los capítulos que se elijan, fondo claro u oscuro, logos y fuente en cada pantalla. Se graba en el equipo de la persona con el propio navegador (MP4 donde se puede, WebM si no) y no se envía nada fuera. `video.js` se descarga solo al pedirlo.
 
 Pruebas: la lectura de las 52 semanas y cinco filtros por tres opciones de pauta sin cifras rotas; video de 15 s grabado y revisado con ffprobe (H.264, 1080x1920, 30 cuadros); 48 combinaciones de periodo y filtros sin errores; escritorio, teléfono, claro y oscuro.
+
+### Un solo ritmo de espacios y revisión completa (PR 104)
+
+- **Esquinas:** cuatro medidas que encajan una dentro de otra: 22 en tarjetas, 14 en paneles interiores, 10 en controles y miniaturas, 6 en piezas chicas. Antes había 17.
+- **Espacios:** pasos pares (2 a 16) y luego 20, 24, 28, 32 y 40. Las tarjetas se separan 16 en todos los espacios.
+- **Iconos:** 14, 16, 18 y 20, con el mismo grosor de línea a la vista.
+- **Botones:** 30, 32, 36 y 40 de alto fuera del centro de control, que no se tocó.
+- **Corregido en la revisión:** el panel junto al árbol del Mapa ya no deja hueco; en ventanas medianas el titular de Historias no se aprieta y la carrera 3D ya no corta los nombres; en teléfono los botones de la ficha van parejos.
+
+Pruebas: antes y después de los siete espacios a 1470, más 1714, 2560, 1024 y teléfono, claro y oscuro; siete ventanas abiertas en cada tamaño; textos encimados en 0 y 48 combinaciones de periodo y filtros sin errores; fluidez en teléfono con el procesador limitado a la cuarta parte.
