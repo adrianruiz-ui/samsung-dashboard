@@ -344,3 +344,5 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - `qpSet(desde, {n, l, m, main, say, acts, ix, tab})` abre la ventana con una lista ya armada (Creatividad, Control, Pregúntale). `qpFol` es para listas de seguidores y aclara que no se atribuyen a publicaciones.
 - Aviso de versión nueva: `newVer` en `loader.js`; sale cuando la página publicada es más reciente que la abierta.
 - Filtros elegidos (`fRail` en `views.js`, `.frl` en el CSS): un riel con una celda por filtro que se actualiza por celda.
+
+- Centro de control al bajar: con filtros elegidos y la página abajo, el riel se guarda (`.ctx.hf.fold`) y su resumen pasa junto al botón Filtros (`#fltS`). El alto del bloque no cambia, solo la opacidad de dos fondos iguales, así que nada de lo de abajo se mueve. El riel dice cuántas publicaciones quedan "de" cuántas hay con el periodo, la pauta y el tipo.

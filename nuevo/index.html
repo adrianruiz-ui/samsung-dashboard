@@ -1211,6 +1211,20 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
 .fall{height:34px;min-height:0;padding:0 13px;border-radius:99px;font:600 12px var(--body);color:var(--accent);transition:background .2s}
 @media (hover:hover){.fcb:hover .fct b{color:var(--accent)}.fcx:hover{color:var(--ink);background:color-mix(in srgb,var(--soft) 60%,var(--ink3))}.fall:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}}
 .cts{display:none}
+/* Al bajar por la página, el renglón de filtros elegidos se guarda y su resumen pasa junto al botón Filtros; con el cursor encima vuelve completo.
+   La barra no cambia de alto (nada de lo de abajo se mueve): hay dos fondos iguales, uno con el renglón y otro sin él, y solo cambia la opacidad. */
+.cgs{position:absolute;right:16px;top:0;max-width:300px;height:16px;font:600 11.5px/16px var(--body);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(5px);pointer-events:none}
+.fre span span{color:var(--ink3)}
+@media (min-width:641px){
+  .ctx.hf,.ctx.hf.small{background:none;box-shadow:none}.ctx.hf .ctg{position:relative}
+  .ctx.hf::after,.ctx.hf .ctg::before{content:"";position:absolute;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 91%,#7C8CFF),var(--card) 92px);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px var(--line),0 18px 34px -18px rgba(12,14,20,.5);pointer-events:none}
+  .ctx.hf::after{inset:0;z-index:-1;transition:opacity .24s var(--ease)}.ctx.hf .ctg::before{inset:-12px -8px -14px;z-index:-2;opacity:0;transition:opacity 0s .26s}
+  .ctx.hf.small::after,.ctx.hf.small .ctg::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px var(--line),0 -10px 0 9px var(--bg),0 18px 34px -18px rgba(12,14,20,.5)}
+  .ctx.hf .chips{transition:opacity .2s,transform .3s var(--ease)}.cgs,.cgf .cgl span{transition:opacity .2s,transform .3s var(--ease)}.cgf::before{transition:opacity .2s}.cgf .cgl span{display:inline-block}
+  .ctx.hf.fold{pointer-events:none}.ctx.hf.fold .ctg{pointer-events:auto}
+  .ctx.hf.fold::after{opacity:0}.ctx.hf.fold .ctg::before{opacity:1;transition:none}
+  .ctx.hf.fold .chips{opacity:0;transform:translateY(-14px);pointer-events:none}.ctx.hf.fold .cgs{opacity:1;transform:none}.ctx.hf.fold .cgf .cgl span{opacity:0;transform:translateY(-5px)}.ctx.hf.fold .cgf::before{opacity:0}
+}
 @container (min-width:1290px){.ctx .seg button{padding:0 17px}}
 @container (max-width:1240px){.cg{padding:0 10px}.cgr{gap:6px}.ctx .seg button{padding:0 10px}#perBtn{width:122px}.ctx .dd{padding:0 8px 0 12px}.ctx .flt{min-width:112px;padding:0 10px}}
 /* Con menos ancho se acomoda en dos renglones completos, sin huecos */
@@ -1225,7 +1239,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
   .ctx.open .ctg{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .34s var(--ease),visibility 0s}
   .cg{padding:0}.cgr{flex-wrap:wrap}.ctx .seg,.ctx .dd,.ctx .pstep{height:44px}.ctx .seg button{height:38px;flex:1 1 auto;padding:0 8px}.cg .seg{flex:1}
   .cg+.cg::before{display:none}#perBtn{flex:1}.ctx:not(.open) .chips{display:none}.cgp .pstep{flex:1 0 100%;order:3}.ctx .pstep .ib{width:40px;height:40px}.ctx .chips{padding:0 12px 12px}.frl{flex-direction:column;align-items:stretch}.frc{display:grid;grid-template-columns:1fr 1fr}.fcb{flex:1}.fchip:last-child:nth-child(odd){grid-column:1/-1}.fre{justify-content:space-between;padding:4px 6px 4px 14px;min-height:46px;border-top:1px solid var(--line)}.fcx{width:36px;height:36px;margin:0 4px 0 0}.fall{height:40px}}
-@media (prefers-reduced-motion:reduce){.ctg,.cts svg{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.ctg,.cts svg,.ctx::after,.ctx .chips,.cgs,.cgf .cgl span{transition:none!important}}
 /* ---- Historias: un solo escenario por capítulos ---- */
 .hxH{display:flex;align-items:flex-start;justify-content:space-between;gap:16px 32px;margin:4px 0 2px}.hxh{min-width:0;max-width:1080px}.hxH h2{font:600 27px/1.2 var(--display);letter-spacing:-.022em;margin:5px 0 0;text-wrap:balance}.hxH p{margin:7px 0 0;font:400 13.5px/1.55 var(--body);color:var(--ink2);text-wrap:pretty}.hxa{display:flex;gap:8px;flex:none;align-items:center;padding-top:4px}
 .hxbk,.hxpl{min-height:38px;padding:0 15px;border-radius:999px;font:600 12.5px var(--body);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.hxbk{box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);background:var(--card)}.hxbk[hidden]{display:none}.hxpl{background:var(--ink);color:var(--card);padding-left:11px}.hxpl svg{width:18px;height:18px;fill:currentColor}
@@ -1349,7 +1363,7 @@ body.present #hs .hxar{display:none}body.present .hxR{opacity:0}#hsEy[hidden]{di
         </div></div></div>
       <div class="cg"><div class="cgl">Pauta</div><div class="cgr"><div class="seg" id="pautaSeg" role="group" aria-label="Pauta"><span class="thumb"></span><button data-a="all" aria-pressed="true">Todo</button><button data-a="org" aria-pressed="false">Orgánico</button><button data-a="paid" aria-pressed="false">Pauta</button></div></div></div>
       <div class="cg" id="tipoG"><div class="cgl">Tipo de contenido</div><div class="cgr"><div class="seg" id="tipoSeg" role="group" aria-label="Tipo de contenido"><span class="thumb"></span></div></div></div>
-      <div class="cg cgf"><div class="cgl">Red, campaña y más</div><div class="cgr"><button class="dd flt" id="bFlt" aria-haspopup="dialog"></button></div></div>
+      <div class="cg cgf"><div class="cgl"><span>Red, campaña y más</span></div><div class="cgs" id="fltS" aria-hidden="true"></div><div class="cgr"><button class="dd flt" id="bFlt" aria-haspopup="dialog"></button></div></div>
     </div>
     <div class="chips" id="chips"></div>
   </div>
