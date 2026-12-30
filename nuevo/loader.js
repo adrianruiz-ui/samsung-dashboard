@@ -10,6 +10,15 @@
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; };
 
+  /* Fin del arranque: si la carátula ya se alcanzó a ver, viaja hasta el tacómetro de ER de Hoy y ahí se funde con él; en otro espacio solo crece un poco y se va */
+  const gateGo = async () => { const end = () => { if (gate.classList.contains('out')) { gate.hidden = true; gate.classList.remove('fly'); } }, seen = !document.documentElement.classList.contains('soft') && !pr.hidden && pr.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && +getComputedStyle(pr.parentNode).opacity > .3;
+    /* El tablero se llena por partes: se espera a que el tacómetro ya esté quieto en su lugar (nunca más de medio segundo), así se descubre un tablero ya armado y no sus huecos */
+    if (seen && document.getElementById('kE')) { let k = 0, was = ''; for (const t0 = performance.now(); k < 4 && performance.now() - t0 < 500;) { await new Promise(requestAnimationFrame); const t = document.querySelector('#kE .gg svg'), b = t && t.getBoundingClientRect(), q = b && b.width > 40 ? [b.left, b.top, b.width].map(Math.round).join() : ''; k = q && q === was ? k + 1 : 0; was = q; } }
+    gate.classList.add('out'); if (!seen) return void setTimeout(end, 420);
+    const t = document.querySelector('#kE .gg svg'), a = pr.getBoundingClientRect(), b = t && t.getBoundingClientRect(), on = b && b.width > 40 && b.top > -20 && b.bottom < innerHeight + 60; gate.classList.add('fly');
+    const to = on ? `translate(${(b.left + b.width / 2 - a.left - a.width / 2).toFixed(1)}px,${(b.top + b.height / 2 - a.top - a.height / 2).toFixed(1)}px) scale(${(b.width / a.width).toFixed(4)})` : 'scale(1.16)', ms = on ? 720 : 420;
+    pr.animate({ transform: ['none', to] }, { duration: ms, easing: 'cubic-bezier(.6,0,.12,1)', fill: 'forwards' }); pr.animate({ opacity: [1, 1, 0] }, { duration: ms, delay: on ? 90 : 0, easing: 'linear', fill: 'forwards' }); on && t.closest('.gg').animate({ opacity: [0, 0, 1], offset: [0, .62, 1] }, { duration: ms + 60, easing: 'linear' }); setTimeout(end, ms + 140); };
+
   let auth = null;
   const authLoad = () => { try { const v = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); if (v && v.token && v.exp > Date.now() + 60e3 && String(v.email || '').toLowerCase().endsWith('@' + DOMAIN)) { auth = v; return true; } } catch (e) {} return false; };
   const loadGis = () => new Promise((res, rej) => { if (window.google && google.accounts && google.accounts.oauth2) return res(); const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = () => res(); sc.onerror = () => rej(new Error('No se pudo cargar el inicio de sesión de Google. Revisa tu conexión.')); document.head.appendChild(sc); });
@@ -58,13 +67,15 @@
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   /* Lo que ya llegó se corre directo de la memoria, sin volver a pedirlo; si un archivo no llegó, se pide como siempre */
   const runJs = (src, txt) => new Promise((res, rej) => { const s = document.createElement('script'); if (txt != null) { s.textContent = txt + '\n//# sourceURL=' + src; document.body.appendChild(s); return res(); }
     s.src = src + '?v=' + V; s.onload = () => res(); s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); });
   window.smxLoad = async list => { list = [].concat(list); const txt = await Promise.all(list.map(warm)); for (let i = 0; i < list.length; i++) await runJs(list[i], txt[i]); };
   FILES.forEach(warm);
+  /* La marca va primero: los logos se ven desde la pantalla de entrada */
+  const brand = window.smxLoad('brand.js').catch(() => {});
   /* Si el navegador abrió una copia guardada de la página y en el servidor ya hay una más nueva, se recarga sola una vez (antes de armar nada). */
   const pageAge = async () => { const c = new AbortController(), tm = setTimeout(() => c.abort(), 2500); try { const r = await fetch(location.pathname + '?v=' + Date.now().toString(36), { method: 'HEAD', cache: 'no-store', signal: c.signal }), lm = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified); return r.ok && lm && mine && lm - mine > 2000 ? lm : 0; } catch (e) { return 0; } finally { clearTimeout(tm); } };
   const pageFresh = pageAge().then(lm => { try { if (lm && sessionStorage.getItem('smx-fresh') !== String(lm)) { sessionStorage.setItem('smx-fresh', String(lm)); location.reload(); return new Promise(() => {}); } } catch (e) {} });
@@ -85,7 +96,7 @@
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await window.smxLoad(FILES); gate.classList.add('out'); setTimeout(() => { if (gate.classList.contains('out')) gate.hidden = true; }, 420); live(fresh);
+      window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await brand; await window.smxLoad(FILES); gateGo(); live(fresh);
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
 

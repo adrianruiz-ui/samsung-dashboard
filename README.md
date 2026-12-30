@@ -431,3 +431,14 @@ Pruebas: la lectura de las 52 semanas y cinco filtros por tres opciones de pauta
 - **Corregido en la revisión:** el panel junto al árbol del Mapa ya no deja hueco; en ventanas medianas el titular de Historias no se aprieta y la carrera 3D ya no corta los nombres; en teléfono los botones de la ficha van parejos.
 
 Pruebas: antes y después de los siete espacios a 1470, más 1714, 2560, 1024 y teléfono, claro y oscuro; siete ventanas abiertas en cada tamaño; textos encimados en 0 y 48 combinaciones de periodo y filtros sin errores; fluidez en teléfono con el procesador limitado a la cuarta parte.
+
+### Afinar detalles: primera semana del año, arranque y cambio de tema (PR 105)
+
+- **Primera semana del año.** La W1 se compara contra la W53 del año anterior también en Resultados con el año completo: titular, etiqueta y lectura. Con una sola semana ya no dice «la de más del año» ni «Semanas 1 a 1».
+- **Tira de semanas en Hoy.** Las primeras semanas del año llegan acompañadas por las últimas del anterior (S49 a S53 junto a S1). Tocar una de ellas abre sus contenidos.
+- **Arranque.** Nuevo motion graphic: la carátula del tacómetro espera con la aguja buscando y, al terminar la carga, viaja a su lugar en Hoy. Solo transform y opacidad; espera como máximo medio segundo a que el tablero esté armado. Los logos se ven desde la pantalla de entrada.
+- **Cambio de tema en teléfono.** El tema nuevo se abre como luz desde el botón y los colores cambian ya cubiertos.
+- **Cerrar una ventana.** Lo pesado (guardar el reproductor, devolver el foco, desmontar) espera a que la hoja deje de moverse.
+- **Textos.** «Facebook e Instagram» en todas las listas; las barras muy bajas de la gráfica semanal ya no se ven como mancha.
+
+Probado en contenedor con Chromium: S1 de 2027 simulada en los tres periodos y siete espacios, 48 combinaciones de filtros, sincronización en vivo, computadora y teléfono, claro y oscuro. Sin probar en iPhone ni en la sesión real.
