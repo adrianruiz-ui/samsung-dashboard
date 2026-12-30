@@ -17,7 +17,7 @@ const barHead = (o, W, top) => { const dg = barDG(), y = +(BH - o.meta / top * B
 const barOne = (o, top, d, x, w, cls, attr, delay, few) => { const g = o.gid || 'bc', ok = d && d.v != null && d.v >= o.meta;
   if (!d || d.v == null) return `<g class="col ${cls}" ${attr}><rect class="bnone" x="${(x + w / 2 - Math.min(w, 5) / 2).toFixed(1)}" y="${BH - 2}" width="${Math.min(w, 5).toFixed(1)}" height="2" rx="1"/></g>`;
   const h = Math.max(3, Math.min(1, d.v / top) * BH), out = d.v > top * 1.001 && ok && !few; /* se sale de la escala: la barra se desvanece arriba en vez de cortarse */
-  return `<g class="col ${ok ? 'ok' : 'lo'}${few ? ' thin' : ''} ${cls}" ${attr}><path class="bar" d="${out ? `M${x.toFixed(2)},${BH}V0h${w.toFixed(2)}V${BH}z` : barD(x, w, h)}" fill="url(#${g}${out ? 'o' : ok ? 'a' : 'b'})" style="transition-delay:${delay}ms"/></g>`; };
+  return `<g class="col ${ok ? 'ok' : 'lo'}${few ? ' thin' : ''} ${cls}" ${attr}><path class="bar" data-h="${h.toFixed(1)}" d="${out ? `M${x.toFixed(2)},${BH}V0h${w.toFixed(2)}V${BH}z` : barD(x, w, h)}" fill="url(#${g}${out ? 'o' : ok ? 'a' : 'b'})" style="transition-delay:${delay}ms"/></g>`; };
 const barLeg = (few, txt, o) => (barDG() === DG ? '' : `<span><i class="lk mt"></i>Meta ${o.meta}%</span>`) + `<span><i class="lk ok"></i>Cumple la meta</span><span><i class="lk lo"></i>Debajo de la meta</span>` + (few ? `<span><i class="lk th"></i>${txt}</span>` : '');
 const barIn = svg => requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.add('v')));
 function dotChart(el, wk, o) {
@@ -25,11 +25,11 @@ function dotChart(el, wk, o) {
   for (let w = W0; w <= LAST; w++) vals.push(wk[w] ? wk[w].v : null);
   const sig = o.sig + '|' + DG + '|' + vals.map(v => v == null ? 'x' : v.toFixed(1)).join();
   if (el.dataset.sig !== sig) {
-    el.dataset.sig = sig; const top = barTop(o, vals), hd = barHead(o, W, top); let s = hd[0], few = 0;
+    el.dataset.sig = sig; const was = barWas(el), top = barTop(o, vals), hd = barHead(o, W, top); let s = hd[0], few = 0;
     if (W0 < 1) s += `<line x1="${(1 - W0) * ST - .5}" x2="${(1 - W0) * ST - .5}" y1="0" y2="${BH}" stroke="var(--dim)" stroke-width="1.5"/>`;
     for (let w = W0; w <= LAST; w++) { const d = wk[w], f = !!(d && d.v != null && d.n < 3); f && few++; s += barOne(o, top, d, (w - W0) * ST + (ST - bw) / 2, bw, w < 1 ? 'py' : '', `data-w="${w}"`, (w - W0) * 9, f); }
     el.innerHTML = s + hd[1] + `</svg><div class="wax" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + (W0 < 1 ? `<span>S${W0 + PREVLAST} · ${YEAR - 1}</span><span>S${LAST} · ${YEAR}</span>` : (LAST >= 40 ? [1, 13, 26, 39, LAST] : [1, Math.ceil(NW / 2), NW]).map(w => '<span>S' + w + '</span>').join('')) + '</div><div class="legend">' + barLeg(few, 'Menos de 3 piezas', o) + (W0 < 1 ? `<span><i class="lk py"></i>Últimas semanas de ${YEAR - 1}</span>` : '') + '</div>'; const svg = el.firstChild;
-    barIn(svg);
+    barGo(el, was); barIn(svg); o.span && brush(svg, { at: e => at(e) - W0, x: i => [i * ST, (i + 1) * ST], y: () => [0, BH], tip: (a, b) => el._sp.tip(a, b), done: (a, b) => el._sp.done(a, b) });
     const at = e => { const r = svg.getBoundingClientRect(); return Math.max(W0, Math.min(LAST, Math.floor((e.clientX - r.left) / r.width * (W + DG) / ST) + W0)); };
     const show = e => { const w = at(e), d = el._wk[w]; const r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.classList.toggle('off', +c.dataset.w !== w));
       tip(`<b>${wkTxt(w)} · ${d && d.v != null ? pct(d.v) : 'sin dato'}</b><small>${d ? d.n : 0} ${o.unit}${d && d.n < 3 && d.n ? ' · muestra chica' : ''}</small>${(w >= 1 && typeof ctxWeek === 'function' ? ctxWeek(w) : []).map(t => `<small class="tcx">${esc(t)}</small>`).join('')}`, r.left + (w - W0 + .5) * ST / (W + DG) * r.width, r.top + 10); };
@@ -38,22 +38,22 @@ function dotChart(el, wk, o) {
     svg.addEventListener('pointerleave', () => { untip(); $$('.col.off', svg).forEach(c => c.classList.remove('off')); });
     svg.addEventListener('click', e => { const w = at(e); o.pick(w); });
   }
-  el._wk = wk;
+  el._wk = wk; el._sp = o.span;
 }
 /* La misma gráfica cuando el periodo elegido es corto: una barra por día (semana o mes) o por semana (varios meses) */
 function dotCols(el, cols, o) {
   const n = cols.length, W = 40 * ST, step = W / n, bw = Math.max(4.6, Math.min(step * .66, 38)), DG = barDG(), sig = o.sig + '|' + DG;
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; const top = barTop(o, cols.map(d => d.v)), hd = barHead(o, W, top); let s = hd[0];
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; const was = barWas(el), top = barTop(o, cols.map(d => d.v)), hd = barHead(o, W, top); let s = hd[0];
     cols.forEach((d, i) => { s += barOne(o, top, d, (i + .5) * step - bw / 2, bw, '', `data-i="${i}"`, i * (n > 12 ? 12 : 34), d.n === 1); });
     el.innerHTML = s + hd[1] + `</svg><div class="wax ev" style="padding-right:${(DG / (W + DG) * 100).toFixed(2)}%">` + cols.map(d => `<span>${esc(d.lab || '')}</span>`).join('') + '</div><div class="legend">' + barLeg(cols.some(d => d.v != null && d.n === 1), 'Una sola pieza', o) + '</div>'; const svg = el.firstChild;
-    barIn(svg);
+    barGo(el, was); barIn(svg); o.span && brush(svg, { at: e => at(e), x: i => [i * step, (i + 1) * step], y: () => [0, BH], tip: (a, b) => el._sp.tip(a, b), done: (a, b) => el._sp.done(a, b) });
     const at = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * (W + DG) / step))); };
     const show = e => { const i = at(e), d = el._cols[i], r = svg.getBoundingClientRect(); $$('.col', svg).forEach(c => c.classList.toggle('off', +c.dataset.i !== i));
       tip(`<b>${esc(d.tip)} · ${d.v != null ? pct(d.v) : 'sin dato'}</b><small>${sg1((d.n || 0) + ' ' + o.unit)}${d.n === 1 ? ' · una sola pieza' : ''}</small>`, r.left + (i + .5) * step / (W + DG) * r.width, r.top + 10); };
     svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', show);
     svg.addEventListener('pointerleave', () => { untip(); $$('.col.off', svg).forEach(c => c.classList.remove('off')); });
     svg.addEventListener('click', e => { const d = el._cols[at(e)]; d && d.pick && d.pick(); }); }
-  el._cols = cols;
+  el._cols = cols; el._sp = o.span;
 }
 /* Barritas para una fila cuando el periodo es corto: una por día o por semana; sin dato, una marca en la base */
 function sparkB(vals) { const ok = vals.filter(x => x != null); if (!ok.length) return '<span class="unit">sin datos</span>'; const n = vals.length, W = 120, H = 26, mx = Math.max(...ok) || 1, bw = W / n, w = Math.max(1.5, Math.min(bw - 2, 12));
@@ -263,6 +263,7 @@ function weekChart(el, cur, prev, o) {
       tip(`<b>${q.tipT ? esc(q.tipT(i)) : 'Semana ' + (i + 1)}</b><small>${q.names ? esc(q.names[0]) : q.year}: ${q.last && i >= q.last ? 'todavía no ocurre' : s.cur[i] == null ? 'sin dato' : q.fmt(s.cur[i]) + (q.cnt ? ' · ' + sg1(fmt(q.cnt[i]) + ' ' + q.unit) : '')}</small>${q.names && !q.names[1] ? '' : `<small>${q.names ? esc(q.names[1]) : q.year - 1}: ${s.prev[i] == null ? 'sin dato' : q.fmt(s.prev[i])}</small>`}${(q.ctx && q.ctx.tip[i] || []).map(t => `<small class="tcx">${esc(t)}</small>`).join('')}`, b.left + s.X(i) / s.W * b.width, b.top + s.Y(Math.min(s.mx, Math.max(s.cur[i] || 0, s.prev[i] || 0))) / s.H * b.height); });
     svg.addEventListener('pointerleave', () => { untip(); vl.style.opacity = 0; pd.style.opacity = 0; el._s.rs.forEach(x => x.classList.remove('hov')); });
     svg.addEventListener('click', e => { const s = el._s, i = at(e)[0]; i >= 0 && i < s.n && s.o.pick && s.o.pick(i + 1); });
+    o.span && brush(svg, { at: e => Math.max(0, Math.min((el._s.o.last || el._s.n) - 1, at(e)[0])), x: i => { const s = el._s; return [s.L + i * s.bw, s.L + (i + 1) * s.bw]; }, y: () => [el._s.T0 - 6, H - B], tip: (a, b) => el._s.o.span.tip(a, b), done: (a, b) => el._s.o.span.done(a, b) });
     g && wkMorph(el, g, { dom: A.o.dom, L: A.L, PW: A.PW, T0: A.T0 }, B0); }
   const svg = $('svg', el), rs = $$('.wb', el), bvs = $$('.bv', el), pl = $('.pl', el), nl = {}, nd = {}, up = o.vals ? 32 : 12; $$('.nl', el).forEach(x => nl[x.dataset.n] = x); $$('.nd', el).forEach(x => nd[x.dataset.n] = x);
   el._s = { cur, prev, o, mx, n, W, H: HT, L, bw, X, Y, rs, PW: W - L - Rp, T0 }; svg.setAttribute('aria-label', o.aria); $$('.gt', el).forEach((t, k) => t.textContent = sh(ticks[k]));

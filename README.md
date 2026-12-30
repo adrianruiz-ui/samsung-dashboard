@@ -381,3 +381,9 @@ Cuatro lecturas nuevas en Resultados. Obedecen a periodo, pauta y filtros, y cad
 - `mzOut` (`#mzR`): seguidores y no seguidores en el alcance de Instagram (`rf`, `rnf`, que la base trae en porcentaje). Promedio simple por publicación; se omiten las que no suman entre 95 y 105. Si la selección no trae el dato, la tarjeta se guarda.
 - `mzInt` (`#mzI`): de qué están hechas las interacciones básicas. La suma de la base es reacciones, comentarios, compartidos y guardados; en Instagram incluye reposts y en Facebook, X y LinkedIn incluye clics (comprobado contra la columna de clics en las 285 publicaciones donde aplica).
 - `mzInf` (`#mzN`): con influencer contra propias, por separado orgánico y con pauta y solo en las redes donde hubo influencer. Las interacciones usan la mediana.
+
+### Lo que se maneja con la mano (PR 99, `tacto.js`)
+
+- **Tacómetro que se arrastra** (`kgSim`, tarjetas de meta de Hoy). La aguja se lleva con el dedo, el ratón o las flechas hasta la cifra buscada y la tarjeta dice cuántas piezas harían falta y con qué nivel: lo que promedia el mejor formato o red, el inicio del 25% más alto y el del 10% más alto. Es la cuenta `n · |T − v| / |q − T|` con las publicaciones de la selección (con menos de 20, las del año). «Volver» regresa a la lectura real y cualquier cambio en el centro de control también.
+- **Selector que viaja** (`wkStrip`, Hoy en Semana y Mes). La pastilla va de una semana o mes a otro con `transform`; `barWas` y `barGo` hacen que las barras nuevas salgan de la altura que tenían.
+- **Elegir arrastrando** (`brush`) en las gráficas de tiempo de Hoy y Resultados: abre la ventana de contenidos del tramo con lo que dejó en promedio cada día o semana. Una gráfica nueva lo recibe con la opción `span: { tip, done }`. Un toque simple sigue abriendo ese punto.
