@@ -608,3 +608,20 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada
 
 - Los reproductores que se preparan antes de verse ahora esperan dentro de la pantalla, sin verse. Fuera de ella el navegador los deja en pausa y, con TikTok real, algunos no terminaban su revisión hasta aparecer.
 - Al quedar listos y pintados se esconden, así que ya no usan recursos, y su primer cuadro sale de inmediato cuando aparece su tarjeta.
+
+### El siguiente nivel del Excel con una frase (PR 121)
+
+- **Gráficas nativas de Excel**: se piden en la frase («con gráfica», «con gráfica de líneas») o con el botón «Gráfica». Se ven igual en la vista previa y en el libro, donde quedan editables y ligadas a sus celdas. La forma la decide la pregunta: tiempo en columnas o líneas, partes de un total en dona o barras apiladas, lo demás en barras. Nunca hay dos ejes: cada medida lleva su gráfica. La línea punteada es la meta y solo sale donde la meta aplica.
+- **De dónde sale cada número**: tocar una celda o una barra abre las publicaciones que la forman, de la que más pesa a la que menos, cada una con su ficha. Se pueden agregar como pestaña.
+- **Autocompletar**: mientras se escribe propone solo lo que existe en la base, con cuántas publicaciones hay dentro de lo ya pedido. Tab o clic para aceptar.
+- **Ajusta tu pedido**: un renglón para seguir la conversación («ahora solo reels», «agrégale VTR», «cambia Instagram por TikTok», «en la segunda por semana», «quita la gráfica de la última»). Cada ajuste reescribe la frase, dice qué cambió y se deshace con un toque.
+- **Guardar y compartir**: el pedido se guarda con nombre en el equipo (`smx-xls-guardados`) y se copia como liga. «Siempre con lo último» cambia el mes o la semana fija por «el último mes» o «la última semana», para que la misma liga traiga siempre lo más reciente. También salen en el buscador (Ctrl K).
+- **Teléfono**: las etiquetas van en un solo renglón que se desliza, para que la hoja quede a la vista.
+
+Decisiones que se pueden cambiar: una gráfica sin desglose usa el tiempo; una lista dibuja hasta 24 publicaciones; un ajuste que ya es un pedido completo («las 5 campañas con más alcance») entra como pestaña nueva; los pedidos guardados viven solo en ese navegador, y la liga lleva la frase, nunca datos: quien la abre necesita su sesión.
+
+Para quien edite: `nuevo/grafica.js` (`XLG`) decide la gráfica, la dibuja en SVG y escribe el XML del libro con los mismos valores; `nuevo/platica.js` (`PLT`) tiene el autocompletado, los ajustes y los guardados. La frase sigue siendo la única fuente: todo ajuste la reescribe y se vuelve a leer. La línea de meta va con valores escritos dentro de la gráfica; Excel la dibuja, LibreOffice no.
+
+Corregido de paso: «sin gráfica» se entiende, «alcance promedio» ya no toma otra medida cercana, los totales largos no se cortan y elegir con Enter en el buscador ya no cierra la ventana recién abierta.
+
+Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del libro contra un cálculo aparte y cada punto de gráfica contra su celda. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
