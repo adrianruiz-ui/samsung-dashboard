@@ -238,6 +238,12 @@ Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al p
 
 Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
 
+## Tacómetros con volumen (29-dic, noche) en `nuevo/`
+
+Idea 60 de la lista de 3D: el tacómetro se lee como instrumento físico sin dejar de ser un solo SVG nítido. `ggKit()` en `report.js` agrega a la carátula un aro (`.gb`), un canal con degradado (`.gt`), brillo y sombra que siguen al arco de valor (`.gh`, `.gs`) y un botón esférico; `paint()` y `updTc` (`more.js`) los mueven junto con el arco. Estilos `.gg .gb/.b0/.b1/.t0/.t1/.gh/.gs/.k0/.k1` en `index.html`, con su versión oscura. Aplica a Hoy, Resultados (conteo), Mapa, Reporte y ficha; las descargas como imagen lo conservan.
+
+Se probó inclinar la carátula hacia el puntero y se descartó: al girarla en 3D el texto se ablanda, y nada puede verse pixelado.
+
 ## Interacciones básicas y ER básico primero (29-dic, noche) en `nuevo/`
 
 Regla de Adrian: «siempre vamos a priorizar interacciones básicas y el ER básico (aplica para todas las secciones)». En cualquier lugar donde haya que elegir qué indicador abre, cuál va primero o con cuál se titula, van las interacciones básicas y el ER básico; alcance y VTR siguen, pero después.
