@@ -51,10 +51,16 @@ LABELS.forEach((L, li) => { const k = DB.labs.indexOf(L.k), cnt = {}; P.forEach(
   if (vals.length) { L.real = 1; L.vals = vals; L.get = o => { const i = o.lab ? vals.indexOf(o.lab[k]) : -1; return i < 0 ? null : i; }; return; }
   L.get = o => { if (o.w < Math.max(1, LAST - 11) || o.paid || o.f === STORIES) return null; const b = (o.ix || 1) > 1.15 ? .35 : 0, r = rnd(o.i * 13 + li * 7); return Math.min(3, Math.floor((r * (1 - b) + (li % 2 ? b : 0)) * 4)); }; });
 
-/* Meses: la semana 1 empieza el domingo de la semana que contiene el 1 de enero. Un post de fines de diciembre que cae en las semanas 1 o 2 cuenta para enero, igual que cuenta para el año. */
+/* Meses: la semana 1 empieza el domingo que dice la base (DB.w1: fecha contra número de semana); sin capturas, el domingo de la semana que contiene el 1 de enero.
+   Un post de fines de diciembre que cae en las semanas 1 o 2 cuenta para enero, y uno del 1 o 2 de enero que cae en la semana 53 cuenta para diciembre: igual que cuentan para el año. */
 const MES = [, 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const W1 = (() => { const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay()); return d.getTime(); })(), wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
-const mo = o => o.w >= 1 && o.w <= 2 && o.m === 12 ? 1 : o.m;
+const W1D = (() => { if (DB.w1) return new Date(DB.w1[0], DB.w1[1], DB.w1[2]); const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay()); return d; })(), W1 = W1D.getTime(), NWY = DB.nw || 52, wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
+const mo = o => { const w = o.w >= 1 ? o.w : o.w + PREVLAST; return o.m === 12 && w <= 2 ? 1 : o.m === 1 && w >= 52 ? 12 : o.m; };
+/* Los días que forman un mes en las gráficas día por día: los del calendario y, si la base trae publicaciones de la orilla del año que cuentan para ese mes (28 al 31 de diciembre en enero, 1 y 2 de enero en diciembre), también esos */
+const moDays = (M, y = YEAR) => { const l = Array.from({ length: new Date(y, M, 0).getDate() }, (_, i) => new Date(y, M - 1, i + 1)); if ((M !== 1 && M !== 12) || y !== YEAR) return l;
+  const x = new Set(); P.forEach(o => { if (o.w >= 1 && o.m !== M && mo(o) === M) x.add(+o.d.slice(0, 2)); }); const e = [...x].sort((a, b) => a - b); if (!e.length) return l;
+  return M === 1 ? Array.from({ length: 32 - e[0] }, (_, i) => new Date(y - 1, 11, e[0] + i)).concat(l) : l.concat(Array.from({ length: e[e.length - 1] }, (_, i) => new Date(y + 1, 0, i + 1))); };
+const dKey = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 const monRange = M => { const r = [Math.max(1, wkOf(new Date(YEAR, M - 1, 1).getTime())), Math.min(LAST, wkOf(new Date(YEAR, M, 0).getTime()))]; r.m = M; r.ms = [M]; return r; };
 /* Varios meses: el rango cubre del primero al último y r.ms dice cuáles cuentan (pueden ir salteados) */
 const monsRange = ms => { if (ms.length === 1) return monRange(ms[0]); const r = [monRange(ms[0])[0], monRange(ms[ms.length - 1])[1]]; r.ms = ms; return r; };

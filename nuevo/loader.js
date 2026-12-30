@@ -1,5 +1,6 @@
 /* Carga en vivo: mismo acceso con Google (@ganem.mx) que el dashboard actual, lectura de solo consulta de la BDD.
-   La hoja 2027 ya trae el histórico de 2026, así que una sola fuente sirve para los dos años. */
+   Se leen dos hojas a la vez: la 2027, que trae una copia de 2026 al 19 de diciembre, y la 2026, donde Data sigue capturando hasta cerrar el año.
+   Se juntan en join() antes de armar nada, así que el resto del tablero ve una sola base. */
 (() => {
   const SHEET_ID = '1mmHfYs5ur_ySoa-BEyzhqZziAU_lbczjwaozR-fejlA';
   const TABS = [['Facebook', '📘 Facebook'], ['Instagram', '📷 Instagram'], ['YouTube', '▶️ YouTube'], ['TikTok', '🎵 TikTok'], ['X', '𝕏 X'], ['LinkedIn', '💼 LinkedIn'], ['Threads', '🧵 Threads']];
@@ -8,7 +9,7 @@
   const XTRA = ['Impresiones', 'Views', 'Inter. Totales', 'Reacciones', 'Comentarios', 'Compartidos', 'Guardados', 'Clics', 'T. Prom. Vista', 'ER Views %', 'ER LAO %', 'CTR %', 'Tasa de recomendación %', 'Tasa de conversación %', 'Alcance Seguidores', 'Alcance No Seguidores', 'Repost'];
   const CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com', DOMAIN = 'ganem.mx';
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
-  const AUTH_KEY = 'smx-auth', CV = 7, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
+  const AUTH_KEY = 'smx-auth', CV = 8, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; };
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -38,16 +39,80 @@
 
   /* Una sola llamada trae las siete pestañas y, de paso, la captura de seguidores y sus metas (antes eran dos lecturas) */
   const RANGES = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'✏️ Captura seguidores'!A2:G", "'✏️ Metas'!A2:H"]);
-  let rawTxt = null, rawMem = null, folSeed = null, folMem = null;
+  /* La hoja 2026: mismas siete pestañas y su tabla de seguidores por semana. Si la cuenta no puede abrirla (o cambió de pestañas) el tablero abre igual con la copia, y lo dice junto al título. */
+  const H26 = '1TcmeDE08Df6Qk4lzRe6PhIBq5qOBUCC_vvHZq4UWD98', Y26 = 2026, R26 = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'Followers'!A3:DZ12"]), NWK = { 2026: 53 }; /* 2026 cierra en la semana 53 */
+  const grab = (id, ranges) => fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchGet?${ranges.map(r => 'ranges=' + encodeURIComponent(r)).join('&')}&majorDimension=ROWS&fields=valueRanges.values`, { headers: { Authorization: 'Bearer ' + auth.token } });
+  async function fetch26(n = R26.length) {
+    const r = await grab(H26, R26.slice(0, n)); if (r.ok) return r.text();
+    if (r.status === 400 && n > TABS.length) return fetch26(TABS.length);
+    if (r.status === 400 || r.status === 403 || r.status === 404) return '';
+    throw new Error('Google Sheets no respondió (' + r.status + '). Intenta de nuevo en un momento.');
+  }
+  /* Las dos hojas en paralelo. Al abrir, la 2026 no puede detener al tablero: si falla o tarda más de 8 segundos se abre con la copia (b = null) y la primera revisión en vivo la trae */
+  const readAll = open => { const b = fetch26(); return Promise.all([fetchTxt(), open ? Promise.race([b.catch(() => null), new Promise(r => setTimeout(() => r(null), 8000))]) : b]); };
+  let raw = null, rawMem = null, folSeed = null, folMem = null;
   async function fetchTxt(n = RANGES.length) {
-    const q = RANGES.slice(0, n).map(r => 'ranges=' + encodeURIComponent(r)).join('&');
-    const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}&majorDimension=ROWS&fields=valueRanges.values`, { headers: { Authorization: 'Bearer ' + auth.token } });
+    const r = await grab(SHEET_ID, RANGES.slice(0, n));
     if (r.status === 401) { try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {} throw Object.assign(new Error('Tu sesión venció. Entra de nuevo.'), { relogin: true }); }
     if (r.status === 400 && n > TABS.length) return fetchTxt(TABS.length); /* si faltara la pestaña de seguidores, el tablero abre igual */
     if (r.status === 403 || r.status === 404) throw new Error(`Tu cuenta ${auth.email} no tiene acceso a la BDD 2027. Pide a Data que te la comparta como lector.`);
     if (!r.ok) throw new Error('Google Sheets no respondió (' + r.status + '). Intenta de nuevo en un momento.');
     return r.text();
   }
+  /* ---- Junta la hoja 2026 con la 2027, renglón por renglón y ya con la forma de la 2027.
+     Una publicación que está en las dos aparece una vez: se reconoce por su link y, si no trae (las Stories), por fecha, formato y cifras.
+     En lo de 2026 manda la hoja 2026 (cifras, pauta y correcciones) y la 2027 conserva lo suyo: nombres homologados, copy y etiquetas creativas.
+     Las medidas calculadas salen de las mismas fórmulas de la hoja 2027 (en Instagram las básicas suman Repost; en las demás redes, Clics). ---- */
+  const CALC = ['Inter. Básicas', 'Inter. Totales', 'ER Básico %', 'ER Views %', 'ER LAO %', 'CTR %', 'VTR %', 'Tasa de recomendación %', 'Tasa de conversación %'].map(norm);
+  const NUMS = ['Semana', 'Año', 'Duración (seg)', 'Alcance', 'Impresiones', 'Views', 'Reacciones', 'Comentarios', 'Compartidos', 'Guardados', 'Repost', 'Clics', 'T. Prom. Vista', 'Nuevos Seguidores', 'Alcance Seguidores', 'Alcance No Seguidores'].map(norm);
+  const bare = t => norm(t).replace(/[^a-z0-9]+/g, ''), dmy = t => { const m = String(t || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? [+m[1], +m[2], +m[3]] : null; };
+  const linkId = u => { u = String(u || '').trim(); if (!/^https?:\/\//i.test(u)) return ''; try { const x = new URL(u); [...x.searchParams.keys()].forEach(k => /^(utm_|igsh|xmt$|hl$|rcm$|cplk$|srtk$|mibextid$|img_index$)/.test(k) && x.searchParams.delete(k)); return x.hostname.replace(/^(www|m)\./, '') + x.pathname.replace('/reels/', '/reel/').replace(/\/+$/, '') + x.search; } catch (e) { return u; } };
+  const two = q => String(q).padStart(2, '0'), wk26 = d => Math.floor(Math.round((Date.UTC(d[2], d[1] - 1, d[0]) - Date.UTC(2025, 11, 28)) / 864e5) / 7) + 1; /* la semana 1 de 2026 empezó el domingo 28 de diciembre */
+  function blend(v, u, net) {
+    if (!v.length || u.length < 2) return v;
+    const H = v[0].map(norm), h = u[0].map(norm), at = n => H.indexOf(norm(n)), of = n => h.indexOf(norm(n)), cols = [];
+    H.forEach((n, j) => { const k = n ? h.indexOf(n) : -1; if (k >= 0 && !CALC.includes(n)) cols.push([j, k, n]); });
+    const K = o => ['Link', 'Fecha', 'Formato', 'Alcance', 'Reacciones', 'Campaña', 'Subcampaña'].map(o), A = K(at), B = K(of), T = H.map(() => -1); if (A[1] < 0 || B[1] < 0) return v;
+    const keys = (r, C) => { const d = dmy(r[C[1]]); if (!d) return null; const f = d.join('.'), fm = bare(r[C[2]]), re = num(r[C[3]]); return { d, f, l: linkId(r[C[0]]), n: re > 0 ? [f, fm, re, num(r[C[4]]) || 0].join('|') : '', c: [f, fm, bare(r[C[5]]), bare(r[C[6]])].join('|') }; };
+    const out = v.slice(), used = new Set(), IX = { l: new Map(), n: new Map(), c: new Map() }, info = [];
+    for (let i = 1; i < v.length; i++) { const q = keys(v[i], A); info[i] = q; if (q) for (const k in IX) if (q[k]) (IX[k].get(q[k]) || IX[k].set(q[k], []).get(q[k])).push(i); }
+    const free = (k, q, ok) => { const l = (q[k] && IX[k].get(q[k]) || []).filter(i => !used.has(i) && (!ok || ok(info[i]))); return l.find(i => info[i].f === q.f) ?? l[0]; };
+    const todo = []; for (let i = 1; i < u.length; i++) { const q = keys(u[i], B); if (!q || q.d[2] < Y26) continue; const m = q.l ? free('l', q) : undefined; if (m != null) used.add(m); todo.push([u[i], q, m]); }
+    todo.forEach(x => { if (x[2] == null) { x[2] = free('n', x[1]); if (x[2] != null) used.add(x[2]); } });
+    todo.forEach(x => { if (x[2] == null) { x[2] = free('c', x[1], a => !a.l || !x[1].l); if (x[2] != null) used.add(x[2]); } });
+    todo.forEach(([r, q, m]) => {
+      const old = m == null ? null : v[m], row = old ? old.slice() : Array(H.length).fill(''); let ch = !old, re = !old; /* re: cambió una cifra de la que salen las calculadas */
+      cols.forEach(([j, k, n]) => { let b = String(r[k] ?? '').trim(); const a = String(row[j] ?? ''); if (!b || a === b) return;
+        if (NUMS.includes(n)) { const y = num(b), x = num(a); if (y == null) return; const share = n.startsWith('alcance ') , dec = (b.split('.')[1] || '').replace(/\D/g, '').length; /* el reparto del alcance viene como 85.2 o 85.2% */
+          if (share) b = y + '%'; if (x != null && Math.abs(x - y) <= (share ? .06 : n === 't. prom. vista' ? .5 * Math.pow(10, -dec) + 1e-9 : 1e-6)) return; }
+        else if (n === 'link' ? linkId(a) === linkId(b) : n === 'fecha' ? (d => d && d.join() === q.d.join())(dmy(a)) : bare(a) === bare(b)) return;
+        row[j] = b; ch = true; if (NUMS.includes(n) && !n.startsWith('alcance ')) re = true; });
+      { const a = num(row[at('VTR %')]), b = num(r[of('VTR %')]); if (b > 0 && (a == null || Math.abs(a - b) > .06)) ch = re = true; }
+      if (!ch) return; if (!re) { out[m] = row; return; }
+      const cS = at('Semana'); if (cS >= 0 && !num(row[cS])) row[cS] = String(wk26(q.d)); /* si aún no le ponen semana, la da la fecha */
+      const g = n => num(row[at(n)]), set = (n, x, d) => { const j = at(n); if (j >= 0) row[j] = x == null || !isFinite(x) ? '' : d == null ? Math.round(x).toLocaleString('en-US') : (x * 100).toFixed(d) + '%'; };
+      const reach = g('Alcance'), rx = g('Reacciones'), cm = g('Comentarios') || 0, sh = g('Compartidos') || 0, sv = g('Guardados') || 0, rp = net === 'Instagram' ? g('Repost') || 0 : 0, clk = g('Clics'), im = g('Impresiones'), tw = g('T. Prom. Vista'), du = g('Duración (seg)'), vt = num(r[of('VTR %')]);
+      const bas = reach == null && rx == null ? null : (rx || 0) + cm + sh + sv + (net === 'Instagram' ? rp : clk || 0), tot = bas == null ? null : bas + (g('Views') || 0), per = x => reach > 0 && x != null ? x / reach : null;
+      set('Inter. Básicas', bas); set('Inter. Totales', tot); set('ER Básico %', per(bas), 2); set('ER Views %', per(tot), 2); set('ER LAO %', per(bas == null ? null : bas + (g('Nuevos Seguidores') || 0)), 2);
+      set('CTR %', im > 0 && clk != null ? clk / im : null, 2); set('VTR %', vt > 0 ? vt / 100 : du > 0 && tw > 0 ? tw / du : null, 1); set('Tasa de recomendación %', per(bas == null ? null : sh + sv + rp), 2); set('Tasa de conversación %', per(bas == null ? null : cm), 2);
+      if (old) out[m] = row; else out.push(row); });
+    return out;
+  }
+  /* Seguidores de 2026: allá es una tabla con dos columnas por semana y aquí una fila por cuenta y semana */
+  function blendFol(v, u) {
+    const top = u.findIndex(r => norm(r[0]) === 'plataforma'); if (!v.length || top < 0) return v;
+    const H = v[0].map(norm), c = n => H.indexOf(norm(n)), iD = c('Semana que inicia'), iN = c('Cuenta'), iV = c('Seguidores'), iW = c('Semana'), iY = c('Año'); if (iD < 0 || iN < 0 || iV < 0) return v;
+    const out = v.slice(), ix = new Map(); v.forEach((r, i) => { const d = i && dmy(r[iD]); d && ix.set(bare(r[iN]) + d.join('.'), i); });
+    const wks = u[top].map((t, j) => [+(String(t).match(/week\s*(\d+)/i) || [])[1] || 0, j]).filter(x => x[0]);
+    for (let i = top + 1; i < u.length; i++) { const nm = String(u[i][0] || '').replace(/\s*\|\s*/g, ' ').trim(); if (!nm) continue;
+      wks.forEach(([w, j]) => { const val = num(u[i][j]); if (!(val > 0)) return; const d = new Date(2025, 11, 28 + (w - 1) * 7), D = [d.getDate(), d.getMonth() + 1, d.getFullYear()], k = ix.get(bare(nm) + D.join('.'));
+        if (k != null) { if (num(v[k][iV]) !== val) { const r = v[k].slice(); r[iV] = String(val); out[k] = r; } return; }
+        const r = Array(H.length).fill(''); r[iD] = two(D[0]) + '/' + two(D[1]) + '/' + D[2]; r[iN] = nm; r[iV] = String(val); if (iW >= 0) r[iW] = String(w); if (iY >= 0) r[iY] = String(Y26); out.push(r); }); }
+    return out;
+  }
+  const join = (a, b) => { const A = JSON.parse(a).valueRanges || [], B = b ? JSON.parse(b).valueRanges || [] : [], F = TABS.length;
+    TABS.forEach((t, p) => { if (A[p] && B[p]) A[p] = { values: blend(A[p].values || [], B[p].values || [], t[0]) }; });
+    if (A[F] && B[F]) A[F] = { values: blendFol(A[F].values || [], B[F].values || []) }; return A; };
   /* Seguidores: pestañas de captura y metas */
   function parseFol(vr) {
     const tab = i => (vr[i] && vr[i].values) || [], hd = v => (v[0] || []).map(norm), rows = [], goals = [];
@@ -59,13 +124,13 @@
     return { rows, goals };
   }
   window.smxFollowers = () => folMem || (folMem = (async () => { if (folSeed) return folSeed;
-    const q = RANGES.slice(TABS.length).map(r => 'ranges=' + encodeURIComponent(r)).join('&');
-    const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}&majorDimension=ROWS`, { headers: { Authorization: 'Bearer ' + auth.token } });
+    const [r, b] = await Promise.all([grab(SHEET_ID, RANGES.slice(TABS.length)), grab(H26, R26.slice(TABS.length)).then(x => x.ok ? x.json() : null).catch(() => null)]);
     if (!r.ok) throw new Error('No se pudo leer la captura de seguidores (' + r.status + ').');
-    return parseFol((await r.json()).valueRanges || []);
+    const vr = (await r.json()).valueRanges || [], u = b && b.valueRanges && b.valueRanges[0]; if (vr[0] && u) vr[0] = { values: blendFol(vr[0].values || [], u.values || []) };
+    return parseFol(vr);
   })().catch(e => { folMem = null; throw e; }));
   /* Pregúntale a la base usa las filas completas: el texto de la última lectura se guarda en memoria y se interpreta hasta que alguien lo pide */
-  window.smxRaw = async () => { if (!rawMem) { if (!rawTxt) rawTxt = await fetchTxt(); rawMem = (JSON.parse(rawTxt).valueRanges || []).slice(0, TABS.length); } return rawMem.map((vr, p) => ({ plat: TABS[p][0], values: (vr && vr.values) || [] })); };
+  window.smxRaw = async () => { if (!rawMem) { if (!raw) raw = await readAll(true); rawMem = join(...raw).slice(0, TABS.length); } return rawMem.map((vr, p) => ({ plat: TABS[p][0], values: (vr && vr.values) || [] })); };
   function compact(vrs) {
     const rows = [], miss = [];
     vrs.forEach((vr, p) => { const v = vr.values || []; if (!v.length) return; const H = v[0].map(norm), col = n => H.indexOf(norm(n)), need = ['Fecha', 'Semana', 'Formato', 'Tipo Pauta', 'Alcance', 'Inter. Básicas', 'ER Básico %', 'VTR %', 'Duración (seg)'];
@@ -84,14 +149,18 @@
   function build(all, year) {
     const dic = { f: [], t: [], c: [], pr: [], e: [], sc: [] }, ix = (k, v) => { v = v || 'NA'; let i = dic[k].indexOf(v); if (i < 0) i = dic[k].push(v) - 1; return i; };
     const years = [...new Set(all.map(r => r[1]))].sort(), cur = all.filter(r => r[1] === year), prev = all.filter(r => r[1] === year - 1), last = Math.max(0, ...cur.map(r => r[2])), prevLast = Math.max(0, ...prev.map(r => r[2]));
+    /* En qué domingo empieza la semana 1: lo dicen los renglones capturados (fecha contra número de semana), para que el calendario del tablero coincida con la hoja. Sin renglones, sigue al cierre del año anterior */
+    const ry = r => r[1] + (r[21] === 12 && r[2] <= 2 ? -1 : r[21] === 1 && r[2] >= 52 ? 1 : 0), sun = (r, w) => { const d = new Date(ry(r), r[21] - 1, +r[3].slice(0, 2)); d.setDate(d.getDate() - d.getDay() - (w - 1) * 7); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+    const vote = {}; if (cur.length) cur.forEach(r => { const k = sun(r, r[2]); vote[k] = (vote[k] || 0) + 1; }); else prev.filter(r => r[2] === prevLast && prevLast >= 52).forEach(r => { const k = sun(r, 0); vote[k] = (vote[k] || 0) + 1; });
+    const w1 = Object.keys(vote).sort((a, b) => vote[b] - vote[a])[0];
     const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || '', r[23] || 0, r[24] || 0];
     const rows = cur.map(r => mk(r, r[2])).concat(prev.map(r => mk(r, r[2] - prevLast)));
-    const lastRows = cur.filter(r => r[2] === last).map(r => r[3]).sort((a, b) => a.slice(3) + a.slice(0, 2) < b.slice(3) + b.slice(0, 2) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
-    return { plats: TABS.map(t => t[0]), ...dic, rows, year, years, last, prevLast, n: cur.length, labs: LABS, cut: cd ? +cd.slice(0, 2) + ' ' + MES[+cd.slice(3) - 1] : '', email: auth && auth.email };
+    const dk = d => (last >= 52 && d.slice(3) === '01' ? '13' : last <= 2 && d.slice(3) === '12' ? '00' : d.slice(3)) + d.slice(0, 2), lastRows = cur.filter(r => r[2] === last).map(r => r[3]).sort((a, b) => dk(a) < dk(b) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
+    return { plats: TABS.map(t => t[0]), ...dic, rows, year, years, last, prevLast, w1: w1 ? w1.split('-').map(Number) : null, nw: Math.max(NWK[year] || 52, last), n: cur.length, labs: LABS, cut: cd ? +cd.slice(0, 2) + ' ' + MES[+cd.slice(3) - 1] : '', email: auth && auth.email };
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'views.js', 'fx.js'], warmed = {};
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'brand.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'views.js', 'fx.js'], warmed = {};
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   window.smxLoad = list => { list = [].concat(list); return Promise.all(list.map(warm)).then(() => new Promise((res, rej) => { let left = list.length;
     list.forEach(src => { const s = document.createElement('script'); s.src = src + '?v=' + V; s.async = false; s.onload = () => { --left || res(); }; s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); }); })); };
@@ -106,7 +175,8 @@
   const cGet = () => idb('readonly', s => s.get('bdd')).catch(() => null), cPut = v => idb('readwrite', s => s.put(v, 'bdd')).catch(() => {});
   cDel = () => idb('readwrite', s => s.delete('bdd')).catch(() => {});
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + '.' + s.length; };
-  const take = txt => { const vr = JSON.parse(txt).valueRanges || [], rows = compact(vr.slice(0, TABS.length)), fol = vr.length > TABS.length ? parseFol(vr.slice(TABS.length)) : null; return { v: CV, email: auth.email, at: Date.now(), rows, fol, sig: hash(JSON.stringify([rows, fol])), rawSig: hash(txt) }; };
+  const rawSig = ([a, b]) => hash(a) + '/' + (b == null ? '?' : hash(b)); /* «?»: la hoja 2026 no llegó a tiempo y falta traerla */
+  const take = q => { const vr = join(...q), rows = compact(vr.slice(0, TABS.length)), fol = vr.length > TABS.length ? parseFol(vr.slice(TABS.length)) : null; return { v: CV, email: auth.email, at: Date.now(), rows, fol, no26: q[1] ? 0 : q[1] == null ? 2 : 1, sig: hash(JSON.stringify([rows, fol])), rawSig: rawSig(q) }; };
   const idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 2500 }) : setTimeout(r, 60));
 
   let cur = null;
@@ -114,12 +184,12 @@
     try {
       let force = false; try { force = !!sessionStorage.getItem('smx-force'); sessionStorage.removeItem('smx-force'); sessionStorage.removeItem('smx-nuevo-cache-6'); } catch (e) {}
       let c = force ? null : await cGet(); if (c && (c.v !== CV || c.email !== auth.email || !Array.isArray(c.rows) || !c.rows.length)) c = null;
-      let fresh = false; if (!c) { say('Leyendo la base en vivo…'); rawTxt = await fetchTxt(); c = take(rawTxt); fresh = true; cPut(c); }
+      let fresh = false; if (!c) { say('Leyendo la base en vivo…'); raw = await readAll(true); c = take(raw); fresh = raw[1] != null; cPut(c); }
       cur = c; folSeed = c.fol || null; const all = c.rows;
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0; try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); msg.textContent = 'Armando el tablero…'; await pageFresh; await window.smxLoad(FILES); gate.classList.add('out'); setTimeout(() => { if (gate.classList.contains('out')) gate.hidden = true; }, 420); live(fresh);
+      window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await window.smxLoad(FILES); gate.classList.add('out'); setTimeout(() => { if (gate.classList.contains('out')) gate.hidden = true; }, 420); live(fresh);
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
   }
 
@@ -138,8 +208,8 @@
   async function sync() {
     if (pend) return trySoft(); if (syncing || !cur) return; if (!auth || auth.exp < Date.now() + 20e3) return pill('exp');
     syncing = true; pill('syn');
-    try { const txt = await fetchTxt(); await idle(); const rs = hash(txt); rawTxt = txt; rawMem = null;
-      if (rs !== cur.rawSig) { await idle(); const n = take(txt); if (n.sig !== cur.sig) { await cPut(n); pend = 'data'; } else cur.rawSig = rs; }
+    try { const q = await readAll(); await idle(); const rs = rawSig(q); raw = q; rawMem = null;
+      if (rs !== cur.rawSig) { await idle(); const n = take(q); if (n.sig !== cur.sig) { await cPut(n); pend = 'data'; } else cur.rawSig = rs; }
       syncAt = Date.now(); if (!pend && await pageAge()) pend = 'code';
       pill(pend ? 'new' : 'ok'); pend && trySoft();
     } catch (e) { pill(e.relogin ? 'exp' : 'err'); }
