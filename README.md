@@ -229,3 +229,7 @@ Espacio nuevo, **Historias** (grupo Análisis de la barra lateral, tecla 7, busc
 - **5. ¿Qué red llegó primero?** Carrera de redes: el periodo se reproduce y las barras acumulan alcance y se rebasan; la frase narra los saltos grandes y los cambios de líder. En lugar de fichas lleva una línea de tiempo que se toca o se arrastra. Sin reproducir muestra el cierre.
 - **Cómo está hecho**: SVG y HTML; solo se animan `transform`, `opacity` y `fill`. Las figuras conservan su identidad entre pasos (no se vuelve a escribir el DOM) y por eso viajan de un acomodo a otro. Sin librerías nuevas.
 - **Ligas**: el espacio viaja en la dirección como los demás (`#his-...`).
+
+### Fuente y método al pie de cada tarjeta (misma tanda)
+
+Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al pie una línea con la fuente, el corte de la base, cuántas publicaciones tiene la selección y, donde aplica, cómo se calcula (`srcBar()` y `SRC_M` en `story.js`, llamada desde `update()`). Las imágenes que se descargan de una tarjeta llevan esa misma línea. Para agregar la nota de método de una tarjeta basta su id en `SRC_M`.
