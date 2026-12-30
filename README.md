@@ -554,3 +554,11 @@ Probado en contenedor con Chromium: siete espacios, claro y oscuro, 402, 1200, 1
 - Una semana o un mes sin terminar ya no se lee como caída: dice hasta qué día va, en Hoy, Resultados, Historias, el reporte y el PowerPoint.
 - Arranque de 2027 ensayado con cero, uno, pocos y dos semanas de datos, y con publicaciones registradas todavía sin métricas: textos claros en lugar de ceros y caídas de 100%.
 - La semana 1 de 2027 se cuenta del 3 al 9 de enero también cuando todavía no hay datos.
+
+### Barras de desplazamiento propias (PR 115)
+
+- Con mouse, la barra del sistema ya no aparece: una pastilla delgada flota encima del contenido, sin carril y sin ocupar ancho. La de la página queda tenue; la de cada ventana, menú o lista aparece al entrar con el mouse o al desplazarla, y se puede arrastrar.
+- Las tablas dentro de las tarjetas se ven completas, sin desplazamiento interno. La de red por red de Hoy mostraba una barra por 2 píxeles de sobra.
+- El menú izquierdo se desvanece abajo cuando no cabe completo, en lugar de mostrar una barra.
+- Las ventanas con tabla aprovechan todo su alto.
+- En teléfono no cambia nada: sigue la barra del sistema, que ya flota.
