@@ -269,7 +269,7 @@ function* updHoyG() {
   /* Barras */
   const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = pool(r, o => o.p === IG), igP = pr ? pool(pr, o => o.p === IG) : null;
   const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
-  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], sel: fHas('p', p), ...vtrOf(pool(r, o => o.p === p)), prev: pr ? vtrOf(pool(pr, o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], pi: p, sel: fHas('p', p), ...vtrOf(pool(r, o => o.p === p)), prev: pr ? vtrOf(pool(pr, o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
   const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
     const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
   RL.top = top[0]; RL.isE = isE;
@@ -889,7 +889,7 @@ const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new Interse
 const lzWatch = () => { if (lzIO) for (const c of main.children) lzIO.observe(c); };
 const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e ? LZP.get(e) : true; };
 const lzSig = () => $$('.chap', main).map(c => c.textContent).join('|');
-function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
+function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
   if (LZF && !RM) return lzPump(st);
   lzStep(st);
@@ -902,7 +902,28 @@ function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; cons
   lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; side(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
 function lzFlush() { const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
 addEventListener('beforeprint', lzFlush);
-function update() { LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); srcBar(); sgDom(main); folLater(); } side(); creWarmed || setTimeout(creWarm, 2400); }
+/* ---- Revisor de gráficas ----
+   Ninguna gráfica puede quedarse en blanco sin que el tablero se dé cuenta. Con la página quieta y en un rato libre se revisan las tarjetas a la vista:
+   - Una marca (barra, columna, relleno) que en reposo sigue con escala cero por una hoja de estilos es siempre un error: se muestra y queda anotada en VG.log.
+   - Una barra horizontal lleva en `data-w` el ancho que le toca; si su resorte no llegó, se le pone.
+   Si una tarjeta falla al armarse (vgFail), el espacio se vuelve a armar una vez; si falla de nuevo, lo que quedó vacío lo dice y ofrece reintentar.
+   Nunca inventa un valor: solo muestra lo que ya estaba calculado. La prueba de fluidez reporta cuántas veces hizo falta. */
+const VG = { n: 0, log: [], err: {}, t: 0 };
+const vgFlat = e => { const c = getComputedStyle(e); if (c.display === 'none') return false; const m = c.transform.match(/^matrix\(([^)]+)\)/); if (!m) return false; const v = m[1].split(',').map(Number); return Math.abs(v[0] * v[3] - v[1] * v[2]) < 1e-4; };
+const vgNote = (t, what) => { VG.n++; VG.log.length < 40 && VG.log.push([S.space, t.id || '', what]); console.warn('Gráfica reparada:', S.space, t.id, what); };
+function vgTile(t) { let bad = 0;
+  for (const e of [...t.querySelectorAll('.bar,.col,svg path[class],svg rect[class],svg g[class]')].slice(0, 500)) { if (e.style.transform || !vgFlat(e) || (e.getAnimations && e.getAnimations().length)) continue; e.style.transition = 'none'; e.style.transform = 'none'; bad++; }
+  if (!SP.size) for (const e of t.querySelectorAll('.fill[data-w]')) if (Math.abs((parseFloat(e.style.width) || 0) - e.dataset.w) > 1.5) { e.style.width = e.dataset.w + '%'; bad++; }
+  bad && vgNote(t, bad + (bad === 1 ? ' marca' : ' marcas')); }
+function vgRun() { VG.t = 0; if (document.hidden || LZ || SP.size || performance.now() - lzScr < 500) return vgSoon(900);
+  const l = $$('.tile', main).filter(t => { if (t.hidden || t._vg === t.innerHTML.length) return false; const b = t.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; });
+  const next = () => { const t = l.shift(); if (!t) return; if (t.isConnected) { vgTile(t); t._vg = t.innerHTML.length; } l.length && (window.requestIdleCallback || setTimeout)(next); }; next(); }
+const vgSoon = ms => { clearTimeout(VG.t); VG.t = setTimeout(() => (window.requestIdleCallback || setTimeout)(vgRun), ms); };
+addEventListener('scroll', () => vgSoon(900), { passive: true });
+function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
+  if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
+  setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
+function update() { LZ = null; let fresh = false; ctx(); save(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } xpDecor(); srcBar(); sgDom(main); folLater(); } side(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); }
 function go(s) { if (S.space === s) return; S.space = s; setSpace(s); scrollTo({ top: 0 }); update(); }
 
 /* ---- Buscador unificado (Ctrl K) ---- */

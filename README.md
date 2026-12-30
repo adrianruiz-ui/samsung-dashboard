@@ -316,3 +316,9 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 
 - `.bars` es el contenedor de las barras horizontales (`div.bars > div.bar`) y también la clase del SVG de columnas de las tarjetas de meta. Los estilos del SVG (`transform:scaleY(0)` hasta recibir `.v`) dejaban las horizontales en altura cero.
 - Los estilos del SVG van siempre como `svg.bars`. Una animación de entrada nunca debe escribirse con un selector que alcance a otra gráfica.
+- Revisor (`VG`, `vgRun`, `vgTile`, `vgFail` en `views.js`): con la página quieta revisa las tarjetas a la vista. Una marca que en reposo sigue con escala cero por hoja de estilos se muestra; una barra horizontal que no llegó a su ancho (`data-w`) se corrige. Si una tarjeta falla al armarse, el espacio se rearma una vez y, si vuelve a fallar, lo dice y ofrece reintentar. La prueba de fluidez reporta cuántas reparaciones hubo.
+
+### Miniaturas de las listas (30-dic)
+
+- `rowThumb` (`charts.js`): YouTube, Stories con captura e Instagram (`/p/CODE/media/?size=m`) van como imagen. TikTok, Facebook, X, Threads y LinkedIn no publican su portada: `fx.js` monta su reproductor oficial encogido (`.rth[data-mini]`), solo en computadora, solo en renglones a la vista y con tope `MIMAX`. TikTok comparte la fila de `TQ`, donde las tarjetas grandes van primero.
+- Un post de texto muestra su copy. Sin liga, o si la red no contesta, queda el dibujo del formato.

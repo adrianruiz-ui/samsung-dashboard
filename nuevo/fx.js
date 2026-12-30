@@ -116,12 +116,27 @@
      vio llegar ese aviso en la sesión: si TikTok dejara de mandarlo, no se recarga nada a ciegas. */
   const TQ = [], TGAP = 1600; let tTok = 3, tLast = performance.now(), tTimer = 0, tSeen = false;
   const tPump = () => { const now = performance.now(); tTok = Math.min(3, tTok + (now - tLast) / TGAP); tLast = now;
-    while (tTok >= 1 && TQ.length) { const cv = TQ.shift(); if (!cv.isConnected || cv.dataset.rdy) continue; tTok--; tStart(cv); }
+    while (tTok >= 1 && TQ.length) { const cv = TQ.splice(Math.max(0, TQ.findIndex(x => !x.dataset.mini)), 1)[0]; if (!cv.isConnected || cv.dataset.rdy) continue; if (cv.dataset.mini) { if (miVis.has(cv)) { tTok--; miMount(cv); } continue; } tTok--; tStart(cv); } /* primero las tarjetas, después las miniaturas de los renglones */
     clearTimeout(tTimer); if (TQ.length) tTimer = setTimeout(tPump, Math.max(60, (1 - tTok) * TGAP + 20)); };
   const tStart = cv => { const n = +cv.dataset.tries || 0; cv.dataset.tries = n + 1; const f = cv.querySelector('iframe'); if (f) f.src = cv.dataset.src; else mount(cv);
     setTimeout(() => { if (!cv.isConnected || cv.dataset.rdy || cv.dataset.used || cv.parentNode === PARK) return; const t = cv.querySelector('.cld');
       if (tSeen && n < 3) { TQ.includes(cv) || TQ.push(cv); tPump(); } else { cv.classList.add('tko'); if (t) t.textContent = 'TikTok no mostró el video aquí: ábrelo con la liga de abajo'; } }, 4200); };
   addEventListener('message', e => { if (e.origin !== 'https://www.tiktok.com') return; const f = [...document.querySelectorAll('.cv.tk iframe')].find(x => x.contentWindow === e.source); if (!f) return; tSeen = true; const cv = f.closest('.cv'); cv.dataset.rdy = '1'; cv.classList.add('rdy'); });
+  /* Miniaturas de los renglones (`.rth[data-mini]`): el reproductor oficial, encogido, sin interacción. Solo en computadora, solo en renglones que llevan un momento a la vista
+     y nunca más de MIMAX a la vez: al pasar de ahí se sueltan los que ya salieron de pantalla y vuelven a su dibujo. */
+  const MIMAX = 14, miVis = new Set(), miOn = [], MIW = { tk: 325, fv: 350, pc: 350 };
+  const miDrop = t => { const f = t.querySelector('iframe'); f && f.remove(); t.classList.remove('mon'); delete t.dataset.rdy; const i = miOn.indexOf(t); i >= 0 && miOn.splice(i, 1); };
+  const miReady = t => { if (!t.isConnected) return; t.dataset.rdy = '1'; t.classList.add('mon'); };
+  const miMount = t => { if (t.querySelector('iframe') || !t.isConnected) return; for (let i = 0; i < miOn.length;) { if (!miOn[i].isConnected) miOn.splice(i, 1); else i++; }
+    while (miOn.length >= MIMAX) { const v = miOn.find(x => !miVis.has(x)); if (!v) return; miDrop(v); }
+    const f = document.createElement('iframe'), k = t.dataset.mk, w = MIW[k], W = t.offsetWidth, H = t.offsetHeight, s = k === 'tk' ? W * 1.22 / w : k === 'fv' ? W * 1.12 / w : W / w, h = k === 'pc' ? Math.ceil(H / s) : k === 'tk' ? 578 : 622;
+    f.title = 'Miniatura del contenido'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.scrolling = 'no'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.style.cssText = `width:${w}px;height:${h}px;left:${k === 'fv' ? ((W - w * s) / 2).toFixed(1) : 0}px;top:${k === 'pc' ? 0 : ((H - h * s) / 2).toFixed(1)}px;transform:scale(${s.toFixed(4)})`;
+    f.addEventListener('load', () => { if (k !== 'tk') setTimeout(miReady, k === 'fv' ? 900 : 1300, t); else setTimeout(() => { if (t.isConnected && !t.dataset.rdy && f.parentNode === t) { const n = +t.dataset.tries || 0; miDrop(t); if (tSeen && n < 2) { t.dataset.tries = n + 1; miAsk(t); } } }, 6000); });
+    f.src = t.dataset.mini; t.appendChild(f); miOn.push(t); };
+  const miAsk = t => { if (t.dataset.mk === 'tk') { TQ.includes(t) || TQ.push(t); tPump(); } else miMount(t); };
+  const mio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const t = e.target; if (!e.isIntersecting) { miVis.delete(t); return; } miVis.add(t); if (!t.querySelector('iframe')) setTimeout(() => miVis.has(t) && t.isConnected && miAsk(t), 420); }), { threshold: .4 }) : null;
+  addEventListener('message', e => { if (e.origin !== 'https://www.tiktok.com') return; const f = [...document.querySelectorAll('.rth[data-mk="tk"] iframe')].find(x => x.contentWindow === e.source); if (f) { tSeen = true; setTimeout(miReady, 350, f.parentNode); } });
   const queue = cv => { if (cv.querySelector('iframe')) return; if (cv.classList.contains('tk')) { TQ.includes(cv) || TQ.push(cv); tPump(); } else mount(cv); };
   const mount = cv => { if (!cv.dataset.src || cv.querySelector('iframe')) return; const f = document.createElement('iframe'); f.title = cv.dataset.ttl || 'Contenido'; f.allow = 'autoplay; encrypted-media; picture-in-picture; clipboard-write; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; if (cv.dataset.fn) f.name = cv.dataset.fn; f.scrolling = 'no'; /* ningún reproductor muestra su propia barra de desplazamiento: en equipos con barras siempre visibles le robaba ancho a la pieza y dejaba una franja (clara en X y LinkedIn, negra en Instagram) */
     if (cv.dataset.fw) { f.className = 'sc'; cv.style.setProperty('--fw', cv.dataset.fw + 'px'); cv.style.setProperty('--ft', (cv.dataset.ft || 0) + 'px'); fit(cv); ro && ro.observe(cv); }
@@ -138,7 +153,7 @@
   const DQ = []; let dqT = 0; const dqRun = () => { dqT = 0; let cv; while ((cv = DQ.shift()) && !(cv.isConnected && cv.parentNode !== PARK && !cv.querySelector('iframe'))); cv && queue(cv); if (DQ.length) dqT = requestAnimationFrame(dqRun); };
   const ask = cv => { if (!CALM) { DQ.includes(cv) || DQ.push(cv); dqT || (dqT = requestAnimationFrame(dqRun)); return; } CQ.some(x => x.cv === cv) || CQ.push({ cv, t: performance.now() }); cqT || (cqT = setTimeout(cqRun, 40)); };
   const eio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eio.unobserve(e.target); ask(e.target); } }), { rootMargin: '400px' }) : null;
-  const scan = n => { if (n.nodeType !== 1) return; if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : ask(cv); }); };
+  const scan = n => { if (n.nodeType !== 1) return; if (mio && !CALM) (n.matches('.rth[data-mini]') ? [n] : n.querySelectorAll('.rth[data-mini]')).forEach(t => mio.observe(t)); if (n.matches('select')) dd(n); else n.querySelectorAll('select').forEach(dd); if (n === PARK || n.parentNode === PARK) return; (n.matches('.cv.au') ? [n] : [...n.querySelectorAll('.cv.au')]).forEach(cv => { if (cv.querySelector('iframe') || take(cv)) return; eio ? eio.observe(cv) : ask(cv); }); };
   /* Concordancia de número en todo lo que se pinta ("1 videos" pasa a "1 video"), venga de donde venga */
   const agree = n => { if (n.nodeType === 1) sgDom(n); else if (n.nodeType === 3 && n.data.length > 3 && n.data.indexOf('1 ') >= 0) { const t = sg1(n.data); if (t !== n.data && !(n.parentElement && n.parentElement.closest(SGX))) n.data = t; } };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { scan(n); agree(n); n.isConnected && giDom(n); }))).observe(document.body, { subtree: true, childList: true }); scan(document.body); giDom(document.body);
