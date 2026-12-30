@@ -640,3 +640,11 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del li
 - Pregúntale en teléfono: la tabla de respuesta cabe completa, con la barra debajo de su cifra; antes se cortaban las columnas de la derecha. La pregunta se lee desde el inicio.
 - Ventana de contenidos: en columnas angostas, la base de cada meta va en su propio renglón.
 - Filtros y contenidos en teléfono: todo alineado al mismo margen.
+
+### Previews de TikTok: menos peticiones y se recuperan solas (PR 124)
+
+- Cuando TikTok no abre ningún reproductor en un navegador, el tablero deja de insistir: prueba con una sola pieza, cada vez más espaciado, y en cuanto una contesta entran las demás. Antes una pestaña podía pedir más de 80 en cuatro minutos.
+- Las tarjetas ya no se quedan con el aviso «TikTok no mostró el video aquí»: se queda su cubierta limpia mientras se vuelve a intentar.
+- Al abrir la ficha de una pieza, esa sí se pide en el momento.
+- Una pestaña que nadie está viendo no pide nada, y la espera se recuerda entre pestañas y recargas.
+- La preparación de reproductores baja de 16 a 10 por grupo.
