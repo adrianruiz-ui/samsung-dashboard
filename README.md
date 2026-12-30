@@ -361,3 +361,5 @@ Las historias pasan de figuras planas a escenas 3D con modelos, luz, sombras y c
 - Con menos de 8 publicaciones, los titulares dicen quién va arriba y con cuántas piezas (`thinT`), y `bars()` usa el modo de pocas piezas: barras rayadas y una sola nota, sin repetir "Pocos datos".
 - Seguidores ganados (Hoy): cambio neto de la captura semanal en el periodo elegido, por red. La columna de nuevos seguidores de la base se menciona aparte porque mide otra cosa.
 - Mapa en ER básico: el 5% es meta solo del feed de Instagram; en las demás redes la lista dice "arriba/debajo de 5%" como referencia.
+- El detalle de las tarjetas con meta (`goDet` en `views.js`) abre la ventana de contenidos de `punto.js`; "Ver datos en tabla" abre solo la tabla. La gráfica de granos ya no existe.
+- Reporte con un filtro que deja la semana vacía: lo dice en el titular y ofrece ir a la última semana con publicaciones de esa selección.
