@@ -215,10 +215,10 @@ function kpi(id, o) {
   gauge($('.kg', el), cur.v, { id: id + 'g', meta: o.meta, max: o.meta * 2, mini: 1, label: o.aria });
   const diff = cur.v == null ? 0 : cur.v - o.meta;
   head($('#' + id + 'T'), cur.v == null ? `Sin ${o.unit} en ${rangeTxt(r)}` : ok ? `${Math.abs(diff).toFixed(1)} puntos arriba de la meta de ${o.meta}%` : `${Math.abs(diff).toFixed(2)} puntos debajo de la meta de ${o.meta}%`);
-  if (S.pt === 'y') dotChart($('.chart', el), wk, { sig: id + JSON.stringify(S.flt) + S.pauta, meta: o.meta, max: o.max, unit: o.unit, aria: o.aria, pick: w => { S.end = w; S.pt = 'w'; setPer('w'); update(); } });
+  if (S.pt === 'y') dotChart($('.chart', el), wk, { gid: id + 'c', sig: id + JSON.stringify(S.flt) + S.pauta, meta: o.meta, max: o.max, unit: o.unit, aria: o.aria, pick: w => { S.end = w; S.pt = 'w'; setPer('w'); update(); } });
   else { /* Periodo corto: la gráfica muestra solo ese periodo, día por día o semana por semana */
     const pc = perCols(r), l = pool(r), cols = pc.cols.map((c, i) => { const x = o.of(l.filter(p => pc.ix(p) === i)); return { ...c, v: x.v, n: x.n, pick: c.w ? () => { S.end = c.w; S.pt = 'w'; setPer('w'); update(); } : null }; });
-    dotCols($('.chart', el), cols, { sig: id + 'P' + S.pt + (S.pt === 'w' ? S.end : r.ms.join('.')) + JSON.stringify(S.flt) + S.pauta + cols.map(c => (c.v == null ? 'x' : Math.round(c.v / o.max * RW)) + '.' + Math.min(c.n, 2)).join(','), meta: o.meta, max: o.max, unit: o.unit, aria: o.aria.replace('por semana', 'por ' + pc.unit + ' del periodo elegido') }); }
+    dotCols($('.chart', el), cols, { sig: id + 'P' + S.pt + (S.pt === 'w' ? S.end : r.ms.join('.')) + JSON.stringify(S.flt) + S.pauta + cols.map(c => (c.v == null ? 'x' : c.v.toFixed(1)) + '.' + Math.min(c.n, 2)).join(','), gid: id + 'c', meta: o.meta, max: o.max, unit: o.unit, aria: o.aria.replace('por semana', 'por ' + pc.unit + ' del periodo elegido') }); }
   const hit = cur.a.filter(v => v >= o.meta).length, wks = []; for (let w = Math.max(DOTW0, r[1] - 11); w <= r[1]; w++) wks.push(!wk[w] || wk[w].v == null ? null : wk[w].v >= o.meta);
   const d = prev && prev.v != null && cur.v != null ? cur.v - prev.v : null;
   $('.stats', el).innerHTML = `<div class="stat"><span>${o.unit[0].toUpperCase() + o.unit.slice(1)}</span><b>${fmt(cur.n)}</b></div>${o.extra ? (x => (Array.isArray(x[0]) ? x : [x]).map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''))(o.extra(pool(r))) : ''}

@@ -195,7 +195,7 @@ Revisión de 53 pasos en escritorio (los 17 de la prueba más periodo, filtros, 
 - **Cercanía sin medir** (`views.js`, `LZP`/`lzIO`/`lzWatch`/`lzNear`): el conductor del armado por partes ya no pregunta la posición de cada bloque en cada cuadro; un observador de intersección lleva la cuenta de qué bloques de `#main` están a la vista o arriba de ella. Un bloque recién creado espera un cuadro a que el observador lo reporte.
 - **Selección guardada** (`core.js`, `pool`/`poolRaw`/`POOLC`): `pool(r)` guarda el resultado por combinación de periodo, pauta y filtros y entrega una copia. Cada tarjeta lo pedía y recorría toda la base cada vez. Si algún día los datos cambian sin recargar la página, hay que vaciar `POOLC`.
 - **Marcador de capítulo** (`spyLater` en `views.js`): se calcula cuando el cuadro ya se pintó.
-- **Gráfica de puntos del año** (`dotChart` en `charts.js`, clase `dy`): entra por columnas, de izquierda a derecha (52 animaciones), en vez de punto por punto (624 a la vez en la vista de año). La de periodos cortos (`dotCols`) no cambió.
+- **Gráfica de puntos del año** (`dotChart` en `charts.js`, clase `dy`): entra por columnas, de izquierda a derecha (52 animaciones), en vez de punto por punto (624 a la vez en la vista de año). La de periodos cortos (`dotCols`) no cambió. *(Desde el 29-dic por la noche ya no son puntos: `dotChart` y `dotCols` dibujan barras, ver «Barras contra la meta».)*
 - **Pregúntale** (`askWarm` en `views.js`): su motor se lee en un rato libre a los pocos segundos de abrir el tablero, donde el navegador avisa de ratos libres. El primer clic ya no espera a leerlo.
 - **Reproductores en computadora** (`fx.js`, `DQ`/`dqRun`): entran de uno por cuadro en vez de todos en el mismo instante.
 
@@ -237,6 +237,16 @@ Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al p
 ### Sigue una pieza (misma tanda)
 
 Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
+
+## Barras contra la meta (29-dic, noche) en `nuevo/`
+
+Las tarjetas de VTR y ER básico de Hoy ya no usan columnas de puntos (Adrian: «¿podemos tener una opción más linda de gráfica?»). `dotChart` (año, una barra por semana) y `dotCols` (semana o mes, una barra por día; varios meses, por semana) conservan su nombre y sus datos, pero dibujan barras de punta redonda con luz arriba (`barHead`, `barOne`, `barTop`, `barD` en `charts.js`; estilos `.bars` en `index.html`).
+
+- **Color**: de acento la barra que cumple la meta, gris la que queda debajo; más tenue cuando el promedio sale de muy pocas piezas (una en periodos cortos, menos de tres en el año).
+- **Escala**: se ajusta a lo que hay (mínimo 1.6 veces la meta, máximo 1.5 veces el tope del indicador o 100%). Si una barra se sale, se desvanece arriba en vez de cortarse; la cifra real está en la etiqueta al pasar el cursor.
+- **Meta**: línea continua con su rótulo a la derecha. En teléfono el rótulo no cabe legible: pasa a la leyenda y las barras usan todo el ancho.
+- **Entrada**: cada barra crece desde la base con `transform` (una animación por barra, 53 como máximo).
+- La firma (`data-sig`) ahora incluye los valores, así que la gráfica se rearma si los datos cambian sin recargar.
 
 ## Historias en 3D (29-dic, undécima tanda) en `nuevo/`
 
