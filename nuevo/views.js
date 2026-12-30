@@ -945,13 +945,26 @@ try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); i
   S.flt = flt; S.pauta = a.st.pauta; S.pt = a.st.pt; if (a.st.end) S.end = Math.min(LAST, a.st.end); fixPt(); S.space = 'res'; } } catch (e) {}
 
 /* ---- Tema ---- */
-function theme() { const de = document.documentElement, apply = () => { const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; de.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} };
-  if (RM) return apply(); const b = $('#bTheme').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-  /* Cambio ligero: la vista anterior se desvanece sobre la nueva (solo opacidad, sin recortes de pantalla completa) y un halo sale del botón.
-     En teléfono el fundido no se usa: fotografiar la página entera dos veces a la densidad de un teléfono cuesta varios cuadros; ahí el tema cambia de una vez y queda el halo */
-  if (!document.startViewTransition || VW <= 640) apply();
-  else { de.classList.add('thsw'); const t = document.startViewTransition(apply); t.ready.then(() => de.animate({ opacity: [1, 0] }, { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-old(root)' })).catch(() => {}); t.finished.finally(() => de.classList.remove('thsw')); }
-  const r = h('<i class="thr" aria-hidden="true"></i>'); r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); r.animate({ transform: ['translate(-50%,-50%) scale(.08)', 'translate(-50%,-50%) scale(1)'], opacity: [.55, 0] }, { duration: 640, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished.then(() => r.remove(), () => r.remove()); }
+/* El tema cambia de una sola vez: mientras dura, ninguna pieza corre su propia transición de color (antes cada una iba a su ritmo
+   y se veía un salto). En computadora la vista nueva se abre en círculo desde el botón; en teléfono, o sin transiciones de vista,
+   la pantalla pasa por el color de fondo nuevo. Todo es opacidad o recorte de una imagen ya pintada. */
+function theme() { const de = document.documentElement; if (theme.busy) return;
+  const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  const apply = () => { de.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('smx-theme', de.dataset.theme); } catch (e) {} };
+  const fin = () => { de.classList.remove('thsw', 'thvt'); theme.busy = false; };
+  theme.busy = true; de.classList.add('thsw');
+  if (RM) { apply(); return requestAnimationFrame(() => requestAnimationFrame(fin)); }
+  if (document.startViewTransition && VW > 640) {
+    const b = $('#bTheme').getBoundingClientRect(), W = innerWidth, H = innerHeight, x = b.left + b.width / 2, y = b.top + b.height / 2;
+    /* En porcentajes, para que no dependa de la escala de la página: el radio de circle() se mide contra la diagonal entre raíz de 2 */
+    de.style.setProperty('--thx', (x / W * 100).toFixed(2) + '%'); de.style.setProperty('--thy', (y / H * 100).toFixed(2) + '%');
+    de.style.setProperty('--thr', (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / (Math.hypot(W, H) / Math.SQRT2) * 100 + 1).toFixed(2) + '%');
+    de.classList.add('thvt');
+    try { document.startViewTransition(apply).finished.then(fin, fin); } catch (e) { apply(); fin(); }
+    return; }
+  const veil = h('<i class="thd" aria-hidden="true"></i>'); veil.style.background = dark ? '#F1F2F5' : '#07080E'; document.body.appendChild(veil);
+  const out = () => { apply(); requestAnimationFrame(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { veil.remove(); fin(); }, () => { veil.remove(); fin(); }))); };
+  veil.animate({ opacity: [0, 1] }, { duration: 120, easing: 'ease-out', fill: 'forwards' }).finished.then(out, out); }
 try { const t = localStorage.getItem('smx-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 $('#bTheme').addEventListener('click', theme);
 $('#skip').addEventListener('click', () => { main.tabIndex = -1; main.focus({ preventScroll: true }); const t = $('.tile, .chap', main); t && t.scrollIntoView({ block: 'center' }); });

@@ -441,8 +441,10 @@ body.y2027 .ctx>*:not(#yearSeg):not(.sp){opacity:.3;pointer-events:none}
 .thm .tr{transform-box:fill-box;transform-origin:50% 50%;transition:transform .5s var(--boing),opacity .3s}
 :root[data-theme="dark"] .thm .tc{transform:scale(1.75)}:root[data-theme="dark"] .thm .tm{transform:translate(-12px,5px)}:root[data-theme="dark"] .thm .tr{transform:rotate(-60deg) scale(.4);opacity:0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thm .tc{transform:scale(1.75)}:root:not([data-theme="light"]) .thm .tm{transform:translate(-12px,5px)}:root:not([data-theme="light"]) .thm .tr{transform:rotate(-60deg) scale(.4);opacity:0}}
-.thsw::view-transition-old(root),.thsw::view-transition-new(root){animation:none;mix-blend-mode:normal}.thsw::view-transition-new(root){z-index:2}.thsw::view-transition-old(root){z-index:3}
-.thr{position:fixed;z-index:90;width:560px;height:560px;border-radius:50%;border:1.5px solid var(--mark);pointer-events:none;opacity:0;will-change:transform,opacity}
+.thsw :not(.thm):not(.thm *),.thsw *::before,.thsw *::after{transition:none!important}
+.thvt::view-transition-old(root),.thvt::view-transition-new(root){mix-blend-mode:normal}.thvt::view-transition-old(root){animation:none;z-index:1}.thvt::view-transition-new(root){z-index:2;animation:thin .62s cubic-bezier(.45,0,.15,1) both}
+@keyframes thin{from{clip-path:circle(0% at var(--thx,90%) var(--thy,3%))}to{clip-path:circle(var(--thr,142%) at var(--thx,90%) var(--thy,3%))}}
+.thd{position:fixed;inset:0;z-index:300;pointer-events:none;opacity:0}
 /* ===== Segunda tanda de referencias (29-dic) ===== */
 /* Barra segmentada con su total */
 .sgb:empty{display:none}.sgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sgh b{font:500 30px var(--display);letter-spacing:-.02em}.sgh span{font-size:12.5px;color:var(--ink2)}

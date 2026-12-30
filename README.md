@@ -238,6 +238,17 @@ Cada tarjeta de datos de Hoy, Resultados, Creatividad, Mapa y Control lleva al p
 
 Desde la ficha de una pieza, «Seguir en las gráficas» la deja señalada en naranja (`--fol`, color reservado para esto) donde aparezca: tarjetas y renglones de tabla, la columna de su día o semana en las tarjetas de meta de Hoy, su pantalla y su día en Historias. Una pastilla abajo (`#folC`) dice a quién se sigue y en cuántos lugares de la vista está. Vive al final de `story.js` (`FOL`, `folSet`, `folTargets`, `folMark`); un observador vuelve a señalar lo que se pinta después. Dura la sesión. Falta: mapa 3D, vista de año de las tarjetas de meta y barras por red y formato.
 
+## Cambio de tema sin saltos (29-dic, noche) en `nuevo/`
+
+Adrian: «cuando se cambia de claro a oscuro hay algo que salta». Causa medida: al cambiar el tema, más de cien piezas corrían su propia transición de color (200 a 400 ms, cada una a su ritmo) debajo del fundido general de 380 ms. `theme()` en `views.js` ahora:
+
+- pone la clase `thsw` en `<html>` mientras dura el cambio: ninguna pieza corre transiciones propias (solo el ícono del botón), así que el tema nuevo queda completo de una vez;
+- en computadora, con transiciones de vista, abre la vista nueva en círculo desde el botón (`thvt`, animación `thin`, recorte sobre la imagen ya pintada; centro y radio en porcentajes para no depender de la escala de la página);
+- en teléfono o sin transiciones de vista, pasa por un velo del color de fondo nuevo (120 ms de entrada, 300 de salida, solo opacidad);
+- con movimiento reducido cambia de inmediato; ignora clics mientras un cambio sigue en curso (`theme.busy`).
+
+Se quitó el halo `.thr`.
+
 ## Barras contra la meta (29-dic, noche) en `nuevo/`
 
 Las tarjetas de VTR y ER básico de Hoy ya no usan columnas de puntos (Adrian: «¿podemos tener una opción más linda de gráfica?»). `dotChart` (año, una barra por semana) y `dotCols` (semana o mes, una barra por día; varios meses, por semana) conservan su nombre y sus datos, pero dibujan barras de punta redonda con luz arriba (`barHead`, `barOne`, `barTop`, `barD` en `charts.js`; estilos `.bars` en `index.html`).
