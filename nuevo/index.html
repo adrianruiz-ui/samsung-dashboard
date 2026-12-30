@@ -695,8 +695,11 @@ button.rcl:hover{background:var(--soft)}
 .rcl span{font-size:11.5px;color:var(--ink3)}.rcl b{font:600 13.5px/1.3 var(--display);color:var(--ink);min-width:0;overflow-wrap:anywhere}.rcl em{font:600 12px var(--display);font-style:normal;color:var(--accent);white-space:nowrap}
 .rcl.wk em{color:var(--ink2);font-weight:500}.rcl.no b{font-weight:400;font-family:var(--body);font-size:12.5px;color:var(--ink3)}
 .ccs.c3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}
-#cvPark{position:fixed;left:-4000px;top:0;width:190px;visibility:hidden;pointer-events:none;contain:layout}
-#cvPark .cv{width:190px;margin-bottom:8px}
+/* Donde esperan los reproductores que se preparan: dentro de la pantalla pero sin verse, porque el navegador deja en pausa lo que está fuera o escondido y ahí TikTok no termina de cargar. Al quedar listos se esconden (zz) y ya no cuestan nada */
+#cvPark{position:fixed;left:0;top:0;width:190px;height:338px;overflow:hidden;opacity:.001;z-index:-1;pointer-events:none;contain:strict}
+#cvPark .cv{position:absolute;left:0;top:0;width:190px;margin:0}
+#cvPark .cph{display:none}
+#cvPark .cv.zz{visibility:hidden}
 .cv.tk{background:#0c0d12}
 .cv.tk iframe{background:transparent}
 .cv.tk.on:not(.rdy) iframe{opacity:0;pointer-events:none}

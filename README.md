@@ -604,6 +604,11 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada
 - Un reproductor nunca se ve hasta que está listo: mientras, queda su cubierta con red, texto y formato.
 - En teléfono las previews arrancan antes al dejar de desplazarse y al abrir una ficha.
 
+### Previews que terminan de cargar mientras esperan (PR 120)
+
+- Los reproductores que se preparan antes de verse ahora esperan dentro de la pantalla, sin verse. Fuera de ella el navegador los deja en pausa y, con TikTok real, algunos no terminaban su revisión hasta aparecer.
+- Al quedar listos y pintados se esconden, así que ya no usan recursos, y su primer cuadro sale de inmediato cuando aparece su tarjeta.
+
 ### El siguiente nivel del Excel con una frase (PR 121)
 
 - **Gráficas nativas de Excel**: se piden en la frase («con gráfica», «con gráfica de líneas») o con el botón «Gráfica». Se ven igual en la vista previa y en el libro, donde quedan editables y ligadas a sus celdas. La forma la decide la pregunta: tiempo en columnas o líneas, partes de un total en dona o barras apiladas, lo demás en barras. Nunca hay dos ejes: cada medida lleva su gráfica. La línea punteada es la meta y solo sale donde la meta aplica.
