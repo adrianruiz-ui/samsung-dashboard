@@ -51,7 +51,7 @@
     return warm('base.js').then(() => { const w = worker(); return w ? new Promise((ok, no) => { const id = ++seq; wait.set(id, { ok, no, again: () => here().then(ok, no) }); w.postMessage({ id, op, a }); }) : here(); })
       .catch(e => { if (e.relogin) try { sessionStorage.removeItem(AUTH_KEY); } catch (x) {} throw e; }); };
   window.smxFollowers = () => folMem || (folMem = (folSeed ? Promise.resolve(folSeed) : call('fol')).catch(e => { folMem = null; throw e; }));
-  window.smxRaw = () => call('rows');
+  window.smxRaw = () => call('rows'); window.smxCov = (op, a) => call(op, ...(a ? [a] : []));
   /* Arma la base del año elegido; las semanas del año anterior entran con número cero o negativo para poder comparar S1 contra la última semana previa */
   function build(all, year) {
     const dic = { f: [], t: [], c: [], pr: [], e: [], sc: [] }, ix = (k, v) => { v = v || 'NA'; let i = dic[k].indexOf(v); if (i < 0) i = dic[k].push(v) - 1; return i; };
@@ -67,7 +67,7 @@
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'barra.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'portadas.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'views.js', 'barra.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   /* Lo que ya llegó se corre directo de la memoria, sin volver a pedirlo; si un archivo no llegó, se pide como siempre */
   const runJs = (src, txt) => new Promise((res, rej) => { const s = document.createElement('script'); if (txt != null) { s.textContent = txt + '\n//# sourceURL=' + src; document.body.appendChild(s); return res(); }
@@ -88,7 +88,7 @@
 
   let cur = null;
   async function start() {
-    try {
+    try { window.SMXCOV = smxCov('covIx').catch(() => null); /* la lista de portadas viaja junto con la base */
       let force = false; try { force = !!sessionStorage.getItem('smx-force'); sessionStorage.removeItem('smx-force'); sessionStorage.removeItem('smx-nuevo-cache-6'); } catch (e) {}
       let c = force ? null : await cGet(); if (c && (c.v !== CV || c.email !== auth.email || !Array.isArray(c.rows) || !c.rows.length)) c = null;
       let fresh = false; if (!c) { say('Leyendo la base en vivo…'); const o = await call('open'); c = o.c; fresh = o.whole; }

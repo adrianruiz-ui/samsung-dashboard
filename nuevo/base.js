@@ -15,6 +15,7 @@ const smxBase = (() => {
   const RANGES = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'✏️ Captura seguidores'!A2:G", "'✏️ Metas'!A2:H"]);
   /* La hoja 2026: mismas siete pestañas y su tabla de seguidores por semana. Si la cuenta no puede abrirla (o cambió de pestañas) el tablero abre igual con la copia, y lo dice junto al título. */
   const H26 = '1TcmeDE08Df6Qk4lzRe6PhIBq5qOBUCC_vvHZq4UWD98', Y26 = 2026, R26 = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'Followers'!A3:DZ12"]);
+  const HCOV = '18l5lgfF31BCdNhGfHDHLcmX4jEP_ErO162V5laF0LIw'; /* «Portadas de TikTok»: una por renglón (ID, fecha, formato y la imagen repartida en las columnas D a I) */
   const grab = (id, ranges) => fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchGet?${ranges.map(r => 'ranges=' + encodeURIComponent(r)).join('&')}&majorDimension=ROWS&fields=valueRanges.values`, { headers: { Authorization: 'Bearer ' + who.token } });
   async function fetch26(n = R26.length) {
     const r = await grab(H26, R26.slice(0, n)); if (r.ok) return r.text();
@@ -124,6 +125,9 @@ const smxBase = (() => {
     async sync(w, rs0, sig0) { who = w; const q = await readAll(), rs = rawSig(q); raw = q; rows = null; if (rs === rs0) return { rs }; const n = take(q); if (n.sig === sig0) return { rs }; await put(n); return { rs, data: 1 }; },
     /* Pregúntale a la base usa las filas completas; se interpretan hasta que alguien las pide */
     async rows(w) { who = w; if (!rows) { if (!raw) raw = await readAll(true); rows = join(...raw).slice(0, TABS.length).map((vr, p) => ({ plat: TABS[p][0], values: (vr && vr.values) || [] })); } return rows; },
+    /* Portadas de TikTok (portadas.js): qué piezas tienen, en el orden de sus renglones, y las imágenes de los renglones que se piden */
+    async covIx(w) { who = w; const r = await grab(HCOV, ['Portadas!A2:A']); if (!r.ok) return null; const v = ((await r.json()).valueRanges || [])[0]; return ((v && v.values) || []).map(x => String(x[0] || '').trim()); },
+    async cov(w, rows) { who = w; const r = await grab(HCOV, rows.map(n => `Portadas!A${n}:I${n}`)); if (!r.ok) return null; return ((await r.json()).valueRanges || []).map(v => { const x = v.values && v.values[0]; if (!x || x.length < 4) return null; try { const s = atob(x.slice(3).join('')), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return [String(x[0]).trim(), new Blob([u], { type: x[2] || 'image/webp' })]; } catch (e) { return null; } }); },
     async fol(w) { who = w; const [r, b] = await Promise.all([grab(SHEET_ID, RANGES.slice(TABS.length)), grab(H26, R26.slice(TABS.length)).then(x => x.ok ? x.json() : null).catch(() => null)]);
       if (!r.ok) throw new Error('No se pudo leer la captura de seguidores (' + r.status + ').');
       const vr = (await r.json()).valueRanges || [], u = b && b.valueRanges && b.valueRanges[0]; if (vr[0] && u) vr[0] = { values: blendFol(vr[0].values || [], u.values || []) }; return parseFol(vr); }

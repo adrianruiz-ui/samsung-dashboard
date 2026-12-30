@@ -648,3 +648,13 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del li
 - Al abrir la ficha de una pieza, esa sí se pide en el momento.
 - Una pestaña que nadie está viendo no pide nada, y la espera se recuerda entre pestañas y recargas.
 - La preparación de reproductores baja de 16 a 10 por grupo.
+
+### Portadas de TikTok siempre a la vista (PR 125)
+
+- Las piezas de TikTok enseñan su portada real al instante, sin esperar a que TikTok abra su reproductor. La portada llega de una hoja privada de Ganem, con la sesión de cada persona, igual que la base; aquí no hay imágenes ni ligas de publicaciones.
+- «Ver aquí» reproduce el video en la misma tarjeta. En la ficha de computadora entra solo. Si TikTok no lo abre, la portada se queda y el botón lleva a TikTok.
+- Las portadas en 3:4 llenan el marco vertical con la misma pieza desenfocada, igual que los videos horizontales.
+- Las miniaturas de los renglones y las ventanas de contenidos usan la misma portada.
+- Guardar una tarjeta como imagen ya incluye las portadas de TikTok.
+- Una pieza nueva sin portada, o alguien sin permiso para abrir esa hoja, sigue viendo el reproductor como antes.
+- Las portadas vistas quedan guardadas en el equipo: la siguiente visita no las vuelve a pedir.
