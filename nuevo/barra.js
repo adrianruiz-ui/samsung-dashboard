@@ -3,7 +3,7 @@
    Solo se mueven transform y opacidad, y se puede tomar y arrastrar. El desplazamiento sigue siendo el del navegador: rueda, teclado y gestos no cambian. */
 (() => {
   const de = document.documentElement; if (!de.classList.contains('sbj')) return;
-  const root = document.scrollingElement || de, NO = '.side,.pills,.xwb,.wstr,.hxN,#qpS,textarea,input', HOST = '.sheet,.perp,.ddm,.askp,.msm,.pal>div';
+  const root = document.scrollingElement || de, NO = '.side,.pills,.xwb,.xqr,.wstr,.hxN,#qpS,textarea,input', HOST = '.sheet,.perp,.ddm,.askp,.msm,.pal>div';
   const mk = c => { const e = h(`<i class="sbx ${c}" aria-hidden="true"><b></b></i>`); document.body.appendChild(e); return { e, el: null, ax: 'y', run: 0, max: 0, x: 0, y: 0, hid: 0, raf: 0, key: '' }; };
   const pg = mk('pg'), zn = mk('zn'); pg.el = root;
   const roll = v => v === 'auto' || v === 'scroll';

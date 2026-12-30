@@ -527,7 +527,7 @@ Al abrir «Exportar a Excel» hay un cuadro para escribir qué datos se quieren,
 - **No adivina**: lo que no reconoce se dice («No reconocí…») con opciones. Si no hay resultados, explica qué parte del pedido lo deja vacío y cuántas publicaciones habría sin ella.
 - **Lo que se asume** se ve con etiqueta de contorno: sin periodo, todo el año; sin métricas, interacciones básicas, ER básico, alcance y VTR.
 - **El pedido manda** sobre los filtros del tablero. Al borrarlo regresa el libro de siempre, con su acomodo guardado intacto.
-- **Libro**: Publicaciones, los desgloses pedidos (o por mes, semana o red según el caso) y un Resumen con la frase, las cifras y cómo se calcula cada una. Las metas solo se juzgan donde aplican.
+- **Libro**: desde el PR 116 trae solo lo pedido, una pestaña por solicitud (ver esa sección). Las metas solo se juzgan donde aplican.
 - **También desde** «Pregúntale a la base» y el buscador, al escribir «excel». Los últimos 5 pedidos quedan en el equipo (`smx-xls-pedidos`).
 
 Corregido de paso: «Alcance de seguidores» y «Alcance de no seguidores» salían en el Excel como enteros; ahora salen como porcentaje.
@@ -562,3 +562,21 @@ Probado en contenedor con Chromium: siete espacios, claro y oscuro, 402, 1200, 1
 - El menú izquierdo se desvanece abajo cuando no cabe completo, en lugar de mostrar una barra.
 - Las ventanas con tabla aprovechan todo su alto.
 - En teléfono no cambia nada: sigue la barra del sistema, que ya flota.
+
+### El Excel responde justo lo pedido, y varias cosas a la vez (PR 116)
+
+La primera versión entregaba una lista de publicaciones con métricas y pestañas que nadie pidió. Ahora la frase decide qué forma tiene la respuesta y el libro trae solo eso.
+
+- **Forma de la respuesta**: conteo, tabla con métricas, ranking («las 5 campañas con más alcance»), comparación («octubre vs noviembre»), porcentaje, promedio, las más recientes («los últimos 10 posts») o lista. Se cambia en la etiqueta «Respuesta».
+- **Varias solicitudes en una frase**: separan los renglones, el punto y coma, los números de lista, el punto y seguido, y las comas o «y» cuando lo que sigue ya es otro pedido. Cada una sale en su pestaña y se puede tocar, corregir o quitar por separado.
+- **Contexto**: un encabezado («De SmartThings en 2026: …») o un final («…, todo en Instagram») aplica a todas. En la misma idea, una solicitud toma de la anterior lo que no dice. En una lista cada renglón se vale solo, salvo que diga «también», «de esos» o «lo mismo». «Lo mismo pero en TikTok» repite todo lo anterior. Lo heredado se ve con etiqueta de contorno y dice de dónde vino.
+- **Nada de más**: otras pestañas y columnas útiles se ofrecen en «Se pueden agregar» y entran solo si se tocan.
+- **Cada hoja abre con la respuesta escrita** en una línea, con barras de datos o mapa de calor nativos de Excel. Si el periodo sigue abierto, lo dice.
+- **La frase se marca** mientras se escribe: qué se entendió, a qué solicitud pertenece y qué no se reconoció.
+- **Sin resultados**: botones para soltar la parte que deja vacío el pedido, con cuántas publicaciones habría.
+
+Decisiones que se pueden cambiar: sin periodo es todo el año; una tabla sin métricas sugiere interacciones básicas, ER básico, alcance y VTR; «mejor» y «peor» se miden con ER básico; «los 20 videos» sin decir por qué se ordena por interacciones básicas.
+
+Para quien edite: `nuevo/pedido.js` tiene `lex()` (una solicitud), `split()` (dónde se corta la frase), `fin()` (contexto) y `mount()` (la ventana). `reqTables()` en `nuevo/xlsx.js` arma las pestañas.
+
+Probado en contenedor con Chromium: claro, oscuro y teléfono, cada menú y cada etiqueta, y las cifras de 17 pestañas contra un cálculo aparte hecho desde la hoja. El libro abre en LibreOffice. Sin probar en Safari, iPhone, Excel de escritorio ni en la sesión real.
