@@ -5,13 +5,13 @@
    contra la meta son formas. Se carga solo cuando se pide (vendor/pptxgen.bundle.js es PptxGenJS 3.12.0, licencia MIT).
    Las medidas se piensan en los mismos píxeles de la lámina (1280 × 720) y se pasan a pulgadas: 96 px = 1 pulgada. */
 (() => {
-  const K = { ink: '0C0E14', ink2: '565C6B', ink3: '636978', mark: '8D94A1', dim: 'C9CDD6', soft: 'F3F4F7', line: 'E6E7EB', accent: '2441E0', card: 'FFFFFF', night: '0C0E14', nite2: 'A6ACB9' };
+  const K = { ink: '17163F', ink2: '55547A', ink3: '66658A', mark: 'F2918C', dim: 'D9DAEA', soft: 'F1F1F9', line: 'E4E4F0', accent: '302E87', card: 'FFFFFF', night: '302E87', nite2: 'D3D2F0', vol: 'A1D9F5', volb: '66B2DD' };
   const HEAD = 'Poppins', BODY = 'Montserrat', I = px => +(px / 96).toFixed(4), M = 56, W = 1168;
   const strip = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
   /* Texto seguro para el archivo: sin caracteres de control ni mitades de emoji (un corte a media pareja vuelve ilegible el archivo) */
   const clean = s => Array.from(String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')).filter(c => { const k = c.charCodeAt(0); return c.length > 1 || k < 0xD800 || k > 0xDFFF; }).join('');
   const cut = (s, n) => { const a = Array.from(clean(s).replace(/\s+/g, ' ').trim()); return a.length > n ? a.slice(0, n).join('').trimEnd() + '…' : a.join(''); };
-  const dlt = html => ({ t: strip(html), c: /dl up/.test(html) ? K.accent : /dl dn/.test(html) ? K.ink2 : K.ink3, b: !/dl na/.test(html) });
+  const dlt = html => ({ t: strip(html), c: /dl up/.test(html) ? K.ink : /dl dn/.test(html) ? K.ink2 : K.ink3, b: !/dl na/.test(html) });
   const domT = (sel, alt) => { const e = $(sel); return clean(e ? (e.dataset.t || e.textContent || '').trim() : '') || alt || ''; };
   const sem = pw => /^S\d+$/.test(pw) ? 'la semana ' + pw.slice(1) : pw;
   /* Logos: los mismos trazos del tablero, pasados a imagen nítida (el vector no abre igual en todas las versiones de PowerPoint) */
@@ -22,7 +22,7 @@
     im.onerror = () => rej(new Error('No se pudieron preparar los logos')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
   });
   /* Paleta del tablero dentro del archivo: al agregar una forma o una gráfica en PowerPoint, los colores que ofrece son estos */
-  const THEME = { dk1: K.ink, lt1: 'FFFFFF', dk2: K.ink2, lt2: K.soft, accent1: K.accent, accent2: K.mark, accent3: K.dim, accent4: '0A7651', accent5: 'B4531A', accent6: '9A5B00', hlink: K.accent, folHlink: K.ink2 };
+  const THEME = { dk1: K.ink, lt1: 'FFFFFF', dk2: K.ink2, lt2: K.soft, accent1: K.accent, accent2: K.mark, accent3: K.vol, accent4: 'FFE8D6', accent5: '9C9BBD', accent6: 'A23A33', hlink: K.accent, folHlink: K.ink2 };
   async function finish(blob) {
     const zip = await window.JSZip.loadAsync(blob), part = 'ppt/theme/theme1.xml', th = zip.file(part);
     if (th) { const scheme = '<a:clrScheme name="Samsung MX">' + Object.keys(THEME).map(k => `<a:${k}><a:srgbClr val="${THEME[k]}"/></a:${k}>`).join('') + '</a:clrScheme>';
@@ -46,7 +46,7 @@
     /* --- Dos diseños: portada y lámina. Encabezado, logos, pie y número de lámina viven en el diseño, no en cada lámina --- */
     pres.defineSlideMaster({ title: 'PORTADA', background: { color: K.night }, objects: [
       { image: { x: I(M), y: I(52), w: I(gL.w), h: I(gL.h), data: gL.data } },
-      { line: { x: I(M + gL.w + 14), y: I(56), w: 0, h: I(26), line: { color: '3A3F4B', width: .75 } } },
+      { line: { x: I(M + gL.w + 14), y: I(56), w: 0, h: I(26), line: { color: '7775C4', width: .75 } } },
       { image: { x: I(M + gL.w + 28), y: I(52 + (gL.h - sL.h) / 2), w: I(sL.w), h: I(sL.h), data: sL.data } },
       { text: { text: foot, options: { x: I(M), y: I(640), w: I(560), h: I(24), fontFace: BODY, fontSize: 10, color: K.nite2, margin: 0, valign: 'middle' } } },
       { text: { text: `Fuente: BDD Samsung MX${cutD ? ' · corte ' + cutD : ''}`, options: { x: I(1280 - M - 560), y: I(640), w: I(560), h: I(24), fontFace: BODY, fontSize: 10, color: K.nite2, margin: 0, valign: 'middle', align: 'right' } } }] });
@@ -76,7 +76,7 @@
     const gauge = (s, x0, y0, sc, v, o) => {
       const cx = 110, cy = 106, r = 88, A0 = 150, SW = 240, cl = t => Math.max(0, Math.min(1, t)), X = u => x0 + u * sc, Y = u => y0 + (u + 14) * sc, pt = (t, rr) => { const a = (A0 + SW * cl(t)) * Math.PI / 180; return [X(cx + rr * Math.cos(a)), Y(cy + rr * Math.sin(a))]; };
       const ok = v != null && v >= o.meta, t = v == null ? 0 : cl(v / o.max), tm = o.meta / o.max, R = r + 3, arc = (a1, color) => s.addShape(pres.ShapeType.blockArc, { x: I(X(cx - R)), y: I(Y(cy - R)), w: I(2 * R * sc), h: I(2 * R * sc), angleRange: [A0, (A0 + a1) % 360], arcThicknessRatio: 6 / R, fill: { color }, line: { type: 'none' } });
-      arc(SW, 'E9EBF0'); if (t > .004) arc(SW * t, ok ? K.accent : K.dim);
+      arc(SW, 'E8E8F3'); if (t > .004) arc(SW * t, ok ? K.accent : K.mark);
       const [m0x, m0y] = pt(tm, r - 9), [m1x, m1y] = pt(tm, r + 9), [lx, ly] = pt(tm, r + 21), [e0x, e0y] = pt(0, r + 1), [e1x, e1y] = pt(1, r + 1);
       ln(s, m0x, m0y, m1x, m1y, K.ink, 1.5); tx(s, `Meta ${o.meta}%`, lx - 45, ly - 9, 90, 16, { fontSize: 8.5, bold: true, align: 'center', valign: 'middle' });
       tx(s, '0', e0x - 30, e0y + 6, 60, 16, { fontSize: 8.5, color: K.ink3, align: 'center', valign: 'middle' }); tx(s, `${o.max}%`, e1x - 30, e1y + 6, 60, 16, { fontSize: 8.5, color: K.ink3, align: 'center', valign: 'middle' });
@@ -94,7 +94,7 @@
 
     /* --- 1. Resultados de la semana --- */
     { const s = slide(0, `Resultados de la semana ${w}`), cw = (W - 42) / 4, fol = D.fol;
-      const fd = fol ? (fol.d == null ? { t: 'sin semana anterior', c: K.ink3 } : { t: `${fol.d >= 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(fol.d))} en la semana`, c: fol.d >= 0 ? K.accent : K.ink2, b: true }) : { t: 'sin captura de esta semana', c: K.ink3 };
+      const fd = fol ? (fol.d == null ? { t: 'sin semana anterior', c: K.ink3 } : { t: `${fol.d >= 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(fol.d))} en la semana`, c: fol.d >= 0 ? K.ink : K.ink2, b: true }) : { t: 'sin captura de esta semana', c: K.ink3 };
       [['Publicaciones', fmt(A.n), dlt(rpDt(dN, pw))], ['Interacciones básicas', rpSh(A.basic), dlt(rpDt(dI, pw))], ['Alcance', rpSh(A.reach), dlt(rpDt(dR, pw))], ['Seguidores', fol ? rpSh(fol.tot) : '—', fd]].forEach((c, i) =>
         s.addText([{ text: c[0], options: { fontSize: 9.5, color: K.ink2, breakLine: true } }, { text: c[1], options: { fontFace: HEAD, fontSize: 23, bold: true, color: K.ink, breakLine: true } }, { text: c[2].t, options: { fontSize: 9.5, bold: !!c[2].b, color: c[2].c } }],
           { shape: pres.ShapeType.roundRect, rectRadius: I(12), x: I(M + i * (cw + 14)), y: I(172), w: I(cw), h: I(96), fill: { color: K.soft }, line: { type: 'none' }, fontFace: BODY, margin: 13, valign: 'middle', align: 'left' }));
@@ -103,7 +103,7 @@
         ...D.nets.map(x => { const d = x.b.basic ? dlt(rpDt(rpD(x.a.basic, x.b.basic))) : { t: '—', c: K.ink3 }; return [td([dot(x.p), { text: x.n }]), td(fmt(x.a.n)), td(rpSh(x.a.basic), { bold: true }), td(A.basic ? rpShare(x.a.basic, A.basic) : '—', { color: K.ink2 }), td(d.t, { color: d.c, bold: !!d.b, fontSize: 9.5 }), td(rpSh(x.a.reach))]; })], M, 312, [104, 96, 150, 108, 100, 74], 33);
       const tr = D.trend, xr = 728, wr = 1280 - M - xr;
       sub(s, `Interacciones básicas de las últimas ${tr.length} semanas`, xr, 290, wr);
-      s.addChart(pres.ChartType.bar, [{ name: 'Interacciones básicas', labels: tr.map(x => x.w >= 1 ? 'S' + x.w : 'S' + (x.w + PREVLAST)), values: tr.map(x => x.basic || 0) }], { x: I(xr - 8), y: I(312), w: I(wr + 16), h: I(286), barDir: 'col', barGapWidthPct: 28, chartColors: tr.length > 1 ? tr.map(x => x.w === w ? K.accent : K.dim) : [K.accent], dataLabelPosition: 'outEnd', dataLabelFormatCode: '[>=1000000]0.0,," M";[>=1000]0," mil";0', valAxisMinVal: 0, ...AX, dataLabelFontSize: 8 });
+      s.addChart(pres.ChartType.bar, [{ name: 'Interacciones básicas', labels: tr.map(x => x.w >= 1 ? 'S' + x.w : 'S' + (x.w + PREVLAST)), values: tr.map(x => x.basic || 0) }], { x: I(xr - 8), y: I(312), w: I(wr + 16), h: I(286), barDir: 'col', barGapWidthPct: 28, chartColors: tr.length > 1 ? tr.map(x => x.w === w ? K.volb : K.dim) : [K.volb], dataLabelPosition: 'outEnd', dataLabelFormatCode: '[>=1000000]0.0,," M";[>=1000]0," mil";0', valAxisMinVal: 0, ...AX, dataLabelFontSize: 8 });
       note(s, domT('#rp0B .lnt'), xr, 604, wr, 46); }
 
     /* --- 2. KPIs de cuenta --- */
@@ -117,7 +117,7 @@
       const blk = (ttl, list, y0, mx, meta, name, val, dec, tail) => { sub(s, ttl, xr, y0, wr); list.forEach((x, i) => { const y = y0 + 26 + i * 35, v = val(x), ok = v >= meta, wv = Math.max(8, Math.min(1, v / mx) * bw), xm = bx + meta / mx * bw;
         tx(s, name(x), xr, y, 114, 32, { fontSize: 10.5, valign: 'middle' });
         s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 12), w: I(bw), h: I(8), rectRadius: I(4), fill: { color: K.soft }, line: { type: 'none' } });
-        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 12), w: I(wv), h: I(8), rectRadius: I(4), fill: { color: ok ? K.accent : K.dim }, line: { type: 'none' } });
+        s.addShape(pres.ShapeType.roundRect, { x: I(bx), y: I(y + 12), w: I(wv), h: I(8), rectRadius: I(4), fill: { color: ok ? K.accent : K.mark }, line: { type: 'none' } });
         ln(s, xm, y + 6, xm, y + 26, K.ink, 1.5);
         tx(s, pct(v, dec), bx + bw + 8, y, 60, 32, { fontFace: HEAD, fontSize: 11, bold: true, align: 'right', valign: 'middle' });
         tx(s, `${ok ? 'cumple' : 'debajo'} · ${tail(x)}`, bx + bw + 78, y, wr - (bx - xr) - bw - 78, 32, { fontSize: 9, color: ok ? K.accent : K.ink2, valign: 'middle' });
@@ -134,11 +134,11 @@
       if (!f) s.addText([{ text: rpFolErr ? 'Sin lectura' : 'Falta la captura de la semana', options: { fontFace: HEAD, fontSize: 16, bold: true, color: K.ink, breakLine: true } }, { text: rpFolErr ? clean(rpFolErr) : `En cuanto se registre la semana ${w} en la pestaña de captura de seguidores, esta lámina sale completa.`, options: { fontSize: 11, color: K.ink2 } }], { shape: pres.ShapeType.roundRect, rectRadius: I(12), x: I(M), y: I(176), w: I(W), h: I(180), fill: { color: K.soft }, line: { type: 'none' }, fontFace: BODY, margin: 22, valign: 'middle', align: 'left' });
       else { const rows = f.rows.slice(0, 8), any = rows.some(x => x.goal), hasCh = rows.some(x => x.d != null), c0 = any ? [176, 112, 132, 104, 196] : [220, 150, 170, 180], cols = hasCh ? c0 : c0.map(v => Math.round(v * W / c0.reduce((p, q) => p + q, 0)));
         table(s, [[th('Cuenta'), th('Seguidores'), th('Cambio en la semana'), th('En porcentaje'), ...(any ? [th(`Avance de la meta ${YEAR}`)] : [])],
-          ...rows.map(x => { const p = x.pd == null ? { t: '—', c: K.ink3 } : Math.abs(x.pd * 100) < .005 ? { t: 'sin cambio', c: K.ink3 } : { t: `${x.pd >= 0 ? '▲' : '▼'} ${Math.abs(x.pd * 100).toFixed(2)}%`, c: x.pd >= 0 ? K.accent : K.ink2, b: true };
+          ...rows.map(x => { const p = x.pd == null ? { t: '—', c: K.ink3 } : Math.abs(x.pd * 100) < .005 ? { t: 'sin cambio', c: K.ink3 } : { t: `${x.pd >= 0 ? '▲' : '▼'} ${Math.abs(x.pd * 100).toFixed(2)}%`, c: x.pd >= 0 ? K.ink : K.ink2, b: true };
             return [td(clean(x.n)), td(fmt(x.v), { bold: true }), td(x.d == null ? '—' : !x.d ? '0' : (x.d > 0 ? '+' : '−') + fmt(Math.abs(x.d))), td(p.t, { color: p.c, bold: !!p.b, fontSize: 9.5 }), ...(any ? [td(x.goal ? `${Math.round(x.goal.p * 100)}% de la meta de +${rpSh(x.goal.goal)}` : 'sin meta', { fontSize: 9.5, color: x.goal ? (x.goal.p >= 1 ? K.accent : K.ink) : K.ink3 })] : [])]; })], M, 172, cols, 44);
         const xr = 820, wr = 1280 - M - xr, ch = rows.filter(x => x.d != null);
         if (ch.length) { sub(s, 'Cambio en la semana por cuenta', xr, 172, wr);
-          s.addChart(pres.ChartType.bar, [{ name: 'Cambio en la semana', labels: ch.map(x => clean(x.n)), values: ch.map(x => x.d) }], { x: I(xr - 8), y: I(196), w: I(wr + 16), h: I(Math.min(396, 60 + ch.length * 42)), barDir: 'bar', barGapWidthPct: 55, catAxisOrientation: 'maxMin', catAxisLabelPos: 'low', chartColors: ch.length > 1 ? ch.map(x => x.d >= 0 ? K.accent : K.dim) : [ch[0].d >= 0 ? K.accent : K.dim], dataLabelPosition: 'outEnd', dataLabelFormatCode: '+#,##0;−#,##0;0', ...AX, ...(() => { const v = ch.map(x => x.d), mn = Math.min(0, ...v), mx = Math.max(0, ...v), sp = (mx - mn) || 1; return { valAxisMinVal: mn < 0 ? mn - sp * .2 : 0, valAxisMaxVal: mx > 0 ? mx + sp * .22 : 0 }; })() }); }
+          s.addChart(pres.ChartType.bar, [{ name: 'Cambio en la semana', labels: ch.map(x => clean(x.n)), values: ch.map(x => x.d) }], { x: I(xr - 8), y: I(196), w: I(wr + 16), h: I(Math.min(396, 60 + ch.length * 42)), barDir: 'bar', barGapWidthPct: 55, catAxisOrientation: 'maxMin', catAxisLabelPos: 'low', chartColors: ch.length > 1 ? ch.map(x => x.d >= 0 ? K.volb : K.dim) : [ch[0].d >= 0 ? K.volb : K.dim], dataLabelPosition: 'outEnd', dataLabelFormatCode: '+#,##0;−#,##0;0', ...AX, ...(() => { const v = ch.map(x => x.d), mn = Math.min(0, ...v), mx = Math.max(0, ...v), sp = (mx - mn) || 1; return { valAxisMinVal: mn < 0 ? mn - sp * .2 : 0, valAxisMaxVal: mx > 0 ? mx + sp * .22 : 0 }; })() }); }
         note(s, domT('#rp2B .lnt'), M, 604, W, 46); } }
 
     /* --- 4. Las piezas de la semana --- */
@@ -150,7 +150,7 @@
             { text: cp ? cut(cp.raw, 104) : cut(`${DB.t[o.t] || 'Publicación'}${DB.pr[o.pr] && DB.pr[o.pr] !== 'NA' ? ' · ' + DB.pr[o.pr] : ''}`, 104), options: { fontSize: 10.5, color: K.ink, breakLine: true } },
             { text: k === 'e' ? `${fmt(o.basic || 0)} interacciones básicas · ${o.ix != null ? xN(o.ix) + ' lo normal · ' : ''}alcance ${rpSh(o.reach)}${o.paid ? ' · con pauta' : ''}` : `Alcance ${rpSh(o.reach)} · dura ${Math.round(o.dur)} s${o.paid ? ' · con pauta' : ''}`, options: { fontSize: 9, color: K.ink3 } },
             ...(url ? [{ text: ' · ', options: { fontSize: 9, color: K.ink3 } }, { text: 'Ver publicación', options: { fontSize: 9, hyperlink: { url, tooltip: 'Abrir la publicación' } } }] : [])], x + 42, y + 6, cw - 42 - 118, 84, { valign: 'middle' });
-          tx(s, [{ text: k === 'e' ? pct(o.er) : pct(o.vtr, 1), options: { fontFace: HEAD, fontSize: 19, bold: true, color: K.accent, breakLine: true } }, { text: k === 'e' ? 'ER básico' : 'VTR', options: { fontSize: 8.5, color: K.ink3 } }], x + cw - 112, y + 6, 112, 84, { align: 'right', valign: 'middle' });
+          tx(s, [{ text: k === 'e' ? pct(o.er) : pct(o.vtr, 1), options: { fontFace: HEAD, fontSize: 19, bold: true, color: K.ink, breakLine: true } }, { text: k === 'e' ? 'ER básico' : 'VTR', options: { fontSize: 8.5, color: K.ink3 } }], x + cw - 112, y + 6, 112, 84, { align: 'right', valign: 'middle' });
           if (i < list.length - 1) ln(s, x, y + 102, x + cw, y + 102, K.line, .75); }); };
       col(M, `Más interacción · ER básico de mayor a menor, ${paEy()}`, D.byE, 'e', `Sin publicaciones${paA()} con base para comparar.`);
       col(1280 - M - cw, 'Mejor retención · VTR en videos de 0 a 30 s', D.byV, 'v', 'Sin videos de 0 a 30 s en la semana.'); }
