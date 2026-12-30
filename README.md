@@ -414,3 +414,10 @@ Archivo nuevo: `nuevo/recorrido.js`.
 - Todo obedece al periodo, la pauta y los filtros.
 
 Archivo nuevo: `nuevo/evidencia.js`.
+
+### La historia de la semana y exportar como video (PR 103)
+
+- **La historia de la semana (105).** El tablero compara la semana contra la mediana de las 8 anteriores en interacciones básicas, ER básico, VTR, red, formato y campaña, y pone primero el cambio más grande. En Semana es el primer capítulo de Historias (semana típica, la semana, la diferencia); en Mes y Año queda un acceso arriba. Obedece a todos los filtros.
+- **Exportar como video (106).** Un video vertical de 1080 por 1920 con los capítulos que se elijan, fondo claro u oscuro, logos y fuente en cada pantalla. Se graba en el equipo de la persona con el propio navegador (MP4 donde se puede, WebM si no) y no se envía nada fuera. `video.js` se descarga solo al pedirlo.
+
+Pruebas: la lectura de las 52 semanas y cinco filtros por tres opciones de pauta sin cifras rotas; video de 15 s grabado y revisado con ffprobe (H.264, 1080x1920, 30 cuadros); 48 combinaciones de periodo y filtros sin errores; escritorio, teléfono, claro y oscuro.
