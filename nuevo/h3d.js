@@ -184,6 +184,105 @@ KINDS.pan = (v, spec) => { const P = v.P, N = spec.n, G = panGeo(), sc = v.scene
     v.clearLabels(); (st.heads || []).forEach(h => v.label(h.html, V3(h.x, 0, h.z), 'hd', 900)); (st.flags || []).forEach(f => v.label(f.html, () => { const u = us[f.i].c; return P3.set(u.x, u.y + .1, u.z - PH / 2 * u.s).clone(); }, f.cls || 'fl', 1000)); v.fresh = false; v.drift(5200); };
 };
 
+/* ================= Historia 3: la ciudad de la pauta ================= */
+/* Cada publicación es un edificio en su lote. Todos ocupan lo mismo; lo que cambia de un paso a otro es la altura.
+   Muro claro y vidrio del color de su grupo: de color las que llevan pauta, gris las orgánicas */
+const CF = .72, CFL = 5 / 16;
+/* Fachada como máscara: rojo = muro, verde = tono del vidrio, azul = ventana encendida */
+function cityTex() { const [a, x] = cnv(128, 512); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 128, 512); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < 16; r++) { for (let c = 0; c < 4; c++) { x.fillStyle = `rgb(0,${Math.round(120 + rnd() * 135)},${rnd() < .42 ? Math.round(140 + rnd() * 115) : 0})`; x.fillRect(c * 32 + 4, r * 32 + 7, 25, 22); } x.fillStyle = '#c80000'; x.fillRect(0, r * 32, 128, 2); }
+  const t = tex(a, 1); t.colorSpace = T.NoColorSpace; return t; }
+/* Piso: banqueta clara por lote y calle oscura entre lotes */
+function lotTex(P) { const [a, x] = cnv(128, 128); x.fillStyle = P.dark ? '#101218' : '#a3aab8'; x.fillRect(0, 0, 128, 128); x.fillStyle = P.dark ? '#262a35' : '#e4e7ed'; x.fillRect(8, 8, 112, 112); x.fillStyle = P.dark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; x.fillRect(9, 9, 110, 3); return a; }
+KINDS.city = (v, spec) => { const P = v.P, N = spec.n, sc = v.scene, tx = cityTex(), g = new T.BoxGeometry(1, 1, 1); g.translate(0, .5, 0);
+  const wall = new T.Color(P.dark ? 0x2b3040 : 0xf3f4f7), wl = `vec3(${wall.r.toFixed(4)},${wall.g.toFixed(4)},${wall.b.toFixed(4)})`, lit = (P.dark ? 1.5 : .12).toFixed(2);
+  const side = new T.MeshStandardMaterial({ map: tx, roughness: .32, metalness: .1, envMapIntensity: P.dark ? .9 : .8 });
+  /* Las ventanas no se estiran: la fachada se repite según la altura que tenga el edificio en ese cuadro */
+  side.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n#if defined( USE_INSTANCING ) && defined( USE_MAP )\n vMapUv.y *= length( instanceMatrix[ 1 ].xyz ) * ${CFL.toFixed(4)};\n#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP\n vec4 smxT = texture2D( map, vMapUv );\n vec3 smxC = vec3( 1.0 );\n #ifdef USE_COLOR\n smxC = vColor.rgb;\n #endif\n diffuseColor.rgb = mix( smxC * ( 0.3 + 0.7 * smxT.g ), mix( ${wl}, smxC, 0.1 ), smxT.r );\n totalEmissiveRadiance += smxC * ( 1.0 - smxT.r ) * smxT.b * ${lit};\n#endif`).replace('#include <color_fragment>', ''); };
+  const roof = new T.MeshStandardMaterial({ color: wall.clone().multiplyScalar(P.dark ? .8 : .94), roughness: .9, metalness: 0 }); roof.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#ifdef USE_COLOR\n diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb, 0.78 );\n#endif'); };
+  const I = inst(g, [side, side, roof, roof, side, side], N), gc = new T.BoxGeometry(.56, .07, .56); gc.translate(0, .035, 0); const crown = inst(gc, new T.MeshStandardMaterial({ color: wall.clone().multiplyScalar(P.dark ? .62 : .8), roughness: .8 }), N); sc.add(I, crown);
+  const lot = lotTex(P), pads = [0, 1].map(() => { const t = tex(lot, 1), m = new T.Mesh(new T.BoxGeometry(1, .06, 1), [0, 1, 2, 3, 4, 5].map(i => new T.MeshStandardMaterial(i === 2 ? { map: t, roughness: 1, envMapIntensity: 0 } : { color: P.dark ? 0x101218 : 0xa3aab8, roughness: 1, envMapIntensity: 0 }))); m.receiveShadow = true; m.visible = false; m.userData.t = t; sc.add(m); return m; });
+  const dimc = rgb(P.dark ? 0x3d4354 : 0xaab0bd), fol = rgb(P.fol), us = Array.from({ length: N }, () => ({ c: { x: 0, z: 0, h: .02, s: 0, ...rgb(P.accent) } }));
+  const apply = () => { for (let i = 0; i < N; i++) { const u = us[i].c, h = Math.max(.02, u.h); I.setMatrixAt(i, mat(u.x, .012, u.z, CF * u.s, h, CF * u.s)); I.setColorAt(i, C3.setRGB(u.r, u.g, u.b)); const k = u.s * clamp((h - .3) / .5); crown.setMatrixAt(i, mat(u.x, .012 + h, u.z, k, k, k)); } I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; crown.instanceMatrix.needsUpdate = true; };
+  let last = null; const box = l => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; l.forEach(u => { x0 = Math.min(x0, u.x); x1 = Math.max(x1, u.x); z0 = Math.min(z0, u.z); z1 = Math.max(z1, u.z); }); return [x0, x1, z0, z1]; };
+  const camOf = st => { const l = st.us.filter(u => !u.hid && (!st.focus || u.d === st.focus - 1)), [x0, x1, z0, z1] = box(l.length ? l : st.us), hy = Math.max(.5, ...l.map(u => u.h)) + (st.flags && st.flags.length ? 1.7 : 0), hd = st.heads ? 1 : 0;
+    return v.frameBox((x0 + x1) / 2, (z0 + z1) / 2 + hd / 2, (x1 - x0) / 2 + .6, (z1 - z0) / 2 + .6 + hd / 2, hy, st.el || 30, st.az == null ? 22 : st.az, 1.05); };
+  v.refit = () => { if (last) { const c = camOf(last); v.cs.p.copy(c.p); v.cs.l.copy(c.l); v.cs.fn = c.fn; v.cs.ff = c.ff; } };
+  v.pick = ray => { if (!spec.clk) return null; I.computeBoundingSphere(); const h = ray.intersectObject(I, false)[0]; return h ? h.instanceId : null; };
+  const xy = (i, top) => { const u = us[i].c, q = v.project(V3(u.x, top ? u.h + .05 : u.h / 2, u.z)), b = v.cv.getBoundingClientRect(); return { x: b.left + q.x / v.w * b.width, y: b.top + q.y / v.h * b.height }; };
+  v.onPick = spec.onPick; v.onHover = (i, e) => spec.onHover && spec.onHover(i, i == null ? null : xy(i, 1)); v.unitXY = i => xy(i, 0);
+  v.go = (st, now) => { now = now || v.fresh; const first = v.fresh; v.stop(); last = st; const to = st.us.map(u => ({ x: u.x, z: u.z, h: Math.max(.02, u.h), s: u.hid ? 0 : 1, ...(u.fol ? fol : u.off ? dimc : rgb(hexOf(u.col || P.accent))) }));
+    us.forEach((u, i) => { if (u.c.s < .01) { u.c.x = to[i].x; u.c.z = to[i].z; } }); const [x0, x1, z0, z1] = box(st.us); v.shadowBox((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 4);
+    pads.forEach((m, i) => { const p = (st.pads || [])[i]; m.visible = !!p; if (!p) return; m.position.set(p.x, -.018, p.z); m.scale.set(p.w, 1, p.d); m.userData.t.repeat.set(p.w, p.d); });
+    const c = camOf(st); if (now) { v.cs.p.copy(c.p); v.cs.l.copy(c.l); v.cs.fn = c.fn; v.cs.ff = c.ff; } else v.camTo(c, 1900);
+    if (first && !still()) { us.forEach((u, i) => Object.assign(u.c, to[i], { s: 0, h: .02 })); apply(); morph(v, us, to, 1900, apply, false, .6); } else morph(v, us, to, 1900, apply, now, .5);
+    v.clearLabels(); (st.heads || []).forEach(h => v.label(h.html, V3(h.x, 0, h.z), 'hd', 900)); (st.flags || []).forEach(f => v.label(f.html, () => { const u = us[f.i].c; return P3.set(u.x, u.h + .1, u.z).clone(); }, f.cls || 'fl', 1300)); v.fresh = false; v.drift(5200); };
+};
+
+/* ================= Historia 4: la cordillera ================= */
+/* Un terreno de verdad: la cresta pasa exactamente por el valor de cada día o semana; las laderas y el detalle de roca son forma, no dato */
+const TL = 16, TH = 5, TD = 2.5;
+const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), w = zf * zf * (3 - 2 * zf); return (hash2(xi, zi) * (1 - u) + hash2(xi + 1, zi) * u) * (1 - w) + (hash2(xi, zi + 1) * (1 - u) + hash2(xi + 1, zi + 1) * u) * w; };
+const fbm = (x, z) => (vnoise(x, z) * .55 + vnoise(x * 2.1 + 7, z * 2.1 + 3) * .28 + vnoise(x * 4.3 + 1, z * 4.3 + 9) * .17) * 2 - 1;
+/* c: valores de 0 a 1 por tramo. Devuelve la malla y, por vértice, su tramo y su altitud para poder recolorear */
+function ridge(c, L, D, Hm, seed) { const n = c.length, NX = Math.round(clamp(n * 7, 110, 340)), NZ = 30, pos = [], idx = [], alt = [], bk = [], xc = i => (i + .5) / n * L - L / 2;
+  const crest = x => { const f = (x + L / 2) / L * n - .5; if (f <= 0) { const k = clamp((f + .5) / .5); return c[0] * k * k * (3 - 2 * k); } if (f >= n - 1) { const k = clamp((n - .5 - f) / .5); return c[n - 1] * k * k * (3 - 2 * k); } const i = Math.floor(f), t = f - i, e = t * t * (3 - 2 * t), m = t * .45 + e * .55; return c[i] + (c[i + 1] - c[i]) * m; };
+  const z0 = x => D * (.2 * Math.sin(x * .8 + seed) + .09 * Math.sin(x * 2.1 + seed * 2.7));
+  for (let ix = 0; ix < NX; ix++) { const x = ix / (NX - 1) * L - L / 2, cr = crest(x), zc = z0(x), b = clamp(Math.floor((x + L / 2) / L * n), 0, n - 1);
+    for (let iz = 0; iz < NZ; iz++) { const t = iz / (NZ - 1) * 2 - 1, at = Math.abs(t), prof = Math.pow(1 - at, 1.3), wd = D, z = zc * (1 - at) + t * wd, nz = fbm(x * 1.5 + seed, z * 1.5), spur = Math.abs(Math.sin(x * 3.4 + nz * 2 + seed)) - .5;
+      const y = Hm * cr * Math.max(0, prof + (nz * .5 + spur * .34) * prof * (1 - prof) * 1.5); pos.push(x, y, z); alt.push(y / Hm); bk.push(b); } }
+  for (let ix = 0; ix < NX - 1; ix++) for (let iz = 0; iz < NZ - 1; iz++) { const a = ix * NZ + iz, b = a + NZ; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(pos.length), 3)); g.setIndex(idx); g.computeVertexNormals();
+  return { g, alt, bk, top: i => V3(xc(i), c[i] * Hm, z0(xc(i))), xc }; }
+/* Rampa de color por altitud: pie, ladera y cima */
+const ramp = (lo, mid, hi) => { const a = new T.Color(lo), b = new T.Color(mid), c = new T.Color(hi), o = new T.Color(); return t => t < .5 ? o.copy(a).lerp(b, t / .5) : o.copy(b).lerp(c, clamp((t - .5) / .42)); };
+KINDS.ter = (v, spec) => { const P = v.P, sc = v.scene, c = spec.c, n = c.length, M = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93, metalness: 0, envMapIntensity: .25, side: T.DoubleSide });
+  const R0 = ridge(c, TL, TD, TH, 1.7), m0 = new T.Mesh(R0.g, M); m0.castShadow = m0.receiveShadow = true; sc.add(m0);
+  const snow = P.dark ? 0xe6ecfb : 0xe9edf6, flat = P.dark ? 0x2b3142 : 0x8f97a8, rN = ramp(flat, P.dark ? 0x535b72 : 0x8d95a7, snow), rA = ramp(flat, P.accent, snow);
+  const w = new Float32Array(n).fill(1), col = R0.g.attributes.color, paint = () => { const A = col.array; for (let i = 0; i < R0.alt.length; i++) { const t = R0.alt[i], a = rN(t), r = a.r, g = a.g, b = a.b, q = rA(Math.min(1, t * 1.9)), k = w[R0.bk[i]]; A[i * 3] = r + (q.r - r) * k; A[i * 3 + 1] = g + (q.g - g) * k; A[i * 3 + 2] = b + (q.b - b) * k; } col.needsUpdate = true; }; paint();
+  /* Un relieve por red, cada uno con su escala, acomodados hacia el fondo */
+  const G = spec.nets.length, RG = new T.Group(), RS = 1.3, zb = g => (g - (G - 1) / 2) * RS, RH = 1.5; RG.scale.y = .0001; RG.visible = false; sc.add(RG);
+  const rid = spec.nets.map((q, g) => { const r = ridge(q.c, TL, .4, RH, 3.1 + g * 1.9), hx = hexOf(q.col), rp = ramp(mix(hx, P.card, P.dark ? .45 : .22).getHex(), hx, mix(hx, 0xffffff, .5).getHex()), A = r.g.attributes.color.array; r.alt.forEach((t, i) => { const o = rp(Math.min(1, t * 2.2)); A[i * 3] = o.r; A[i * 3 + 1] = o.g; A[i * 3 + 2] = o.b; });
+    const m = new T.Mesh(r.g, M); m.position.z = zb(g); m.castShadow = m.receiveShadow = true; RG.add(m); return r; });
+  const slab = new T.Mesh(new T.BoxGeometry(1, .08, 1), new T.MeshStandardMaterial({ color: P.dark ? 0x1c1f28 : 0xc9cdd6, roughness: 1, envMapIntensity: 0 })); slab.receiveShadow = true; slab.position.y = -.045; sc.add(slab);
+  const S = { k: 1, d: TD * 2 + 1.5 }, setS = () => { m0.scale.y = Math.max(.0001, S.k); m0.visible = S.k > .002; RG.scale.y = Math.max(.0001, 1 - S.k); RG.visible = S.k < .998; slab.scale.set(TL + 1.4, 1, S.d); }; setS();
+  let last = null; const ridD = G * RS + 1.2, camOf = st => { if (st.mode === 'rid') return v.frameBox(-1.3, 0, TL / 2 + 2.1, ridD / 2, RH, 31, 0, 1.03);
+    if (st.pk >= 0) { const t = R0.top(st.pk); return v.frameBox(t.x, t.z * .5, 4.4, TD, Math.max(1.5, t.y + .9), 17, t.x > 0 ? 24 : -24, 1.02); } return v.frameBox(0, 0, TL / 2 + .5, TD + .5, Math.max(...c) * TH + 1, 16, 0, 1.03); };
+  v.refit = () => { if (last) { const q = camOf(last); v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; } }; v.shadowBox(0, 0, TL / 2 + 4);
+  v.go = (st, now) => { now = now || v.fresh; const first = v.fresh; v.stop(); last = st; const q = camOf(st), k1 = st.mode === 'rid' ? 0 : 1, k0 = S.k, d0 = S.d, d1 = st.mode === 'rid' ? ridD : TD * 2 + 1.5, w0 = w.slice(), w1 = w.map((_, i) => st.pk >= 0 ? (i === st.pk ? 1 : 0) : 1), ch = w0.some((x, i) => x !== w1[i]);
+    if (now) { v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; } else v.camTo(q, 1900);
+    const run = k => { S.k = k0 + (k1 - k0) * k; S.d = d0 + (d1 - d0) * k; setS(); if (ch) { for (let i = 0; i < n; i++) w[i] = w0[i] + (w1[i] - w0[i]) * k; paint(); } };
+    if (first && !still()) { S.k = 0; RG.visible = false; v.tween(2100, k => { m0.scale.y = Math.max(.0001, k); m0.visible = true; S.k = k; }, 150, eout); } else if (now) { run(1); v.need(); } else v.tween(1300, run);
+    v.clearLabels(); (st.flags || []).forEach(f => v.label(f.html, f.base ? V3(R0.xc(f.i), .02, TD + .15) : () => { const t = R0.top(f.i); t.y = t.y * m0.scale.y + .06; return t; }, f.cls || 'fl', f.delay == null ? 900 : f.delay));
+    (st.ax || []).forEach(a => v.label(a.html, V3(R0.xc(a.i), 0, (st.mode === 'rid' ? ridD / 2 : TD + .75) - .1), 'ax', 600)); (st.heads || []).forEach((h, g) => v.label(h.html, V3(-TL / 2 - .45, .05, zb(g)), 'rl', 700 + g * 70)); v.fresh = false; v.drift(6200); };
+};
+
+/* ================= Historia 5: la carrera ================= */
+/* Una pista con un carril por red. Cada barra avanza lo que su red lleva acumulado; la cámara abre conforme avanza la que va al frente */
+const RL = 16, RW = .92;
+function raceTex(P, n) { const W = 2048, Hh = Math.max(128, n * 96), [a, x] = cnv(W, Hh), m = 2.5, X = q => (q + m) / (RL + m * 2) * W, lane = Hh / (n + .6), y0 = lane * .3; x.fillStyle = P.dark ? '#191c25' : '#262a36'; x.fillRect(0, 0, W, Hh);
+  x.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 0; i < 2600; i++) x.fillRect(Math.random() * W, Math.random() * Hh, 2, 2);
+  x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i <= n; i++) x.fillRect(X(0) - 3, y0 + i * lane - 1.5, X(RL) - X(0) + 6, 3); x.fillRect(X(0) - 3, y0, 6, n * lane);
+  x.fillStyle = 'rgba(255,255,255,.2)'; [.25, .5, .75].forEach(q => x.fillRect(X(RL * q) - 1.5, y0, 3, n * lane));
+  const cs = lane / 4; for (let r = 0; r < n * 4; r++) for (let k = 0; k < 2; k++) { x.fillStyle = (r + k) % 2 ? '#f4f5f7' : '#0c0d12'; x.fillRect(X(RL) + k * cs, y0 + r * cs, cs, cs + .5); } return tex(a); }
+KINDS.race = (v, spec) => { const P = v.P, N = spec.n, sc = v.scene, m = 2.5, D = (N + .6) * RW, zl = k => (k - (N - 1) / 2) * RW;
+  const track = new T.Mesh(new T.BoxGeometry(RL + m * 2, .12, D), [0, 1, 2, 3, 4, 5].map(i => new T.MeshStandardMaterial(i === 2 ? { map: raceTex(P, N), roughness: .92, envMapIntensity: .15 } : { color: P.dark ? 0x12141b : 0x1b1e27, roughness: 1 }))); track.position.set(RL / 2, -.06, 0); track.receiveShadow = true; track.castShadow = true; sc.add(track);
+  const gb = new T.BoxGeometry(1, .34, RW * .6); gb.translate(.5, .17, 0); const gh = new T.CapsuleGeometry(.22, .3, 6, 18); gh.rotateZ(Math.PI / 2); gh.scale(1, 1.04, RW * .66 / .44); gh.translate(0, .23, 0);
+  const bm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: .05, envMapIntensity: P.dark ? 1 : .8 }), bars = inst(gb, bm, N), heads = inst(gh, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .18, metalness: .1, envMapIntensity: P.dark ? 1.3 : 1 }), N); sc.add(bars, heads);
+  const cols = spec.lanes.map(l => rgb(hexOf(l.col))), us = spec.lanes.map((_, k) => ({ c: { len: 0, z: zl(k) } }));
+  const apply = () => { for (let i = 0; i < N; i++) { const u = us[i].c, l = Math.max(.02, u.len); bars.setMatrixAt(i, mat(0, 0, u.z, l, 1, 1)); heads.setMatrixAt(i, mat(l, 0, u.z, 1, 1, 1)); bars.setColorAt(i, C3.setRGB(cols[i].r, cols[i].g, cols[i].b)); heads.setColorAt(i, C3); } [bars, heads].forEach(x => { x.instanceMatrix.needsUpdate = true; x.instanceColor.needsUpdate = true; }); }; apply();
+  const nm = spec.lanes.map((l, i) => v.label(l.html, () => P3.set(-.34, .05, us[i].c.z).clone(), 'rnm')), vl = spec.lanes.map((l, i) => v.label('', () => P3.set(Math.max(.02, us[i].c.len) + .52, .1, us[i].c.z).clone(), 'rvl'));
+  let last = null; const camOf = st => { const x1 = st.end ? RL + m : Math.min(RL + m, Math.max(6.5, st.lead + 3.2)), x0 = -m; return v.frameBox((x0 + x1) / 2, 0, (x1 - x0) / 2, D / 2 + .1, .5, 44, -9, 1.02); };
+  v.refit = () => { if (last) { const q = camOf(last); v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; } }; v.shadowBox(RL / 2, 0, RL / 2 + 4); v.noDrift = true;
+  v.go = (st, now) => { now = now || v.fresh; v.stop(); last = st; const a = us.map(u => ({ ...u.c })), b = st.len.map((l, i) => ({ len: l, z: zl(st.rank[i]) })), q = camOf(st), dur = clamp(st.ms || 800, 240, 1100) * .97;
+    vl.forEach((el, i) => { if (el.textContent !== st.vals[i]) el.textContent = st.vals[i]; });
+    if (now) { v.cs.p.copy(q.p); v.cs.l.copy(q.l); v.cs.fn = q.fn; v.cs.ff = q.ff; us.forEach((u, i) => Object.assign(u.c, b[i])); apply(); v.fresh = false; return v.need(); }
+    const c0 = { p: v.cs.p.clone(), l: v.cs.l.clone(), fn: v.cs.fn, ff: v.cs.ff };
+    v.tween(dur, k => { const e = eio(k); us.forEach((u, i) => { u.c.len = a[i].len + (b[i].len - a[i].len) * k; u.c.z = a[i].z + (b[i].z - a[i].z) * e; }); apply(); v.cs.p.lerpVectors(c0.p, q.p, k); v.cs.l.lerpVectors(c0.l, q.l, k); v.cs.fn = c0.fn + (q.fn - c0.fn) * k; v.cs.ff = c0.ff + (q.ff - c0.ff) * k; }, 0, k => k); };
+};
+
 function ok() { if (dead) return false; return !!rdr(); }
 function mount(F, spec) { let v = F._h3; const p = pal(), key = spec.kind + '|' + spec.sig + '|' + p.card + '|' + p.accent; if (v && !v.gone && v.key === key) { v.spec.onPick = spec.onPick; v.spec.onHover = spec.onHover; v.onPick = spec.onPick || v.onPick; return v; } if (v) v.dispose(); v = new View(F, spec, key); F._h3 = v; return v; }
 function drop(F) { if (F && F._h3) { F._h3.dispose(); F.classList.remove('g3'); F.innerHTML = ''; } }
