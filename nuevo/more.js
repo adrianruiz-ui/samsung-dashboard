@@ -132,7 +132,7 @@ const HKEY = 'smx-bitacora';
 const hypGet = () => { try { const a = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }, hypSet = a => { try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (e) {} };
 const hypD = k => k === 'Xli' ? sgD('li', 'Intención', 'Intención: ') : k === 'Xls' ? sgD('ls', 'Signal', 'Signal: ') : cdec(k);
 const hypAbs = o => o.w >= 1 ? YEAR * 100 + o.w : (YEAR - 1) * 100 + o.w + PREVLAST, hypWk = a => `S${a % 100} de ${Math.floor(a / 100)}`;
-const hypFltNames = () => { const f = {}; for (const k in S.flt) if (FL[k]) f[k] = S.flt[k].map(i => String(FL[k][1][i])); return f; };
+const hypFltNames = () => { const f = {}; for (const k in S.flt) if (FL[k] && k !== 'lx') f[k] = S.flt[k].map(i => String(FL[k][1][i])); return f; };
 const hypId = d => [d.key, d.a.join('='), d.b ? d.b.join('=') : '', JSON.stringify(d.flt || {})].join('|') + (d.pa && d.pa !== 'org' ? '|' + d.pa : '');
 /* Las guardadas antes de que la guía leyera pauta son de orgánico. La revisión respeta con qué se guardó y, además, la pauta y los filtros de arriba */
 const hypPa = h => h.pa || 'org', hypPaT = h => ({ org: 'orgánico', paid: 'pauta', all: 'con y sin pauta' })[hypPa(h)];
@@ -140,7 +140,7 @@ function hypPosts(h) { const A = hypD(h.a[0]), B = h.b ? hypD(h.b[0]) : null; if
   const flt = {}; for (const k in h.flt || {}) { if (!FL[k]) return []; flt[k] = h.flt[k].map(n => FL[k][1].findIndex(x => String(x) === n)).filter(i => i >= 0); if (!flt[k].length) return []; }
   const pa = hypPa(h); return P.filter(o => (pa === 'all' || (pa === 'org') === !o.paid) && passA(o) && passF(o) && o.f !== STORIES && o[h.key] != null && hypAbs(o) >= (h.from || 0) && A.get(o) === va && (!B || B.get(o) === vb) && Object.keys(flt).every(k => flt[k].includes(o[k]))); }
 /* Guarda la hipótesis con lo que se sabía hasta la semana abs (por omisión, la última con datos). Devuelve 1 si se guardó, 0 si ya estaba, -1 si no hay piezas */
-function hypSave(def, key, abs) { const d = { key, a: def.a, b: def.b || null, flt: hypFltNames(), pa: S.pauta }, id = hypId(d), all = hypGet(); if (all.some(h => h.id === id)) return 0;
+function hypSave(def, key, abs) { if (S.flt.lx) return -1; /* un grupo hecho con una frase no se puede volver a juntar solo: la bitácora mediría otra cosa */ const d = { key, a: def.a, b: def.b || null, flt: hypFltNames(), pa: S.pauta }, id = hypId(d), all = hypGet(); if (all.some(h => h.id === id)) return 0;
   const h = { ...d, id, abs: abs || YEAR * 100 + LAST, from: (creBase() ? YEAR - 1 : YEAR) * 100 + 1, t: Date.now(), ttl: def.ttl }, l = (hypPosts(h) || []).filter(o => hypAbs(o) <= h.abs); if (!l.length) return -1;
   const x = rdOf(l.map(o => o[key]), 'hs' + id + h.abs); h.med = x.med; h.n = x.n; h.lvl = x.lvl; hypSet([h, ...all]); return 1; }
 function hypEval(h) { const l = hypPosts(h); if (!l) return { st: 'na', l: [], aft: [] }; if (!l.length) return { st: 'off', l, aft: [], now: null, mN: null }; const aft = l.filter(o => hypAbs(o) > h.abs), now = rdOf(l.map(o => o[h.key]), 'hy' + h.id), mN = aft.length ? median(aft.map(o => o[h.key])) : null, side = h.med >= 1 ? 1 : -1;
@@ -199,7 +199,7 @@ function noRes() {
   if (S.pauta !== 'all') { const keep = S.pauta; S.pauta = 'all'; const c = pool(r).length; S.pauta = keep; if (c) acts.push(['a', 'Ver orgánico y pauta juntos', n(c)]); }
   if (S.pt !== 'y' && S.space !== 'cre') { let best = null; for (let d = 1; d <= LAST && !best; d++) for (const w of [S.end - d, S.end + d]) if (w >= 1 && w <= LAST) { const c = pool([w, w]).length; if (c) { best = [w, c]; break; } }
     if (best) acts.push([`w:${best[0]}`, `Ir a la semana ${best[0]}, la más cercana con datos`, n(best[1])]); const y = pool(yrR()).length; if (y) acts.push(['y', `Ver todo ${YEAR}`, n(y)]); }
-  const what = [S.pauta === 'org' ? 'orgánicas' : S.pauta === 'paid' ? 'con pauta' : '', ks.length ? 'con ' + ks.map(k => `${FL[k][0].toLowerCase()} ${S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : 'en ' + S.flt[k].length + ' opciones'}`).join(' y ') : ''].filter(Boolean).join(' ');
+  const what = [S.pauta === 'org' ? 'orgánicas' : S.pauta === 'paid' ? 'con pauta' : '', ks.length ? 'con ' + ks.map(k => k === 'lx' ? `de «${FL.lx[1][S.flt.lx[0]]}»` : `${FL[k][0].toLowerCase()} ${S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : 'en ' + S.flt[k].length + ' opciones'}`).join(' y ') : ''].filter(Boolean).join(' ');
   if (!el) { el = h('<section class="tile s12" id="nores" data-noxp="1" aria-live="polite"></section>'); main.prepend(el); }
   if (setH(el, `<div class="nri" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64">${[0, 1, 2, 3, 4].map(c => [0, 1, 2, 3].map(q => `<circle cx="${10 + c * 11}" cy="${52 - q * 11}" r="4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.4" opacity="${q <= [1, 3, 2, 0, 1][c] ? 1 : 0}"/>`).join('')).join('')}</svg></div>
     <div><div class="eyebrow">${esc(capT(r))} · ${SNAME[S.space]}</div><h2>Ninguna publicación coincide con esta selección</h2>
