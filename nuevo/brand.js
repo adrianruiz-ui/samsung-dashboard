@@ -30,3 +30,8 @@ const pIc = (p, cls) => { const d = NET_D[netKey(p)], c = PCOL[p] || 'var(--neu)
 const EMA_W = '<svg class="em emw" viewBox="2 5 96 30" aria-hidden="true"><g stroke-width="6"><path class="e-b" d="M5 8H25"/><path class="e-b" d="M5 20H19"/><path class="e-b" d="M5 32H25"/><path d="M37 32V8L50 24L63 8V32"/><path d="M73 32L84 8L95 32"/>' +
   '<path class="e-r" pathLength="1" d="M37 32V8L50 24L63 8V32"/><path class="e-r" pathLength="1" d="M73 32L84 8L95 32"/></g><circle class="e-o" cx="84" cy="27" r="3.6"/><circle class="e-d" cx="84" cy="27" r="3.6"/></svg>';
 const EMA_I = '<svg class="em emi" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.8" d="M5 20L12 4L19 20"/><path class="e-r" stroke-width="2.8" pathLength="1" d="M5 20L12 4L19 20"/><circle class="e-d" cx="12" cy="17" r="2.2"/></svg>';
+/* La nota de EMA: así se ve todo lo que dice fuera de su ventana (la explicación de una tarjeta, el aviso de Hoy, el «¿por qué?» de una ventana, lo que recuerda en una ficha).
+   Sin caja: una luz celeste que baja desde arriba, su símbolo con una línea chica (de qué habla), lo que dice en grande con las cifras marcadas, y lo que se puede seguir preguntando subrayado.
+   emaN({ e: de qué habla, s: lo que dice, h: el detalle, a: HTML de lo que sigue }) */
+const emaF = t => esc(t).replace(/(^|[^\w.,;&#])([+−]?\d[\d,]*(?:\.\d+)?%|\d{1,3}(?:,\d{3})+)(?![\w])/g, '$1<i>$2</i>');
+const emaN = o => `<div class="emNh">${EMA_I}<span>${esc(o.e || 'EMA')}</span></div><p class="emNs">${emaF(o.s)}</p>${o.h ? `<p class="emNp">${esc(o.h)}</p>` : ''}${o.a ? `<div class="emNg">${o.a}</div>` : ''}`;
