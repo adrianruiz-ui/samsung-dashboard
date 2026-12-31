@@ -66,7 +66,7 @@
     gone.length && add(2, `Sin publicaciones esta semana en ${gone.join(', ')}`, 'La semana pasada sí hubo. Si no se publicó, está bien; si falta capturar, el reporte saldría incompleto.');
     const noM = l.filter(o => !o.reach); add(noM.length ? 2 : 1, noM.length ? `${noM.length} ${noM.length === 1 ? 'publicación' : 'publicaciones'} sin alcance capturado` : 'Todas las publicaciones tienen alcance', noM.length ? nm(noM) : '');
     const noI = l.filter(o => o.reach && o.it == null && !o.basic); noI.length && add(2, `${noI.length} sin interacciones capturadas`, nm(noI));
-    const vids = l.filter(isVidAll); add(vids.length ? 1 : 2, vids.length ? `VTR con ${vids.length} videos` : 'Ningún video con VTR: el tacómetro de VTR saldría vacío');
+    const vids = l.filter(isVidAll); add(vids.length ? 1 : 2, vids.length ? `VTR total con ${vids.length} videos: todos los videos y promedio de redes, no el de 0 a 30 s del tablero` : 'Ningún video con VTR: el tacómetro de VTR saldría vacío');
     const feed = l.filter(isFeed); add(feed.length ? 1 : 2, feed.length ? `ER de Instagram con ${feed.length} publicaciones de feed` : 'Ninguna publicación de feed de Instagram con ER: ese tacómetro saldría vacío');
     const noL = l.filter(o => o.f !== STORIES && !o.link); noL.length && add(2, `${noL.length} sin link`, 'Sin link no se puede poner el testigo de la pieza. ' + nm(noL));
     const noC = l.filter(o => !DB.c[o.c] || DB.c[o.c] === 'NA'); noC.length && add(2, `${noC.length} sin campaña`, 'No entran en los cuadros por campaña.');
@@ -104,7 +104,7 @@
     return S; }
 
   function week(D, ST, picks) { const S = page(HX.white), w = D.w, y = TOP, h = H1, a = 3.18, b = 4.05, c = W - a - b - 2 * G, C = D.cur, Pv = D.prv, lw_ = wl(w), lp = wl(w - 1);
-    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW: vs previous week.'} Interactions include views. Reach & Interactions lines: log scale.`, 2, 'Key points of the week (written by the team).');
+    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW: vs previous week.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
     /* Performance Across SNS */
     card(S, 'Performance Across SNS', M, y, a, h);
     [[lw_, .86, .82, 'r'], ['WoW', 1.79, .6, 'l'], [lp, 2.42, .6, 'r']].forEach(q => S.T(q[0], M + q[1], y + .44, q[2], .2, { sz: Z.small, c: HX.sub, al: q[3] }));
@@ -295,10 +295,12 @@
     say('Pidiendo permiso a Google…'); const tk = await window.smxGrant(SLIDES_SCOPE);
     say('Creando la hoja de respaldo…'); const bk = backing(D, name + ' · data'), sh = await api(tk, 'https://sheets.googleapis.com/v4/spreadsheets', bk.body); await api(tk, `https://sheets.googleapis.com/v4/spreadsheets/${sh.spreadsheetId}:batchUpdate`, { requests: bk.charts });
     say('Creando la presentación…'); const pr = await api(tk, 'https://slides.googleapis.com/v1/presentations', { title: name, pageSize: { width: { magnitude: EMU(PW), unit: 'EMU' }, height: { magnitude: EMU(PH), unit: 'EMU' } } }), pid = pr.presentationId, first = (pr.slides || []).map(s => s.objectId), sc = scene(D, ST), imgOk = /^https:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname);
-    const up = rq => api(tk, `https://slides.googleapis.com/v1/presentations/${pid}:batchUpdate`, { requests: rq });
+    const up = rq => api(tk, `https://slides.googleapis.com/v1/presentations/${pid}:batchUpdate`, { requests: rq }), draft = [['Slide', 'Object', 'Text as created', pid]];
     await up([...sc.map((s, i) => ({ createSlide: { objectId: 'wk_s' + (i + 1), insertionIndex: i, slideLayoutReference: { predefinedLayout: 'BLANK' } } })), ...first.map(o => ({ deleteObject: { objectId: o } }))]);
-    for (let i = 0; i < sc.length; i++) { say(`Armando la lámina ${i + 1} de ${sc.length}…`); const rq = requests(sc[i], 'wk_s' + (i + 1), { id: sh.spreadsheetId, ...bk.ids }, imgOk);
+    for (let i = 0; i < sc.length; i++) { say(`Armando la lámina ${i + 1} de ${sc.length}…`); const rq = requests(sc[i], 'wk_s' + (i + 1), { id: sh.spreadsheetId, ...bk.ids }, imgOk); rq.forEach(q => q.insertText && draft.push([i + 1, q.insertText.objectId, q.insertText.text]));
       try { await up(rq); } catch (e) { /* una imagen que Google no pudo traer no debe tirar la lámina: se arma sin imágenes */ if (e.off || !rq.some(q => q.createImage)) throw e; await up(rq.filter(q => !q.createImage)); } }
+    /* El borrador tal como salió del tablero: sirve después para ver qué corrige siempre el equipo. Si falla, el reporte ya está creado */
+    try { await api(tk, `https://sheets.googleapis.com/v4/spreadsheets/${sh.spreadsheetId}:batchUpdate`, { requests: [{ addSheet: { properties: { sheetId: 5, title: 'Borrador', gridProperties: { rowCount: draft.length + 10, columnCount: 4, frozenRowCount: 1 } } } }, { updateCells: { start: { sheetId: 5, rowIndex: 0, columnIndex: 0 }, fields: 'userEnteredValue', rows: draft.map(r => ({ values: r.map(v => typeof v === 'number' ? { userEnteredValue: { numberValue: v } } : { userEnteredValue: { stringValue: String(v) } }) })) } }] }); } catch (e) {}
     cutSave(D, sh.spreadsheetId); return { slides: `https://docs.google.com/presentation/d/${pid}/edit`, sheet: `https://docs.google.com/spreadsheets/d/${sh.spreadsheetId}/edit`, name }; }
 
   /* ---------- El corte del martes: se recuerda en este navegador dónde quedó, y se puede pegar la liga de la hoja de la semana anterior ---------- */
