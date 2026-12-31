@@ -27,7 +27,7 @@
     let armQ = 0; new MutationObserver(() => { if (armQ) return; armQ = 1; rd(() => { armQ = 0; return arm(); }); }).observe(main, { childList: true }); arm()(); }
 
   /* 4. EMA: su símbolo en el botón y sus estados en la ventana de preguntas */
-  const emi = () => h(EMA_I); { const s = $('#bAsk svg'); s && s.replaceWith(emi()); }
+  { const b = $('#bAsk'); b && !$('.emw', b) && b.appendChild(h(EMA_W)); } /* el botón dice «Pregúntale a» y firma con su logo */
   /* Al escribirle escucha; cuando la persona se detiene busca un instante y contesta */
   let ot, ob; document.addEventListener('input', e => { const a = e.target.closest ? e.target.closest('.ask') : null; if (!a) return; a.classList.add('typing'); a.classList.remove('ans', 'busy'); clearTimeout(ot); clearTimeout(ob); ot = setTimeout(() => { a.classList.remove('typing'); if (!e.target.value.trim()) return; a.classList.add('busy'); ob = setTimeout(() => { a.classList.remove('busy'); a.classList.add('ans'); }, 520); }, 700); });
 
