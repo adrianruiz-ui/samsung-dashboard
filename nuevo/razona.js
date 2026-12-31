@@ -161,5 +161,6 @@ window.EMAZ = (() => {
     if (!W.R.nA) return { say: `Todavía no hay publicaciones con eso: ${W.nA}${W.nm.length ? ` en ${lista(W.nm)}` : ''}.`, sub: 'En cuanto la base las traiga, lo reviso con esta misma pregunta.', chips: FEW };
     return { W, say: dilo(W).h, paint: d => pinta(d, W, api) }; }
   const sigue = (f, api) => !!LAST && Date.now() - LAST.t < 6e5 && LAST.base === api.base() && /^y (?:en|para|solo en|con|los|las|el|la) /.test(f);
-  return { cree, piensa, sigue, lee, last: () => LAST };
+  /* u: las piezas que usan los demás poderes para leer, contar y escribir igual que aquí */
+  return { cree, piensa, sigue, lee, last: () => LAST, u: { MIN, x, A, cap, low, nP, lista, fold, med, MN, real, isSt, paid, day, mon, kind, OTRO, horas, HR, cola, say, fact, sec, rango, moL } };
 })();
