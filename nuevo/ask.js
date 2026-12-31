@@ -42,6 +42,7 @@
       ['Aprender de los mejores', ['¿Qué hace distintos a los 10 mejores Reels?', '¿Qué tienen en común los 10 mejores TikToks?', 'Enséñame publicaciones gemelas', 'Gemelas donde solo cambia la duración']],
       ['Ponlo a prueba', ['Dicen que los videos cortos jalan más en TikTok', '¿Es cierto que la pauta baja el ER?', 'Dicen que los Reels funcionan mejor que los carruseles', 'Creo que con influencers nos va mejor']],
       ['Lo aprendido', [`¿Qué aprendimos en ${([...yrs(POSTS)].filter(z => z[1] >= 300).sort((a, b) => b[0] - a[0])[0] || [YEAR])[0]}?`, '¿Qué sigue siendo cierto?', '¿Qué te falta para concluir?']],
+      ['¿Cuándo cambió?', ['¿Qué ha cambiado este año?', '¿Cuándo cambió Threads?', '¿Desde cuándo llega a menos gente Instagram?', '¿Cuándo bajó el ER básico de X?']],
       ['¿Ya cansó?', ['¿Qué ya cansó?', camp && `¿Ya cansó ${camp}?`, '¿Ya cansaron los Reels de Instagram?', 'Dicen que publicar muy seguido cansa']],
       ['La idea o la pauta', ['¿Qué campañas baja la pauta?', camp && `¿En ${camp} fue la idea o fue la pauta?`, camp && `¿Cómo le explico al cliente el ER de ${camp}?`]],
       ['Resultados', ['¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Interacciones básicas de TikTok vs Instagram este mes', prM && `¿Cómo le fue al ${pr[0]} en ${miT(prM[0])}?`, camp && `¿Cómo le ha ido a ${camp}?`, '¿Cómo llegamos a la meta de ER?', '¿Cumplimos los KPIs la semana pasada?']],
@@ -55,6 +56,7 @@
     ['Poner a prueba', '«Dicen que los videos cortos jalan más en TikTok», «¿es cierto que la pauta baja el ER?», «¿conviene publicar en la noche?». Compara cada publicación solo con las que se le parecen, busca otra explicación, enseña las que llevan la contraria y, si no alcanza, lo dice.'],
     ['Aprender de los mejores', '«¿Qué hace distintos a los 10 mejores Reels?» cuenta qué comparten, lo compara con todas las demás y revisa si eso también ayuda fuera de esas 10. «Enséñame gemelas donde solo cambia la duración» junta parejas de publicaciones casi iguales que solo cambian en una cosa.'],
     ['La idea o la pauta', '«¿En esta campaña fue la idea o fue la pauta?», «¿a esta campaña le fue mal?», «¿qué campañas baja la pauta?». Compara lo que llevó pauta solo con otras con pauta y un alcance parecido, y arma una explicación para el cliente lista para copiar.'],
+    ['¿Cuándo cambió?', '«¿Cuándo cambió Threads?», «¿desde cuándo bajó el ER básico de X?», «¿qué ha cambiado este año?». Busca, semana por semana, la fecha en que algo empezó a portarse distinto, y revisa si lo explica la pauta, un formato o una campaña. Si fue poco a poco, no inventa una fecha.'],
     ['¿Ya cansó?', '«¿Ya cansó esta campaña?», «¿qué ya cansó?», «¿los Reels ya no jalan?». Pone las publicaciones en el orden en que salieron, compara cada una con lo de esas fechas y revisa si de verdad cansó o si cambió la etapa, el contenido o la cantidad de gente a la que llega.'],
     ['Lo que viene', '«¿Cómo viene enero?», «¿cómo llegamos a la meta de ER?», «¿cómo cerró noviembre contra la meta?». Dice entre qué cifras cerraría el mes, qué tendría que pasar para cumplir la meta y si ya ha pasado antes. Separa lo que decide Ganem de lo que no, y enseña a cuántos meses le ha atinado.'],
     ['Lo aprendido', '«¿Qué aprendimos en 2026?» pone a prueba las mismas ideas con todo un año y deja solo las que se sostienen; cuando ya hay publicaciones del año siguiente, dice cuáles siguen siendo ciertas. «¿Qué te falta para concluir?» dice cuántas publicaciones faltan, y «¿qué etiquetar primero?», por cuáles empezar.'],
@@ -537,6 +539,8 @@
   window.askNuevo = async () => { await load(); window.EMAK || await smxLoad('aprende.js'); return EMAK.nuevo(API); };
   /* Una campaña que lleva tiempo y sigue jalando (cansa.js), también para el aviso */
   window.askFresca = async () => { await load(); window.EMAZ || await smxLoad('razona.js'); window.EMAT || await smxLoad('cansa.js'); return EMAT.fresca(API); };
+  /* Algo que cambió para bien hace poco (cambio.js), también para el aviso */
+  window.askCambio = async () => { await load(); window.EMAZ || await smxLoad('razona.js'); window.EMAB || await smxLoad('cambio.js'); return EMAB.nuevo(API); };
   window.askLens = async t => { await load(); return lensOf(t); };
   const API = { close: () => close(), base: () => BASE, M, all: () => POSTS, parte, pick: p => pick(p), post: p => toP([p])[0], sel, lensD, yrs, lensGo: (d, to) => { if (d.y && d.y !== YEAR && DB.years.includes(d.y)) return LENS.later(d.t, d.y); close(); LENS.set({ ...d, go: to || (['rep', 'ctl'].includes(S.space) ? 'res' : '') }); }, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
@@ -556,6 +560,8 @@
     pauta: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAU || await smxLoad('pauta.js'); return EMAU.va(D, API); },
     /* ¿Esto ya cansó? (cansa.js). Con D.l, una serie; sin nada, todas */
     cansa: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAT || await smxLoad('cansa.js'); return EMAT.va(D, API); },
+    /* ¿Cuándo cambió algo? (cambio.js). Con D.l, una red, un formato o una campaña; sin nada, todas las redes y formatos */
+    cambio: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAT || await smxLoad('cansa.js'); window.EMAB || await smxLoad('cambio.js'); return EMAB.va(D, API); },
     /* serie: lo que está en pantalla es algo que se repite (campaña, formato, etiqueta…) y no solo un periodo o una red; f: solo un formato */
     vis: () => { const queEs = s => { const k = Object.keys(s.dims || {}).filter(d => s.dims[d] && s.dims[d].length), o = !!(BASE.lab || s.tema && s.tema.length || s.dur); return { serie: o || k.some(d => d !== 'platforms'), f: !o && k.includes('formats') && k.every(d => d === 'formats' || d === 'platforms') }; }, sp = BASE && BASE.spec; if (!sp || ['fol', 'define', 'caps', 'help'].includes(sp.intent)) return null; const sc = scopeOf(sp).posts, r = A.askRun(sp, sc, { ctx: { fetchedAt: Date.now() } }), l = sp.intent === 'rank' ? (r.list || []).slice(0, r.topN || 10) : BASE.lab ? r.posts || [] : listOf(sp, sc); return l.length ? { l, n: (BASE.chips || []).filter(c => c.kind !== 'Métrica' && c.id !== 'group' && !/^Tod[ao] /.test(c.label)).map(c => c.label).join(' · '), ...queEs(sp) } : null; },
     dist: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAD || await smxLoad('distinto.js'); return EMAD.va(D, API); },
