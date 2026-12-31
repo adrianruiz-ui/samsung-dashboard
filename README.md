@@ -778,7 +778,21 @@ Un video de pantalla de un iPhone mostró fallas que la simulación en Chromium 
 - **Gráfica por día encimada en Resultados al volver de Reporte semanal**, también en computadora: `weekly.js` usa la clase `wkc` para sus fichas y `charts.js` la usa para la caja de la gráfica; al cargarse los estilos del Weekly, la caja medía 24 px. `div.wkc` en `index.html` la protege. Antes de nombrar una clase, buscarla en todo `nuevo/`.
 - **Relato de Hoy**: en Safari el recorte por renglones no recortaba (se veían ocho renglones con puntos suspensivos en el cuarto). Ahora es un alto máximo con desvanecido.
 - **Cambio de tema**: en teléfono, lo que no se ve se guarda con `display:none` (clase `thk`) al tocar el botón, no en el cuadro del cambio. Safari recalcula los colores de lo guardado con `content-visibility` aunque no lo pinte. El cálculo del cuadro más pesado baja de 46 a 28 ms, y el color liso cubre menos tiempo porque ya no se vuelven a abrir las tarjetas visibles. Las tarjetas con lienzo, marco o video siguen con `content-visibility`: con `display:none` el lienzo mide cero y se borra.
+  En un iPhone real el cuadro más lento no bajó con esto (se quedó cerca de 70 ms); cae con el color liso cubriendo la pantalla, así que no detiene nada a la vista.
 - **Barra de estado del iPhone**: al parecer Safari la pinta con el `background-color` de lo que está fijo arriba, y salía celeste al entrar y morada con la tira de capítulos. Esos fondos ahora son degradados de un solo color. Es una deducción: no se puede comprobar fuera de un iPhone.
 - **Prueba de fluidez**: el panel cabe en teléfono, se encoge mientras corre para no tapar lo que mide, y siempre incluye el cambio de semana (si el tablero está en mes o año, pasa a semana para esos dos pasos y regresa).
 - **Reglas para medir**: probar también en WebKit, y contar como vacía una tarjeta con `content-visibility:hidden` aunque ya tenga texto. WebKit corre en Linux con `webkit2gtk-driver` y una pantalla virtual; dibuja por software, así que sirve para comparar versiones, no para predecir los milisegundos de un teléfono.
 - Comprobado: siete espacios sin errores en claro y oscuro, anchos de 320, 360 y 375 sin desbordes, y el mismo contenido que la versión anterior en 239 tarjetas, en teléfono y en computadora.
+
+### Celular: bajar y entrar a cada espacio
+
+Una segunda prueba en iPhone marcó tropiezo al bajar (46 ms) y más tiempo al entrar a Resultados y al Mapa. Milisegundos del cuadro más lento, en Chromium con el procesador a un cuarto de velocidad y el periodo en Año.
+
+- **Bajar: de 42 a 26 ms.** Las tarjetas que entran al bajar llevaban la clase `in`, y las ventanas tienen reglas para todo lo que está dentro de `.in`: con cada tarjeta el navegador recalculaba unos 300 elementos. Ahora la clase es `rvi`. En teléfono tampoco se pone la variable `--cd`, que se hereda y solo sirve a la coreografía de computadora.
+- **Los topes de tiempo no caen a media bajada**: `lzPump` e `inPark` llenaban a la fuerza lo pendiente a los 6 y 8 segundos aunque se estuviera bajando. Mientras hay movimiento esperan hasta 20; lo que se acerca a la vista se llena solo, como antes.
+- **Regresar a Hoy: de 89 a 55 ms.** El desgaste de Creatividad (`dgScan`, `dgRelay`) se recalculaba en cada regreso. Los datos no cambian sin recargar, así que se guarda por selección.
+- **Creatividad**: la tabla de números al azar de `bootCI` se llena conforme se usa, no completa la primera vez. Los intervalos son los mismos.
+- **Resultados**: la gráfica por semana se arma en su propio cuadro.
+- **Entrar por primera vez cuesta más que regresar**: cerca de 48 ms contra 34, igual en la versión anterior. Al comparar dos pruebas, las dos recién abierto el tablero o las dos después de recorrerlo; el resultado copiado ya dice cuánto llevaba abierto y con qué periodo.
+- **Lo que no funcionó**: partir en cuadros la entrada al Mapa. En WebKit lo dejaba vacío de 310 a 410 ms, contra unos 140. Con cada `yield` nuevo hay que medir las dos cosas: el cuadro más lento y cuánto tarda en verse.
+- Comprobado: 239 tarjetas idénticas en teléfono y en computadora, siete espacios sin errores en claro y oscuro, 320, 360 y 375 de ancho sin desbordes, y en WebKit todas las tarjetas aparecen al llegar a ellas.

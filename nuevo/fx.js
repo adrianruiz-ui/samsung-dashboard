@@ -21,7 +21,11 @@
   if (!RM && 'IntersectionObserver' in window) { /* Entrada coreografiada: lo que entra junto no entra de golpe. Primero el título del capítulo, luego sus tarjetas de izquierda a derecha,
        y dentro de cada tarjeta sus marcas (barras, tacómetros, renglones, piezas) un momento después. `cho` solo vive mientras dura la entrada */
     const io = new IntersectionObserver(es => { const l = es.filter(e => e.isIntersecting).map(e => [e.target, e.boundingClientRect]).sort((x, y) => x[1].top - y[1].top || x[1].left - y[1].left);
-      l.forEach(([t], i) => { const d = Math.min(i * 90, 360); io.unobserve(t); if (d) t.style.transitionDelay = d + 'ms'; t.style.setProperty('--cd', d + 'ms'); TCH ? t.classList.add('in') : t.classList.add('in', 'cho'); setTimeout(() => { t.style.transitionDelay = ''; t.style.removeProperty('--cd'); t.classList.remove('cho'); }, d + 2000); }); }, { rootMargin: '0px 0px -6% 0px' });
+      l.forEach(([t], i) => { const d = Math.min(i * 90, 360); io.unobserve(t); if (d) t.style.transitionDelay = d + 'ms';
+        /* `rvi` y no `in`: las ventanas tienen reglas para «todo lo que está dentro de .in», y con ese nombre el navegador recalculaba la tarjeta entera (unos 300 elementos) en lugar de uno */
+        /* En teléfono no hay coreografía por dentro: poner y quitar --cd solo hacía recalcular la tarjeta entera, a media bajada y otra vez dos segundos después */
+        if (TCH) { t.classList.add('rvi'); d && setTimeout(() => { t.style.transitionDelay = ''; }, d + 1000); return; }
+        t.style.setProperty('--cd', d + 'ms'); t.classList.add('rvi', 'cho'); setTimeout(() => { t.style.transitionDelay = ''; t.style.removeProperty('--cd'); t.classList.remove('cho'); }, d + 2000); }); }, { rootMargin: '0px 0px -6% 0px' });
     /* Primero se mide todo y después se marca: marcar una por una obligaba a acomodar la página una vez por tarjeta */
     const arm = () => { const l = $$('#main > .tile:not(.rv), #main > .chap:not(.rv), #main > .brg:not(.rv)').filter(t => t.getBoundingClientRect().top > VH * .94); return () => l.forEach(t => { t.classList.add('rv'); io.observe(t); }); };
     let armQ = 0; new MutationObserver(() => { if (armQ) return; armQ = 1; rd(() => { armQ = 0; return arm(); }); }).observe(main, { childList: true }); arm()(); }

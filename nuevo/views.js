@@ -468,7 +468,7 @@ function* updHoyG() {
   $('#fxB').dataset.n = Math.min(3, fx.length); $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
   $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
   /* Lo que Creatividad encontró: el barrido va por tramos; al terminar entra como una frase más del relato y bajo «Siguiente paso» */
-  yield 'nx'; if (cur.length) { const cw = Math.min(LAST, r[1]), cl = cvList(cw); if (cl.length >= MINN * 3) for (const _ of axScanG(cl, 'ix', cvSalt(cw))) yield 'nx'; }
+  yield 'nx'; if (cur.length) { const cw = Math.min(LAST, r[1]), cl = cvList(cw); if (cl.length >= MINN * 3) { for (const _ of axScanG(cl, 'ix', cvSalt(cw))) yield 'nx'; if (cw >= LAST) { yield 'nx'; const G = dgScan('ix'); yield 'nx'; dgRelay(G, 'ix'); yield 'nx'; } } }
   { const cv = cur.length ? cvFind(r) : null, e = $('#nxS'); if (e) { e.hidden = !cv; cv && setH(e, cv.html); } cv && rlGo(); }
 }
 /* Hoy como relato continuo: el periodo en un párrafo (cada frase lleva a su capítulo) y, bajo cada pregunta, una frase puente que arrastra lo que se acaba de ver.
@@ -575,7 +575,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
        con varios meses, solo sus semanas contra las mismas del año pasado. Con el año completo sigue la vista de 52 semanas. */
     const wkQ = $('#wkQ'), wkOne = S.pt === 'w', wkMon = S.pt === 'm' && r.ms && r.ms.length === 1;
     wkQ.textContent = S.pt === 'y' ? '¿Cómo se movió el año, semana por semana?' : wkOne ? `¿Cómo se movió la semana ${S.end}, día por día?` : wkMon ? `¿Cómo se movió ${MES[r.ms[0]]}, día por día?` : `¿Cómo se movieron ${rangeTxt(r)}, semana por semana?`;
-    lupa(null);
+    S.pt === 'y' || lupa(null); /* en el año la lupa se queda: se vuelve a llenar unos cuadros después y esconderla movía lo de abajo */
     cwOf($('#wkB')); /* el ancho se lee antes de escribir nada en este cuadro */
     if (S.pt !== 'y') { const DN = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], pr = prevRange(), okR = o => !rate || RT[0](o), byDay = wkOne || wkMon, m0 = wkMon ? r.ms[0] : 0;
       const mD = wkMon ? moDays(m0) : null, mAt = {}; mD && mD.forEach((d, i) => mAt[dKey(d)] = i);
@@ -613,8 +613,10 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     if (hi0 >= 0 && LAST > 1) { const l = inW(hi0 + 1), by = {}; l.forEach(o => { const c = DB.c[o.c]; if (c && c !== 'NA') by[c] = (by[c] || 0) + val(o); }); const tp = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
       notes.push({ i: hi0, t: `S${hi0 + 1} · la semana más alta`, s: rate ? `${fv(cur[hi0])} en promedio en ${fmt(l.length)} ${RT[3]}, ${pau(l)}.` : `${tp ? `${tp[0]} aportó ${shareTxt(tp[1] / cur[hi0])} ${art}. ` : ''}${fmt(l.length)} publicaciones, ${pau(l)}.` }); }
     if (lo0 >= 0 && lo0 !== hi0) { const l = inW(lo0 + 1); notes.push({ i: lo0, t: `S${lo0 + 1} · la semana más baja`, s: rate ? `${fv(cur[lo0])} en promedio en ${fmt(l.length)} ${RT[3]}, ${pau(l)}.` : `${fmt(l.length)} ${l.length === 1 ? 'publicación' : 'publicaciones'}, ${pau(l)}.` }); }
+    yield 'wk';
     weekChart($('#wkB'), cur, prev, { dom: [Math.round((wkDay(1, 0) - new Date(YEAR, 0, 1)) / 864e5), Math.round((wkDay(NWK, 0) - new Date(YEAR, 0, 1)) / 864e5) + 7], r, year: YEAR, fmt: fv, notes, meta: rate ? RT[1] : null, floor: rate ? (RT[1] || 20) * 1.5 : 0, cap: rate, sh: rate ? v => +v.toFixed(v < 10 ? 1 : 0) + '%' : null, cnt: rate ? nC : null, unit: rate ? RT[3] : '', aria: `${nm} por semana de ${YEAR} contra ${YEAR - 1}`, last: LAST, hov: w => w ? w <= LAST && lupHov(w) : clearTimeout(LUP.t), ctx: ctxMap(NWK, o => o.w >= 1 && o.w <= LAST, o => o.w - 1, w => [w - 1, w - 1]), span: { tip: (a, b) => spanTip(qpNow(), pool([1, LAST]), a, b, wkM), done: (a, b) => spanOpen($('#wkB'), qpNow(), pool([1, LAST]), a, b, wkM, QPU[wkM]) }, pick: w => { if (w <= LAST) qpTime($(`#wkB [data-i="${w}"]`) || $('#wkB'), qpNow(), pool([1, LAST]), w - 1, wkM, QPU[wkM]); } });
     lupa({ m: wkM, cur, f: o => !rate || RT[0](o), val, rate, meta: rate ? RT[1] : null, fv, un: rate ? 'en promedio de ' + RT[3] : wkM === 'reach' ? 'de alcance' : nm });
+    yield 'wk';
     /* Con una sola semana de año, la referencia es la última del anterior (S1 contra S53): la misma semana de hace un año queda lejos y no es lo que se reporta */
     const ini = LAST === 1 && !r.ms && P.some(o => o.w === 0 && use(o)), yT = ini ? rangeTxt([0, 0]) : String(YEAR - 1), yEn = ini ? yT : 'en ' + yT;
     const pm = P.filter(o => o.w < 1 && use(o) && (ini ? o.w === 0 : r.ms ? r.ms.includes(mo(o)) : o.w + PREVLAST >= r[0] && o.w + PREVLAST <= r[1]));
@@ -740,13 +742,14 @@ const valName = (D, v) => D.say ? D.say(v) : D.pre + (D.pre && !D.keep && !/: $/
 const pairName = (A, a, B, b) => valName(A, a) + (B.x ? ' en ' + B.vals[b] : ' + ' + lcm(valName(B, b)));
 /* Lectura de un grupo: mediana del índice y un rango de confianza de 95% (se remuestrea 200 veces). «Clara» = el rango no toca lo normal. */
 /* Remuestreo de la mediana (200 veces), con las mismas cifras de siempre pero sin ordenar cada muestra:
-   los valores se ordenan una sola vez y cada muestra solo cuenta cuántas veces salió cada lugar. Los números al azar se guardan en una tabla. */
+   los valores se ordenan una sola vez y cada muestra solo cuenta cuántas veces salió cada lugar. Los números al azar se guardan en una tabla que se llena
+   conforme se usa: llenarla completa la primera vez (260 mil números) era un cuadro entero al entrar a Creatividad. */
 let RNDT = new Float64Array(0);
 function bootCI(a, n) {
-  const need = 199 * 977 + (n - 1) * 31 + n + 1; if (RNDT.length < need) { const t = new Float64Array(Math.max(need, 262144)); t.set(RNDT); for (let m = RNDT.length; m < t.length; m++) t[m] = rnd(m); RNDT = t; }
+  const need = 199 * 977 + (n - 1) * 31 + n + 1; if (RNDT.length < need) { const t = new Float64Array(Math.max(need, 262144)).fill(NaN); t.set(RNDT); RNDT = t; }
   const ord = Array.from({ length: n }, (_, i) => i).sort((x, y) => a[x] - a[y]), as = new Float64Array(n), rank = new Int32Array(n); ord.forEach((ix, r) => { as[r] = a[ix]; rank[ix] = r; });
   const cnt = new Int32Array(n), ms = new Float64Array(200), h = (n - 1) * .5, f = Math.floor(h), g = Math.min(f + 1, n - 1), w = h - f, T = RNDT;
-  for (let b = 0; b < 200; b++) { cnt.fill(0); const base = b * 977 + n; for (let i = 0; i < n; i++) cnt[rank[Math.floor(T[base + i * 31] * n)]]++;
+  for (let b = 0; b < 200; b++) { cnt.fill(0); const base = b * 977 + n; for (let i = 0, k = base; i < n; i++, k += 31) { let q = T[k]; if (q !== q) q = T[k] = rnd(k); cnt[rank[Math.floor(q * n)]]++; }
     let c = 0, r = 0, vf = 0, vg = 0; for (; r < n; r++) { c += cnt[r]; if (c > f) { vf = as[r]; break; } } if (c > g) vg = vf; else { for (r++; r < n; r++) { c += cnt[r]; if (c > g) { vg = as[r]; break; } } }
     ms[b] = vf + (vg - vf) * w; }
   ms.sort(); const qs = q => { const i = 199 * q, k = Math.floor(i); return ms[k] + (ms[Math.min(k + 1, 199)] - ms[k]) * (i - k); }; return [qs(.025), qs(.975)]; }
@@ -1070,7 +1073,7 @@ function inPark() { if (!CSV || RM || document.body.classList.contains('present'
   /* En teléfono lo que está a la vista o cerca se abre de inmediato, una por cuadro; lo demás espera a que la página esté quieta, de una en una y separadas para que dos cuadros caros no caigan juntos.
      Todo sale del observador (lzAt) y del oyente de scroll (lzY): preguntarle scrollY a la página en cada cuadro la obligaba a recalcularse entera a media entrada */
   const t0 = performance.now(); let t1 = 0; requestAnimationFrame(function n(t) { if (!TCH) one(); else if (lzIO) { const k = l.findIndex(lzAt); k > 0 && l.unshift(l.splice(k, 1)[0]); if (k >= 0 && (lzY <= 40 || lzBz !== t)) { one(); if (lzY > 40) lzBz = t; } } else if (lzY > 40) one();
-    if (TCH && t > t1 && ((t - t0 > 900 && resting()) || t - t0 > 8000)) { one(); t1 = t + 90; } l.length && requestAnimationFrame(n); }); }
+    if (TCH && t > t1 && ((t - t0 > 900 && resting()) || t - t0 > (t - lzScr > 160 ? 8000 : 20000))) { one(); t1 = t + 90; } l.length && requestAnimationFrame(n); }); }
 /* ---- Armado por partes ----
    Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
    - Al entrar a un espacio, el primer cuadro solo pone el esqueleto; las tarjetas a la vista se llenan en los cuadros siguientes, unos milisegundos cada uno.
@@ -1103,7 +1106,7 @@ function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return;
   /* En teléfono, con una ventana encima: mientras sube no se arma nada detrás; después entra ya en su lugar, sin animar lo que la ventana tapa */
   if (TCH && SH && !SH.dk) { if (now < SH.t1) return lzPump(st); if (st.next == null || lzNear(st.next) || now > MOVT) lzStep(st, true); else return lzPump(st); }
   else if (st.next == null || lzNear(st.next)) { do lzStep(st, TCH && S.space === 'map' && st.next != null); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < (TCH ? 1 : LZB)); } /* en el Mapa del teléfono crece el árbol; la tarjeta que se asoma abajo entra ya en su lugar, para no animar las dos cosas a la vez */
-  else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? 6000 : 3200)) lzStep(st, true);
+  else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? now - lzScr > 160 ? 6000 : 20000 : 3200)) lzStep(st, true); /* el tope no cae a media bajada: lo que se acerca ya se llena solo */
   else return lzPump(st);
   if (lzY > 40) lzBz = now; /* solo si de verdad llenó algo en este cuadro */
   lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
@@ -1131,7 +1134,7 @@ function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
 function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
-function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
+function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); scrollTo({ top: 0 }); /* antes de tocar nada: después obligaba a acomodar la página */ S.space = s; setSpace(s); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
 /* ---- Buscador unificado (Ctrl K) ---- */
