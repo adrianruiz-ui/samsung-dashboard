@@ -19,9 +19,11 @@ window.EMAG = window.EMAG || (() => {
   const goal = (k, of, un) => () => { const r = range(), c = of(pool(r)), me = META[k], er = k === 'er';
     if (er && S.flt.p && !fHas('p', IG)) return { s: 'Esta meta se mide solo en Instagram, y el filtro de arriba dejó otra red.', h: 'Quita el filtro de red para verla.' };
     if (c.v == null) return pendN(pool(r), k) ? { s: WAIT, h: 'En cuanto se capturen, aquí se ve si llegamos a la meta.' } : { s: `No hay ${un[1]} ${per()}.`, h: RETRY };
+    /* Si la pauta es la que lo baja, se dice aquí mismo */
+    const fd = er ? pool(r).filter(o => isFeed(o) && o.er != null) : [], og = fd.filter(o => !o.paid), np = fd.length - og.length, so = og.length ? og.reduce((s, o) => s + o.er, 0) / og.length : 0, pau = np && og.length > 2 && so > c.v * 1.08;
     const ok = c.v >= me, who = c.n === 1 ? `el único ${un[0]} ${er ? 'promedia' : 'se vio al'}` : er ? `los ${fmt(c.n)} ${un[1]} promedian` : 'la gente ve en promedio';
     return { s: `${ok ? 'Cumplimos la meta' : 'Estamos debajo de la meta'}: ${er ? `${who} ${pct(c.v)} de ER básico` : c.n === 1 ? `${who} ${pct(c.v)}` : `${who} ${pct(c.v)} de cada video de hasta 30 s`} y buscamos ${me}%.`,
-      h: er ? 'Es qué tanto de la gente que vio el post reaccionó, comentó, compartió o guardó. La raya de la gráfica es la meta.' : `${each()} y la raya es la meta. Si la barra la pasa, ese ${unit() === 'día' ? 'día' : 'corte'} cumplió.`.replace('ese corte', 'esa semana'),
+      h: pau ? `${np === 1 ? 'Uno llevó' : `${fmt(np)} llevaron`} pauta, que multiplica el alcance y baja el ER: sin ${np === 1 ? 'ese' : 'esos'} sería ${pct(so)}. La raya de la gráfica es la meta.` : er ? 'Es qué tanto de la gente que vio el post reaccionó, comentó, compartió o guardó. La raya de la gráfica es la meta.' : `${each()} y la raya es la meta. Si la barra la pasa, ese ${unit() === 'día' ? 'día' : 'corte'} cumplió.`.replace('ese corte', 'esa semana'),
       m: '.row .big' }; };
 
   /* ---- Listas de barras: el renglón se lee ya escrito ---- */

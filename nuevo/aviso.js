@@ -1,7 +1,7 @@
 /* ===== Ella habla primero =====
    Al abrir Hoy, EMA cuenta UNA cosa que vio en la base. Reglas:
    - Uno al día en cada navegador, y nunca el mismo dos veces. Si no hay nada nuevo que contar, no aparece.
-   - Solo lo bueno o lo neutro: una pieza que entró a las más altas del año, una semana o una red en su mejor momento, una racha en la meta, un número redondo o una fecha que viene.
+   - Solo lo bueno o lo neutro: una campaña que jaló aunque la pauta le baje el ER, una pieza que entró a las más altas del año, una semana o una red en su mejor momento, una racha en la meta, un número redondo o una fecha que viene.
    - Habla de toda la cuenta: si hay un filtro puesto o se está viendo otro periodo, se guarda.
    - Se puede cerrar. Quien lo cierra tres días seguidos sin abrirlo deja de verlo una semana.
    Lo de la base se calcula aquí mismo, en una pasada, para que salga pintado junto con lo demás. Las fechas necesitan contexto.js, que solo se pide si no hubo otra cosa que contar.
@@ -42,6 +42,8 @@ function eaBase(at0) { if (eaC && !at0) return eaC; const LW = at0 || eaLast(), 
 /* Lo que viene en el calendario, con días para prepararlo. Fechas de luto o de marcha no se anuncian así */
 const eaArt = n => (/^(Día|Puente|Buen Fin|Hot Sale|Super Bowl|Black Friday|Gran Premio|Corona Capital|Mundial|Orgullo|Regreso|\d)/.test(n) ? 'el ' : /^(Semana|Virgen)/.test(n) ? 'la ' : /^(Vacaciones|Fiestas|Posadas)/.test(n) ? 'las ' : /^Resúmenes/.test(n) ? 'los ' : '') + n;
 const eaPX = new WeakMap(), eaPost = o => { let a = eaPX.get(o); if (!a) eaPX.set(o, a = { campaign: DB.c[o.c], subcampaign: DB.sc && DB.sc[o.sc], _lab: { Signal: DB.ls && DB.ls[o.ls] }, copy: o.copy || '' }); return a; };
+/* Una campaña de los últimos dos meses que se ve baja solo por la pauta: la idea sí jaló (pauta.js) */
+const eaPaut = () => { const LW = eaLast(); if (!LW || !window.EMAU) return []; const z = EMAU.hoy(P.filter(o => o.w > LW - 9 && o.w <= LW && o.f !== STORIES)); if (!z) return []; const n = DB.c[z.c], W = z.W; return [{ id: `pau-${n}-${YEAR}`, sc: 70, hi: 'Que el ER no te engañe.', say: `En ${n} la idea sí jaló. El ER se ve bajo por la pauta.`, sub: `Con todo promedia ${pct(W.er)}. ${fmt(W.pg.length)} de ${fmt(W.L.length)} publicaciones llevaron pauta`, nm: 'Sin la pauta', n: pct(W.eo), v: eaCols([W.er, W.eo], 1), go: 'Ver cómo lo sé', run: () => openAsk(`¿En ${n} fue la idea o fue la pauta?`) }]; };
 const eaDates = () => EMAC.agenda(new Date()).filter(e => e.in >= 4 && e.in <= 14 && !/^(8m|19s)$/.test(e.z.id)).map(e => { const l = P.filter(o => e.z.test(eaPost(o))), n = l.length, many = /^l[ao]s /.test(eaArt(e.z.n)) || /^Posadas/.test(e.z.n);
   return { id: `f-${e.z.id}-${e.a.getFullYear()}`, sc: n > 1 ? 68 : 50, hi: 'Que no se nos pase.', say: `Ya ${many ? 'vienen' : 'viene'} ${eaArt(e.z.n)}.`, sub: `${n > 1 ? `Hay ${fmt(n)} publicaciones de ese tema en la base. Te enseño cómo les fue.` : 'Todavía no hay contenido de ese tema en la base.'}${e.z.conf ? ' La fecha está por confirmar.' : ''}`, nm: 'Faltan', n: e.in + ' días', v: `<span class="eaD"><small>${MES[e.a.getMonth() + 1].slice(0, 3)}</small><b>${e.a.getDate()}</b></span>`, go: n > 1 ? 'Ver cómo les fue' : 'Ver qué fechas vienen', run: () => openAsk(n > 1 ? `¿Cómo nos fue en ${e.z.n}?` : '¿Qué fechas vienen?') }; });
 
@@ -59,6 +61,6 @@ function eaShow(x, late) { const el = $('#ea'); if (!el || !el.hidden && el.data
   $('.eaX', el).onclick = () => { const q = eaMem(), no = q.did ? 0 : (q.no || 0) + 1; eaSave({ ...q, off: 1, no: no >= 3 ? 0 : no, mudo: no >= 3 ? eaDay(7) : '' }); el.classList.add('bye'); setTimeout(() => { eaSlide(() => { el.hidden = true; el.classList.remove('bye'); el.innerHTML = ''; }); }, RM ? 0 : 160); xpToast(no >= 3 ? 'Va, te dejo trabajar. Vuelvo en una semana.' : 'Va. Si veo algo nuevo, te digo otro día.'); }; }
 let eaRun = 0;
 function emaAviso() { const el = $('#ea'); if (!el) return; const m = eaMem(), hoy = eaDay(), my = ++eaRun; if (!eaOk() || (m.d === hoy && m.off) || (m.mudo && m.mudo > hoy)) { if (!el.hidden) { const h = () => { el.hidden = true; el.innerHTML = ''; }; eaSet() ? eaSlide(h) : h(); } return; } /* al cambiar de semana o filtrar, lo de abajo sube deslizándose, no de golpe */
-  const x = eaPick(window.EMAC ? [...eaBase(), ...eaDates()] : eaBase(), m); if (x && (window.EMAC ||  !(m.d === hoy && /^f-/.test(m.id || '') && x.id !== m.id) && x.sc >= 68)) return eaShow(x);
+  const x = eaPick([...eaBase(), ...eaPaut(), ...(window.EMAC ? eaDates() : [])], m); if (x && (window.EMAC && window.EMAU || !(m.d === hoy && /^(f|pau)-/.test(m.id || '') && x.id !== m.id) && x.sc >= 70)) return eaShow(x);
   /* Nada de la base, o algo menor: se ve si viene una fecha */
-  restRun(() => { if (my !== eaRun || !el.isConnected) return; (window.EMAC ? Promise.resolve() : smxLoad(['contexto.js'])).then(() => { if (my !== eaRun || !el.isConnected || !eaOk()) return; const z = eaPick([...eaBase(), ...eaDates()], eaMem()); z && eaShow(z, 1); }).catch(() => {}); }); }
+  restRun(() => { if (my !== eaRun || !el.isConnected) return; smxLoad([!window.EMAC && 'contexto.js', !window.EMAU && 'pauta.js'].filter(Boolean)).then(() => { if (my !== eaRun || !el.isConnected || !eaOk()) return; const z = eaPick([...eaBase(), ...eaPaut(), ...eaDates()], eaMem()); z && eaShow(z, 1); }).catch(() => {}); }); }
