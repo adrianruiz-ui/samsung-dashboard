@@ -76,7 +76,7 @@ window.EMAU = (() => {
         ${K.length > 1 ? sec('Las que sí jalaron', `<div class="esKs" style="--n:${Math.max(4, K.length)}">${K.map(([p, s], i) => ficha(p, i, api, s)).join('')}</div>`) : ''}
         ${pg.length ? sec('Para explicárselo al cliente', `<div class="pqX"><p>${x(t)}</p><button class="btn" data-cc>Copiar explicación</button></div>`) : ''}
         ${nose(ok ? '' : 'Que algo quede abajo de lo normal no dice por qué. Vale la pena ver esas publicaciones con calma.')}
-        ${pie(`ER básico promedio, sin Stories. ${W.L.length ? `Publicaciones de ${rango(W.L)}.` : ''}`, [W.camp ? '¿Qué campañas se ven bajas por la pauta?' : '¿Qué campañas baja la pauta?', ...(n && W.camp ? [`¿Cómo nos fue en ${n}?`] : []), 'Dicen que la pauta baja el ER'])}</div></div>`;
+        ${pie(`ER básico promedio, sin Stories. ${W.L.length ? `Publicaciones de ${rango(W.L)}.` : ''}`, [W.camp ? '¿Qué campañas se ven bajas por la pauta?' : '¿Qué campañas baja la pauta?', ...(n && W.camp ? [`¿Ya cansó ${n}?`, `¿Cómo nos fue en ${n}?`] : []), 'Dicen que la pauta baja el ER'])}</div></div>`;
     d.onclick = e => { const b = e.target.closest('[data-ce],[data-cc]'); if (!b || !d.contains(b)) return; e.stopPropagation(); if (b.dataset.ce) return api.pick(K[+b.dataset.ce][0]); copia(t); }; }
   const copia = t => navigator.clipboard.writeText(t).then(() => xpToast('Copiada. Ya la puedes pegar'), () => xpToast('No se pudo copiar', true));
 
