@@ -8,7 +8,8 @@ const MAPM = {
 };
 const MAPH = { c: ['Campaña y subcampaña', 'c', 'sc', () => DB.c, () => DB.sc, 'campaña', 'campañas', 'Ninguna'], pr: ['Producto y campaña', 'pr', 'c', () => DB.pr, () => DB.c, 'producto', 'productos', 'Ningún'], p: ['Red y formato', 'p', 'f', () => PL, () => FM, 'red', 'redes', 'Ninguna'],
   f: ['Formato y campaña', 'f', 'c', () => FM, () => DB.c, 'formato', 'formatos', 'Ningún'], pc: ['Red y campaña', 'p', 'c', () => PL, () => DB.c, 'red', 'redes', 'Ninguna'], e: ['Etapa y campaña', 'e', 'c', () => DB.e.map(v => String(v).replace(/^\d+\.\s*/, '')), () => DB.c, 'etapa', 'etapas', 'Ninguna'], t: ['Tipo de contenido y formato', 't', 'f', () => DB.t, () => FM, 'tipo de contenido', 'tipos de contenido', 'Ningún'] };
-const MP = { xm: {}, view: 'i', only: false, cs: 'top', csig: '', cx: null, mode: 'er', hier: 'c', color: 'meta', focus: null, upto: null, play: 0, cam: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, to: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, auto: true, grow: 0, sig: '', tree: null, hover: null, raf: 0, col: {}, drag: null, mark: null, mk: null, l2: [], qr: [], qi: 0, mh: null, tn: 0 };
+/* Adrian (31-dic): el Mapa queda solo con el árbol; icebergs (ice.js) y árbol 3D (tree3d.js) están apagados y no se leen */
+const MP = { xm: {}, view: 't', only: false, cs: 'top', csig: '', cx: null, mode: 'er', hier: 'c', color: 'meta', focus: null, upto: null, play: 0, cam: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, to: { yaw: .7, pitch: .3, zoom: 1, tx: 0, tz: 0 }, auto: true, grow: 0, sig: '', tree: null, hover: null, raf: 0, col: {}, drag: null, mark: null, mk: null, l2: [], qr: [], qi: 0, mh: null, tn: 0 };
 /* En ER básico: lo que no es feed de Instagram pero sí trae ER básico (las demás redes, sin Stories) */
 const mapEx = o => o.p !== IG && o.f !== STORIES && o.er != null;
 /* Sin KPI, cada pieza de otra red se compara con lo típico (la mediana) del ER básico de su propia red en el periodo */
@@ -19,7 +20,7 @@ function buildMap() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿Qué contenidos superan el KPI y de qué campaña salen?</h3>
   <section class="tile s8" id="mp"><div class="hd"><div><div class="eyebrow" id="mpEy"></div><h2 id="mpT"></h2></div><div class="hdr"><div class="pills" id="mpM" role="group" aria-label="Indicador"><button data-m="er">Interacción (ER básico)</button><button data-m="vtr">Retención (VTR)</button></div></div></div>
-    <div class="mtools"><div class="pills" id="mpX" role="group" aria-label="Cómo verlo"><button data-x="i">Icebergs</button><button data-x="t">Árbol</button></div><select id="mpH" aria-label="Cómo se arma el árbol">${Object.keys(MAPH).map(k => `<option value="${k}">${MAPH[k][0]}</option>`).join('')}</select>
+    <div class="mtools"><div class="pills" id="mpX" hidden role="group" aria-label="Cómo verlo"><button data-x="i">Icebergs</button><button data-x="t">Árbol</button></div><select id="mpH" aria-label="Cómo se arma el árbol">${Object.keys(MAPH).map(k => `<option value="${k}">${MAPH[k][0]}</option>`).join('')}</select>
       <div class="pills" id="mpK" role="group" aria-label="Color"><button data-k="meta">Color: cumple la meta</button><button data-k="p">Color: red</button></div>
       <div class="pills" id="mpV" role="group" aria-label="Vista"><button data-v="p">Perspectiva</button><button data-v="t">Desde arriba</button></div>
       <div class="pills" id="mpO"><button aria-pressed="false">Solo los que superan el KPI</button></div>
@@ -122,7 +123,7 @@ function* updMapG() {
   if (ic) { iceSync(T, M, fn, H); T3 && T3.unmount(); } else { ICE && ICE.unmount(); t3Sync(T, M, fn); }
   /* Al entrar al espacio, el lienzo se mide al empezar el siguiente cuadro (junto con el acomodo que el navegador ya iba a hacer); después se mide al momento */
   if (MP.w) geo(); else { MP.zrect = MP.zrect || [0, 0, 0, 0]; rd(() => { $('#mpC') && geo(); }); }
-  MP.cx = { vis, M, H, fn, per: rangeTxt(r), xv: (fn ? fn.xp : xs).filter(o => o.w <= MP.upto) }; if (!MP.raf) MP.raf = requestAnimationFrame(mapFrame);
+  MP.cx = { vis, M, H, fn, per: rangeTxt(r), xv: (fn ? fn.xp : xs).filter(o => o.w <= MP.upto) }; mapKick();
   yield 'mk';
   /* Lectura del periodo o de la rama abierta */
   const items = T.L1.filter(x => x.n).map(x => ({ key: String(x.id), id: x.id, label: x.name, v: x.v, n: x.n, sel: MP.focus === String(x.id) })).sort((a, b) => b.v - a.v), ok = items.filter(x => x.n >= MINN), hits = ok.filter(x => x.v >= M.meta);
@@ -232,7 +233,10 @@ function mpLimb(g, P0, P1, P2, w0, w1, t1, c0, c1, lt, dk, min) {
   const a = X[0], b = X[N], gr = g.createLinearGradient(a[0], a[1], b[0] + .01, b[1] + .01); gr.addColorStop(0, c0); gr.addColorStop(1, c1); band(-1, 1); g.fillStyle = gr; g.fill();
   if (wm > 1.3) { const A = g.globalAlpha, s = a[3] * -.6 + a[4] * -.8 + X[N >> 1][3] * -.6 + X[N >> 1][4] * -.8 > 0 ? 1 : -1; g.globalAlpha = A * .34; g.fillStyle = dk; band(-s, -s * .25); g.fill(); g.globalAlpha = A * .38; g.fillStyle = lt; band(s * .82, s * .32); g.fill(); g.globalAlpha = A; }
 }
-function mapFrame() {
+/* Latido del ciclo de dibujo: si el navegador soltó el cuadro pendiente (pestaña dormida), se vuelve a pedir */
+function mapKick() { if (!MP.raf || performance.now() - (MP.tick || 0) > 600) { if (MP.raf) cancelAnimationFrame(MP.raf); MP.tick = performance.now(); MP.raf = requestAnimationFrame(mapFrame); } }
+setInterval(() => { if (S.space === 'map' && MP.tree && document.visibilityState === 'visible') mapKick(); }, 1200);
+function mapFrame() { MP.tick = performance.now();
   const cv = $('#mpC'); if (S.space !== 'map' || !cv || !MP.tree) { MP.raf = 0; return; } MP.raf = requestAnimationFrame(mapFrame); if (MP.off) return; if (!(MP.w && MP.h)) { mapSize(); if (!(MP.w && MP.h)) return; }
   if (MP.view === 't' && T3S === 2) { const u = MP.upto; brStep(); if (MP.cx && (u !== MP.upto || MP.t3o !== MP.only)) t3Sync(T0(), MAPM[MP.mode], MP.cx.fn); const tp = MP.to.pitch > 1; if (tp !== MP.t3p) { MP.t3p = tp; T3.top(tp); } if (MP.t3z && MP.to.zoom !== MP.t3z) T3.zoom(MP.to.zoom / MP.t3z); MP.t3z = MP.to.zoom; return; }
   if (MP.view === 'i') { const u = MP.upto; brStep(); if (u !== MP.upto && MP.cx) iceSync(T0(), MAPM[MP.mode], MP.cx.fn, MP.cx.H); return; }
