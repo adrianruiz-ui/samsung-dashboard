@@ -1172,6 +1172,9 @@ $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
 function openAsk(q, pin) {
   (askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'ask.js']))).then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
+/* Llegó con una pregunta en la dirección (#ema=…): se abre en cuanto el tablero está puesto, o si la dirección cambia con el tablero ya abierto */
+const askFromLink = () => { const t = EMAQ; EMAQ = null; if (t != null) openAsk(t); };
+addEventListener('hashchange', () => { const t = emaQ(location.hash); if (t == null) return; EMAQ = t; save(); const o = $('.ask .askesc'); o && o.click(); askFromLink(); });
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
 const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ema.js', 'ask.js']); askReady.catch(() => { askReady = null; }); }), 5000); }; askWarm(3);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
@@ -1306,6 +1309,6 @@ main.addEventListener('touchend', swEnd, { passive: true }); main.addEventListen
 /* ---- Arranque: silueta de carga y luego la coreografía ---- */
 if (LK.q0 && LK.q0.f) S.flt = linkFlt(LK.q0.f);
 setPer(S.pt); setPauta(S.pauta); setSpace(S.space); ctx(); BUILD[S.space][0](); built = S.space; $$('.tile', main).forEach(t => t.classList.add('sk'));
-setTimeout(() => { $$('.tile', main).forEach(t => t.classList.remove('sk')); built = null; update(); if (LK.q0) { const q = LK.q0; LK.q0 = null; setTimeout(() => linkAfter(q), 350); } }, RM ? 0 : 420);
+setTimeout(() => { $$('.tile', main).forEach(t => t.classList.remove('sk')); built = null; update(); askFromLink(); if (LK.q0) { const q = LK.q0; LK.q0 = null; setTimeout(() => linkAfter(q), 350); } }, RM ? 0 : 420);
 
 $('#bRefresh').addEventListener('click', () => smxRefresh()); $('#bOut').addEventListener('click', () => smxSignOut()); $('#who').textContent = DB.email || '';
