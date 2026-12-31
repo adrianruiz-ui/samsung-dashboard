@@ -703,7 +703,7 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 
 ### EMA: el personaje de «Pregúntale a EMA» en `nuevo/`
 - «Pregúntale a la base» ahora se llama **Pregúntale a EMA**. EMA son las iniciales del equipo de Data y habla en primera persona. El motor (`ask-engine.js`) y las cifras no cambian: sigue sin IA y sin mandar datos fuera.
-- **Símbolo** (`brand.js`): `EMA_W`, el nombre escrito de un trazo, y `EMA_I`, la «e» sola para botones. Sustituyen al orbe. Estados en la ventana, por clases de `.ask` que pone `fx.js`: `typing` (escucha, las letras se mecen), `busy` (busca, una señal recorre el trazo) y `ans` (contesta, el punto cae en su lugar). Con movimiento reducido queda quieto.
+- **Símbolo** (`brand.js`): `EMA_W`, EMA en mayúsculas con letras que son gráficas (la E tres barras, la M una línea, la A un pico con su dato), y `EMA_I`, la A con su punto para espacios chicos. Sustituyen al orbe. Estados en la ventana, por clases de `.ask` que pone `fx.js`: `typing` (escucha, las barras de la E se mueven), `busy` (busca, una señal recorre el trazo) y `ans` (contesta, el punto cae en su lugar). Con movimiento reducido queda quieto.
 - **Voz** (`voice` en `ask.js`): una frase antes de cada respuesta, armada con lo que el motor ya calculó. Primero el dato y luego de dónde salió; con menos de 8 publicaciones avisa que es primera señal; si no hay datos lo dice y ofrece el periodo que sí tiene. No califica el contenido y no entra en «Copiar respuesta», CSV ni Excel.
 - Al tocar su nombre en la ventana se presenta (`whoHTML`). El saludo usa el nombre de pila guardado al entrar (`smx-nombre`).
 - Regla para texto nuevo de EMA: corto y sencillo, como lo diría alguien del equipo en el chat. Nada solemne ni de eslogan.

@@ -24,8 +24,9 @@ const netKey = p => { const k = String(PL[p] || '').toLowerCase().replace(/[^a-z
 const pIc = (p, cls) => { const d = NET_D[netKey(p)], c = PCOL[p] || 'var(--neu)'; return d ? `<svg class="pic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" style="color:${c}"><path d="${d}"/></svg>` : `<i class="pdot" style="background:${c}"></i>`; };
 
 /* ===== EMA: el personaje que contesta en «Pregúntale a EMA». Su nombre son las iniciales del equipo de Data =====
-   Va escrita de un trazo, en minúsculas. El punto final es su señal: respira en reposo y cae en su lugar cuando contesta.
-   Los trazos .run llevan pathLength=1 para que la señal de «buscando» recorra igual cada letra. EMA_I es la «e» sola, para botones. */
-const EMA_W = '<svg class="em emw" viewBox="0 0 108 40" aria-hidden="true"><g stroke-width="5"><path class="e-l" d="M4 22H24A10 10 0 1 0 21.07 29.07"/><path class="e-l" d="M34 32V12M34 19a7 7 0 0 1 14 0V32M48 19a7 7 0 0 1 14 0V32"/><path class="e-l" d="M90 22a10 10 0 1 0 0 .01M90 12V32"/>' +
-  '<path class="e-r" pathLength="1" d="M4 22H24A10 10 0 1 0 21.07 29.07"/><path class="e-r" pathLength="1" d="M34 32V19a7 7 0 0 1 14 0V32M48 19a7 7 0 0 1 14 0V32"/><path class="e-r" pathLength="1" d="M90 22a10 10 0 1 0 0 .01"/></g><circle class="e-o" cx="101" cy="29.5" r="3.2"/><circle class="e-d" cx="101" cy="29.5" r="3.2"/></svg>';
-const EMA_I = '<svg class="em emi" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.4" d="M4 12H18A7.5 7.5 0 1 0 16.6 17.6"/><path class="e-r" stroke-width="2.4" pathLength="1" d="M4 12H18A7.5 7.5 0 1 0 16.6 17.6"/><circle class="e-d" cx="21" cy="19" r="2.4"/></svg>';
+   Letras que son gráficas: la E son tres barras, la M una línea que sube y baja, la A un pico con su dato. El punto es su señal: respira en reposo y cae en su lugar cuando contesta.
+   Los trazos .e-r llevan pathLength=1 para que la señal de «buscando» los recorra a la misma velocidad. El lienzo va justo a las letras, así se alinea con el texto de al lado.
+   EMA_I es la A con su punto, para espacios chicos. */
+const EMA_W = '<svg class="em emw" viewBox="2 5 96 30" aria-hidden="true"><g stroke-width="6"><path class="e-b" d="M5 8H25"/><path class="e-b" d="M5 20H19"/><path class="e-b" d="M5 32H25"/><path d="M37 32V8L50 24L63 8V32"/><path d="M73 32L84 8L95 32"/>' +
+  '<path class="e-r" pathLength="1" d="M37 32V8L50 24L63 8V32"/><path class="e-r" pathLength="1" d="M73 32L84 8L95 32"/></g><circle class="e-o" cx="84" cy="27" r="3.6"/><circle class="e-d" cx="84" cy="27" r="3.6"/></svg>';
+const EMA_I = '<svg class="em emi" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.8" d="M5 20L12 4L19 20"/><path class="e-r" stroke-width="2.8" pathLength="1" d="M5 20L12 4L19 20"/><circle class="e-d" cx="12" cy="17" r="2.2"/></svg>';
