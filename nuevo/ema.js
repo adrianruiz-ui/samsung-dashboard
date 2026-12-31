@@ -8,7 +8,7 @@ window.EMAX = (() => {
   const fold = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[¿?¡!,;:"“”«»().]/g, ' ').replace(/\s+/g, ' ').trim();
   const PRE = /^(?:(?:oye|hey|hola|ema|por favor|porfa|porfis|me puedes|puedes|podrias|me ayudas a|quiero que|necesito que)\s+)+/;
   const SEC = [['hoy', /^(?:hoy|inicio|portada)$/], ['res', /^resultados?$/], ['rep', /^(?:reportes?(?: semanal)?|weekly)$/], ['cre', /^(?:creatividad|biblia(?: de los creativos)?)$/], ['map', /^(?:mapa(?: de campanas)?|arbol(?: de campanas)?)$/], ['his', /^historias?$/], ['ctl', /^control$/]];
-  const CAN = ['Ármame el Weekly', 'Bájame un Excel de los Reels de diciembre', 'Llévame a los carruseles con mejor ER básico', 'Filtra por TikTok orgánico', 'Quita los filtros'];
+  const CAN = ['Ármame el Weekly', 'Bájame un Excel de los Reels de diciembre', 'Llévame a los carruseles con mejor ER básico', 'Filtra por TikTok orgánico', 'Quita los filtros', 'Enséñame el tablero solo con futbol'];
   const wkSet = w => { S.end = w; S.pt = 'w'; setPer('w'); };
   const sect = t => { const z = t.replace(/^(?:a |al |en |la |el |las |los |seccion |espacio |de )+/, '').trim(), s = SEC.find(x => x[1].test(z)); return s ? s[0] : null; };
 
@@ -49,7 +49,8 @@ window.EMAX = (() => {
   function act(raw, api) {
     const T = teach(raw, api); if (T) return T; raw = words(raw);
     const f = fold(raw).replace(PRE, ''); if (!f) return null; let m;
-    const verb = /^(?:me )?(armame|arma|hazme|haz|preparame|prepara|generame|genera|creame|crea|sacame|saca|bajame|baja|bajalo|descargame|descarga|descargalo|exportame|exporta|exportalo|pasame|dame|quiero|necesito|abre|abreme|llevame|ve|vamos|ir|ensename|muestrame|filtra|filtrame|filtralo|pon|ponme|deja|dejame|cambia|cambiame|quita|quitame|limpia|borra|actualiza|copia|copiame|cierra|activa|prende|inicia|empieza)\b/.exec(f), v = verb && verb[1], rest = verb ? f.slice(verb[0].length).trim() : f;
+    const verb = /^(?:me )?(armame|arma|hazme|haz|preparame|prepara|generame|genera|creame|crea|sacame|saca|bajame|baja|bajalo|descargame|descarga|descargalo|exportame|exporta|exportalo|pasame|dame|quiero|necesito|abre|abreme|llevame|ve|vamos|ir|ensename|muestrame|filtra|filtrame|filtralo|pon|ponme|deja|dejame|transforma|transformame|convierte|recalcula|cambia|cambiame|quita|quitame|limpia|borra|actualiza|copia|copiame|cierra|activa|prende|inicia|empieza)\b/.exec(f), v = verb && verb[1], rest = verb ? f.slice(verb[0].length).trim() : f;
+    const nav0 = /^(?:llevame|ve|vamos|ir)$/.test(v || '');
     /* ¿Por qué? */
     if ((m = /^(?:y |pero |ok |a ver )?(?:eso |esto )?(?:por que|porque|a que se debe|de donde (?:viene|sale|salio)|que (?:lo|la) (?:movio|subio|bajo))(?: |$)(.*)$/.exec(f))) { const z = m[1].replace(/^(?:nos |les |le )?(?:subio|bajo|crecio|cayo|aumento|disminuyo|fue|paso|esta|estan|anda|andan|bajaron|subieron|cambio|cambiaron)\b ?/, '').replace(/^(?:tan |muy |mas )?(?:alt[oa]s?|baj[oa]s?|asi|bien|mal|eso|esto)?\b ?/, '').replace(/^(?:el|la|los|las) /, '').trim();
       return { say: 'Lo estoy desglosando.', wait: api.why(z.length > 2 ? z : '', /\b(?:subio|subieron|crecio|aumento)\b/.test(f) ? 1 : /\b(?:bajo|bajaron|cayo|disminuyo)\b/.test(f) ? -1 : 0) }; }
@@ -70,6 +71,18 @@ window.EMAX = (() => {
     if (v && /\bvistas? guardadas?\b/.test(f)) return { say: 'Abro tus vistas guardadas.', btn: 'Abrir', run: () => { api.close(); openViews(null); } };
     if (/^copia/.test(v || '') && /\b(?:liga|link|enlace)\b/.test(f)) return { say: 'Copio la liga de lo que estás viendo.', btn: 'Copiar la liga', run: () => { api.close(); copyLink({}); } };
     if (v === 'actualiza' && /^(?:los )?(?:datos|tablero|base|la base|el tablero)?$/.test(rest)) return { say: 'Vuelvo a leer la base.', btn: 'Actualizar', run: () => { api.close(); smxRefresh(); } };
+    /* Todo el tablero, solo con lo que diga la frase */
+    { const t0 = /^todo (?:el tablero )?(?:menos|excepto|salvo)\b/.test(f), tb = t0 || /\btablero\b/.test(f) && !!v && !/^(?:armame|arma|hazme|haz|abre|copia|actualiza|quita|limpia|borra)/.test(v || ''), so = /^(?:ensename|muestrame|deja|dejame|pon|ponme|quiero|filtra|filtrame|transforma|transformame|convierte|recalcula)$/.test(v || '') && /^(?:ver )?(?:todo )?(?:solo|solamente|nada mas|unicamente|todo menos|todo excepto|todo salvo)\b/.test(rest) && !/\b(?:mejor|peor|top)\w*\b/.test(rest), fl = /^(?:filtra|filtrame|filtralo|pon|ponme|deja|dejame|transforma|transformame|convierte|recalcula|cambia|cambiame|llevame|ve|vamos|ir)$/.test(v || '');
+      if (tb || so || fl) { const z0 = (t0 ? f : rest).replace(/\b(?:todo )?(?:el |mi |este )?tablero(?: completo)?\b/, ' ').replace(/^(?:\s|me |a |al |por |para |con |en |ver |ahora |solo |solamente |unicamente |nada mas |la |el |los |las |lo |que sea |de |del )+/, '').trim(), Z = z0.length > 1 ? api.sel(z0) : null;
+        /* «Dame el tablero de noviembre»: solo cambia el periodo */
+        if (tb && Z && !Z.has && Z.sp.periods.length && Z.sp.periods.every(q => q.dash)) return { say: `Va, el tablero en ${Z.sp.periods.map(q => q.label.replace(/^[A-Z]/, c => c.toLowerCase())).join(' y ')}.`, sub: 'Los filtros que tengas puestos se quedan igual.', btn: 'Cambiar el periodo', run: () => api.dash(Z.sp, 1) };
+        if ((tb || so) && Z && !Z.has && Z.unused.length) return { say: `No encontré ${Z.unused.map(w => `«${w}»`).join(' ni ')} en la base.`, sub: 'Dímelo como está escrito en la base, o prueba con una red, una campaña, un tema o una duración.', chips: [CAN[5], 'Enséñame solo los videos de menos de 15 segundos'] };
+        if (Z && Z.has && !(fl && !tb && Z.sp.intent === 'rank') && (!Z.native || tb || so)) {
+          if (Z.native && Z.l.length) return { say: 'Va, transformo todo el tablero.', sub: `Solo con ${Z.nm.join(' · ') || 'lo que pediste'}: ${fmt(Z.l.length)} ${Z.l.length === 1 ? 'publicación' : 'publicaciones'} en la base.`, btn: 'Transformar el tablero', run: () => api.dash(Z.sp, 1) };
+          const D = api.lensD(Z, z0), g = [...api.yrs(D.l)].sort((a, b) => b[1] - a[1]), nY = P.filter(o => inY(o) && D.ks.has(pKey(o))).length, no = Z.unused.length ? `No usé ${Z.unused.map(w => `«${w}»`).join(', ')}. ` : '';
+          if (!D.l.length) return { say: `No encontré nada de ${D.n}.`, sub: no || 'Prueba con otra red, campaña o tema.', chips: [CAN[5]] };
+          if (!nY && !(D.y && D.y !== YEAR)) { const y = g.find(q => q[0] !== YEAR && DB.years.includes(q[0])); return y ? { say: `En ${YEAR} todavía no hay nada de ${D.n}.`, sub: `En ${y[0]} encontré ${fmt(y[1])} ${y[1] === 1 ? 'publicación' : 'publicaciones'}.`, btn: `Ver el tablero de ${y[0]}`, run: () => api.lensGo({ ...D, y: y[0] }) } : { say: `En ${YEAR} no hay nada de ${D.n}.`, sub: no }; }
+          const n = D.y && D.y !== YEAR ? (g.find(q => q[0] === D.y) || [0, 0])[1] : nY; return { say: 'Va, transformo todo el tablero.', sub: `Solo con esto: ${D.n}. ${n === 1 ? 'Es 1 publicación' : `Son ${fmt(n)} publicaciones`} de ${D.y || YEAR}. ${no}Hoy, Resultados, Creatividad, Mapa e Historias se recalculan.`, btn: 'Transformar el tablero', run: () => api.lensGo(D, nav0 ? 'res' : '') }; } } }
     /* Ir a una sección */
     if (/^(?:abre|abreme|llevame|ve|vamos|ir|ensename|muestrame)$/.test(v || '')) { const s = sect(rest); if (s) return S.space === s ? { say: `Ya estás en ${SNAME[s]}.` } : { say: `Vamos a ${SNAME[s]}.`, btn: 'Ir', run: () => { api.close(); go(s); } }; }
     /* Llevar a unos contenidos o filtrar donde se está */

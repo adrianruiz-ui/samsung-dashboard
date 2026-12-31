@@ -12,13 +12,15 @@ const hsSum = (l, k) => l.reduce((a, o) => a + (o[k] || 0), 0);
 const hsAnd = a => a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(a[a.length - 1]) ? ' e ' : ' y ') + a[a.length - 1];
 
 /* ---- El nombre de la selección ---- */
-const HX_SG = { c: ['campañas', 'Sin campaña'], sc: ['subcampañas', 'Sin subcampaña'], pr: ['productos', 'Sin producto'], p: ['redes', ''], f: ['formatos', ''], t: ['tipos de contenido', 'sin tipo'], e: ['etapas', 'sin etapa'], m: ['meses', ''], inf: ['grupos de influencer', ''], li: ['intenciones', 'sin intención'], ls: ['signals', 'sin signal'] };
+const HX_SG = { c: ['campañas', 'Sin campaña'], sc: ['subcampañas', 'Sin subcampaña'], pr: ['productos', 'Sin producto'], p: ['redes', ''], f: ['formatos', ''], t: ['tipos de contenido', 'sin tipo'], e: ['etapas', 'sin etapa'], m: ['meses', ''], inf: ['grupos de influencer', ''], li: ['intenciones', 'sin intención'], ls: ['signals', 'sin signal'], lx: ['selecciones', ''] };
 function hsSel() { const F = S.flt, nm = k => F[k].map(v => { const s = String(FL[k][1][v]).replace(/\s+/g, ' ').trim(); return hsNA(s) ? HX_SG[k][1] || s : s; }), txt = (k, m = 2) => F[k].length <= m ? hsAnd(nm(k)) : F[k].length + ' ' + HX_SG[k][0];
   const has = k => F[k] && F[k].length, core = ['sc', 'c', 'pr'].find(has), rest = ['sc', 'c', 'pr'].filter(k => has(k) && k !== core); let n, pl = false;
   if (core) { n = txt(core); pl = F[core].length > 1; if (rest.length) n += ` (${rest.map(k => txt(k)).join(', ')})`; if (has('f')) n += ' en ' + txt('f'); if (has('p')) n += (has('f') ? ' de ' : ' en ') + txt('p'); if (has('t')) n += ', contenido ' + txt('t').toLowerCase(); }
   else if (has('f')) n = 'el contenido ' + (has('t') ? txt('t').toLowerCase() + ' ' : '') + 'en ' + txt('f') + (has('p') ? ' de ' + txt('p') : '');
   else if (has('t')) n = 'el contenido ' + txt('t').toLowerCase() + (has('p') ? ' de ' + txt('p') : '');
   else if (has('p')) { n = txt('p'); pl = F.p.length > 1; }
+  /* Lo que se pidió con una frase no siempre cabe en una oración («Futbol · menos de 15 s»): se dice «esta selección» y el nombre completo va en la franja de arriba */
+  if (has('lx')) { n = 'esta selección' + (n ? ` (${n.replace(/^el contenido /, 'contenido ')})` : ''); pl = false; }
   const more = []; if (has('inf')) more.push(F.inf.length > 1 ? '' : F.inf[0] ? 'con influencer' : 'sin influencer'); if (has('e')) more.push('etapa ' + txt('e').replace(/^\d+\.\s*/, '')); if (has('li')) more.push('intención ' + txt('li')); if (has('ls')) more.push('signal ' + txt('ls')); if (has('m')) more.push('de ' + txt('m').toLowerCase());
   const q = more.filter(Boolean).join(', '), pa = S.pauta === 'org' ? 'sin pauta' : S.pauta === 'paid' ? 'con pauta' : ''; let fl = !!(n || q);
   if (!n && q) n = 'el contenido ' + q; else if (q) n += ', ' + q;
