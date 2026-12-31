@@ -1,4 +1,4 @@
-/* Pregúntale a la base: adaptador de datos e interfaz.
+/* Pregúntale a EMA (antes «Pregúntale a la base»): adaptador de datos e interfaz.
    El motor (ask-engine.js) es el del dashboard anterior, sin cambios. Aquí se le entregan las publicaciones
    de la BDD 2027 con la forma que espera y se dibuja la respuesta con el sistema visual del tablero nuevo.
    Encima del motor hay una capa propia (más abajo): etiquetas creativas, seguidores y metas, preguntas
@@ -74,7 +74,7 @@
   }
   const skippedTxt = spec => { const s = A.askToDashFilters(spec, POSTS).skipped; return s.length ? `El tablero no filtra por: ${s.join(', ').toLowerCase()}.` : ''; };
 
-  let el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0, pend = null;
+  let who = false, el = null, q = '', removed = [], limit = 12, res = null, spec = null, timer = 0, pend = null;
 
   /* ===== Capa propia sobre el motor ===== */
   let WIDE = false, SC = null; /* WIDE: la persona pidió toda la base para esta sesión del buscador */
@@ -272,44 +272,72 @@
     const ld = !r.lab && LDIM.map(z => z[0]).find(d => d !== 'Intención' && hasLab(d)); if (ld) o.push(`¿y por ${ld.toLowerCase()}?`);
     return o.slice(0, 5); }
   const commit = () => { clearTimeout(settle); if (res && spec && q.trim().length >= 3 && !['help', 'caps', 'define', 'empty', 'loading', 'notice'].includes(res.kind)) BASE = { q: res.follow || q.trim(), spec, lab: res.lab || null, chain: res.chain || [q.trim()] }; };
+  /* ===== La voz de EMA =====
+     Una frase en primera persona antes de cada respuesta: primero el dato, luego de dónde salió. No cambia ninguna cifra: lee lo que el motor ya calculó.
+     Reglas: nunca inventa, avisa cuando hay pocas publicaciones y no califica el contenido. */
+  const lc = t => { t = String(t || ''); return /^[A-ZÁÉÍÓÚ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }, pubs = n => `${F(n)} ${n === 1 ? 'publicación' : 'publicaciones'}`;
+  const sayHTML = (t, s2) => `<div class="emsay">${EMA_I}<div><b>${x(t)}</b>${s2 ? `<span>${x(s2)}</span>` : ''}</div></div>`;
+  function voice(r) { const k = r.kind, sp = r.spec || {}, n = (r.posts || []).length, hl = r.headline || {}, mk = r.metricK || (sp.metrics || [])[0], m = M[mk], fol = sp.intent === 'fol';
+    const few = n > 0 && n < LMIN && ['value', 'rank', 'group', 'compare', 'labf', 'summary'].includes(k) ? `Son solo ${pubs(n)}: tómalo como primera señal.` : '';
+    if (k === 'help') return ['Me falta un poco para ubicarte.', 'Dime una red, un periodo, una campaña o una métrica y lo busco.'];
+    if (k === 'caps') return ['Esto es lo que sé hacer.'];
+    if (k === 'define') return ['Te lo explico corto.'];
+    if (k === 'loading') return ['Estoy leyendo los seguidores. Dame un segundo.'];
+    if (k === 'notice') return ['Eso no lo pude sacar.'];
+    if (k === 'empty') return ['Eso no lo tengo en la base.', `Tengo del ${String(r.coverage || '').replace(' – ', ' al ')}. Quita algún criterio de arriba y lo vuelvo a buscar.`];
+    if (k === 'labempty') return ['Eso todavía no está clasificado.', 'En cuanto se etiquete en la base, esta misma pregunta sale sola.'];
+    if (fol) return [sp.folGoal ? 'Así va la meta de seguidores.' : 'Esto es lo que tengo de seguidores.'];
+    if (k === 'kpi') return ['Así van las dos metas con lo que pediste.', few];
+    if (k === 'rank' && m) return [`Revisé ${pubs(r.eligible || n)}. ${sp.order === 'asc' ? 'La más baja' : 'La primera'} en ${lc(m.label)} va con ${hl.value}.`, few];
+    if (k === 'labf' || k === 'group' || k === 'compare') { const b = r.best, g = lc(r.groupLabel || 'grupo'); return [b && b.label != null && b.v != null && m ? `Lo separé por ${g}. Arriba queda ${b.label}, con ${m.fmt(b.v)}.` : k === 'compare' ? 'Aquí van lado a lado.' : `Lo separé por ${g}.`, few || (n ? `Lo saqué de ${pubs(n)}.` : '')]; }
+    if (k === 'value' && m) return [mk === 'posts' ? `Encontré ${pubs(n)}.` : `Me sale ${hl.value} de ${lc(A.askModeLabel(mk, sp.mode))}.`, few || (mk === 'posts' ? '' : `Lo saqué de ${pubs(n)}.`)];
+    if (k === 'anoms') return [`Encontré ${pubs(n)} que se salen de lo típico.`];
+    if (k === 'quality') return [`Encontré ${pubs(n)} con algo por corregir en la hoja.`];
+    if (k === 'summary') return [`Encontré ${pubs(n)}. Te dejo el resumen.`, few];
+    if (k === 'list') return [`Encontré ${pubs(n)}. Van las más recientes primero.`];
+    return n ? [`Encontré ${pubs(n)}.`] : ['Aquí está.']; }
+  const nombre = () => { try { return localStorage.getItem('smx-nombre') || ''; } catch (e) { return ''; } };
+  /* Quién es EMA: se abre al tocar su nombre en la ventana */
+  const whoHTML = () => `<div class="emwho"><div><h4>Soy EMA</h4><p>Emerson, Michelle y Adrian, los de Data. Pregúntame lo que quieras de la base.</p></div><div class="emtrio"><div><b>E</b><span>Emerson</span></div><div><b>M</b><span>Michelle</span></div><div><b>A</b><span>Adrian</span></div></div></div>`;
   function close() { if (el) { el.remove(); el = null; document.body.style.overflow = ''; } }
   function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; A.askRecentAdd(text); run(); $('input', el).focus(); }
   function run() {
     const body = $('.askb', el); $('.askx', el).hidden = !q;
-    if (!POSTS) { body.innerHTML = '<div class="note">Leyendo la base completa…</div>'; return; }
+    el.classList.toggle('busy', !POSTS); if (!POSTS) { body.innerHTML = sayHTML('Estoy leyendo la base. Dame un segundo.'); return; }
     if (pend) { const p = pend; pend = null; try { if (p.chain.length > 1) { const o = replay(p, false, p.chain.length - 1); BASE = o ? o.base : null; } removed = [...(p.rm || [])]; } catch (e) { BASE = null; } }
     if (q.trim().length < 3) { res = null; return home(body); }
     try { const u = understand(q), fw = u.follow ? BASE : null; let s0 = prio(A.askParse(u.text, POSTS), u.text); s0.q = q; const own = s0;
       const lab = u.lab || (fw && fw.lab && !own.group && !(own.intent === 'rank' && !fw.lab.vals.length) ? fw.lab : null); if (fw) s0 = merge(fw.spec, s0, q);
       spec = removed.reduce((s, id) => A.askRemoveChip(s, id), s0); SC = WIDE ? null : scopeOf(spec); res = prioR(A.askRun(spec, SC ? SC.posts : POSTS, { ctx: { fetchedAt: Date.now() } }));
       if (spec.intent === 'fol') res = runFol(spec, res); else if (lab) { res = runLab(lab, spec, res, u); if (res.spec) spec = res.spec; }
-      res.follow = fw ? fw.q : ''; res.syn = u.syn; res.chain = fw ? [...(fw.chain || [fw.q]), q.trim()] : [q.trim()]; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = `<div class="abox"><b>No pude responder esa pregunta</b><div class="note">Prueba con otras palabras o con uno de los ejemplos.</div></div>`; console.error(e); return; }
+      res.follow = fw ? fw.q : ''; res.syn = u.syn; res.chain = fw ? [...(fw.chain || [fw.q]), q.trim()] : [q.trim()]; clearTimeout(settle); settle = setTimeout(commit, 1200); } catch (e) { res = null; body.innerHTML = (who ? whoHTML() : '') + sayHTML('Con esa me atoré.', 'Prueba con otras palabras o con uno de los ejemplos.'); console.error(e); return; }
     /* El renglón de periodo dice lo que de verdad se leyó */
     if (SC && res && !spec.periods.length && SC.add.length) { const per = SC.add[0]; res.chips = (res.chips || []).map(c => c.id === 'period:none' ? { ...c, label: per } : c); if (res.scopeText) res.scopeText = res.scopeText.replace('Todo el histórico', per); }
     answer(body);
   }
   function home(body) {
     const rec = A.askRecentGet();
-    body.innerHTML = (rec.length ? `<div class="aey">Recientes</div><div class="achips">${rec.map(r => `<button data-q="${x(r)}">${x(r)}</button>`).join('')}</div>` : '') +
+    const nm = nombre(); body.innerHTML = (who ? whoHTML() : '') + sayHTML(`Hola${nm ? ', ' + nm : ''}. Soy EMA.`, 'Pregúntame lo que quieras de la base.') + (rec.length ? `<div class="aey">Recientes</div><div class="achips">${rec.map(r => `<button data-q="${x(r)}">${x(r)}</button>`).join('')}</div>` : '') +
       `<div class="aex">${EXAMPLES.map(g => `<div><div class="aey">${x(g.t)}</div>${g.q.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div>`).join('')}</div>
-       <p class="note">Entiende redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (interacciones básicas, ER básico, VTR, alcance, duración). También responde sobre seguidores y metas, y sobre las etiquetas creativas conforme se clasifiquen. Después de cada respuesta puedes seguir con «¿y en TikTok?» o «¿y por formato?». Parte del periodo, la pauta y los filtros que tengas en el centro de control; lo que digas en la pregunta manda, y con un clic puedes usar toda la base. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
+       <p class="note">Entiendo redes, formatos, campañas, productos, Stay & Play y Tendencia, influencers, orgánico o pauta, fechas («octubre 2026», «hace 2 semanas», «semana 41», «Q3», «los lunes») y métricas (interacciones básicas, ER básico, VTR, alcance, duración). También te contesto sobre seguidores y metas, y sobre las etiquetas creativas conforme se clasifiquen. Después de cada respuesta puedes seguir con «¿y en TikTok?» o «¿y por formato?». Parto del periodo, la pauta y los filtros que tengas en el centro de control; lo que digas en la pregunta manda, y con un clic puedes usar toda la base. Escribe «¿qué sabes hacer?» para ver todo.</p>`;
   }
   function answer(body) {
     const r = res, k = r.kind, out = [];
+    if (who) out.push(whoHTML()); { const v = voice(r); out.push(sayHTML(v[0], v[1])); }
     out.push(`<div class="achips und"><span class="aey">Entendí</span>${r.chips.map(c => `<span><small>${x(c.kind)}:</small> ${x(c.label)}${c.fixed ? '' : `<button data-rm="${x(c.id)}" aria-label="Quitar ${x(c.label)}">×</button>`}</span>`).join('')}</div>`);
     /* Con qué se leyó: lo que la pregunta no fija lo pone el centro de control */
     if (!['help', 'caps', 'define', 'loading'].includes(k) && r.spec.intent !== 'fol' && (WIDE || (SC && SC.add.length))) out.push(`<div class="afol"><span>${WIDE ? 'Con toda la base, sin tomar en cuenta el centro de control' : `Del centro de control tomé: <b>${x(SC.add.join(' · '))}</b>${SC.miss ? '. Hay un filtro que aquí no aplica' : ''}`}</span><button class="lnk" data-do="wide">${WIDE ? 'Volver al centro de control' : 'Usar toda la base'}</button></div>`);
     if (r.follow) out.push(`<div class="afol"><span>Sigo con tu pregunta anterior: «${x(r.follow)}»</span><button class="lnk" data-do="alone">Preguntar aparte</button></div>`);
     if (r.syn) out.push(`<div class="note">${x(r.syn)}</div>`);
-    if (k === 'caps') out.length = 0;
+    if (k === 'caps') out.length = who ? 2 : 1;
     const nu = (r.spec.unused || []).filter(w => !/^(?:excel|xlsx)$/i.test(w)); if (k !== 'caps' && nu.length) out.push(`<div class="note">No usé: ${nu.map(w => `«${x(w)}»`).join(', ')}. Si era importante, prueba con otra palabra.</div>`);
     (r.notices || []).forEach(n => out.push(`<div class="awarn">${x(n.txt)}</div>`));
-    if (k === 'help') out.push(`<div class="abox"><b>No identifiqué qué buscar en «${x(r.spec.q.trim())}»</b><div class="note">Menciona una red, un periodo, una campaña o una métrica. Por ejemplo:</div><div class="achips">${HELP.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
+    if (k === 'help') out.push(`<div class="abox"><div class="note">No supe qué buscar en «${x(r.spec.q.trim())}». Por ejemplo:</div><div class="achips">${HELP.map(t => `<button data-q="${x(t)}">${x(t)}</button>`).join('')}</div></div>`);
     if (k === 'caps') out.push(`<div class="acaps">${CAPS.map(([t, d]) => `<div><div class="aey">${t}</div><div>${d}</div></div>`).join('')}</div>`);
     if (k === 'define' && r.defs) out.push(`<div class="acaps">${r.defs.map(([n, w, hh]) => `<div><b>${x(n)}</b><div>${x(w)}</div><div class="note">${x(hh)}</div></div>`).join('')}</div>`);
-    if (k === 'loading') out.push('<div class="note">Leyendo la captura de seguidores…</div>');
-    if (k === 'labempty') out.push(`<div class="abox"><b>Todavía no hay publicaciones clasificadas con ${x(r.lab.dim.toLowerCase())}${r.labVal ? ` «${x(r.labVal)}»` : ''}</b><div class="note">Hay ${F(r.labTotal)} publicaciones en este filtro, pero ninguna trae esa etiqueta. En cuanto Data las clasifique en la BDD 2027, esta misma pregunta se responde sola.</div></div>`);
-    if (k === 'empty') out.push(`<div class="abox"><b>No hay publicaciones con esos criterios</b><div class="note">La base cubre del ${x(r.coverage)}. Quita algún criterio de arriba para ampliar la búsqueda.</div></div>`);
+    
+    if (k === 'labempty') out.push(`<div class="abox"><div class="note">Hay ${F(r.labTotal)} publicaciones en este filtro, pero ninguna trae ${x(r.lab.dim.toLowerCase())}${r.labVal ? ` «${x(r.labVal)}»` : ''}.</div></div>`);
+    
     if (k !== 'empty' && k !== 'loading' && k !== 'labempty' && r.headline) out.push(`<div class="ahead"><div class="ahl"><div class="aey">${x(r.headline.label)}</div><div class="abig">${x(r.headline.value)}</div>${r.headline.sub ? `<div class="asub">${x(r.headline.sub)}</div>` : ''}<div class="note">${x(r.scopeText || '')}</div>${r.headline.post ? '<button class="lnk" data-hp="1">Ver el post completo</button>' : ''}</div>${r.refs && r.refs.length ? `<div class="arefs">${r.refs.map(f => `<div><div class="aey">${x(f.label)}</div><b>${x(f.txt)}</b>${f.delta ? `<div><span class="note">${x(f.note || '')}:</span> ${delta(f.delta)}</div>` : ''}<div class="note">${x(f.sub || '')}</div></div>`).join('')}</div>` : ''}</div>`);
     if (r.kpi) { const kp = r.kpi, card = (t, v, ok, meta, n) => `<div><div class="aey">${t}</div><b class="akv">${A.erFmt(v)}</b> <span class="ast ${ok ? 'ok' : ''}">${ok ? 'Cumple' : 'No cumple'} · meta ${meta}%</span><div class="note">${n}</div></div>`;
       out.push(`<div class="arefs two">${kp.nV > 0 ? card('KPI · VTR videos 0–30 s', kp.vtr, kp.vtr >= A.KPI_VTR_MIN, A.KPI_VTR_MIN, `${F(kp.nV)} ${kp.nV === 1 ? 'video' : 'videos'} · promedio simple por video`) : ''}${kp.nI > 0 ? card('KPI · ER básico Instagram', kp.ber, kp.ber >= A.KPI_IG_ER_MIN, A.KPI_IG_ER_MIN, `${F(kp.nI)} ${kp.nI === 1 ? 'post' : 'posts'} de feed · sin Stories`) : ''}${k === 'kpi' && !kp.nV && !kp.nI ? '<div class="note">No hay videos de 0 a 30 s ni posts de Instagram en este filtro.</div>' : ''}</div>`); }
@@ -341,13 +369,14 @@
   function pick(p) { if (!p) return; const o = p.link && P.find(o => o.link === p.link && PL[o.p] === p.platform); if (o) { close(); openPost(o); } else if (/^https:\/\//.test(p.link || '')) window.open(p.link, '_blank', 'noopener'); }
 
   window.askOpen = function (first, pin) {
-    if (el) return; pend = pin && pin.chain && pin.chain.length ? pin : null; q = pend ? pend.chain[pend.chain.length - 1] : (first || ''); removed = []; limit = 12; res = null; BASE = null; noFollow = '';
-    el = h(`<div class="ask" role="dialog" aria-modal="true" aria-label="Pregúntale a la base"><div class="askp"><div class="askh"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Pregunta lo que sea: «¿cuánto dura en promedio un Stay & Play en TikTok?»" aria-label="Escribe tu pregunta"><button class="askx" aria-label="Borrar pregunta" hidden>×</button><button class="askesc" aria-label="Cerrar">Esc</button></div><div class="askb"></div></div></div>`);
+    if (el) return; who = false; pend = pin && pin.chain && pin.chain.length ? pin : null; q = pend ? pend.chain[pend.chain.length - 1] : (first || ''); removed = []; limit = 12; res = null; BASE = null; noFollow = '';
+    el = h(`<div class="ask" role="dialog" aria-modal="true" aria-label="Pregúntale a EMA"><div class="askp"><div class="askh"><button class="emb" aria-label="¿Quién es EMA?" aria-expanded="false" title="¿Quién es EMA?">${EMA_W}</button><input placeholder="Pregúntame lo que sea: «¿cuánto dura en promedio un Stay & Play en TikTok?»" aria-label="Escribe tu pregunta"><button class="askx" aria-label="Borrar pregunta" hidden>×</button><button class="askesc" aria-label="Cerrar">Esc</button></div><div class="askb"></div></div></div>`);
     document.body.appendChild(el); document.body.style.overflow = 'hidden'; const inp = $('input', el); inp.value = q; inp.focus(); if (q) requestAnimationFrame(() => { inp.scrollLeft = 0; });
     inp.addEventListener('input', () => { q = inp.value; removed = []; limit = 12; clearTimeout(timer); timer = setTimeout(run, 160); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); run(); commit(); if (q.trim().length >= 3 && !(res && res.follow)) A.askRecentAdd(q.trim()); } if (e.key === 'Escape') close(); e.stopPropagation(); });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.post || e.target.dataset.gr)) e.target.click(); e.stopPropagation(); });
     el.addEventListener('click', e => { const t = e.target; if (t === el || t.closest('.askesc')) return close();
+      if (t.closest('.emb')) { who = !who; t.closest('.emb').setAttribute('aria-expanded', who); run(); $('.askb', el).scrollTop = 0; return; }
       if (t.closest('.askx')) { q = ''; inp.value = ''; run(); return inp.focus(); }
       const b = t.closest('[data-q],[data-fq],[data-rm],[data-more],[data-do],[data-hp],[data-post],[data-play],[data-gr],[data-xl]'); if (!b) return; const d = b.dataset;
       if (d.gr) return openRow(res, +d.gr, q);
@@ -365,6 +394,6 @@
       if (d.do === 'dash') { const m = applyDash(spec); if (m && el) $('#askMsg', el).textContent = m; }
       if (d.do === 'copy') navigator.clipboard.writeText(A.askCopyText(res).replace('— Samsung MX Performance Brief', '— Samsung MX · Performance')).then(() => { b.textContent = '✓ Copiado'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copiar respuesta'; b.classList.remove('done'); }, 1600); }).catch(() => {});
       if (d.do === 'csv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([A.askCsv(res.posts)], { type: 'text/csv;charset=utf-8' })); a.download = `consulta_samsung_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); } });
-    run(); if (!POSTS) load().then(() => el && run()).catch(e => { if (el) $('.askb', el).innerHTML = `<div class="abox"><b>No se pudo leer la base</b><div class="note">${x(e.message || '')}</div></div>`; });
+    run(); if (!POSTS) load().then(() => el && run()).catch(e => { if (el) $('.askb', el).innerHTML = `<div class="abox"><b>No pude leer la base</b><div class="note">${x(e.message || '')}</div></div>`; });
   };
 })();
