@@ -603,7 +603,7 @@ body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv
 .wfs{display:grid;grid-template-columns:1fr 1fr;gap:8px 0}.wf{display:flex;flex-direction:column;gap:12px;min-width:0;padding:4px 32px 0 0}.wf+.wf{padding:4px 0 0 32px;border-left:1px solid var(--line)}
 .wft{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch}.wfn{display:flex;align-items:center;gap:12px}.wfn b{font:500 58px/1 var(--display);letter-spacing:-.03em}.wfn span{font-size:13.5px;line-height:1.35;color:var(--ink2)}.wfn em{margin-left:auto;font:500 22px/1 var(--display);font-style:normal;color:var(--ink2)}
 .wft p{margin:0;font-size:13px;line-height:1.5;color:var(--ink)}.wft small{font-size:11.5px;color:var(--ink3)}.wft .lnk{min-height:28px;padding:0}.wf .empty{width:100%}
-.rkw{position:relative;height:148px;margin-top:4px;padding-right:62px}.rkb{display:flex;align-items:stretch;gap:4px;height:100%;border-bottom:1px solid var(--dim)}.rkb.m{gap:3px}.rkb.d{gap:1.5px}
+.rkw{position:relative;height:148px;margin-top:4px;padding-right:62px}.rkb{display:flex;align-items:stretch;gap:4px;height:100%;border-bottom:1px solid transparent}.rkw::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid var(--dim);pointer-events:none}/* la base llega hasta donde llega la línea de la meta */.rkb.m{gap:3px}.rkb.d{gap:1.5px}
 .rkb button{flex:1 1 0;min-width:0;max-width:34px;min-height:0;height:100%;padding:0;display:flex;align-items:flex-end;position:relative;cursor:pointer}.rkb i{display:block;width:100%;border-radius:4px 4px 0 0;transform-origin:50% 100%;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent 45%),linear-gradient(180deg,var(--mk0),var(--mk1));animation:choY .6s var(--ease) var(--d) backwards;transition:opacity .15s}
 .rkb.d i{border-radius:2px 2px 0 0}.rkb .on i{background:linear-gradient(90deg,rgba(255,255,255,.3),transparent 45%),linear-gradient(180deg,var(--ac0),var(--accent))}
 .rkb .ct::after{content:"";position:absolute;left:-1px;right:-1px;top:13px;height:4px;background:var(--card);transform:skewY(-14deg)}
@@ -1250,6 +1250,8 @@ body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left
 /* ---- Continuidad: las entradas se ven al abrir un espacio; al cambiar periodo, filtro o indicador lo que ya estaba a la vista no vuelve a entrar ---- */
 #main.still :is(.tile,.fx,.wn,.rs,.gbar i,.sgt button,.rkb i,.cpb i){animation:none}
 /* Un espacio recién abierto espera oculto los cuadros en que se arman sus tarjetas de arriba (views.js, lzHold) */
+/* Sin contenidos con influencer: las cajas vacías no dejan hueco */
+#mzN>div:empty,#mzN.mz0>.tbh{display:none}
 .relp>.rlw{visibility:hidden;user-select:none}#main.lzw>*{visibility:hidden}#main.lzw .tile{animation:none}
 /* ---- Carga: avance a la vista y salida suave ---- */
 #gate>div{animation:gIn .25s .45s both}#gate.now>div{animation:none}@keyframes gIn{from{opacity:0}}html.soft #gate{display:none}
