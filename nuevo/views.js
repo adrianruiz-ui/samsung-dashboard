@@ -265,9 +265,9 @@ function buildHoy() {
     <div class="find" id="tbF"></div><div class="note" id="tbN"></div></section>
   ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3><p class="brg s12" id="bgZ"></p>
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
-  <section class="tile s12" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
+  <section class="tile s12" id="nx" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px"><div class="nxc"><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2><p class="note" id="nxS" hidden></p></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre')); wstWire();
-  { const P0 = $('#rlP'), jump = a => { lzFlush(); const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); };
+  { const P0 = $('#rlP'), jump = a => { if (a.dataset.c === 'cre') return go('cre'); lzFlush(); const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); };
     P0.addEventListener('click', e => { const a = e.target.closest('a[data-c]'); a && jump(a); }); P0.addEventListener('keydown', e => { const a = e.target.closest('a[data-c]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump(a); } });
     $('#rlM').addEventListener('click', e => { const on = $('#rl').classList.toggle('cl'); e.currentTarget.textContent = on ? 'Leer completo' : 'Leer menos'; e.currentTarget.setAttribute('aria-expanded', !on); });
     $('#rlC').addEventListener('click', () => { const t = $('#rlE').textContent.replace(/\u00a0/g, ' ').replace('El periodo en una lectura · ', 'Samsung MX · ') + '\n\n' + (P0._txt || ''); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => xpToast('Relato copiado: pégalo donde lo necesites'), () => xpToast('No se pudo copiar el relato', 1)); }); }
@@ -356,7 +356,7 @@ function* updHoyG() {
   const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
     const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
   RL.top = top[0]; RL.isE = isE;
-  rd(wkStrip); relato(r, pr, cur, er, vt, al, fi, pi, RL);
+  rd(wkStrip); const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo();
   updPins();
   yield 'kE';
   kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
@@ -464,6 +464,9 @@ function* updHoyG() {
   $('#fxR').textContent = `${capT(r)}: ${al.length ? Math.min(3, al.length) + (al.length === 1 ? ' punto pide' : ' puntos piden') + ' revisión' : 'nada urgente'}`;
   $('#fxB').dataset.n = Math.min(3, fx.length); $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
   $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
+  /* Lo que Creatividad encontró: el barrido va por tramos; al terminar entra como una frase más del relato y bajo «Siguiente paso» */
+  yield 'nx'; if (cur.length) { const cw = Math.min(LAST, r[1]), cl = cvList(cw); if (cl.length >= MINN * 3) for (const _ of axScanG(cl, 'ix', cvSalt(cw))) yield 'nx'; }
+  { const cv = cur.length ? cvFind(r) : null, e = $('#nxS'); if (e) { e.hidden = !cv; cv && setH(e, cv.html); } cv && rlGo(); }
 }
 /* Hoy como relato continuo: el periodo en un párrafo (cada frase lleva a su capítulo) y, bajo cada pregunta, una frase puente que arrastra lo que se acaba de ver.
    Todo sale de las mismas cifras que pintan las tarjetas, así que obedece al periodo, la pauta y los filtros */
@@ -488,7 +491,8 @@ function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
     if (RL.top) { const o = RL.top; out.push([3, `La pieza más alta por ${RL.isE ? 'interacción' : 'retención'}: ${esc(FM[o.f])} de ${esc(PL[o.p])} del ${esc(String(o.d).slice(0, 5))}, con ${B(pct(RL.isE ? o.er : o.vtr, RL.isE ? 2 : 1))} de ${RL.isE ? 'ER básico' : 'VTR'}.`]); }
     out.push([last, nA ? `${nA === 1 ? 'Un punto pide' : nA + ' puntos piden'} revisión. El primero: ${esc(al[0][1])}.` : noMx(cur) ? 'Lo que sigue: capturar alcance, interacciones y tiempo de vista.' : 'Nada urgente por atender.']);
   }
-  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
+  { const cv = n ? cvFind(r, true) : null; cv && out.push(['cre', cv.html]); }
+  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
   if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
   P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
   $('#rlE').textContent = 'El periodo en una lectura · ' + viewTxt().split(' · ').slice(1).join(' · ');

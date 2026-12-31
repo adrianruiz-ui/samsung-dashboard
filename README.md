@@ -675,3 +675,8 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 - **Pruebas con seguimiento** (capítulo 9, junto a la bitácora). «Planear prueba» desde cualquier hallazgo: cuenta las piezas publicadas después, y al llegar a la meta (8, 12 o 16) da veredicto. Viven en el navegador (`smx-pruebas`).
 - El cruce completo corre por tramos de 4 ms (`axScanG`) para no trabar la página.
 - Probado con una copia de la base 2026 y con un 2027 simulado y etiquetado; falta verlo con la sesión real.
+
+### Creatividad: relevo junto al desgaste y una frase en Hoy y en el reporte (PR 128)
+
+- **Relevo** (`dgRelay` en `nuevo/cruces.js`): cada fórmula que se gasta trae al lado la apuesta para ocupar su lugar y el botón «Planear prueba». Primero una combinación prometedora sin probar (los huecos del mapa, con todo el año) que no use ninguna opción gastada; si no hay, una opción que rinde arriba con claridad y sigue arriba en los dos meses recientes (primero de la misma decisión). Si no hay nada que cumpla, no se propone nada.
+- **«Creatividad encontró»** (`cvFind`): una frase con la combinación más fuerte que pasó todos los filtros, cuántas piezas del periodo la usaron y, si el periodo llega a la última semana, qué se está gastando y su relevo. Usa lo publicado del arranque del año al final del periodo, por interacción, con la pauta y los filtros elegidos. Entra como una frase más del relato de Hoy (lleva a Creatividad, se copia con «Copiar relato»), bajo «Siguiente paso» y en la nota de la lámina 1 del reporte semanal, de donde la toma el PowerPoint. El barrido corre por tramos; en el reporte, después de pintar.
