@@ -49,7 +49,7 @@ window.EMAR = (() => {
       return { q, s: core ? s : 0, why: [...new Set(why)].slice(0, 2) }; }).filter(z => z.s >= 6).sort((a, b) => b.s - a.s || dayN(b.q) - dayN(a.q)); }
   const ORD = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
   function piece(o) { const L = alike(o).slice(0, 3); if (L.length < 2) return ''; const E = [o, ...L.map(z => z.q)].filter(q => q.er != null).sort((a, b) => b.er - a.er), k = E.indexOf(o), n = E.length;
-    return `<div class="ficS mrP"><div class="eyebrow">${EMA_I}EMA se acuerda</div><p><b>Lo más parecido que ya habíamos publicado.</b>${n > 2 && k >= 0 ? ` De ${n === L.length + 1 ? `las ${n}` : `las ${n} con ER básico`}, contando esta, es la ${ORD[k]} con más ER básico.` : ''}</p><div class="esKs" style="--n:3">${L.map((z, i) => card(z.q, 'er2', z.why.join(' · '), i)).join('')}</div></div>`; }
+    return `<div class="ficS mrP"><div class="emN">${emaN({ e: 'Lo que me acuerdo', s: `Esto es lo más parecido que ya habíamos publicado.`, h: n > 2 && k >= 0 ? `De ${n === L.length + 1 ? `las ${n}` : `las ${n} con ER básico`}, contando esta, es la ${ORD[k]} con más ER básico.` : '' })}</div><div class="esKs" style="--n:3">${L.map((z, i) => card(z.q, 'er2', z.why.join(' · '), i)).join('')}</div></div>`; }
   /* ---- En la plática: «¿ya había pasado?» y «¿cuándo fue la última vez que cumplimos la meta?» ----
      api viene de ask.js. Lo primero habla de lo que está puesto en el centro de control; lo segundo revisa todas las semanas cerradas */
   function habla(f, api) { const mk = /\b(?:er|engagement|enganche)\b/.test(f) ? 'er' : 'basic';
