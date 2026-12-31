@@ -578,8 +578,23 @@ body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv
 .why>canvas{position:absolute;pointer-events:none;max-width:none}.why .note{margin:0}.whr.wt{padding:0;margin:0;width:100%}.whb s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.cc.whi{box-shadow:0 0 0 2px var(--accent)}
 @media (max-width:900px){.whc{grid-template-columns:minmax(0,1fr)}}@media (max-width:640px){.whr{grid-template-columns:minmax(0,1fr) 76px;gap:4px 10px;padding:6px 8px}.whr>i{grid-column:1/-1;order:3}.whr>small{grid-column:1/-1;order:4}}
 .dkS .whc{grid-template-columns:minmax(0,1fr)}.askb .whc{grid-template-columns:minmax(0,1fr) 220px;gap:20px 24px}.askb .whr{grid-template-columns:minmax(80px,120px) minmax(60px,1fr) 78px 150px;gap:10px}
-@media (max-width:760px){.tile>.hd>.hdr:has(>.whB){display:contents}.tile>.hd>.hdr>.whB{position:absolute;top:6px;right:42px;min-height:26px;height:26px;width:26px;padding:0;justify-content:center}.tile>.hd>.hdr>.whB span{display:none}.tile>.hd>.hdr>.whB::after{content:"";position:absolute;inset:-7px}.askb .whc{grid-template-columns:minmax(0,1fr)}.askb .whr{grid-template-columns:minmax(0,1fr) 76px;gap:4px 10px}}
+@media (max-width:760px){.tile>.hd>.hdr:has(>.whB){display:contents}.tile>.hd>.hdr>.whB{display:none}.askb .whc{grid-template-columns:minmax(0,1fr)}.askb .whr{grid-template-columns:minmax(0,1fr) 76px;gap:4px 10px}}
 .emls{display:grid;gap:2px}.emls>div{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr) 32px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.emls b{font-weight:600}.emls span{color:var(--ink2);overflow:hidden;text-overflow:ellipsis}.emls button{width:32px;height:32px;border-radius:10px;color:var(--ink3);font-size:18px}.emls button:hover{background:var(--soft);color:var(--ink)}
+/* EMA explica una gráfica (explica.js): su símbolo en la esquina de cada tarjeta, la respuesta encima del título y un aro en lo que señala.
+   La respuesta y el aro van debajo del centro de control (20) para que al bajar la página pasen por detrás */
+.emxA{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;width:30px;height:30px;min-height:0;margin-right:-4px;overflow:visible;border-radius:15px;background:var(--soft);color:var(--ink);font:600 12px var(--body);white-space:nowrap;transition:background .15s,color .15s}.emxA::after{content:"";position:absolute;inset:-5px}.emxA .rip{display:none}.emxA .emi{width:15px;height:15px;flex:none}.emxA .emi .e-d{animation:none}.emxA:hover{background:var(--hm0)}.emxA span{display:none}
+.tile>.hd:has(>.hdr>.emxA):not(:has(>.hdr>:not(.emxA,.more,.xb,[hidden]))){flex-wrap:nowrap}
+.emxA.emxN{width:auto;padding:0 12px 0 9px}.emxA.emxN span{display:inline}.emxA[aria-expanded]{background:var(--ink);color:var(--card);--emd:var(--card)}
+.tile>.hd>.hdr>.whB{padding:0 12px}.tile>.hd>.hdr>.whB .emi{display:none}
+.emxC{position:absolute;z-index:18;width:min(430px,calc(var(--vw,1vw)*100 - 16px));padding:14px 42px 12px 14px;border-radius:var(--r2);background:var(--card);color:var(--ink);outline:0;transform-origin:100% 0;animation:emxi .26s var(--boing)}@keyframes emxi{from{transform:translateY(5px) scale(.975)}}
+.emxT{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px}.emxT>.emi{width:22px;height:22px;margin-top:1px}.emxT b{display:block;font:600 14.5px/1.42 var(--body);text-wrap:pretty}.emxT p{margin:5px 0 0;font:400 13px/1.45 var(--body);color:var(--ink2);text-wrap:pretty}
+.emxB{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0 34px}.emxB:empty{display:none}.emxB button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 13px;border-radius:16px;background:var(--soft);color:var(--ink);font:600 12.5px/1.25 var(--body);text-align:left;transition:background .15s}.emxB button:hover{background:var(--hm0)}.emxB svg,.emxX svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.emxB button[data-e="n"]{margin-left:auto}
+.emxX{position:absolute;top:6px;right:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--ink2)}.emxX:hover{background:var(--soft);color:var(--ink)}
+.emxR{position:absolute;z-index:17;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px var(--emd);animation:emxr .42s cubic-bezier(.3,.7,.3,1)}.emxR[hidden]{display:none}@keyframes emxr{0%,45%{opacity:0;transform:scale(1.05)}}
+.emxD{position:absolute;z-index:19;width:9px;height:9px;border-radius:50%;background:var(--emd);pointer-events:none;will-change:transform}
+body.present .emxA,body.tv .emxA,body.present .emxC,body.tv .emxC,body.present .emxR,body.tv .emxR{display:none}@media print{.emxA,.emxC,.emxR,.emxD{display:none}}
+@media (max-width:760px){.tile>.hd>.hdr>.emxA{position:absolute;top:6px;right:40px;height:26px;margin:0;border-radius:13px}.tile>.hd>.hdr>.emxA:not(.emxN){width:26px}.tile>.hd>.hdr>.emxA::after{inset:-8px -2px -8px -9px}.tile>.hd:has(>.hdr>.emxA)>div:first-child>.eyebrow{padding-right:34px}.tile>.hd:has(>.hdr>.emxN)>div:first-child>.eyebrow{padding-right:102px}.emxB button{min-height:36px;border-radius:18px}.emxX{width:38px;height:38px;top:4px;right:4px}}
+@media (prefers-reduced-motion:reduce){.emxC,.emxR{animation:none}}
 /* Lo que dice EMA antes de cada respuesta, y su presentación */
 .emsay{display:flex;gap:12px;align-items:flex-start}.emsay .emi{width:20px;height:20px;margin-top:3px;color:var(--ink)}.emsay .emi .e-d{animation:none}
 .emsay b{display:block;font:500 17px/1.4 var(--display);letter-spacing:-.01em;text-wrap:balance}.emsay span{display:block;margin-top:2px;color:var(--ink2);font-size:13px}
@@ -649,9 +664,9 @@ select.ddn{display:none!important}
 /* Capas flotantes: todo lo que aparece encima del tablero tiene superficie propia, borde y un fondo atenuado y desenfocado para que no se pierda */
 /* Sin desenfoque en vivo: desenfocar toda la pantalla en cada cuadro era lo que trababa la apertura de hojas, Pregúntale y el buscador. El fondo se atenúa un poco más para compensar */
 .scrim,.pal,.ask{background:var(--scrim)}
-.sheet,.askp,.pal>div,.menu,.ddm,.perp,.msm,.rpv,.flz,.rt,.rs,.rcol small{--card:var(--over);--soft:var(--over-soft);--line:var(--over-line);--ink3:var(--over-ink3);--mut:var(--over-mut);background:var(--over);box-shadow:var(--oshadow)}
+.sheet,.askp,.pal>div,.menu,.emxC,.ddm,.perp,.msm,.rpv,.flz,.rt,.rs,.rcol small{--card:var(--over);--soft:var(--over-soft);--line:var(--over-line);--ink3:var(--over-ink3);--mut:var(--over-mut);background:var(--over);box-shadow:var(--oshadow)}
 /* Los menús sin fondo atenuado llevan además un halo que los recorta de lo que tienen detrás */
-:root .menu,:root .ddm,:root .perp,:root .msm,:root .rpv,:root .flz{box-shadow:var(--oshadow),var(--ohalo)}
+:root .menu,:root .emxC,:root .ddm,:root .perp,:root .msm,:root .rpv,:root .flz{box-shadow:var(--oshadow),var(--ohalo)}
 .rt,.rs,.rcol small{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent),0 12px 26px -10px rgba(8,8,28,.6)}
 .aex .aey{letter-spacing:.015em;white-space:nowrap}
 .sheet .fpN{background:color-mix(in srgb,var(--over-soft) 60%,transparent)}
@@ -1298,7 +1313,7 @@ body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left
 .tile{position:relative}
 .tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:9px;right:8px}
 .tile>.hd:has(>.hdr>.more,>.hdr>.xb)>div:first-child{padding-right:28px}
-.tile>.hd>.hdr:not(:has(>:not(.more,.xb,[hidden]))){display:contents}
+.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,.whB,[hidden]))){display:contents}
 }
 @media (max-width:640px){
 .cmnt .wd{display:none}.cmnt .nw{display:inline}
@@ -1626,7 +1641,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 .tile .tbl th{position:static;background:none}
 /* Encabezado de tarjeta: si los controles dejan el título angosto, bajan a su propio renglón; el menú de la tarjeta se queda en la esquina */
 @media (min-width:761px){.tile>.hd{flex-wrap:wrap;row-gap:12px}.tile>.hd>div:first-child{flex:1 1 280px;min-width:0}.tile>.hd>.hdr{flex:0 1 auto;max-width:100%}.creh>.hd>div:first-child{flex-basis:420px}}
-@media (min-width:761px) and (max-width:1240px){.tile{position:relative}.tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:14px;right:12px}.tile>.hd>.hdr:has(>:not(.more,.xb,[hidden]))>:is(.more,.xb){top:18px}.tile>.hd>.hdr:has(>.more,>.xb){margin-right:36px}.tile>.hd:has(>.hdr>.more,>.hdr>.xb)>div:first-child{padding-right:28px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,[hidden]))){display:contents}.tile>.hd>.hdr{flex-wrap:wrap}}
+@media (min-width:761px) and (max-width:1240px){.tile{position:relative}.tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:14px;right:12px}.tile>.hd>.hdr:has(>:not(.more,.xb,[hidden]))>:is(.more,.xb){top:18px}.tile>.hd>.hdr:has(>.more,>.xb){margin-right:36px}.tile>.hd:has(>.hdr>.more,>.hdr>.xb)>div:first-child{padding-right:28px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden]))){display:contents}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden])))>:is(.more,.xb){top:14px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden])))>.emxA{position:absolute;top:17px;right:46px;margin:0}.tile>.hd:has(>.hdr>.emxA):not(:has(>.hdr>:not(.more,.xb,.emxA,[hidden])))>div:first-child{padding-right:58px}.tile>.hd>.hdr{flex-wrap:wrap}}
 @media (max-width:760px){.creh>.hd>.hdr{justify-content:flex-start!important}}
 @media (max-width:1100px){.cpr>:first-child,.cpr>:first-child *{white-space:normal;overflow-wrap:anywhere}}
 /* Tarjetas que llenan su renglón: sin una suelta ni huecos a la derecha */
