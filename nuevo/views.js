@@ -2,7 +2,7 @@
 const main = $('#main');
 main.addEventListener('click', e => { const g = e.target.closest('[data-mem]'); if (g) { e.stopPropagation(); return void (window.EMAR ? Promise.resolve() : smxLoad('memoria.js')).then(() => EMAR.open(g)); } const b = e.target.closest('[data-why]'); if (!b) return; e.stopPropagation(); qpAll(b, b.dataset.why, range(), prevRange(), true); });
 /* Parte de un total sin redondeos que engañen: ni «100%» cuando falta algo, ni «0.0%» cuando hay algo */
-const shareTxt = f => f >= .9995 && f < 1 ? '99.9%' : f >= .995 && f < 1 ? (f * 100).toFixed(1) + '%' : f >= .1 ? Math.round(f * 100) + '%' : f > 0 && f < .0005 ? 'menos de 0.1%' : (f * 100).toFixed(1) + '%';
+const shareTxt = f => !f ? '0%' : f >= .9995 && f < 1 ? '99.9%' : f >= .995 && f < 1 ? (f * 100).toFixed(1) + '%' : f >= .1 ? Math.round(f * 100) + '%' : f > 0 && f < .0005 ? 'menos de 0.1%' : (f * 100).toFixed(1) + '%';
 const poolSkip = (r, skip, extra) => { const keep = S.flt[skip]; delete S.flt[skip]; const out = pool(r, extra); if (keep != null) S.flt[skip] = keep; return out; };
 const vtrOf = l => { const a = l.filter(isVid).map(o => o.vtr); return { v: mean(a), n: a.length, a }; };
 /* Registradas pero todavía sin métricas: no es lo mismo que no haber publicado */
