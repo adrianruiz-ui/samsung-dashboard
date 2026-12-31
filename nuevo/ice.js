@@ -164,7 +164,7 @@ function mount(el, cb) { CB = cb || {}; if (dead) return false;
     lab.addEventListener('click', e => { const p = e.target.closest('.icp'); if (p) { const b = front.get(p.dataset.id), w = b && b.c.win[+p.dataset.k]; return void (w && CB.post && CB.post(w.o, p)); } const l = e.target.closest('.icn'); if (l) return void (CB.berg && CB.berg(l.dataset.id)); const dp = e.target.closest('.icd'); if (dp) { C.deep = !C.deep; aim(); } });
     RO = new ResizeObserver(() => size()); }
   if (wrap !== el || !cv.isConnected) { wrap = el; el.appendChild(cv); el.appendChild(lab); RO.disconnect(); RO.observe(el); size(); drawn = 0; watch(); }
-  if (!raf) raf = requestAnimationFrame(frame); return true; }
+  kick(); return true; }
 function unmount() { clearTimeout(wd); if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.isConnected) { cv.remove(); lab.remove(); } wrap = null; }
 let D0 = null, setPort = false;
 function size() { if (!wrap || !R) return; W = wrap.clientWidth; H = wrap.clientHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; port = W / H < .9; if (D0 && port !== setPort) set(D0); cam.fov = port ? 44 : W / H < 1.3 ? 34 : 27; cam.updateProjectionMatrix(); aim(); dirty = 1; }
@@ -211,7 +211,11 @@ const t0 = performance.now();
 let bad = 0, drawn = 0, wd = 0;
 function fail(e) { try { console.error('[ice]', e); } catch (x) {} dead = true; const f = CB.fail; unmount(); f && f(); }
 function watch() { clearTimeout(wd); let n = 0; const go = () => { wd = setTimeout(() => { if (!wrap || drawn) return; if (document.visibilityState !== 'visible' || (CB.off && CB.off())) return go(); if (++n > 2) return fail('sin dibujar'); size(); dirty = 1; if (!raf) raf = requestAnimationFrame(frame); go(); }, 2500); }; go(); }
-function frame(now) { raf = 0; if (!wrap || !cv.isConnected) return; raf = requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { if (++bad > 2) fail(e); } }
+/* Latido: en la pestaña real el navegador llegó a soltar el cuadro pendiente (pestaña dormida) y el ciclo quedaba muerto con la escena en blanco. Si no hay cuadro en 600 ms estando a la vista, se vuelve a pedir */
+let tick = 0;
+function kick() { if (!wrap) return; if (!raf || performance.now() - tick > 600) { if (raf) cancelAnimationFrame(raf); tick = performance.now(); raf = requestAnimationFrame(frame); } }
+setInterval(() => { if (wrap && document.visibilityState === 'visible') kick(); }, 1200); addEventListener('pageshow', kick); document.addEventListener('visibilitychange', () => setTimeout(kick, 300));
+function frame(now) { tick = now && performance.now(); raf = 0; if (!wrap || !cv.isConnected) return; raf = requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { if (++bad > 2) fail(e); } }
 function draw(now) { if (!W || !H || (CB.off && CB.off())) return;
   if (STILL && !dirty) return; if (TOUCH && now - lastT < 30) return; lastT = now; dirty = 0;
   const t = STILL ? 12 : (now - t0) / 1000 + 12, e = STILL ? 1 : .07; U.uTime.value = t;

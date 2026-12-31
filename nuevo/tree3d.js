@@ -114,7 +114,7 @@ function mount(el, cb) { CB = cb || {}; if (dead) return false;
     lab.addEventListener('click', e => { const b = e.target.closest('.t3b'); if (b && b.dataset.id != null) CB.branch && CB.branch(b.dataset.id); });
     RO = new ResizeObserver(() => size()); }
   if (wrap !== el || !cv.isConnected) { wrap = el; el.appendChild(cv); el.appendChild(lab); RO.disconnect(); RO.observe(el); size(); drawn = 0; watch(); }
-  if (!raf) raf = requestAnimationFrame(frame); return true; }
+  kick(); return true; }
 function unmount() { clearTimeout(wd); if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.isConnected) { cv.remove(); lab.remove(); } wrap = null; }
 function size() { if (!wrap || !R) return; W = wrap.clientWidth; H = wrap.clientHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W / H < .8 ? 50 : W / H < 1.25 ? 40 : 32; cam.updateProjectionMatrix(); aim(); dirty = 1; }
 function zoom(k) { C.zoom = Math.max(.6, Math.min(3, C.zoom * k)); aim(); }
@@ -136,7 +136,11 @@ const v3 = new T.Vector3(), proj = (x, y, z) => { v3.set(x, y, z).project(cam); 
 let bad = 0, drawn = 0, wd = 0;
 function fail(e) { try { console.error('[tree3d]', e); } catch (x) {} dead = true; const f = CB.fail; unmount(); f && f(); }
 function watch() { clearTimeout(wd); let n = 0; const go = () => { wd = setTimeout(() => { if (!wrap || drawn) return; if (!D || document.visibilityState !== 'visible' || (CB.off && CB.off())) return go(); if (++n > 2) return fail('sin dibujar'); size(); dirty = 1; go(); }, 2500); }; go(); }
-function frame(now) { raf = requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { if (++bad > 2) fail(e); } }
+/* Latido: en la pestaña real el navegador llegó a soltar el cuadro pendiente (pestaña dormida) y el ciclo quedaba muerto con la escena en blanco. Si no hay cuadro en 600 ms estando a la vista, se vuelve a pedir */
+let tick = 0;
+function kick() { if (!wrap) return; if (!raf || performance.now() - tick > 600) { if (raf) cancelAnimationFrame(raf); tick = performance.now(); raf = requestAnimationFrame(frame); } }
+setInterval(() => { if (wrap && document.visibilityState === 'visible') kick(); }, 1200); addEventListener('pageshow', kick); document.addEventListener('visibilitychange', () => setTimeout(kick, 300));
+function frame(now) { tick = now && performance.now(); raf = requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { if (++bad > 2) fail(e); } }
 function draw(now) { if (!wrap || !D || !W || (CB.off && CB.off())) return; if (TOUCH && now - last < 32) return; last = now; const t = now / 1000, live = !STILL && !TOUCH;
   let mvd = 0; const e = STILL ? 1 : .09; for (const k of ['yaw', 'pitch', 'd', 'ty', 'tx', 'tz']) { const dv = C.to[k] - C[k]; if (Math.abs(dv) > 1e-4) { C[k] += dv * e; mvd = 1; } }
   if (!live && !mvd && !dirty) return; dirty = 0; if (live && !D.focus && C.auto !== false) C.to.yaw += .0005; SKY.uniforms.uT.value = live ? t : 3;
