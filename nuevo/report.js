@@ -69,8 +69,11 @@ function buildRep() {
   main.className = 'grid rep'; main.innerHTML = `
   <section class="tile s12" data-noxp="1"><div class="hd"><div><div class="eyebrow" id="rpEy"></div><h2 id="rpT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="pstep"><button class="ib" id="rpPv" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button><span class="rpw" id="rpW"></span><button class="ib" id="rpNx" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button></div>
-      <button class="btn ghost" id="rpV">Resumen para teléfono</button><button class="btn ghost" id="rpAll">Láminas en imagen</button><button class="btn" id="rpX">Descargar PowerPoint</button></div></div>
-    <p class="crp" id="rpP"></p></section>` + RPL.map((x, i) => `
+      <button class="btn" id="rpGo">Crear en Google Slides</button></div></div>
+    <p class="crp" id="rpP"></p></section>
+  <div class="s12 lamh"><h3 class="chap">Weekly para el cliente</h3><div><span class="note">En inglés · 3 láminas · se crea en tu Drive</span></div></div>
+  <section class="tile s12" id="rpWk" data-noxp="1"><p class="note">Armando el Weekly…</p></section>
+  <div class="s12 lamh"><h3 class="chap">Reporte interno, en español</h3><div><button class="klk" id="rpV">Resumen para teléfono</button><button class="klk" id="rpAll">Láminas en imagen</button><button class="klk" id="rpX">Descargar PowerPoint</button></div></div>` + RPL.map((x, i) => `
   <div class="s12 lamh"><h3 class="chap"><b>${i + 1}</b>${x[0]}</h3><div><button class="klk" data-c="${i}">Copiar imagen</button><button class="klk" data-d="${i}">Descargar</button></div></div>
   <section class="tile s12 lam" id="rp${i}" data-noxp="1"><div class="lami"><div class="lmh"><small class="rpH"></small>${brandHTML()}</div><h2 class="lmt" id="rp${i}T"></h2><div class="lmb" id="rp${i}B"></div><div class="lmf"><span>${TEAM} · Performance · Samsung MX</span><span>${i + 1} de ${RPL.length}</span></div></div></section>`).join('');
   const go = d => { const w = rpWeek() + d; if (w < 1 || w > LAST) return; S.end = w; S.pt = 'w'; setPer('w'); update(); };
@@ -79,6 +82,8 @@ function buildRep() {
   $$('[data-c]', main).forEach(b => b.addEventListener('click', () => xpCopy($('#rp' + b.dataset.c + ' .lami'), opt(+b.dataset.c)))); $$('[data-d]', main).forEach(b => b.addEventListener('click', () => xpSave($('#rp' + b.dataset.d + ' .lami'), opt(+b.dataset.d))));
   $('#rpAll').addEventListener('click', async () => { for (let i = 0; i < RPL.length; i++) { await xpSave($('#rp' + i + ' .lami'), opt(i)); await new Promise(r => setTimeout(r, 350)); } xpToast(`Listo: ${RPL.length} láminas descargadas`); });
   $('#rpV').addEventListener('click', e => rpPhone(e.currentTarget));
+  /* El Weekly para el cliente (en inglés, 3 láminas) es la base de la sección: se arma aquí mismo y se crea en Google Slides */
+  $('#rpGo').addEventListener('click', e => window.wkMake ? wkMake(e.currentTarget) : xpToast('El Weekly todavía se está armando. Intenta en un momento.'));
   /* PowerPoint editable: la librería y el armado se cargan solo al pedirlo; el archivo se genera en el navegador, sin enviar datos a ningún lado */
   $('#rpX').addEventListener('click', async e => { const b = e.currentTarget, t = b.textContent; if (b.disabled) return; b.disabled = true; b.textContent = 'Armando el PowerPoint…';
     try { await (window.rpPptxReady || (window.rpPptxReady = smxLoad(['vendor/pptxgen.bundle.js', 'pptx.js']))); await rpPptx(rpWeek()); xpToast('Listo: PowerPoint editable descargado'); }
@@ -104,10 +109,11 @@ function rpData(w) {
   return { w, pw, cur, prv, hasPrev, A, B, v, vp, e, ep, e3, vt: rpVtrAll(cur), nets, erf, trend, fol, byE, byV, cams };
 }
 function updRep() {
+  { const w = rpWeek(); (window.wkReady || (window.wkReady = smxLoad('weekly.js'))).then(() => { const e = $('#rpWk'); e && S.space === 'rep' && rpWeek() === w && wkMount(e, w); }).catch(err => { window.wkReady = null; console.error(err); const e = $('#rpWk'); if (e) e.innerHTML = '<p class="note">No se pudo armar el Weekly. Recarga la página.</p>'; }); }
   const w = rpWeek(), D = rpData(w), { A, B, hasPrev, pw } = D, nm = noMx(D.cur), dR = nm ? NaN : hasPrev ? rpD(A.reach, B.reach) : null, dI = nm ? NaN : hasPrev ? rpD(A.basic, B.basic) : null, dN = hasPrev ? rpD(A.n, B.n) : null, ec = enCurso([w, w]);
   $('#rpW').innerHTML = `Semana ${w}<small>${wkDates(w)}</small>`; $('#rpPv').disabled = w <= 1; $('#rpNx').disabled = w >= LAST;
-  const scE = rpScope(), wl = A.n ? 0 : pool([1, LAST]).reduce((m, o) => Math.max(m, o.w), 0); head($('#rpT'), A.n || !scE ? `Semana ${w}: ${fmt(A.n)}\u00a0${A.n === 1 ? 'publicación' : 'publicaciones'} en ${RPL.length} láminas` : `Semana ${w}: sin publicaciones de ${scE.replace(/^solo /, 'contenido ')}`);
-  $('#rpP').textContent = (S.pt === 'w' ? '' : `Arriba está elegido ${S.pt === 'y' ? 'el año completo' : rangeTxt(range())}: el reporte toma su última semana. `) + `El PowerPoint baja las ${RPL.length} láminas editables: textos, tablas y gráficas se pueden cambiar. Cada lámina también se copia o se descarga como imagen. Las cifras de la semana ${w} se comparan contra ${pw === 'S' + (w - 1) ? 'la semana ' + (w - 1) : pw}.${ec ? ` La semana sigue en curso: sus publicaciones van al ${ec}, así que los volúmenes todavía no se comparan completos.` : ''}`;
+  const scE = rpScope(), wl = A.n ? 0 : pool([1, LAST]).reduce((m, o) => Math.max(m, o.w), 0); head($('#rpT'), A.n || !scE ? `Semana ${w}: ${fmt(A.n)}\u00a0${A.n === 1 ? 'publicación' : 'publicaciones'} para el Weekly` : `Semana ${w}: sin publicaciones de ${scE.replace(/^solo /, 'contenido ')}`);
+  $('#rpP').textContent = (S.pt === 'w' ? '' : `Arriba está elegido ${S.pt === 'y' ? 'el año completo' : rangeTxt(range())}: el reporte toma su última semana. `) + `Primero va el Weekly para el cliente: revisa la data, elige las campañas, escribe los puntos clave y créalo en Google Slides. Más abajo sigue el reporte interno en español, con su PowerPoint de ${RPL.length} láminas. Las cifras de la semana ${w} se comparan contra ${pw === 'S' + (w - 1) ? 'la semana ' + (w - 1) : pw}.${ec ? ` La semana sigue en curso: sus publicaciones van al ${ec}, así que los volúmenes todavía no se comparan completos.` : ''}`;
   if (!A.n && wl && wl !== w) { $('#rpP').textContent = `La última semana con publicaciones para esta selección es la ${wl}. `; const b = h(`<button class="lnk">Ir a la semana ${wl}</button>`); b.onclick = () => { S.end = wl; S.pt = 'w'; setPer('w'); update(); }; $('#rpP').append(b); }
   const sc = rpScope(); $('#rpEy').textContent = 'Reporte semanal · ' + (sc ? 'solo ' + sc.replace(/^solo /, '') : 'con y sin pauta');
   $$('.rpH', main).forEach(e => e.textContent = `Reporte semanal · Semana ${w} · ${wkDates(w)} de ${YEAR}${ec ? ` · en curso, corte al ${ec}` : ''}${sc ? ' · Filtro: ' + sc : ''}`);

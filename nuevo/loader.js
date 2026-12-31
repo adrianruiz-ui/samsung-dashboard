@@ -44,6 +44,11 @@
         error_callback: e => reject(new Error(e && e.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de terminar.' : e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e intenta de nuevo.' : 'No se pudo iniciar sesión.')) });
       client.requestAccessToken({ prompt: needConsent ? 'consent' : '' }); });
   }
+  /* Permiso adicional, pedido solo cuando hace falta (crear el Weekly en el Drive de la persona): se suma al de lectura y no se guarda en ningún lado */
+  window.smxGis = loadGis;
+  window.smxGrant = async scope => { await loadGis(); return new Promise((resolve, reject) => { google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope, hd: DOMAIN, login_hint: auth && auth.email, include_granted_scopes: true,
+    callback: r => !r || r.error ? reject(new Error('No se concedió el permiso.')) : !google.accounts.oauth2.hasGrantedAllScopes(r, scope) ? reject(Object.assign(new Error('Falta marcar el permiso en la ventana de Google.'), { status: 403 })) : resolve(r.access_token),
+    error_callback: e => reject(new Error(e && e.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de terminar.' : e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e intenta de nuevo.' : 'No se pudo pedir el permiso.')) }).requestAccessToken({ prompt: '' }); }); };
   window.smxSignOut = () => { const tk = auth && auth.token; try { sessionStorage.removeItem(AUTH_KEY); sessionStorage.removeItem('smx-soft'); } catch (e) {} try { tk && google.accounts.oauth2.revoke(tk, () => {}); } catch (e) {} let gone = false; const go = () => { if (!gone) { gone = true; location.reload(); } }; cDel().then(go, go); setTimeout(go, 1500); }; /* al cerrar sesión se borra la copia local de la base */
   window.smxRefresh = () => { try { sessionStorage.setItem('smx-keep', '1'); sessionStorage.setItem('smx-force', '1'); } catch (e) {} location.reload(); };
 
