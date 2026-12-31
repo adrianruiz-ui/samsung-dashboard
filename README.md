@@ -746,7 +746,7 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
   - Las dos campañas se cuentan desde su propia fecha, así que «a estas alturas» son los mismos días de distancia. Si falta la fecha de la referencia, es el primer día de su etapa principal. Las etapas y lo que duran salen de la referencia.
   - Las dos se cortan en el último día con datos, para que una captura atrasada no parezca un atraso de la campaña.
   - Antes de decir que una va mejor compara parejo (`parejo`: misma red, formato y pauta). Si solo cambia el total, dice que es por la mezcla.
-  - «Lo que sigue» es lo que pasó la vez pasada en los 14 días siguientes, no un plan. No lee la Planeación.
+  - «Lo que sigue» es lo que pasó la vez pasada en las siguientes dos semanas (hasta que acaba esa columna de la gráfica, para que sumen lo mismo), no un plan. No lee la Planeación.
   - **Aviso de Hoy** (`eaLan` en `aviso.js`): los días que faltan, solo en ciertos días (60, 45, 30… 1 y el mero día) y unas cuantas veces después. En Pregúntale, las preguntas del lanzamiento aparecen de 120 días antes a 75 después.
 - **Lo que viene contra la meta** (`nuevo/camino.js`, `EMAP`): «¿Cómo viene enero?», «¿cómo llegamos a la meta de ER?», «¿cómo cerró noviembre contra la meta?», «¿qué campañas pasan la meta de ER?». Es una cuenta con lo que ya pasó, no una promesa.
   - Mira hacia adelante: el mes que corre o, si le quedan menos de 3 días, el que sigue. En un periodo cerrado dice cómo cerró, nunca cuántas publicaciones faltaron.
