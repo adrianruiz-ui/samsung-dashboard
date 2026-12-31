@@ -49,6 +49,7 @@
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Cultura y temporadas', 'Fechas de México («¿cómo nos fue en el Buen Fin?», «¿qué viene en febrero?»), temas como futbol, K-pop, humor o mascotas, y familias de producto («los Fold»).'],
     ['Para entender', 'Qué es normal en cada red («¿5% de ER es bueno?»), en qué fijarse primero, qué significa cada métrica e ideas a partir de lo que ya salió bien.'],
+    ['Se acuerda', '«¿Ya había pasado algo así?» sobre la semana o el mes que estás viendo, y «¿cuándo fue la última vez que cumplimos la meta de ER?».'],
     ['Rankings y comparaciones', 'Mejores y peores posts; mejor formato, duración, día, horario, campaña, producto o influencer; X contra Y; contra el resto; contra el mes pasado.'],
     ['Copys (TikTok, X y Threads)', 'Lo que dice el texto («posts que digan Mundial», «#GalaxyAI»), su intención, si abre con pregunta, lleva hashtags o link o lo firma el CM.'],
     ['Etiquetas creativas', ''],
@@ -444,7 +445,7 @@
     ACT = null; if (q.trim().length < 3) { res = null; home(body); EMAN.home(); return true; }
     const GL = EMAC.glosa(q), CX = EMAC.tipo(q) || GL && { k: 'glosa', d: GL } || BASE && BASE.hv && /^ ?(?:y )?(?:eso |esto )?(?:es|esta|son) (?:much[oa]s?|poc[oa]s?|buen[oa]s?|mal[oa]s?|bien|mal|normal(?:es)?|alt[oa]s?|baj[oa]s?) ?$/.test(fold(q).replace(/[¿?¡!.,]/g, '').trim()) && { k: 'bench', base: 1 };
     try { if (CX) { clearTimeout(settle); SC = null; res = ctxRun(CX, q); spec = res.spec; return peek ? EMAN.read(res, spec) : (answer(body), EMAN.land(body, res)); }
-      const LG = EMAC.leer(q); if ((ACT = EMAX.act(LG.changed && /^\W*(?:como )?(?:vamos|estamos|andamos|que hicimos|que hubo|que paso|por que .*pauta)\b/.test(fold(q)) ? LG.t : q, API))) { res = null; clearTimeout(settle); if (peek) return EMAN.act(ACT); actCard(body); EMAN.land(body, null); if (ACT.wait) { const my = ACT; my.wait.then(c => { if (ACT === my && el) { ACT = c; actCard($('.askb', el)); } }).catch(e => { console.error(e); if (ACT === my && el) { ACT = { say: 'Con esa me atoré.', sub: 'Prueba con otras palabras.' }; actCard($('.askb', el)); } }); } return; }
+      const LG = EMAC.leer(q); if ((ACT = EMAX.act(LG.changed && /^\W*(?:como )?(?:vamos|estamos|andamos|que hicimos|que hubo|que paso|por que .*pauta)\b/.test(fold(q)) ? LG.t : q, API))) { res = null; clearTimeout(settle); if (peek) return EMAN.act(ACT); actCard(body); EMAN.land(body, null); if (ACT.wait) { const my = ACT; my.wait.then(c => { if (ACT !== my || !el) return; ACT = c; const B = $('.askb', el); if (!c.paint) return actCard(B); /* una lámina completa en vez de una tarjeta */ B.classList.add('sc'); B.innerHTML = '<div class="mrA"></div>'; c.paint(B.firstChild); B.scrollTop = 0; }).catch(e => { console.error(e); if (ACT === my && el) { ACT = { say: 'Con esa me atoré.', sub: 'Prueba con otras palabras.' }; actCard($('.askb', el)); } }); } return; }
       /* Seguir escribiendo la misma pregunta no cuenta como otra vuelta de la plática */
       if (BASE && BASE.raw && (q.trim().startsWith(BASE.raw) || BASE.raw.startsWith(q.trim()))) BASE = BASE.from;
       const u = understand(q), fw = u.follow ? BASE : null; let s0 = parse(u.text, u.ev); s0.q = q; const own = s0;
@@ -461,6 +462,8 @@
   const API = { close: () => close(), base: () => BASE, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
     why: async (t, dir) => { await smxLoad('porque.js'); return whyCard(t, dir); },
+    /* Se acuerda: qué tan seguido había pasado lo que está en pantalla y cuándo se cumplió la meta por última vez */
+    mem: async f => { window.EMAR || await smxLoad('memoria.js'); return EMAR.habla(f, API); },
     read: (t, all) => { const sp = parse(t), has = Object.values(sp.dims).some(v => v && v.length) || sp.periods.length > 0 || !!sp.tema; sp.q = t; const sc = all ? null : scopeOf(sp), r = go1(sp, null, null, sc).r;
       const fz = A.askToDashFilters(sp, POSTS).filters, can = ['platforms', 'formats', 'campaigns', 'subcampaigns', 'products', 'contentTypes', 'stages', 'months', 'weeks', 'strategies'].some(k => fz[k] && fz[k].length) && !sp.tema || typeof fz.year === 'number' && sp.periods.length > 0;
       return { can, spec: sp, has, metric: sp.metrics.length > 0 && !(sp.unused || []).length, posts: r.posts || [], n: (r.posts || []).length, list: r.kind === 'rank' ? r.list || [] : [], mk: r.metricK, scope: r.scopeText || '', what: (r.chips || []).filter(c => c.kind !== 'Métrica' && c.id !== 'group' && c.id !== 'period:none').map(c => c.label).join(' · '), miss: skippedTxt(sp) }; } };

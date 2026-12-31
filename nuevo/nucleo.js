@@ -124,7 +124,7 @@ window.EMAN = (() => {
     birth(); w.addEventListener('pointermove', look, { passive: true }); $('.askb', w).addEventListener('scroll', scr, { passive: true }); addEventListener('resize', re); window.visualViewport && visualViewport.addEventListener('resize', re); }
   const birth = () => { const r = rel($('.emb', el), org()), bx = r.x + r.w / 2, by = r.y + r.h / 2; each(g => { for (let i = 0; i < g.n; i++) { const a = (g.k + i / g.n) * 1.7; g.x[i] = bx + Math.cos(a) * 9; g.y[i] = by + Math.sin(a) * 9; g.vx[i] = g.vy[i] = 0; } g.a = 0; g.w = 2; }); dot.x = bx; dot.y = by; dot.r = 0; };
   const look = e => { if (mode !== 'home' && mode !== 'read') return; const b = org(); px = cl((e.clientX - b.l - cx) / (W * .5), -1, 1); py = cl((e.clientY - b.t - cy) / (H * .5), -1, 1); wake(); };
-  const scr = () => { sy0 = $('.askb', el).scrollTop; if (mode === 'home') wake(); };
+  const scr = () => { if (!el) return; sy0 = $('.askb', el).scrollTop; if (mode === 'home') wake(); };
   const re = () => { size(); HB = null; if (mode === 'home' || mode === 'read') { wake(); RM && still(mode === 'home' ? shLogo : shRings); } };
   const veil = on => box.classList.toggle('on', on);
   function say(ch, a, b, v) { const V = $('.emnV', txt), k = v ? v.join('|') : ''; if (V._k !== k) { V._k = k; V.hidden = !v; if (v) { $('span', V).textContent = v[0]; $('b', V).textContent = v[1]; } } const c = $('.esC1', txt), H1 = ch.map(z => `<span>${esc(z)}</span>`).join(''); if (c._h !== H1) { c._h = H1; c.innerHTML = H1; } const h2 = $('h2', txt), p = $('p', txt); if (h2.textContent !== a) h2.textContent = a; if (p.textContent !== b) p.textContent = b; }
