@@ -6,7 +6,7 @@
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
   const CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com', DOMAIN = 'ganem.mx';
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
-  const AUTH_KEY = 'smx-auth', CV = 9, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
+  const AUTH_KEY = 'smx-auth', CV = 10, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; gate.classList.toggle('ask', !!showBtn); showBtn && gate.classList.remove('ld'); hi(!!showBtn); };
   /* Entrada: saludo por hora y, si ya entró antes en este navegador, por su nombre */
@@ -68,6 +68,8 @@
       .catch(e => { if (e.relogin) try { sessionStorage.removeItem(AUTH_KEY); } catch (x) {} throw e; }); };
   window.smxFollowers = () => folMem || (folMem = (folSeed ? Promise.resolve(folSeed) : call('fol')).catch(e => { folMem = null; throw e; }));
   window.smxLan = () => (folSeed && folSeed.lan) || []; /* el lanzamiento anotado en la pestaña Metas */
+  /* La memoria del equipo (pestaña Memoria). smxMem() es lo último que se leyó; smxMem(1) la vuelve a leer en ese momento */
+  window.smxMem = now => { if (!now) return folSeed && folSeed.mem || null; return call('mem').then(m => { memSet(m); return m; }); }; const memSet = m => { const j = JSON.stringify(m); if (!folSeed || JSON.stringify(folSeed.mem || null) === j) return; folSeed.mem = m; try { typeof memoNew === 'function' && memoNew(); } catch (e) {} };
   window.smxRaw = () => call('rows'); window.smxCov = (op, a) => call(op, ...(a ? [a] : []));
   /* Arma la base del año elegido; las semanas del año anterior entran con número cero o negativo para poder comparar S1 contra la última semana previa */
   function build(all, year) {
@@ -137,7 +139,7 @@
   async function sync() {
     if (pend) return trySoft(); if (syncing || !cur) return; if (!auth || auth.exp < Date.now() + 20e3) return pill('exp');
     syncing = true; pill('syn');
-    try { const q = await call('sync', cur.rawSig, cur.sig); if (q.data) pend = 'data'; else cur.rawSig = q.rs;
+    try { const q = await call('sync', cur.rawSig, cur.sig); if (q.data) pend = 'data'; else { cur.rawSig = q.rs; q.mem !== undefined && memSet(q.mem); }
       syncAt = Date.now(); if (!pend && await pageAge()) pend = 'code';
       pend === 'code' && newVer(); pill(pend ? 'new' : 'ok'); pend && trySoft();
     } catch (e) { pill(e.relogin ? 'exp' : 'err'); }

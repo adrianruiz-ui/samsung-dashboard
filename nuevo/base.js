@@ -3,7 +3,7 @@
    Solo lee. El permiso (who) se lo pasa la página en cada petición y no se guarda aquí. */
 const smxBase = (() => {
   let who = { token: '', email: '' };
-  const CV = 9;
+  const CV = 10;
   const SHEET_ID = '1mmHfYs5ur_ySoa-BEyzhqZziAU_lbczjwaozR-fejlA';
   const TABS = [['Facebook', '📘 Facebook'], ['Instagram', '📷 Instagram'], ['YouTube', '▶️ YouTube'], ['TikTok', '🎵 TikTok'], ['X', '𝕏 X'], ['LinkedIn', '💼 LinkedIn'], ['Threads', '🧵 Threads']];
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
@@ -12,7 +12,7 @@ const smxBase = (() => {
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const num = s => { if (s == null || s === '') return null; const v = parseFloat(String(s).replace(/[%,\s]/g, '')); return isFinite(v) ? v : null; };
   /* Una sola llamada trae las siete pestañas y, de paso, la captura de seguidores y sus metas (antes eran dos lecturas) */
-  const RANGES = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'✏️ Captura seguidores'!A2:G", "'✏️ Metas'!A2:H"]);
+  const RANGES = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'✏️ Captura seguidores'!A2:G", "'✏️ Metas'!A2:H", "'✏️ Memoria'!A2:F"]);
   /* La hoja 2026: mismas siete pestañas y su tabla de seguidores por semana. Si la cuenta no puede abrirla (o cambió de pestañas) el tablero abre igual con la copia, y lo dice junto al título. */
   const H26 = '1TcmeDE08Df6Qk4lzRe6PhIBq5qOBUCC_vvHZq4UWD98', Y26 = 2026, R26 = TABS.map(t => `'${t[1]}'!A2:AZ`).concat(["'Followers'!A3:DZ12"]);
   const HCOV = '18l5lgfF31BCdNhGfHDHLcmX4jEP_ErO162V5laF0LIw'; /* «Portadas de TikTok»: una por renglón (ID, fecha, formato y la imagen repartida en las columnas D a S) */
@@ -28,7 +28,7 @@ const smxBase = (() => {
   async function fetchTxt(n = RANGES.length) {
     const r = await grab(SHEET_ID, RANGES.slice(0, n));
     if (r.status === 401) { throw Object.assign(new Error('Tu sesión venció. Entra de nuevo.'), { relogin: true }); }
-    if (r.status === 400 && n > TABS.length) return fetchTxt(TABS.length); /* si faltara la pestaña de seguidores, el tablero abre igual */
+    if (r.status === 400 && n > TABS.length) return fetchTxt(n === RANGES.length ? n - 1 : TABS.length); /* si faltara la pestaña Memoria o las de seguidores, el tablero abre igual */
     if (r.status === 403 || r.status === 404) throw new Error(`Tu cuenta ${who.email} no tiene acceso a la BDD 2027. Pide a Data que te la comparta como lector.`);
     if (!r.ok) throw new Error('Google Sheets no respondió (' + r.status + '). Intenta de nuevo en un momento.');
     return r.text();
@@ -97,8 +97,13 @@ const smxBase = (() => {
       for (let i = 1; i < v.length; i++) { const x = v[i]; if (/^(kpi|lanzamiento)$/.test(norm(x[0]))) break; const y = num(x[iY]), name = String(x[iN] || '').trim(); if (!y || y < 2000 || !name) continue; goals.push({ y, name, base: num(x[iB]), goal: num(x[iG]) }); } }
     const lan = []; { const v = tab(1), k = v.findIndex(r => norm(r[0]) === 'lanzamiento'); if (k >= 0) { const H = v[k].map(norm), c = n => H.indexOf(norm(n)), dia = t => { const d = dmy(t); return d ? Date.UTC(d[2], d[1] - 1, d[0]) / 864e5 : null; };
       for (let i = k + 1; i < v.length; i++) { const x = v[i], n = String(x[0] || '').trim(); if (!n) break; const t = dia(x[c('Fecha')]), ref = String(x[c('Se compara contra')] || '').trim(); if (t != null && ref) lan.push({ n, ref, t, r: dia(x[c('Fecha de esa campaña')]) }); } } }
-    return { rows, goals, lan };
+    return { rows, goals, lan, mem: parseMem(vr[2]) };
   }
+  /* La memoria del equipo: lo que pasó en unas fechas y no se ve en los números. a y b, primer y último día (contados desde 1970); r, su renglón. sig es el siguiente renglón libre. Sin la pestaña, null */
+  function parseMem(q) { if (!q) return null; const v = q.values || [], H = (v[0] || []).map(norm), c = n => H.indexOf(norm(n)), dia = t => { const d = dmy(t); return d ? Date.UTC(d[2], d[1] - 1, d[0]) / 864e5 : null; }, l = [], sin = [], iT = c('Qué pasó'); let sig = 3; if (iT < 0 || c('Desde') < 0) return null;
+    for (let i = 1; i < v.length; i++) { const x = v[i], g = n => String(x[c(n)] || '').trim(), t = g('Qué pasó').replace(/\s+/g, ' '); if (x.some(z => String(z || '').trim())) sig = i + 3; if (!t) continue; let a = dia(g('Desde')), b = dia(g('Hasta')); if (a == null) a = b; if (b == null) b = a; if (a == null) { sin.push({ r: i + 2, t }); continue; } if (b < a) [a, b] = [b, a];
+      const red = norm(g('Red')); l.push({ a, b, p: TABS.map(z => z[0]).filter(n => ` ${red.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${norm(n)} `)), c: g('Campaña'), t: t.slice(0, 400), q: g('Quién lo anotó').slice(0, 40), r: i + 2 }); }
+    return { l, sin, sig, u: SHEET_ID }; }
   function compact(vrs) {
     const rows = [], miss = [];
     vrs.forEach((vr, p) => { const v = vr.values || []; if (!v.length) return; const H = v[0].map(norm), col = n => H.indexOf(norm(n)), need = ['Fecha', 'Semana', 'Formato', 'Tipo Pauta', 'Alcance', 'Inter. Básicas', 'ER Básico %', 'VTR %', 'Duración (seg)'];
@@ -115,7 +120,7 @@ const smxBase = (() => {
   }
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + '.' + s.length; };
   const rawSig = ([a, b]) => hash(a) + '/' + (b == null ? '?' : hash(b)); /* «?»: la hoja 2026 no llegó a tiempo y falta traerla */
-  const take = q => { const vr = join(...q), rows = compact(vr.slice(0, TABS.length)), fol = vr.length > TABS.length ? parseFol(vr.slice(TABS.length)) : null; return { v: CV, email: who.email, at: Date.now(), rows, fol, no26: q[1] ? 0 : q[1] == null ? 2 : 1, sig: hash(JSON.stringify([rows, fol])), rawSig: rawSig(q) }; };
+  const take = q => { const vr = join(...q), rows = compact(vr.slice(0, TABS.length)), fol = vr.length > TABS.length ? parseFol(vr.slice(TABS.length)) : null; return { v: CV, email: who.email, at: Date.now(), rows, fol, no26: q[1] ? 0 : q[1] == null ? 2 : 1, sig: hash(JSON.stringify([rows, fol && { ...fol, mem: 0 }])), rawSig: rawSig(q) }; }; /* la memoria no entra en la firma: una nota nueva no recarga el tablero de nadie */
   /* Copia local (IndexedDB): la misma que abre loader.js */
   const put = v => new Promise(res => { let o; try { o = indexedDB.open('smx-bdd', 1); } catch (e) { return res(); } o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onerror = () => res();
     o.onsuccess = () => { const db = o.result, fin = () => { db.close(); res(); }; try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, 'bdd'); tx.oncomplete = tx.onerror = tx.onabort = fin; } catch (e) { fin(); } }; });
@@ -124,13 +129,15 @@ const smxBase = (() => {
     /* Primera lectura, cuando no hay copia local */
     async open(w) { who = w; raw = await readAll(true); rows = null; const c = take(raw); await put(c); return { c, whole: raw[1] != null }; },
     /* Revisión de cada minuto: solo avisa si algo cambió; la lectura nueva ya queda guardada */
-    async sync(w, rs0, sig0) { who = w; const q = await readAll(), rs = rawSig(q); raw = q; rows = null; if (rs === rs0) return { rs }; const n = take(q); if (n.sig === sig0) return { rs }; await put(n); return { rs, data: 1 }; },
+    async sync(w, rs0, sig0) { who = w; const q = await readAll(), rs = rawSig(q); raw = q; rows = null; if (rs === rs0) return { rs }; const n = take(q); if (n.sig === sig0) { await put(n); return { rs, mem: n.fol && n.fol.mem }; } await put(n); return { rs, data: 1 }; },
     /* Pregúntale a la base usa las filas completas; se interpretan hasta que alguien las pide */
     async rows(w) { who = w; if (!rows) { if (!raw) raw = await readAll(true); rows = join(...raw).slice(0, TABS.length).map((vr, p) => ({ plat: TABS[p][0], values: (vr && vr.values) || [] })); } return rows; },
     /* Portadas de TikTok (portadas.js): qué piezas tienen, en el orden de sus renglones, y las imágenes de los renglones que se piden */
     async covIx(w) { who = w; const r = await grab(HCOV, ['Portadas!A2:A']); if (!r.ok) return null; const v = ((await r.json()).valueRanges || [])[0]; return ((v && v.values) || []).map(x => String(x[0] || '').trim()); },
     async cov(w, rows) { who = w; const r = await grab(HCOV, rows.map(n => `Portadas!A${n}:S${n}`)); if (!r.ok) return null; return ((await r.json()).valueRanges || []).map(v => { const x = v.values && v.values[0]; if (!x || x.length < 4) return null; try { const s = atob(x.slice(3).join('')), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return [String(x[0]).trim(), new Blob([u], { type: x[2] || 'image/webp' })]; } catch (e) { return null; } }); },
-    async fol(w) { who = w; const [r, b] = await Promise.all([grab(SHEET_ID, RANGES.slice(TABS.length)), grab(H26, R26.slice(TABS.length)).then(x => x.ok ? x.json() : null).catch(() => null)]);
+    /* La memoria del equipo recién leída, para saber en qué renglón sigue y si ya llegó lo que se acaba de pegar */
+    async mem(w) { who = w; const r = await grab(SHEET_ID, RANGES.slice(-1)); if (r.status === 401) throw Object.assign(new Error('Tu sesión venció. Entra de nuevo.'), { relogin: true }); if (r.status === 400) return null; if (!r.ok) throw new Error('No se pudo leer la memoria (' + r.status + ').'); return parseMem(((await r.json()).valueRanges || [])[0]); },
+    async fol(w) { who = w; const lee = L => grab(SHEET_ID, L), [r, b] = await Promise.all([lee(RANGES.slice(TABS.length)).then(x => x.status === 400 ? lee(RANGES.slice(TABS.length, -1)) : x), grab(H26, R26.slice(TABS.length)).then(x => x.ok ? x.json() : null).catch(() => null)]);
       if (!r.ok) throw new Error('No se pudo leer la captura de seguidores (' + r.status + ').');
       const vr = (await r.json()).valueRanges || [], u = b && b.valueRanges && b.valueRanges[0]; if (vr[0] && u) vr[0] = { values: blendFol(vr[0].values || [], u.values || []) }; return parseFol(vr); }
   };
