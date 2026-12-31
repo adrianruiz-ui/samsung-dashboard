@@ -163,9 +163,9 @@ function mount(el, cb) { CB = cb || {}; if (dead) return false;
     cv.addEventListener('pointercancel', () => { drag = null; });
     lab.addEventListener('click', e => { const p = e.target.closest('.icp'); if (p) { const b = front.get(p.dataset.id), w = b && b.c.win[+p.dataset.k]; return void (w && CB.post && CB.post(w.o, p)); } const l = e.target.closest('.icn'); if (l) return void (CB.berg && CB.berg(l.dataset.id)); const dp = e.target.closest('.icd'); if (dp) { C.deep = !C.deep; aim(); } });
     RO = new ResizeObserver(() => size()); }
-  if (wrap !== el || !cv.isConnected) { wrap = el; el.appendChild(cv); el.appendChild(lab); RO.disconnect(); RO.observe(el); size(); }
+  if (wrap !== el || !cv.isConnected) { wrap = el; el.appendChild(cv); el.appendChild(lab); RO.disconnect(); RO.observe(el); size(); drawn = 0; watch(); }
   if (!raf) raf = requestAnimationFrame(frame); return true; }
-function unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.isConnected) { cv.remove(); lab.remove(); } wrap = null; }
+function unmount() { clearTimeout(wd); if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.isConnected) { cv.remove(); lab.remove(); } wrap = null; }
 let D0 = null, setPort = false;
 function size() { if (!wrap || !R) return; W = wrap.clientWidth; H = wrap.clientHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; port = W / H < .9; if (D0 && port !== setPort) set(D0); cam.fov = port ? 44 : W / H < 1.3 ? 34 : 27; cam.updateProjectionMatrix(); aim(); dirty = 1; }
 /* La cámara se aleja lo justo para que quepan todos los icebergs del frente */
@@ -207,14 +207,19 @@ function set(d0) { if (!R) return; D0 = d0; /* en vertical caben cuatro al frent
 const v3 = new T.Vector3(), P = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x * .5 + .5) * W, (-v3.y * .5 + .5) * H, v3.z]; };
 const waveJS = (x, z, t) => .085 * Math.sin(.42 * x + .31 * z + t * .9) + .06 * Math.sin(-.23 * x + .61 * z + t * 1.15) + .03 * Math.sin(.95 * x - .5 * z + t * 1.7);
 const t0 = performance.now();
-function frame(now) { raf = 0; if (!wrap || !cv.isConnected) return; raf = requestAnimationFrame(frame); if (!W || !H || (CB.off && CB.off())) return;
+/* Red de seguridad: si la escena falla al dibujar (o nunca llega a dibujar estando a la vista), se avisa a mapa.js para que caiga al árbol en lienzo; nunca queda un recuadro vacío */
+let bad = 0, drawn = 0, wd = 0;
+function fail(e) { try { console.error('[ice]', e); } catch (x) {} dead = true; const f = CB.fail; unmount(); f && f(); }
+function watch() { clearTimeout(wd); let n = 0; const go = () => { wd = setTimeout(() => { if (!wrap || drawn) return; if (document.visibilityState !== 'visible' || (CB.off && CB.off())) return go(); if (++n > 2) return fail('sin dibujar'); size(); dirty = 1; if (!raf) raf = requestAnimationFrame(frame); go(); }, 2500); }; go(); }
+function frame(now) { raf = 0; if (!wrap || !cv.isConnected) return; raf = requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { if (++bad > 2) fail(e); } }
+function draw(now) { if (!W || !H || (CB.off && CB.off())) return;
   if (STILL && !dirty) return; if (TOUCH && now - lastT < 30) return; lastT = now; dirty = 0;
   const t = STILL ? 12 : (now - t0) / 1000 + 12, e = STILL ? 1 : .07; U.uTime.value = t;
   C.yaw += ((C.tyaw + (STILL ? 0 : Math.sin(t * .11) * .04)) - C.yaw) * e; for (const k of ['y', 'ty', 'd']) C[k] += (C.to[k] - C[k]) * e;
   const cz = ZF - 4.2; cam.position.set(Math.sin(C.yaw) * C.d, C.y + (STILL ? 0 : Math.sin(t * .5) * .03), cz + Math.cos(C.yaw) * C.d); cam.lookAt(0, C.ty, ZF - 6.4); U.uCam.value.copy(cam.position);
   front.forEach(b => { b.k += (1 - b.k) * (STILL ? 1 : .045); b.x += (b.tx - b.x) * e; b.z += (b.tz - b.z) * e; const w = waveJS(b.x, b.z, t); b.m.position.set(b.x, w * .35 - (1 - b.k) * (b.top + .4), b.z); if (!STILL) { b.m.rotation.z = Math.sin(t * .4 + b.bob) * .008; b.m.rotation.x = Math.cos(t * .33 + b.bob) * .008; }
     if (b.fl) { b.fl.position.set(b.x, w * .5, b.z); b.fl.scale.setScalar(.2 + .8 * b.k); } });
-  R.render(scene, cam);
+  R.render(scene, cam); drawn = 1;
   /* rótulos: bajo la línea de flotación; si dos se enciman, el segundo baja un renglón */
   /* En la superficie el rótulo va sobre la cima (lo hundido queda limpio, que es lo que se lee) y las pantallas flotan encima; bajo el agua, el rótulo baja a la quilla */
   const used = [[W - 88, 6, 176, 44]]; [...front.values()].sort((a, b) => a.i - b.i).forEach(b => { const l = b.ln; if (!l) return; const up = !C.deep, p = up ? P(b.x, b.top * b.k + .1, b.z) : P(b.x, b.bot - .35, b.z), w = l.offsetWidth || 90, hh = l.offsetHeight || 36, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p[0])); const y0 = up ? p[1] - hh : p[1]; let y = y0, lv = 0, np = up ? b.ph.length : 0; const ps = Math.max(.5, Math.min(1.1, 17 / C.d)) * (port ? .8 : 1), fit = () => { bw = Math.max(w, np * 64 * ps); bh = hh + (np ? 150 * ps : 0); y = y0; lv = 0; while (lv < 30 && hit()) { y += up ? -10 : 10; lv++; } }, hit = () => used.some(u => Math.abs(u[0] - x) < (u[2] + bw) / 2 + 6 && (up ? y - (bh - hh) < u[1] + u[3] + 4 && y + hh > u[1] - 4 : Math.abs(u[1] - y) < hh + 4));
