@@ -6,7 +6,7 @@
 
 /* ---- 101 · Meses que sostiene un patrón: mediana de cada mes contra la referencia, con 3 piezas o más ---- */
 const EVN = 3;
-function evMonths(x, key) { const base = creBase(), l = pool(base ? creRange() : [1, LAST], o => o.f !== STORIES && o[key] != null), id = o => (o.w < 1 ? -12 : 0) + mo(o), ref = CVS.on && l.length >= MINN ? median(l.map(o => o[key])) || 1 : 1, g = {}; l.forEach(o => { if (x.D.get(o) === x.v) (g[id(o)] ||= []).push(o[key] / ref); });
+function evMonths(x, key) { const base = creBase(), l = pool(base ? creRange() : yrR(), o => o.f !== STORIES && o[key] != null), id = axMid, ref = CVS.on && l.length >= MINN ? median(l.map(o => o[key])) || 1 : 1, g = {}; l.forEach(o => { if (x.D.get(o) === x.v) (g[id(o)] ||= []).push(o[key] / ref); });
   const last = Math.max(1, ...l.map(id)), ids = base ? Array.from({ length: 12 }, (_, i) => last - 11 + i) : Array.from({ length: 12 }, (_, i) => i + 1); return ids.map(i => ({ m: i < 1 ? i + 12 : i, n: (g[i] || []).length, v: (g[i] || []).length >= EVN ? median(g[i]) : null, off: !base && i > MLAST })); }
 /* Ejemplos: arriba, las dos que más rindieron; abajo, las dos más cercanas a lo típico del grupo (no las peores) */
 function evPick(x, k, up) { const l = x.posts.filter(o => o[k] != null && !(o.er > 100) && !(o.vtr > 100) && (o.link || o.copy)), s = [...l].sort((a, b) => up ? b[k] - a[k] : Math.abs(a[k] - x.x.med) - Math.abs(b[k] - x.x.med)), a = s[0], b = a && (s.slice(1, 8).find(o => o.c !== a.c || o.p !== a.p) || s[1]); return [a, b].filter(Boolean); }

@@ -58,8 +58,8 @@ window.PED = (() => {
     const f = ws.join(''), nf = f.replace(/^galaxy/, ''); [f, nf].forEach(x => x && (FULL.get(x) || FULL.set(x, []).get(x)).push(ref)); });
 
   /* ---- Tiempo ---- */
-  const YS = PREVLAST ? [YEAR - 1, YEAR] : [YEAR], yOf = o => o.w >= 1 ? YEAR : YEAR - 1, mix = o => yOf(o) * 12 + mo(o) - 1, wAbs = (y, w) => y === YEAR ? w : y === YEAR - 1 ? w - PREVLAST : y > YEAR ? 1e6 + w : -1e6 + w, dSer = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  const pSer = o => { const m = String(o.d || '').match(/^(\d{2})\/(\d{2})/); if (!m) return null; const w = o.w >= 1 ? o.w : o.w + PREVLAST, y = yOf(o), yy = o.m === 12 && w <= 2 ? y - 1 : o.m === 1 && w >= 52 ? y + 1 : y; return Date.UTC(yy, +m[2] - 1, +m[1]) / 864e5; };
+  const YS = PREVLAST ? [YEAR - 1, YEAR] : [YEAR], yWk = o => o.w >= 1 ? YEAR : YEAR - 1, yOf = o => yWk(o) + (o.ey || o.ny ? 1 : 0) /* el año va por la fecha: el 1 y 2 de enero en semana 53 ya son del año nuevo */, mix = o => yOf(o) * 12 + mo(o) - 1, wAbs = (y, w) => y === YEAR ? w : y === YEAR - 1 ? w - PREVLAST : y > YEAR ? 1e6 + w : -1e6 + w, dSer = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const pSer = o => { const m = String(o.d || '').match(/^(\d{2})\/(\d{2})/); if (!m) return null; const w = o.w >= 1 ? o.w : o.w + PREVLAST, y = yWk(o), yy = o.m === 12 && w <= 2 ? y - 1 : o.m === 1 && w >= 52 ? y + 1 : y; return Date.UTC(yy, +m[2] - 1, +m[1]) / 864e5; };
   const mTxt = (a, b) => { const ya = Math.floor(a / 12), yb = Math.floor(b / 12); return a === b ? `${MN[a % 12 + 1]} de ${ya}` : `${MN[a % 12 + 1]}${ya === yb ? '' : ' de ' + ya} a ${MN[b % 12 + 1]} de ${yb}`; };
   const dTxt = n => { const d = new Date(n * 864e5); return `${d.getUTCDate()} de ${MN[d.getUTCMonth() + 1]} de ${d.getUTCFullYear()}`; };
   const pM = (a, b) => { if (a > b) [a, b] = [b, a]; return { k: 'm', a, b, t: cap(mTxt(a, b)), y: [Math.floor(a / 12), Math.floor(b / 12)], test: o => { const i = mix(o); return i >= a && i <= b; } }; };
@@ -67,7 +67,7 @@ window.PED = (() => {
   const pW = (y1, w1, y2, w2) => { const a = wAbs(y1, w1), b = wAbs(y2, w2); return { k: 'w', a, b, t: a === b ? `Semana ${w1} de ${y1}` : `Semanas ${w1}${y1 === y2 ? '' : ' de ' + y1} a ${w2} de ${y2}`, y: [y1, y2], test: o => o.w >= a && o.w <= b }; };
   const pWa = (a, b) => { const f = w => w >= 1 ? [YEAR, w] : [YEAR - 1, w + PREVLAST]; return pW(...f(a), ...f(b)); };
   const pD = (a, b) => { if (a > b) [a, b] = [b, a]; return { k: 'd', a, b, t: a === b ? cap(dTxt(a)) : `Del ${dTxt(a).split(' de ').slice(0, dTxt(a).split(' de ').slice(1).join() === dTxt(b).split(' de ').slice(1).join() ? 1 : dTxt(a).slice(-4) === dTxt(b).slice(-4) ? 2 : 3).join(' de ')} al ${dTxt(b)}`, y: [new Date(a * 864e5).getUTCFullYear(), new Date(b * 864e5).getUTCFullYear()], test: o => { const n = pSer(o); return n != null && n >= a && n <= b; } }; };
-  const LASTM = P.reduce((a, o) => Math.max(a, mix(o)), 0), LASTW = P.reduce((a, o) => Math.max(a, o.w), 1 - PREVLAST), LASTD = P.reduce((a, o) => Math.max(a, pSer(o) || 0), 0), FIRSTM = P.reduce((a, o) => Math.min(a, mix(o)), 1e9);
+  const LASTM = P.reduce((a, o) => o.ny ? a : Math.max(a, mix(o)), 0), LASTW = P.reduce((a, o) => Math.max(a, o.w), 1 - PREVLAST), LASTD = P.reduce((a, o) => Math.max(a, pSer(o) || 0), 0), FIRSTM = P.reduce((a, o) => Math.min(a, mix(o)), 1e9);
   const pAll = () => ({ ...pM(FIRSTM, LASTM), k: 'all', t: YS.length > 1 ? `Todo ${YS[0]} y ${YS[1]}` : 'Todo ' + YEAR, test: () => true });
   /* Semana del calendario del tablero en la que cae una fecha */
   const wOfDay = n => Math.floor((n - dSer(W1D)) / 7) + 1;

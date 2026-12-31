@@ -5,6 +5,10 @@ const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
   er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10], ctr: x[11], trec: x[12], tcon: x[13], rf: x[14], rnf: x[15], rp: x[16] }))(r[25] || []) }));
 const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
+/* La orilla del año: el 1 y 2 de enero pueden caer en la semana 53 del año que termina. La semana se queda entera (siete días juntos), pero el mes y el año van por la fecha:
+   o.ey marca lo que ya es de este año aunque su semana sea del anterior, y o.ny lo que ya es del año siguiente aunque su semana sea de este. */
+P.forEach(o => { if (o.m === 1 && (o.w >= 1 ? o.w : o.w + PREVLAST) >= 52) o.w >= 1 ? (o.ny = 1) : (o.ey = 1); });
+const inY = o => o.ey ? true : o.w >= 1 && !o.ny, yOff = o => o.ey ? 0 : o.ny ? 1 : o.w < 1 ? -1 : 0;
 const isVid = o => o.f !== STORIES && o.vtr != null && o.dur > 0 && o.dur <= 30;
 const isVidAll = o => o.f !== STORIES && o.vtr != null;
 const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
@@ -53,11 +57,11 @@ LABELS.forEach((L, li) => { const k = DB.labs.indexOf(L.k), cnt = {}; P.forEach(
   L.get = o => { if (o.w < Math.max(1, LAST - 11) || o.paid || o.f === STORIES) return null; const b = (o.ix || 1) > 1.15 ? .35 : 0, r = rnd(o.i * 13 + li * 7); return Math.min(3, Math.floor((r * (1 - b) + (li % 2 ? b : 0)) * 4)); }; });
 
 /* Meses: la semana 1 empieza el domingo que dice la base (DB.w1: fecha contra número de semana); sin capturas, el domingo de la semana que contiene el 1 de enero, o el siguiente si esa semana ya es la 53 del año anterior (2027 empieza el 3 de enero).
-   Un post de fines de diciembre que cae en las semanas 1 o 2 cuenta para enero, y uno del 1 o 2 de enero que cae en la semana 53 cuenta para diciembre: igual que cuentan para el año. */
+   Un post de fines de diciembre que cae en las semanas 1 o 2 cuenta para enero. Uno del 1 o 2 de enero que cae en la semana 53 se queda en esa semana, pero cuenta para enero y para el año nuevo. */
 const MES = [, 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const W1D = (() => { if (DB.w1) return new Date(DB.w1[0], DB.w1[1], DB.w1[2]); const d = new Date(YEAR, 0, 1); d.setDate(d.getDate() - d.getDay() + (d.getDay() > 4 ? 7 : 0)); return d; })(), W1 = W1D.getTime(), NWY = DB.nw || 52, wkOf = t => Math.floor(Math.round((t - W1) / 864e5) / 7) + 1;
-const mo = o => { const w = o.w >= 1 ? o.w : o.w + PREVLAST; return o.m === 12 && w <= 2 ? 1 : o.m === 1 && w >= 52 ? 12 : o.m; };
-/* Los días que forman un mes en las gráficas día por día: los del calendario y, si la base trae publicaciones de la orilla del año que cuentan para ese mes (28 al 31 de diciembre en enero, 1 y 2 de enero en diciembre), también esos */
+const mo = o => o.m === 12 && (o.w >= 1 ? o.w : o.w + PREVLAST) <= 2 ? 1 : o.m;
+/* Los días que forman un mes en las gráficas día por día: los del calendario y, si la base trae publicaciones de la orilla del año que cuentan para ese mes (28 al 31 de diciembre en enero), también esos */
 const moDays = (M, y = YEAR) => { const l = Array.from({ length: new Date(y, M, 0).getDate() }, (_, i) => new Date(y, M - 1, i + 1)); if ((M !== 1 && M !== 12) || y !== YEAR) return l;
   const x = new Set(); P.forEach(o => { if (o.w >= 1 && o.m !== M && mo(o) === M) x.add(+o.d.slice(0, 2)); }); const e = [...x].sort((a, b) => a - b); if (!e.length) return l;
   return M === 1 ? Array.from({ length: 32 - e[0] }, (_, i) => new Date(y - 1, 11, e[0] + i)).concat(l) : l.concat(Array.from({ length: e[e.length - 1] }, (_, i) => new Date(y + 1, 0, i + 1))); };
@@ -67,7 +71,7 @@ const monRange = M => { const r = [Math.max(1, wkOf(new Date(YEAR, M - 1, 1).get
 const monsRange = ms => { if (ms.length === 1) return monRange(ms[0]); const r = [monRange(ms[0])[0], monRange(ms[ms.length - 1])[1]]; r.ms = ms; return r; };
 const monTxt = ms => { const n = ms.length; return n === 1 ? MES[ms[0]] : ms[n - 1] - ms[0] === n - 1 ? MES[ms[0]] + ' a ' + MES[ms[n - 1]] : n <= 3 ? ms.slice(0, -1).map(m => MES[m]).join(', ') + ' y ' + MES[ms[n - 1]] : n + ' meses'; };
 const monOfWeek = w => { const d = new Date(W1 + (w - 1) * 6048e5 + 3 * 864e5); return d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1; };
-const MLAST = P.reduce((a, o) => o.w >= 1 && mo(o) > a ? mo(o) : a, 1);
+const MLAST = P.reduce((a, o) => inY(o) && mo(o) > a ? mo(o) : a, 1);
 /* ===== Estado ===== */
 /* Al abrir, el tablero arranca siempre en la última semana con datos. La vista anterior solo se respeta si la recarga fue del propio tablero (datos nuevos, cambio de año) o si se abrió una liga copiada (lleva «l=1»). KEEP lo decide loader.js antes de elegir el año. */
 const KEEP = !!window.SMXKEEP;
@@ -104,7 +108,8 @@ const emaQ = hs => { const m = String(hs || '').match(/^#ema(?:=(.*))?$/); if (!
 let EMAQ = emaQ(location.hash);
 (() => { const L = linkParse(location.hash); if (!L) return; if (KEEP) { linkState(L); LK.q0 = L.q; } else S.space = L.space; })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
-const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
+const yrR = () => { const r = [1, LAST]; r.y = 1; return r; }; /* el año completo, por fecha: no es lo mismo que las semanas 1 a la última */
+const range = () => S.pt === 'y' ? yrR() : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
 const prevRange = () => { if (S.pt === 'y') return null; if (S.pt === 'm') { const ms = S.mons, n = ms.length; if (ms[n - 1] - ms[0] !== n - 1) return null; if (ms[0] - n >= 1) return monsRange(ms.map(m => m - n)); if (n > 1 || MINW > 0) return null; const r = [MINW, 0]; r.m = 12; r.ms = [12]; return r; } return S.end - 1 < MINW ? null : [S.end - 1, S.end - 1]; };
 /* Filtros: cada dimensión guarda una lista de valores elegidos; vacío = todos */
 const passF = o => { for (const k in S.flt) if (!S.flt[k].includes(o[k])) return false; return true; };
@@ -116,10 +121,12 @@ const rawK = key => key === 'ix' ? 'er' : 'vtr', xN = v => v == null ? '' : (v >
 const byTop = key => { const k = rawK(key); return (a, b) => b[k] - a[k] || (b.basic || 0) - (a.basic || 0); }, byLow = key => { const k = rawK(key); return (a, b) => a[k] - b[k] || (b.reach || 0) - (a.reach || 0); };
 /* La pauta elegida, en palabras: «publicaciones» + paA() → «publicaciones orgánicas», «publicaciones con pauta» o «publicaciones» */
 const paA = (g = 'as') => S.pauta === 'org' ? ' orgánic' + g : S.pauta === 'paid' ? ' con pauta' : '', paEy = () => S.pauta === 'org' ? 'solo orgánico' : S.pauta === 'paid' ? 'solo pauta' : 'con y sin pauta';
-const poolRaw = r => P.filter(o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))) && passF(o) && passA(o));
+/* ¿La publicación entra en el periodo? Una semana o un tramo de semanas va por número de semana; un mes o el año, por fecha */
+const inR = (o, r) => r.y ? inY(o) : !r.ms ? o.w >= r[0] && o.w <= r[1] : r[1] >= 1 ? (o.ey ? r.ms.includes(1) : !o.ny && o.w >= r[0] && o.w <= r[1] && r.ms.includes(mo(o))) : !o.ey && o.w >= r[0] && o.w <= r[1] && r.ms.includes(mo(o));
+const poolRaw = r => P.filter(o => inR(o, r) && passF(o) && passA(o));
 /* La selección se guarda por combinación de periodo, pauta y filtros: cada tarjeta la pide y recorrer toda la base cada vez era lo más caro de un cambio. Se entrega una copia, porque hay quien la ordena. */
 const POOLC = new Map();
-const pool = (r, extra) => { let k = r[0] + '|' + r[1] + '|' + (r.ms || '') + '|' + S.pauta; for (const f in S.flt) k += '|' + f + ':' + S.flt[f].join('\u0001'); let a = POOLC.get(k); if (!a) { POOLC.size > 60 && POOLC.clear(); POOLC.set(k, a = poolRaw(r)); } return extra ? a.filter(extra) : a.slice(); };
+const pool = (r, extra) => { let k = r[0] + '|' + r[1] + '|' + (r.ms || '') + (r.y ? 'y' : '') + '|' + S.pauta; for (const f in S.flt) k += '|' + f + ':' + S.flt[f].join('\u0001'); let a = POOLC.get(k); if (!a) { POOLC.size > 60 && POOLC.clear(); POOLC.set(k, a = poolRaw(r)); } return extra ? a.filter(extra) : a.slice(); };
 const wkTxt = w => w >= 1 ? 'S' + w : `S${w + PREVLAST} de ${YEAR - 1}`;
 const rangeTxt = r => r.ms ? monTxt(r.ms) + (r[1] < 1 ? ' de ' + (YEAR - 1) : '') : r[0] === r[1] ? wkTxt(r[0]) : r[1] < 1 ? `S${r[0] + PREVLAST} a S${r[1] + PREVLAST} de ${YEAR - 1}` : `${wkTxt(r[0])} a S${r[1]}`;
 /* Un periodo que todavía no termina no se lee como caída: devuelve hasta qué día van sus publicaciones, o vacío si ya cerró. Vale para la última semana y el último mes con datos */

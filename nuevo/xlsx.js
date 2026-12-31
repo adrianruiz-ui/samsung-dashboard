@@ -120,7 +120,7 @@
         note('Los porcentajes y las fechas son números de verdad: se pueden ordenar, filtrar y usar en fórmulas. En marino y negritas, lo que cumple la meta; en gris, lo que queda debajo.'), note(`Este libro respeta lo que estaba puesto en el tablero al exportar: ${per}, ${pautaTxt().toLowerCase()}, ${fltTxt() === 'Sin filtros' ? 'sin filtros' : fltTxt()}.`)] }] }; };
 
   function tables(o) {
-    const yr = o.scope === 'year', r = yr ? [1, LAST] : range(), pr = yr ? null : prevRange(), list = pool(r), prev = pr ? pool(pr) : null, A = agg(list), B = prev ? agg(prev) : null, per = yr || S.pt === 'y' ? `Año ${YEAR}` : capF(rangeTxt(r)) + (r[1] >= 1 ? ' de ' + YEAR : ''), sc = `${per} · ${pautaTxt()}`;
+    const yr = o.scope === 'year', r = yr ? yrR() : range(), pr = yr ? null : prevRange(), list = pool(r), prev = pr ? pool(pr) : null, A = agg(list), B = prev ? agg(prev) : null, per = yr || S.pt === 'y' ? `Año ${YEAR}` : capF(rangeTxt(r)) + (r[1] >= 1 ? ' de ' + YEAR : ''), sc = `${per} · ${pautaTxt()}`;
     const ws = [...new Set(list.map(x => x.w))].sort((a, b) => a - b), ms = [...new Set(list.map(mo))].sort((a, b) => a - b);
     const T = [resTab(list, prev, pr, A, B, per), groupTab('red', 'Por red', 'Red', list, byDim(list, 'p'), sc), groupTab('fmt', 'Por formato', 'Formato', list, byDim(list, 'f'), sc), groupTab('cam', 'Por campaña', 'Campaña', list, byDim(list, 'c'), sc),
       ...(ms.length > 1 ? [groupTab('mes', 'Por mes', 'Mes', list, ms.map(m => [MESES[m], list.filter(x => mo(x) === m)]), sc, 1)] : []), ...(ws.length > 1 ? [groupTab('sem', 'Por semana', 'Semana', list, ws.map(w => [wkTxt(w), list.filter(x => x.w === w)]), sc, 1)] : []), postTab(list, o.cols === 'all')];

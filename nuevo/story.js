@@ -215,14 +215,14 @@ function hsLens(id, X, what) { const lm = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1
   return `<span class="hslu"><svg viewBox="0 0 ${cols * 46 - 6} ${rows * 36 - 6}" style="max-width:${cols * 46 - 6}px"><defs><clipPath id="${id}lz"><rect width="${(w0 * fr).toFixed(1)}" height="${h0}"/></clipPath></defs>${Array.from({ length: k }, (_, i) => `<g transform="translate(${(i % cols) * 46},${Math.floor(i / cols) * 36})"><path d="${d}" fill-rule="evenodd" class="lb"/><path d="${d}" fill-rule="evenodd" class="lf"${i === k - 1 && fr < 1 ? ` clip-path="url(#${id}lz)"` : ''}/></g>`).join('')}</svg><b>${hsX(X)} ${X === 1 ? 'estadio' : 'estadios'}</b><small>Lupa · ${what} · cada figura = ${lm === 1 ? '1 estadio' : fmt(lm) + ' estadios'}</small></span>`; }
 
 /* ---- Tiempo: el periodo partido en días o en semanas, según lo que se esté viendo ---- */
-function hsBk(r) { const z = q => String(q).padStart(2, '0'), M = r.ms && r.ms.length === 1 ? r.ms[0] : 0, inR = o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o)));
+function hsBk(r) { const z = q => String(q).padStart(2, '0'), M = r.ms && r.ms.length === 1 ? r.ms[0] : 0, inP = o => inR(o, r);
   let B; const days = ds => { const keys = ds.map(d => z(d.getDate()) + '/' + z(d.getMonth() + 1)), mid = (r[0] + r[1]) / 2;
     return { n: ds.length, u: 'día', us: 'días', of: o => { const i = keys.indexOf(o.d); return i >= 0 ? i : o.w <= mid ? 0 : ds.length - 1; }, short: i => ds[i].getDate() + ' ' + MES[ds[i].getMonth() + 1].slice(0, 3), long: i => `el ${ds[i].getDate()} de ${MES[ds[i].getMonth() + 1]}` }; };
   if (S.pt === 'w') B = days([0, 1, 2, 3, 4, 5, 6].map(k => wkDay(r[0], k)));
   else if (S.pt === 'm' && M) { const y = r[1] < 1 ? YEAR - 1 : YEAR; B = days(moDays(M, y)); }
   else B = { n: r[1] - r[0] + 1, u: 'semana', us: 'semanas', of: o => o.w - r[0], short: i => wkTxt(r[0] + i), long: i => r[0] + i >= 1 ? `la semana ${r[0] + i} (${wkDates(r[0] + i)})` : 'la semana ' + wkTxt(r[0] + i).slice(1) };
   /* Lo que queda después del corte de la base no es silencio: todavía no existe */
-  let last = 1; P.forEach(o => { if (inR(o)) last = Math.max(last, Math.min(B.n - 1, B.of(o))); }); B.n = Math.max(2, last + 1); B.at = o => Math.max(0, Math.min(B.n - 1, B.of(o))); return B; }
+  let last = 1; P.forEach(o => { if (inP(o)) last = Math.max(last, Math.min(B.n - 1, B.of(o))); }); B.n = Math.max(2, last + 1); B.at = o => Math.max(0, Math.min(B.n - 1, B.of(o))); return B; }
 const hsBig = q => q >= 1e9 ? [(q / 1e9).toFixed(2), 'mil millones'] : q >= 1e6 ? [(q / 1e6).toFixed(1), 'millones'] : q >= 1e4 ? [fmt(q / 1e3), 'mil'] : [fmt(q), ''];
 const hsSh = q => q >= 1e6 ? (q / 1e6).toFixed(1) + ' M' : q >= 1e4 ? fmt(q / 1e3) + ' mil' : fmt(q);
 const hsCamp = o => { if (fOnly('c') != null) return ''; const c = typeof FL !== 'undefined' && FL.c ? FL.c[1][o.c] : ''; return c && !/^(sin|n\/?a|-|—|otro)/i.test(c) ? `, campaña ${c}` : ''; };
