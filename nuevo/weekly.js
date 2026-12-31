@@ -42,7 +42,7 @@
     const L = k => P.filter(o => o.w === k), live = k => { const l = L(k); return { ...agg(l), vtr: vtrW(l), er: erW(l) }; };
     const ks = []; for (let k = w - 6; k <= w; k++) k >= MINW && ks.push(k);
     /* Las semanas anteriores se toman del corte guardado cuando existe: el cambio se mide contra lo que se envió, no contra la base de hoy */
-    const ser = ks.map(k => { const c = k < w && cut && cut[wkey(k)]; return { k, src: c ? 'cut' : 'live', ...(c || live(k)) }; }), cur = ser[ser.length - 1], prv = ser.length > 1 && ser[ser.length - 2].k === w - 1 ? ser[ser.length - 2] : null, list = L(w);
+    const ser = ks.map(k => { const c = k < w && cut && cut[wkey(k)]; return { k, src: c ? 'cut' : 'live', ...(c || live(k)) }; }), cur = ser[ser.length - 1], /* Sin el corte del martes anterior no hay cambio semanal: la base sigue sumando después del envío y compararla en vivo da cifras absurdas */ prv = ser.length > 1 && ser[ser.length - 2].k === w - 1 && ser[ser.length - 2].src === 'cut' ? ser[ser.length - 2] : null, list = L(w);
     /* Seguidores: de la captura semanal */
     let fol = null; const a = abs(w);
     if (F) { const now = F.rows.filter(x => x.y === a.y && x.w === a.w); if (now.length) {
@@ -76,7 +76,7 @@
       add(miss.length ? 2 : 1, miss.length ? `Seguidores: falta capturar ${miss.join(', ')}` : `Seguidores capturados en ${D.fol.rows.length} cuentas`, noPv.length ? 'Sin semana anterior: ' + noPv.join(', ') : '');
       const g = D.fol.rows.filter(r => r.goal); add(g.length ? 1 : 2, g.length ? `Metas de seguidores de ${a.y}: ${g.map(r => r.n).join(', ')}` : `No hay metas de seguidores de ${a.y}`, g.length ? '' : 'Las columnas de meta y la gráfica de avance salen vacías hasta que se capturen en la pestaña «Metas».'); }
     const ec = w >= 1 ? enCurso([w, w]) : ''; ec && add(2, `La semana sigue en curso (corte al ${ec})`, 'El Weekly se arma con la semana cerrada.');
-    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio se calcula contra la base de hoy. Al crear la presentación se guarda el corte de esta semana para la siguiente.');
+    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio semanal sale vacío: la base sigue sumando después de cada envío y compararla en vivo no es válido. Pega abajo la liga de la hoja de respaldo de la semana anterior.');
     return out;
   }
 
@@ -104,7 +104,7 @@
     return S; }
 
   function week(D, ST, picks) { const S = page(HX.white), w = D.w, y = TOP, h = H1, a = 3.18, b = 4.05, c = W - a - b - 2 * G, C = D.cur, Pv = D.prv, lw_ = wl(w), lp = wl(w - 1);
-    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW: vs previous week.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
+    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW pending: no previous Tuesday cut.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
     /* Performance Across SNS */
     card(S, 'Performance Across SNS', M, y, a, h);
     [[lw_, .86, .82, 'r'], ['WoW', 1.79, .6, 'l'], [lp, 2.42, .6, 'r']].forEach(q => S.T(q[0], M + q[1], y + .44, q[2], .2, { sz: Z.small, c: HX.sub, al: q[3] }));
@@ -117,7 +117,8 @@
     const head = (col, tc, l, yy) => S.R(bx + .16, yy + .055, .11, .11, col).T(l, bx + .33, yy, 1.4, .22, { b: 1, c: tc }), nums = (V, col, yy) => V.forEach((v, q) => S.T(u(v), X + off + q * step, yy, step, .22, { al: 'c', c: col, b: q === n - 1 }));
     head(HX.sky2, HX.skyT, 'Interactions', y + .42); nums(VI, HX.skyT, y + .65);
     S.C({ id: 'ri', x: X + off, y: y + .9, w: n * step, h: .98, labels: D.ser.map(s => wl(s.k)), series: [{ name: 'Reach', c: HX.navy, v: VR }, { name: 'Interactions', c: HX.sky2, v: VI }] });
-    D.ser.forEach((s, q) => S.T(wl(s.k), X + off + q * step, y + 1.9, step, .18, { sz: Z.small, al: 'c', b: q === n - 1, c: q === n - 1 ? HX.ink : HX.sub, pv: 1 })); /* en Slides las semanas las pone la propia gráfica */
+    S.R(X - .1, y + 1.87, cw + .2, .24, HX.white, { xo: 1 }).R(X + 6 * step, y + 1.86, step, .26, HX.pale, { xo: 1 });
+    D.ser.forEach((s, q) => S.T(wl(s.k), X + off + q * step, y + 1.9, step, .18, { sz: Z.small, al: 'c', b: q === n - 1, c: q === n - 1 ? HX.ink : HX.sub })); /* en Slides se tapan las semanas diminutas de la gráfica ligada y van estas */
     head(HX.navy, HX.navy, 'Reach', y + 2.16); nums(VR, HX.navy, y + 2.39);
     /* KPI Status: una columna por KPI, con el mismo orden en las dos */
     const vx = bx + b + G; card(S, 'KPI Status: VTR & ER', vx, y, c, h); S.L(R - .72, TOP + BH / 2, R - .5, TOP + BH / 2, HX.white, 1.25, { dash: 1 }).T('KPI', R - .44, TOP + BH / 2 - .11, .3, .22, { sz: Z.small, c: HX.white });
@@ -256,7 +257,7 @@
       [1, Math.round(e.nw / 4), Math.round(e.nw / 2), Math.round(e.nw * 3 / 4), e.nw].forEach(k => s += `<text x="${X(k).toFixed(1)}" y="${(ph + 16).toFixed(1)}" text-anchor="middle" font-size="12" fill="#${HX.sub}">W${k}</text>`); }
     return `<svg style="${box(e)}" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" font-family="Montserrat">${s}</svg>`; }
   function html(sl) { let out = '', ln = []; const flush = () => { if (ln.length) { out += `<svg class="wkl" viewBox="0 0 ${PW} ${PH}">${ln.join('')}</svg>`; ln = []; } };
-    for (const e of sl.els) {
+    for (const e of sl.els) { if (e.xo) continue;
       if (e.k === 'l') { const sw = e.lw / 72; ln.push(`<line x1="${e.x1.toFixed(4)}" y1="${e.y1.toFixed(4)}" x2="${e.x2.toFixed(4)}" y2="${e.y2.toFixed(4)}" stroke="#${e.c}" stroke-width="${sw.toFixed(4)}"${e.dash ? ` stroke-dasharray="${(sw * 4).toFixed(3)} ${(sw * 3).toFixed(3)}"` : ''}/>`); continue; } flush();
       if (e.k === 'r') out += `<i style="${box(e)}background:#${e.fill};${e.line ? `box-shadow:inset 0 0 0 ${Math.max(.6, e.lw * 1.333).toFixed(2)}px #${e.line};` : ''}${rr(e)}"></i>`;
       else if (e.k === 't') out += `<div class="wkt${e.f ? ' hd' : ''}${e.wrap || e.t.some(r => r.t.includes('\n')) ? ' wr' : ''}${e.clip ? ' cl' : ''}" ${e.role ? `data-role="${e.role}" ` : ''}style="${box(e)}font-size:${((e.sz || Z.body) * 96 / 72).toFixed(2)}px;color:#${e.c || HX.ink};${e.b ? 'font-weight:600;' : ''}justify-content:${e.al === 'r' ? 'flex-end' : e.al === 'c' ? 'center' : 'flex-start'};text-align:${e.al === 'r' ? 'right' : e.al === 'c' ? 'center' : 'left'};align-items:${e.va === 't' ? 'flex-start' : 'center'};${e.lh ? `line-height:${e.lh};` : ''}"><span>${e.t.map(r => { const st = (r.b ? 'font-weight:600;' : '') + (r.c ? `color:#${r.c};` : ''), tx = e_(r.t); return r.link ? `<a href="${e_(r.link)}" target="_blank" rel="noopener" style="${st}">${tx}</a>` : st ? `<b style="font-weight:inherit;${st}">${tx}</b>` : tx; }).join('')}</span></div>`;
@@ -265,21 +266,22 @@
     flush(); return `<div class="wkC" style="background:#${sl.bg}">${out}</div>`; }
 
   /* ---------- Google Slides: las mismas piezas, como solicitudes de su API ---------- */
-  const EMU = v => Math.round(v * 914400), rgb = hx => ({ red: parseInt(hx.slice(0, 2), 16) / 255, green: parseInt(hx.slice(2, 4), 16) / 255, blue: parseInt(hx.slice(4, 6), 16) / 255 }), solid = hx => ({ solidFill: { color: { rgbColor: rgb(hx) } } });
+  /* Google Slides ignora el tamaño de página al crear: la página sale de 10 in de ancho. SK encoge todo (medidas, letras y líneas) para que quepa igual que en la v9 */
+  let SK = 1; const EMU = v => Math.round(v * 914400 * SK), rgb = hx => ({ red: parseInt(hx.slice(0, 2), 16) / 255, green: parseInt(hx.slice(2, 4), 16) / 255, blue: parseInt(hx.slice(4, 6), 16) / 255 }), solid = hx => ({ solidFill: { color: { rgbColor: rgb(hx) } } });
   const place = (pg, x, y, w, h, sx, sy) => ({ pageObjectId: pg, size: { width: { magnitude: EMU(w), unit: 'EMU' }, height: { magnitude: EMU(h), unit: 'EMU' } }, transform: { scaleX: sx || 1, scaleY: sy || 1, translateX: EMU(x), translateY: EMU(y), unit: 'EMU' } });
   /* Las cajas de texto de Slides traen un margen interno fijo (0.1 a los lados, 0.05 arriba y abajo): la caja se agranda eso mismo para que el texto caiga donde debe */
-  const IX = .1, IY = .05;
+  const IXY = () => [.1 / SK, .05 / SK];
   function requests(sl, pg, charts, imgOk) { const rq = []; let n = 0; const id = () => `${pg}_${++n}`;
     rq.push({ updatePageProperties: { objectId: pg, pageProperties: { pageBackgroundFill: solid(sl.bg) }, fields: 'pageBackgroundFill.solidFill.color' } });
-    for (const e of sl.els) { const o = id(); if (e.pv) continue;
-      if (e.k === 'r') { rq.push({ createShape: { objectId: o, shapeType: e.el ? 'ELLIPSE' : e.rr ? 'ROUND_RECTANGLE' : 'RECTANGLE', elementProperties: place(pg, e.x, e.y, e.w, e.h) } }, { updateShapeProperties: { objectId: o, shapeProperties: { shapeBackgroundFill: solid(e.fill), outline: e.line ? { outlineFill: solid(e.line), weight: { magnitude: e.lw, unit: 'PT' } } : { propertyState: 'NOT_RENDERED' } }, fields: e.line ? 'shapeBackgroundFill.solidFill.color,outline.outlineFill.solidFill.color,outline.weight' : 'shapeBackgroundFill.solidFill.color,outline.propertyState' } }); }
-      else if (e.k === 'l') { const dx = e.x2 - e.x1, dy = e.y2 - e.y1; rq.push({ createLine: { objectId: o, lineCategory: 'STRAIGHT', elementProperties: place(pg, e.x1, e.y1, Math.abs(dx), Math.abs(dy), dx < 0 ? -1 : 1, dy < 0 ? -1 : 1) } }, { updateLineProperties: { objectId: o, lineProperties: { lineFill: solid(e.c), weight: { magnitude: +e.lw.toFixed(2), unit: 'PT' }, dashStyle: e.dash ? 'DASH' : 'SOLID' }, fields: 'lineFill.solidFill.color,weight,dashStyle' } }); }
+    const [IX, IY] = IXY(); for (const e of sl.els) { const o = id(); if (e.pv) continue;
+      if (e.k === 'r') { rq.push({ createShape: { objectId: o, shapeType: e.el ? 'ELLIPSE' : e.rr ? 'ROUND_RECTANGLE' : 'RECTANGLE', elementProperties: place(pg, e.x, e.y, e.w, e.h) } }, { updateShapeProperties: { objectId: o, shapeProperties: { shapeBackgroundFill: solid(e.fill), outline: e.line ? { outlineFill: solid(e.line), weight: { magnitude: +(e.lw * SK).toFixed(2), unit: 'PT' } } : { propertyState: 'NOT_RENDERED' } }, fields: e.line ? 'shapeBackgroundFill.solidFill.color,outline.outlineFill.solidFill.color,outline.weight' : 'shapeBackgroundFill.solidFill.color,outline.propertyState' } }); }
+      else if (e.k === 'l') { const dx = e.x2 - e.x1, dy = e.y2 - e.y1; rq.push({ createLine: { objectId: o, lineCategory: 'STRAIGHT', elementProperties: place(pg, e.x1, e.y1, Math.abs(dx), Math.abs(dy), dx < 0 ? -1 : 1, dy < 0 ? -1 : 1) } }, { updateLineProperties: { objectId: o, lineProperties: { lineFill: solid(e.c), weight: { magnitude: +(e.lw * SK).toFixed(2), unit: 'PT' }, dashStyle: e.dash ? 'DASH' : 'SOLID' }, fields: 'lineFill.solidFill.color,weight,dashStyle' } }); }
       else if (e.k === 't') { const txt = e.t.map(r => r.t).join(''); if (!txt) continue;
         rq.push({ createShape: { objectId: o, shapeType: 'TEXT_BOX', elementProperties: place(pg, e.x - IX, e.y - IY, e.w + 2 * IX, e.h + 2 * IY) } }, { insertText: { objectId: o, text: txt } },
-          { updateTextStyle: { objectId: o, textRange: { type: 'ALL' }, style: { fontFamily: e.f ? 'Poppins' : 'Montserrat', fontSize: { magnitude: e.sz || Z.body, unit: 'PT' }, bold: !!e.b, foregroundColor: { opaqueColor: { rgbColor: rgb(e.c || HX.ink) } } }, fields: 'fontFamily,fontSize,bold,foregroundColor' } });
+          { updateTextStyle: { objectId: o, textRange: { type: 'ALL' }, style: { fontFamily: e.f ? 'Poppins' : 'Montserrat', fontSize: { magnitude: +((e.sz || Z.body) * SK).toFixed(2), unit: 'PT' }, bold: !!e.b, foregroundColor: { opaqueColor: { rgbColor: rgb(e.c || HX.ink) } } }, fields: 'fontFamily,fontSize,bold,foregroundColor' } });
         let at = 0; e.t.forEach(r => { const a = at, b = at += r.t.length; if (b === a || !(r.b && !e.b || r.c || r.link)) return; const st = {}, f = []; if (r.b && !e.b) { st.bold = true; f.push('bold'); } if (r.link) { st.link = { url: r.link }; f.push('link'); } if (r.c) { st.foregroundColor = { opaqueColor: { rgbColor: rgb(r.c) } }; f.push('foregroundColor'); }
           rq.push({ updateTextStyle: { objectId: o, textRange: { type: 'FIXED_RANGE', startIndex: a, endIndex: b }, style: st, fields: f.join(',') } }); });
-        rq.push({ updateParagraphStyle: { objectId: o, textRange: { type: 'ALL' }, style: { alignment: e.al === 'r' ? 'END' : e.al === 'c' ? 'CENTER' : 'START', lineSpacing: (e.lh || 1) * 100, spaceBelow: { magnitude: e.sp || 0, unit: 'PT' } }, fields: 'alignment,lineSpacing,spaceBelow' } }, { updateShapeProperties: { objectId: o, shapeProperties: { contentAlignment: e.va === 't' ? 'TOP' : 'MIDDLE' }, fields: 'contentAlignment' } }); }
+        rq.push({ updateParagraphStyle: { objectId: o, textRange: { type: 'ALL' }, style: { alignment: e.al === 'r' ? 'END' : e.al === 'c' ? 'CENTER' : 'START', lineSpacing: (e.lh || 1) * 100, spaceBelow: { magnitude: (e.sp || 0) * SK, unit: 'PT' } }, fields: 'alignment,lineSpacing,spaceBelow' } }, { updateShapeProperties: { objectId: o, shapeProperties: { contentAlignment: e.va === 't' ? 'TOP' : 'MIDDLE' }, fields: 'contentAlignment' } }); }
       else if (e.k === 'i') { if (!e.ext && !imgOk) continue; rq.push({ createImage: { objectId: o, url: e.ext ? e.src : IMG(e.src), elementProperties: place(pg, e.x, e.y, e.w, e.h) } }); }
       else if (e.k === 'c' && charts && charts[e.id]) { /* La gráfica ligada trae su propio margen: se coloca de modo que sus puntos caigan en las columnas de cifras, y se tapa la escala de la izquierda (va en logaritmo, no dice nada) */
         const ri = e.id === 'ri', wc = ri ? e.w / .941 : e.w, x = ri ? e.x - .042 * wc : e.x, y = ri ? e.y - .04 : e.y, hh = ri ? e.h + .26 : e.h;
@@ -303,18 +305,20 @@
 
   /* Llamadas a Google con el permiso que la persona da al oprimir el botón: solo alcanza los archivos que crea este tablero */
   async function api(tk, url, body) { const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
-    if (!r.ok) { const m = (j.error && j.error.message) || 'Google contestó ' + r.status, off = r.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(JSON.stringify(j)); throw Object.assign(new Error(m), { off, svc: /slides/.test(url) ? 'Google Slides' : 'Google Sheets', status: r.status }); } return j; }
+    if (!r.ok) { const m = (j.error && j.error.message) || 'Google contestó ' + r.status, off = r.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(JSON.stringify(j)); throw Object.assign(new Error(m), { off, link: (JSON.stringify(j).match(/https:\/\/console\.(?:developers|cloud)\.google\.com\/[^"\\\s]+/) || [])[0], svc: /slides/.test(url) ? 'Google Slides' : 'Google Sheets', status: r.status }); } return j; }
   async function create(D, ST, say) { const a = abs(D.w), name = `SNS Weekly Report ${a.y} W${String(a.w).padStart(2, '0')}`;
     say('Pidiendo permiso a Google…'); const tk = await window.smxGrant(SLIDES_SCOPE);
+    say('Creando la presentación…'); const pr = await api(tk, 'https://slides.googleapis.com/v1/presentations', { title: name, pageSize: { width: { magnitude: EMU(PW), unit: 'EMU' }, height: { magnitude: EMU(PH), unit: 'EMU' } } }), pid = pr.presentationId, pw = pr.pageSize && pr.pageSize.width, first = (pr.slides || []).map(s => s.objectId), sc = scene(D, ST), imgOk = /^https:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname);
+    /* La presentación va primero: si Google Slides no está activo, el intento no deja una hoja suelta en Drive */
     say('Creando la hoja de respaldo…'); const bk = backing(D, name + ' · data'), sh = await api(tk, 'https://sheets.googleapis.com/v4/spreadsheets', bk.body); await api(tk, `https://sheets.googleapis.com/v4/spreadsheets/${sh.spreadsheetId}:batchUpdate`, { requests: bk.charts });
-    say('Creando la presentación…'); const pr = await api(tk, 'https://slides.googleapis.com/v1/presentations', { title: name, pageSize: { width: { magnitude: EMU(PW), unit: 'EMU' }, height: { magnitude: EMU(PH), unit: 'EMU' } } }), pid = pr.presentationId, first = (pr.slides || []).map(s => s.objectId), sc = scene(D, ST), imgOk = /^https:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname);
+    SK = pw && pw.magnitude ? Math.min(1, pw.magnitude * (pw.unit === 'PT' ? 12700 : 1) / (PW * 914400)) : 1;
     const up = rq => api(tk, `https://slides.googleapis.com/v1/presentations/${pid}:batchUpdate`, { requests: rq }), draft = [['Slide', 'Object', 'Text as created', pid]];
     await up([...sc.map((s, i) => ({ createSlide: { objectId: 'wk_s' + (i + 1), insertionIndex: i, slideLayoutReference: { predefinedLayout: 'BLANK' } } })), ...first.map(o => ({ deleteObject: { objectId: o } }))]);
     for (let i = 0; i < sc.length; i++) { say(`Armando la lámina ${i + 1} de ${sc.length}…`); const rq = requests(sc[i], 'wk_s' + (i + 1), { id: sh.spreadsheetId, ...bk.ids }, imgOk); rq.forEach(q => q.insertText && draft.push([i + 1, q.insertText.objectId, q.insertText.text]));
       try { await up(rq); } catch (e) { /* una imagen que Google no pudo traer no debe tirar la lámina: se arma sin imágenes */ if (e.off || !rq.some(q => q.createImage)) throw e; await up(rq.filter(q => !q.createImage)); } }
     /* El borrador tal como salió del tablero: sirve después para ver qué corrige siempre el equipo. Si falla, el reporte ya está creado */
     try { await api(tk, `https://sheets.googleapis.com/v4/spreadsheets/${sh.spreadsheetId}:batchUpdate`, { requests: [{ addSheet: { properties: { sheetId: 5, title: 'Borrador', gridProperties: { rowCount: draft.length + 10, columnCount: 4, frozenRowCount: 1 } } } }, { updateCells: { start: { sheetId: 5, rowIndex: 0, columnIndex: 0 }, fields: 'userEnteredValue', rows: draft.map(r => ({ values: r.map(v => typeof v === 'number' ? { userEnteredValue: { numberValue: v } } : { userEnteredValue: { stringValue: String(v) } }) })) } }] }); } catch (e) {}
-    cutSave(D, sh.spreadsheetId); return { slides: `https://docs.google.com/presentation/d/${pid}/edit`, sheet: `https://docs.google.com/spreadsheets/d/${sh.spreadsheetId}/edit`, name }; }
+    SK = 1; cutSave(D, sh.spreadsheetId); return { slides: `https://docs.google.com/presentation/d/${pid}/edit`, sheet: `https://docs.google.com/spreadsheets/d/${sh.spreadsheetId}/edit`, name }; }
 
   /* ---------- El corte del martes: se recuerda en este navegador dónde quedó, y se puede pegar la liga de la hoja de la semana anterior ---------- */
   const TPLK = 'smx-weekly-pedidos', TPL = () => lsGet(TPLK, []);
@@ -390,11 +394,11 @@
       $w('#wkS').querySelectorAll('[data-c]').forEach(c => c.onchange = () => { let p = picksOf(D, ST).map(x => x.k); if (c.checked) { if (p.length >= 3) { c.checked = false; return note('Caben hasta tres campañas. Quita una para poner otra.', 1); } p.push(c.dataset.c); } else p = p.filter(k => k !== c.dataset.c); ST.camps = D.cams.map(x => x.k).filter(k => p.includes(k)); save(); draw(1); });
       $w('#wkS').querySelectorAll('[data-t]').forEach(s => s.onchange = () => { ST.top[s.dataset.t] = +s.value; save(); draw(1); }); }
     paint(); }
-  function note(t, bad, links) { const r = el && el.querySelector('#wkR'); if (!r) return; r.className = 'wkR on' + (bad ? ' bad' : ''); r.textContent = t; (links || []).forEach(l => { const a = document.createElement('a'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l[0]; r.append(document.createElement('br'), a); }); r.scrollIntoView({ block: 'nearest' }); }
+  function note(t, bad, links) { const r = el && el.querySelector('#wkR'); if (!r) return; r.className = 'wkR on' + (bad ? ' bad' : ''); r.textContent = t; (links || []).forEach(l => { const a = document.createElement('a'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l[0]; r.append(document.createElement('br'), a); }); r.scrollIntoView({ block: bad ? 'center' : 'nearest', behavior: 'smooth' }); bad && typeof xpToast === 'function' && xpToast(t, 1); }
   window.wkMake = async b => { if (busy || !el) return; const t = b.textContent, w = wNow, D = build(w, F, cut), ST = stOf(w); if (!D.list.length) return note('La semana no tiene publicaciones: no hay con qué armar el reporte.', 1);
     if (!window.smxGrant) return note('Esta versión del tablero todavía no puede pedir el permiso de Google. Recarga la página.', 1); busy = true; b.disabled = true;
     try { const r = await create(D, ST, s => { b.textContent = s; }); note(`Listo: «${r.name}» quedó en tu Drive. Las cifras y los textos se editan ahí; las dos gráficas se actualizan desde la hoja de respaldo.`, 0, [['Abrir la presentación', r.slides], ['Abrir la hoja de respaldo', r.sheet]]); window.open(r.slides, '_blank', 'noopener'); }
-    catch (e) { console.error(e); note(e.off ? `Falta activar ${e.svc} en el proyecto de Google del tablero. Es un paso de una sola vez que hace quien administra ese proyecto; avísale a Adrian.` : e.status === 403 ? 'Google no dio permiso para crear el archivo. Vuelve a intentar y acepta el permiso «Ver y administrar los archivos que crees con esta app».' : 'No se pudo crear la presentación: ' + e.message, 1); }
+    catch (e) { console.error(e); note(e.off ? `Falta activar ${e.svc} en el proyecto de Google del tablero. Es un paso de una sola vez: lo hace quien lo administra, desde la liga de abajo, y después se vuelve a oprimir el botón.` : e.status === 403 ? 'Google no dio permiso para crear el archivo. Vuelve a intentar y acepta el permiso «Ver y administrar los archivos que crees con esta app».' : 'No se pudo crear la presentación: ' + e.message, 1, e.off && e.link ? [['Activar ' + e.svc, e.link]] : []); }
     busy = false; b.disabled = false; b.textContent = t; };
   /* Para pruebas: las piezas y las solicitudes, sin crear nada */
   window.wkDebug = (w, o) => { const D = build(w, F || (o && o.F) || null, (o && o.cut) || null), ST = stOf(w), sc = scene(D, ST), bk = backing(D, 'debug'); return { D, sc, bk, rq: sc.map((s, i) => requests(s, 'wk_s' + (i + 1), { id: (o && o.sheet) || 'SHEET', ...bk.ids }, o && o.img)) }; };
