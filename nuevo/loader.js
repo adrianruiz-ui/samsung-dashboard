@@ -6,7 +6,7 @@
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
   const CLIENT_ID = '548072100911-573b2rkd1m5ajk2cccqd6luf0iuik32v.apps.googleusercontent.com', DOMAIN = 'ganem.mx';
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
-  const AUTH_KEY = 'smx-auth', CV = 8, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
+  const AUTH_KEY = 'smx-auth', CV = 9, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
   const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; gate.classList.toggle('ask', !!showBtn); showBtn && gate.classList.remove('ld'); hi(!!showBtn); };
   /* Entrada: saludo por hora y, si ya entró antes en este navegador, por su nombre */
@@ -67,6 +67,7 @@
     return warm('base.js').then(() => { const w = worker(); return w ? new Promise((ok, no) => { const id = ++seq; wait.set(id, { ok, no, again: () => here().then(ok, no) }); w.postMessage({ id, op, a }); }) : here(); })
       .catch(e => { if (e.relogin) try { sessionStorage.removeItem(AUTH_KEY); } catch (x) {} throw e; }); };
   window.smxFollowers = () => folMem || (folMem = (folSeed ? Promise.resolve(folSeed) : call('fol')).catch(e => { folMem = null; throw e; }));
+  window.smxLan = () => (folSeed && folSeed.lan) || []; /* el lanzamiento anotado en la pestaña Metas */
   window.smxRaw = () => call('rows'); window.smxCov = (op, a) => call(op, ...(a ? [a] : []));
   /* Arma la base del año elegido; las semanas del año anterior entran con número cero o negativo para poder comparar S1 contra la última semana previa */
   function build(all, year) {

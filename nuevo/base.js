@@ -3,7 +3,7 @@
    Solo lee. El permiso (who) se lo pasa la página en cada petición y no se guarda aquí. */
 const smxBase = (() => {
   let who = { token: '', email: '' };
-  const CV = 8;
+  const CV = 9;
   const SHEET_ID = '1mmHfYs5ur_ySoa-BEyzhqZziAU_lbczjwaozR-fejlA';
   const TABS = [['Facebook', '📘 Facebook'], ['Instagram', '📷 Instagram'], ['YouTube', '▶️ YouTube'], ['TikTok', '🎵 TikTok'], ['X', '𝕏 X'], ['LinkedIn', '💼 LinkedIn'], ['Threads', '🧵 Threads']];
   const LABS = ['Intención', 'Signal', 'Acción que pide', 'Beneficio principal', 'Estructura', 'Gancho visual', 'Edición', 'Recurso dominante', 'Voz', 'Música', 'Subtítulos', 'IA'];
@@ -87,15 +87,17 @@ const smxBase = (() => {
   const join = (a, b) => { const A = JSON.parse(a).valueRanges || [], B = b ? JSON.parse(b).valueRanges || [] : [], F = TABS.length;
     TABS.forEach((t, p) => { if (A[p] && B[p]) A[p] = { values: blend(A[p].values || [], B[p].values || [], t[0]) }; });
     if (A[F] && B[F]) A[F] = { values: blendFol(A[F].values || [], B[F].values || []) }; return A; };
-  /* Seguidores: pestañas de captura y metas */
+  /* Seguidores: pestañas de captura y metas. En Metas va también el lanzamiento que sigue (nombre, contra qué campaña se compara y sus fechas): se lee de ahí para que nada de eso esté escrito en este repositorio, que es público */
   function parseFol(vr) {
     const tab = i => (vr[i] && vr[i].values) || [], hd = v => (v[0] || []).map(norm), rows = [], goals = [];
     { const v = tab(0), H = hd(v), c = n => H.indexOf(norm(n)), iD = c('Semana que inicia'), iN = c('Cuenta'), iV = c('Seguidores'), iW = c('Semana'), iY = c('Año');
       for (let i = 1; i < v.length; i++) { const x = v[i], m = String(x[iD] || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), val = num(x[iV]), name = String(x[iN] || '').trim(); if (!m || val == null || !name) continue;
         const t = new Date(+m[3], +m[2] - 1, +m[1]).getTime(); rows.push({ t, d: x[iD], name, v: val, w: num(x[iW]) || 0, y: num(x[iY]) || +m[3] }); } rows.sort((a, b) => a.t - b.t); }
     { const v = tab(1), H = hd(v), c = n => H.indexOf(norm(n)), iY = c('Año'), iN = c('Cuenta'), iB = c('Base'), iG = c('Meta de seguidores ganados');
-      for (let i = 1; i < v.length; i++) { const x = v[i], y = num(x[iY]), name = String(x[iN] || '').trim(); if (!y || y < 2000 || !name) continue; goals.push({ y, name, base: num(x[iB]), goal: num(x[iG]) }); } }
-    return { rows, goals };
+      for (let i = 1; i < v.length; i++) { const x = v[i]; if (/^(kpi|lanzamiento)$/.test(norm(x[0]))) break; const y = num(x[iY]), name = String(x[iN] || '').trim(); if (!y || y < 2000 || !name) continue; goals.push({ y, name, base: num(x[iB]), goal: num(x[iG]) }); } }
+    const lan = []; { const v = tab(1), k = v.findIndex(r => norm(r[0]) === 'lanzamiento'); if (k >= 0) { const H = v[k].map(norm), c = n => H.indexOf(norm(n)), dia = t => { const d = dmy(t); return d ? Date.UTC(d[2], d[1] - 1, d[0]) / 864e5 : null; };
+      for (let i = k + 1; i < v.length; i++) { const x = v[i], n = String(x[0] || '').trim(); if (!n) break; const t = dia(x[c('Fecha')]), ref = String(x[c('Se compara contra')] || '').trim(); if (t != null && ref) lan.push({ n, ref, t, r: dia(x[c('Fecha de esa campaña')]) }); } } }
+    return { rows, goals, lan };
   }
   function compact(vrs) {
     const rows = [], miss = [];
