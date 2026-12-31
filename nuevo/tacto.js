@@ -1,37 +1,13 @@
 /* ===== Lo que se maneja con la mano =====
-   kgSim  el tacómetro de Hoy se arrastra hasta la cifra que se busca y dice cuántas piezas harían falta y de qué nivel
+   kgVa   el botón del tacómetro de Hoy que abre cómo viene el mes
    wkStrip  tira de semanas o meses: la pastilla viaja de una a otra y las mismas barras cambian de alto y de color
    brush  arrastrar sobre una gráfica de tiempo elige varios días o semanas y abre sus contenidos con su promedio
    Todo es aritmética con las publicaciones de la selección; no hay pronósticos. */
 
-/* ---- Tacómetro que se arrastra ---- */
-const simT = (e, svg, max) => { const b = svg.getBoundingClientRect(), k = b.width / 220, x = (e.clientX - b.left) / k - GG.cx, y = (e.clientY - b.top) / k - 26 - GG.cy; let a = (Math.atan2(y, x) * 180 / Math.PI - GG.A0 + 720) % 360; if (a > GG.SW) a = a > GG.SW + (360 - GG.SW) / 2 ? 0 : GG.SW; return [a / GG.SW * max, Math.hypot(x, y)]; };
-/* Niveles que ya existen en los datos: con ellos se responde «con qué» */
-function simLv(o, l, up) { const f = QPU[o.k].f, a = l.filter(f), key = o.k === 'er' ? 'f' : 'p', vals = a.map(p => p[o.k]), g = {}; a.forEach(p => { const k = p[key] + (S.pauta === 'all' ? p.paid ? 'p' : 'o' : ''); (g[k] || (g[k] = { id: p[key], pa: p.paid, a: [] })).a.push(p[o.k]); });
-  const G = Object.values(g).filter(x => x.a.length >= MINN).map(x => ({ v: mean(x.a), n: `${o.k === 'er' ? FM[x.id] : PL[x.id]}${S.pauta === 'all' ? x.pa ? ' con pauta' : ' orgánico' : ''}` })).sort((x, y) => up ? y.v - x.v : x.v - y.v)[0];
-  return [G && { v: G.v, t: `lo que promedia ${G.n}` }, { v: quant(vals, up ? .75 : .25), t: `el nivel desde el que empieza el 25% más ${up ? 'alto' : 'bajo'}` }, { v: quant(vals, up ? .9 : .1), t: `el nivel desde el que empieza el 10% más ${up ? 'alto' : 'bajo'}` }].filter(Boolean); }
-function kgSim(el, id, o, cur) { const kg = $('.kg', el), svg = $('svg', kg); kg._o = o; kg._c = cur; simOff(el); if (!svg || cur.v == null) return; if (svg._sim) return; svg._sim = 1;
-  const max = o.meta * 2, NS = 'http://www.w3.org/2000/svg', add = (n, a, at) => { const x = document.createElementNS(NS, n); for (const k in a) x.setAttribute(k, a[k]); at ? svg.insertBefore(x, at) : svg.appendChild(x); return x; };
-  const ghost = add('circle', { class: 'gsg', r: 5, cy: GG.cy, cx: GG.cx + GG.r }, $('.gn', svg)), hit = add('path', { class: 'gsx', d: GGK.arc(0, 1), role: 'slider', tabindex: 0, 'aria-label': `Simular otro ${o.k === 'er' ? 'ER básico' : 'VTR'}: arrastra o usa las flechas`, 'aria-valuemin': 0, 'aria-valuemax': max });
-  $('.gg', kg).insertAdjacentHTML('beforeend', '<button class="gsb" tabindex="-1" aria-hidden="true"></button>'); const bt = $('.gsb', kg);
-  const step = o.k === 'er' ? .05 : .5, put = v => { v = Math.max(0, Math.min(max, v)); if (Math.abs(v - o.meta) < max * .018) v = o.meta; simPaint(el, Math.round(v / step) * step, ghost, hit); };
-  let on = false; hit.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); on = true; hit.setPointerCapture(e.pointerId); kg.classList.add('drg'); hit.focus({ preventScroll: true }); put(simT(e, svg, max)[0]); });
-  hit.addEventListener('pointermove', e => { if (on) { e.stopPropagation(); put(simT(e, svg, max)[0]); } }); const end = () => { on = false; kg.classList.remove('drg'); }; hit.addEventListener('pointerup', end); hit.addEventListener('pointercancel', end); hit.addEventListener('click', e => e.stopPropagation());
-  hit.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); const v = (kg._t ?? kg._c.v) + d * step * (e.shiftKey ? 10 : 1); simPaint(el, Math.round(Math.max(0, Math.min(max, v)) / step) * step, ghost, hit); } else if (e.key === 'Escape' && kg._t != null) { e.stopPropagation(); simOff(el, 1); } });
-  bt.addEventListener('click', e => { e.stopPropagation(); if (kg._t != null) return simOff(el, 1); const v0 = kg._c.v, to = v0 >= o.meta ? Math.min(max, v0 * 1.1) : o.meta; spring(kobj('sim' + id), to, v => simPaint(el, v, ghost, hit), { from: v0 }); });
-  simOff(el); }
-/* Vuelve a la lectura real */
-function simOff(el, back) { const kg = $('.kg', el), g = kg && $('.gg', kg), p = $('.gsm', el); if (p) p.hidden = true; if (!g) return; const o = kg._o, was = kg._t; kg._t = null; SP.delete(kobj('sim' + el.id)); g.classList.remove('sim'); const b = $('.gsb', kg); if (b) b.textContent = 'Simular';
-  if (back && was != null) { const v = kg._c.v, mx = o.meta * 2; g.classList.toggle('ok', v >= o.meta); g.classList.toggle('lo', v < o.meta); spring(kobj('sim' + el.id), v, x => { GGK.paint(g, 0, x / mx, x / mx); $('.ggc b', g).textContent = (x - o.meta >= 0 ? '+' : '−') + Math.abs(x - o.meta).toFixed(Math.abs(x - o.meta) >= 10 ? 1 : 2); }, { from: was }); $('.ggc span', g).textContent = 'puntos contra la meta'; } }
-function simPaint(el, T, ghost, hit) { const kg = $('.kg', el), g = $('.gg', kg), o = kg._o, v = kg._c.v, n = kg._c.n, max = o.meta * 2, dec = o.k === 'er' ? 2 : 1, er = o.k === 'er', first = kg._t == null;
-  if (first) { [kobj('gg' + el.id + 'g'), kobj('ggn' + el.id + 'g')].forEach(k => { SP.delete(k); REST.delete(k); }); g.classList.add('sim'); $('.gsb', kg).textContent = 'Volver'; ghost.setAttribute('transform', `rotate(${(GG.A0 + GG.SW * Math.min(1, v / max)).toFixed(2)} ${GG.cx} ${GG.cy})`); }
-  kg._t = T; GGK.paint(g, 0, T / max, T / max); g.classList.toggle('ok', T >= o.meta); g.classList.toggle('lo', T < o.meta); $('.ggc b', g).textContent = pct(T, dec); $('.ggc span', g).textContent = Math.abs(T - o.meta) < .001 ? 'en la meta' : 'cifra buscada'; hit.setAttribute('aria-valuenow', T.toFixed(dec)); hit.setAttribute('aria-valuetext', pct(T, dec));
-  let p = $('.gsm', el); if (!p) { p = h(`<div class="gsm" aria-live="polite"><b class="gsT"></b><div class="gsr">${[0, 1, 2].map(() => '<div><b></b><span></span><small></small></div>').join('')}</div><small class="gsn"></small></div>`); ($('.opr', el) || $('.row', el)).after(p); }
-  p.hidden = false; const up = T > v, un = k => er ? (k === 1 ? 'post más' : 'posts más') : k === 1 ? 'video más' : 'videos más', a = pool(range()), thin = a.filter(QPU[o.k].f).length < 20, L = thin ? poolSkip(yrR(), '_') : a;
-  if (first || kg._up !== up) { kg._up = up; kg._lv = simLv(o, L, up); } const same = Math.abs(T - v) < (er ? .03 : .3);
-  $('.gsT', p).textContent = same ? `${pct(v, dec)} es la lectura real, con ${fmt(n)} ${o.unit}` : up ? `Para subir de ${pct(v, dec)} a ${pct(T, dec)} harían falta` : `Antes de bajar de ${pct(v, dec)} a ${pct(T, dec)} caben`;
-  $('.gsr', p).hidden = same; if (!same) $$('.gsr>div', p).forEach((d, i) => { const q = kg._lv[i]; d.hidden = !q; if (!q) return; const can = up ? q.v > T : q.v < T, k = can ? Math.max(1, Math.ceil(n * Math.abs(T - v) / Math.abs(q.v - T) - 1e-6)) : 0; d.className = can ? '' : 'no'; $('b', d).textContent = !can ? 'No alcanza' : k > 9999 ? 'Más de 9,999' : fmt(k); $('span', d).textContent = can ? un(k) + ' de ' + pct(q.v, dec) : 'con ' + pct(q.v, dec); $('small', d).textContent = 'Es ' + q.t; });
-  $('.gsn', p).textContent = same ? 'Arrastra la aguja a la cifra que buscas.' : `Es una cuenta con ${thin ? 'las publicaciones del año' : 'las publicaciones de esta selección'}, no un pronóstico.`; }
+/* ---- Lo que viene ----
+   Un botón al pie de cada tacómetro de Hoy abre la cuenta del mes que está corriendo, o del que sigue si a este ya no le quedan días (camino.js). Antes la aguja se arrastraba y decía cuántas piezas harían falta en un periodo ya cerrado: eso no le servía a nadie para decidir */
+const kgMes = () => { const d = new Date(), q = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate(); return MES[(d.getMonth() + (q < 3 ? 1 : 0)) % 12 + 1].toLowerCase(); };
+function kgVa(el, o) { const g = $('.kg .gg', el); if (!g) return; let b = $('.gsb', g); if (!b) { g.insertAdjacentHTML('beforeend', '<button class="gsb"></button>'); b = $('.gsb', g); b.addEventListener('click', e => { e.stopPropagation(); openAsk(b._q); }); } b.textContent = `¿Cómo viene ${kgMes()}?`; b._q = `¿Cómo viene ${kgMes()} contra la meta de ${o.k === 'er' ? 'ER' : 'VTR'}?`; }
 
 /* ---- Selector que viaja ---- */
 function wkStrip() { const el = $('#wst'); if (!el) return; const w = S.pt === 'w', m = S.pt === 'm'; el.hidden = !(w || m) || (w ? LAST < 2 && MINW > 0 : MLAST < 2); if (el.hidden) return;
