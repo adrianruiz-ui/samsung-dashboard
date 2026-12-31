@@ -41,6 +41,7 @@
     const G = [['Para empezar una idea', ['¿Qué fechas vienen?', 'Dame ideas para TikTok', '¿Qué temas funcionan?', '¿Cuánto es normal en Instagram?']], ['Para creativos', ['¿Cuánto dura en promedio un Stay & Play en TikTok?', '¿Qué duración funciona mejor en TikTok?', '¿Qué formato funciona mejor en Instagram?', 'Los 5 TikToks con más compartidos de este año']],
       ['Aprender de los mejores', ['¿Qué hace distintos a los 10 mejores Reels?', '¿Qué tienen en común los 10 mejores TikToks?', 'Enséñame publicaciones gemelas', 'Gemelas donde solo cambia la duración']],
       ['Ponlo a prueba', ['Dicen que los videos cortos jalan más en TikTok', '¿Es cierto que la pauta baja el ER?', 'Dicen que los Reels funcionan mejor que los carruseles', 'Creo que con influencers nos va mejor']],
+      ['Lo aprendido', [`¿Qué aprendimos en ${([...yrs(POSTS)].filter(z => z[1] >= 300).sort((a, b) => b[0] - a[0])[0] || [YEAR])[0]}?`, '¿Qué sigue siendo cierto?', '¿Qué te falta para concluir?']],
       ['La idea o la pauta', ['¿Qué campañas baja la pauta?', camp && `¿En ${camp} fue la idea o fue la pauta?`, camp && `¿Cómo le explico al cliente el ER de ${camp}?`]],
       ['Resultados', ['¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Interacciones básicas de TikTok vs Instagram este mes', prM && `¿Cómo le fue al ${pr[0]} en ${miT(prM[0])}?`, camp && `¿Cómo le ha ido a ${camp}?`, '¿Cómo llegamos a la meta de ER?', '¿Cumplimos los KPIs la semana pasada?']],
       ['Copys', [cp && `ER básico de los posts que digan Mundial en ${cp[0]}`, '¿Qué intención de copy funciona mejor en X?', 'Copys con pregunta en Threads contra el resto', 'Mejores copys firmados por el CM']],
@@ -54,6 +55,7 @@
     ['Aprender de los mejores', '«¿Qué hace distintos a los 10 mejores Reels?» cuenta qué comparten, lo compara con todas las demás y revisa si eso también ayuda fuera de esas 10. «Enséñame gemelas donde solo cambia la duración» junta parejas de publicaciones casi iguales que solo cambian en una cosa.'],
     ['La idea o la pauta', '«¿En esta campaña fue la idea o fue la pauta?», «¿a esta campaña le fue mal?», «¿qué campañas baja la pauta?». Compara lo que llevó pauta solo con otras con pauta y un alcance parecido, y arma una explicación para el cliente lista para copiar.'],
     ['Lo que viene', '«¿Cómo viene enero?», «¿cómo llegamos a la meta de ER?», «¿cómo cerró noviembre contra la meta?». Dice entre qué cifras cerraría el mes, qué tendría que pasar para cumplir la meta y si ya ha pasado antes. Separa lo que decide Ganem de lo que no, y enseña a cuántos meses le ha atinado.'],
+    ['Lo aprendido', '«¿Qué aprendimos en 2026?» pone a prueba las mismas ideas con todo un año y deja solo las que se sostienen; cuando ya hay publicaciones del año siguiente, dice cuáles siguen siendo ciertas. «¿Qué te falta para concluir?» dice cuántas publicaciones faltan, y «¿qué etiquetar primero?», por cuáles empezar.'],
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Cultura y temporadas', 'Fechas de México («¿cómo nos fue en el Buen Fin?», «¿qué viene en febrero?»), temas como futbol, K-pop, humor o mascotas, y familias de producto («los Fold»).'],
     ['Para entender', 'Qué es normal en cada red («¿5% de ER es bueno?»), en qué fijarse primero, qué significa cada métrica e ideas a partir de lo que ya salió bien.'],
@@ -529,6 +531,8 @@
   /* La frase puede ser una plática completa («futbol | ¿y en TikTok?») */
   const lensOf = t => { const c = t.split(' | '); if (c.length === 1) return lensD(sel(t), t); const o = replay({ chain: c }, false); return lensD(own({ c: [], n: [] }, { ...o.sp, group: null }, o.base.lab, o.sp.intent === 'rank' && !!o.sp.topN), t); };
   window.askBase = async () => { await load(); return { all: POSTS, post: p => toP([p])[0] }; };
+  /* Lo que con la última semana ya se puede asegurar (aprende.js), para el aviso de Hoy */
+  window.askNuevo = async () => { await load(); window.EMAK || await smxLoad('aprende.js'); return EMAK.nuevo(API); };
   window.askLens = async t => { await load(); return lensOf(t); };
   const API = { close: () => close(), base: () => BASE, M, all: () => POSTS, parte, pick: p => pick(p), post: p => toP([p])[0], sel, lensD, yrs, lensGo: (d, to) => { if (d.y && d.y !== YEAR && DB.years.includes(d.y)) return LENS.later(d.t, d.y); close(); LENS.set({ ...d, go: to || (['rep', 'ctl'].includes(S.space) ? 'res' : '') }); }, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
@@ -539,6 +543,8 @@
     cree: async (t, seg) => { window.EMAZ || await smxLoad('razona.js'); return EMAZ.cree(t, API, seg); },
     /* La ruta a la meta de ER o de VTR (camino.js) */
     ruta: async f => { window.EMAZ || await smxLoad('razona.js'); window.EMAP || await smxLoad('camino.js'); return EMAP.va(f, API); },
+    /* Lo aprendido, lo que falta para concluir y qué etiquetar primero (aprende.js) */
+    sabe: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAK || await smxLoad('aprende.js'); return EMAK.va(D, API); },
     /* Qué hace distintos a los mejores, y las parejas gemelas (distinto.js, que razona con razona.js) */
     /* rk: el ranking que está en pantalla, con todas las publicaciones entre las que se eligió */
     rk: b => { const sp = b && b.spec; if (!sp || sp.intent !== 'rank' || (sp.topN || 10) < 5) return null; const sc = scopeOf(sp), r = prioR(A.askRun(sp, WIDE ? poolOf(sp) : sc.posts, { ctx: { fetchedAt: Date.now() } })); return (r.posts || []).length > 14 ? { spec: sp, list: r.list, posts: r.posts, metricK: r.metricK, chips: r.chips, scopeText: sc.txt } : null; },
