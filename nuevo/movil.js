@@ -13,6 +13,8 @@
   const mark = k => { if (k === at) return; at = k; [...el.children].forEach((b, i) => { const on = i === k; b.classList.contains('on') !== on && b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
     const b = el.children[k]; b && el.scrollTo({ left: Math.max(0, b.offsetLeft - 44), behavior: shown && !RM ? 'smooth' : 'auto' }); };
   const show = v => { if (v === shown) return; shown = v; el.classList.toggle('in', v); el.inert = !v; };
+  /* Al cambiar de espacio se va en ese mismo cuadro: deslizándose se quedaba un momento encima del encabezado */
+  window.mchOff = () => { if (!shown) return; el.style.transition = 'none'; show(false); acc = 0; hold = 0; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = ''; })); };
   el.inert = true;
   /* Leer primero, escribir después: onScr junta las lecturas de todos antes de tocar la página */
   onScr(y => { const dy = y - lastY; lastY = y; if (VW > 640) return shown ? () => show(false) : null;

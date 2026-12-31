@@ -530,7 +530,7 @@ body.tv.present #main>*{opacity:.12}body.tv.present #main>.chap,body.tv.present 
 .relp a:hover i,.relp a:focus-visible i{background:var(--accent);color:var(--onac)}
 .brg{margin:-8px 0 0 32px;max-width:880px;font-size:13px;line-height:1.5;color:var(--ink2)}.brg:empty{display:none}
 #rlM{display:none}
-@media (max-width:760px){.relp{font-size:13.5px;line-height:1.56}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
+@media (max-width:760px){.relp{font-size:13.5px;line-height:1.56}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px;padding-left:0}.rel.cl .relp{--rh:calc(6*1.56em);max-height:var(--rh);overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(var(--rh) - 1.7em),transparent var(--rh));mask-image:linear-gradient(#000 calc(var(--rh) - 1.7em),transparent var(--rh))}}
 .rv{opacity:0;transform:translateY(28px) scale(.985);animation:none!important}.rv.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .75s var(--ease)}
 body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv.in b{transform:none;transition:transform .6s var(--boing) .15s}
 /* EMA: su símbolo y cómo se mueve. En reposo el punto respira; al escribirle las barras de la E se mueven (escucha); una señal las recorre mientras busca; al contestar el punto cae en su lugar */
@@ -562,7 +562,7 @@ body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv
 .eaA{container-type:inline-size}@container (max-width:900px){.eaB{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px}.eaV{align-self:start}.eaT{padding-right:28px}.eaN{grid-column:1/3;grid-row:2;padding:0;border:0;justify-self:start;max-width:calc(100% - 128px)}.eaN span{white-space:normal}.eaN b{font-size:20px}.eaG{grid-column:1/3;grid-row:2;justify-self:end;align-self:end}.eaX{position:absolute;right:8px;top:8px;margin:0}}
 @media (max-width:760px){.eaA{grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}.eaS{width:32px;height:32px;margin-top:12px}.eaS .emi{width:17px;height:17px}.eaB{gap:12px 14px;padding:14px}.eaB::before{top:28px}.eaC{width:56px}.eaT{padding-right:24px}.eaT b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.eaS,.eaB,.eaC i,.eaS .emi .e-d{animation:none!important}}
-#rlE{display:flex;align-items:center;gap:8px}#rlE .emi{width:16px;height:16px;color:var(--ink)}.sit .emi{--emd:var(--vol)}
+#rlE{display:flex;align-items:center;gap:8px}.rlp{font-style:normal}#rlE .emi{width:16px;height:16px;color:var(--ink)}.sit .emi{--emd:var(--vol)}
 .emch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}.emch button{min-height:26px;padding:0 6px;margin:0 -2px;border-radius:6px;color:var(--ink2);text-align:left}.emch button:hover{color:var(--ink);text-decoration:underline}.emch i{font-style:normal;color:var(--ink3)}.emch b{font-weight:600;color:var(--ink)}.emgo{align-items:center}
 /* ¿Por qué?: el botón (con la A de EMA) y el panel que desglosa un número */
 .whB{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px 0 9px;border-radius:15px;background:var(--soft);color:var(--ink);font:600 12px var(--body);white-space:nowrap;transition:background .15s}.whB .emi{width:14px;height:14px;color:var(--ink)}.whB .emi .e-d{animation:none}.whB:hover{background:var(--hm0)}
@@ -1690,7 +1690,8 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* Pantalla de entrada: es la antesala del tablero. Sin caja: el contenido vive dentro de la carátula del tacómetro, que lleva sus leyendas como un instrumento. Fondo con luces de la paleta; saludo por hora y por nombre (el nombre se guarda solo en este navegador) */
 .gbg{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:gFd .7s .3s backwards;transition:opacity .6s var(--ease) .2s}#gate.ask .gbg{animation-delay:0s}#gate.out .gbg{opacity:0}@keyframes gFd{from{opacity:0}}
 .gbg>i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.2;will-change:transform}
-.gbg>i:nth-child(1){left:-18vmax;top:-26vmax;background:var(--accent);animation:gbA 26s ease-in-out infinite alternate}.gbg>i:nth-child(2){right:-22vmax;bottom:-30vmax;background:var(--vol);animation:gbA 32s ease-in-out infinite alternate-reverse}.gbg>i:nth-child(3){left:38%;top:54%;width:36vmax;height:36vmax;background:var(--mark);opacity:.12;animation:gbA 38s ease-in-out infinite alternate}
+/* Las luces van como imagen y no como color: Safari pinta la barra de estado con el color del elemento fijo que toca el borde de arriba, y quedaba una franja celeste */
+.gbg>i:nth-child(1){left:-18vmax;top:-26vmax;background:linear-gradient(var(--accent),var(--accent));animation:gbA 26s ease-in-out infinite alternate}.gbg>i:nth-child(2){right:-22vmax;bottom:-30vmax;background:var(--vol);animation:gbA 32s ease-in-out infinite alternate-reverse}.gbg>i:nth-child(3){left:38%;top:54%;width:36vmax;height:36vmax;background:var(--mark);opacity:.12;animation:gbA 38s ease-in-out infinite alternate}
 @keyframes gbA{to{transform:translate3d(9vmax,6vmax,0) scale(1.12)}}
 .gbg svg{--gz:min(94vmin,860px);position:absolute;left:50%;top:50%;width:var(--gz);height:var(--gz);margin:calc(var(--gz) / -2) 0 0 calc(var(--gz) / -2);overflow:visible;transition:transform 1.05s cubic-bezier(.45,0,.2,1);will-change:transform}
 /* Salida: la carátula se abre hacia quien mira, como si se atravesara, y detrás queda el tablero. Mientras carga, la aguja grande gira más rápido */
@@ -1768,6 +1769,15 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 @media (max-width:640px){.ask{padding-top:0}.askp{max-height:calc(94*var(--vh))}.est{padding:14px 16px 20px;gap:18px}.esb{padding:20px 16px 24px;gap:24px}.esS{gap:10px}.esS h2{font-size:21px}.esS .emi{width:20px;height:20px}.esN b{font-size:48px}.esA{grid-template-columns:132px minmax(0,1fr);gap:18px 16px}.esA:not(.r)>.esB,.esA:not(.r) .esNF{display:contents}.esH small{white-space:nowrap}.esA:not(.r) .esV{grid-row:1/3}.esA:not(.r) .esS{display:block}.esA:not(.r) .esS .emi{margin-bottom:8px}.esA:not(.r) .esS h2{font-size:18px}.esA:not(.r) .esN{align-self:end}.esA:not(.r) .esN b{font-size:36px}.esA:not(.r) :is(.esF,.esM,.esY){grid-column:1/-1;min-width:0}.esA.r{grid-template-columns:minmax(0,1fr)}.esV.sm{width:172px}.esF{gap:14px 20px}.esF>div{flex:1 1 40%}.esF b{font-size:20px}
 .esR button,.esR button.hi{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px;margin:0 -8px;width:auto;box-sizing:border-box}.esR.n3 button,.esR.n3 button.hi{grid-template-columns:minmax(0,1fr) auto}.esR i{grid-column:1/-1;grid-row:2}.esR small{grid-column:1/-1;grid-row:3}.esU>div{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 0;margin:0}.esU i{grid-column:1/-1;grid-row:2}.esU small{grid-column:1/-1;grid-row:3}
 .esI button{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:6px 8px}.esI i{grid-column:1/-1;grid-row:2}.esI small{display:none}.esXr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 6px;padding:8px 0}.esXr>span{grid-column:1/-1;grid-row:1}.esXr>span small{display:inline;margin-left:6px}.esXr>i{grid-row:3}.esXr>b{grid-row:2;font-size:16px}.esXr>b.b{text-align:right}.esXr>b{text-align:left}.esXr>i.b{grid-column:2}.esH b{font-size:19px}.es2.e{grid-template-columns:minmax(0,1fr)}.esKs{margin:0 -16px;padding:0 16px 6px;scroll-padding:16px}.esK{flex-basis:150px}.esCb{height:160px}.esCb b{font-size:10.5px}.esCb button:not(.hi) b{display:none}.esC1 em{margin-left:0;flex-basis:100%}.esW{padding:16px}}
+/* ===== El núcleo de EMA (nucleo.js) =====
+   La ventana guarda su tamaño para que nada brinque entre preguntar y contestar. `.emn` es la capa donde EMA piensa: tapa la respuesta anterior mientras se escribe y se quita en cuanto la nueva está lista */
+.askp.emP{position:relative;height:min(calc(92*var(--vh)),800px)}.emP .askb{flex:1}.askb.sc>.est:last-child{flex:1}
+.emn{position:absolute;left:0;right:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}.emn.on{pointer-events:auto}.emn canvas{position:absolute;inset:0;width:100%;height:100%}
+.emnB{position:absolute;inset:0;padding:16px 28px;display:grid;gap:20px;align-content:start;opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s .16s;--ink:#FFF6EE;--ink2:#C6C4E8;--ink3:#ABA9D6;--line:rgba(255,232,214,.16);--accent:#A1D9F5;--emd:#FFB199;color:var(--ink);background:radial-gradient(circle at var(--nx,66%) var(--ny,50%),rgba(161,217,245,.2),rgba(91,89,201,.3) calc(var(--nr,200px)*.6),rgba(91,89,201,.12) calc(var(--nr,200px)*1.5),transparent calc(var(--nr,200px)*2.4)),linear-gradient(180deg,#2A2878,#17163F 84%)}.emn.on .emnB{opacity:1;visibility:visible;transition:opacity .12s linear}
+.emnB .esU1{min-height:26px}.emnB .esS{max-width:min(420px,38%)}.emnV{max-width:min(420px,38%)}.emnV span{display:block;font-size:13px;color:var(--ink2)}.emnV b{display:block;margin-top:4px;font:600 34px/1.1 var(--display);letter-spacing:-.025em;color:var(--accent);overflow-wrap:anywhere}
+.emh{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:232px;padding:28px 36px}.emh h2{font:600 34px/1.15 var(--display);letter-spacing:-.025em;text-wrap:balance}.emh p{margin-top:10px;font-size:15px;color:var(--ink2)}.emhL{height:124px}
+.est.nf :is(.esR u,.esU u,.esXr u,.esCb i,.esYb i,.esP i,.esI u){animation:none!important}.est.nf.go :is(.esR u,.esU u,.esXr u,.esCb i,.esYb i,.esP i,.esI u):not(.ok),.est.nf.go .esTb:not(.ok) .ln{opacity:0!important}
+@media (max-width:699px){.askp.emP{height:calc(94*var(--vh))}.emnB{padding:14px 16px;gap:10px}.emnB .esU1{display:none}.emnB .esS,.emnV{max-width:none}.emnB .esS h2{font-size:19px}.emnV{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.emnV b{font-size:20px;margin:0}.emh{grid-template-columns:minmax(0,1fr);min-height:0;gap:18px;padding:22px 16px 26px}.emh h2{font-size:24px}.emh p{margin-top:6px;font-size:13.5px}.emhL{height:84px}}
 /* ---- Celular, vuelta del 31-dic (movil.js) ----
    Menos encabezado y más tablero: logos y acciones en una fila, el estado en un renglón, y la primera cifra ya se ve al abrir.
    Lo que se quita de la fila sigue a la mano: actualizar es el botón «Sincronizado», presentar está en el buscador, y la fecha ya la dice el centro de control. */
@@ -1778,7 +1788,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   .brand .subl{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;gap:10px;min-width:0}.brand .state{display:block;position:relative;padding-left:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.brand .state::before{position:absolute;left:0;top:50%;margin-top:-3.5px}.brand #live{flex:none;font-size:12px}
   .wrap{gap:12px}
   /* Capítulos a la mano: sale de abajo del centro de control al subir con el dedo y se guarda al bajar. Va pegada a él, así no queda una rendija por donde se asome el texto de la página */
-  .mch{position:fixed;left:12px;right:12px;top:40px;z-index:19;display:flex;gap:2px;align-items:center;padding:31px 5px 5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:0 0 22px 22px;background:var(--over,var(--card));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);visibility:hidden;transform:translateY(-44px);transition:transform .3s var(--ease),visibility 0s .3s}
+  .mch{position:fixed;left:12px;right:12px;top:40px;z-index:19;display:flex;gap:2px;align-items:center;padding:31px 5px 5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:0 0 22px 22px;background:linear-gradient(var(--over,var(--card)),var(--over,var(--card)));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);visibility:hidden;transform:translateY(-44px);transition:transform .3s var(--ease),visibility 0s .3s}
   .mch.in{visibility:visible;transform:none;transition:transform .3s var(--ease),visibility 0s}
   .mch button{flex:none;display:flex;align-items:center;gap:8px;min-width:32px;height:32px;padding:0;border-radius:999px;color:var(--ink2);font:500 12.5px/1 var(--body);position:relative}.mch button::after{content:"";position:absolute;inset:-6px -2px}
   .mch button b{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font:600 12.5px var(--display)}.mch button span{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;color:var(--ink)}
@@ -1786,8 +1796,8 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   .mch::-webkit-scrollbar{display:none}body.present .mch,body.tv .mch{display:none}
   /* La fuente de cada tarjeta cabe en un renglón; se toca para leerla completa */
   .tile>.srcb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;cursor:pointer}.tile>.srcb.opn{display:block}
-  /* El relato de Hoy no es protagonista: cuatro renglones y «Leer completo» */
-  .rel.cl .relp{-webkit-line-clamp:4}
+  /* El relato de Hoy no es protagonista: cuatro renglones y «Leer completo». Se corta por altura y se desvanece: -webkit-line-clamp en Safari ponía los puntos en el cuarto renglón y dejaba ver los siguientes. El periodo ya lo dice el centro de control, justo encima */
+  .rel.cl .relp{--rh:calc(4*1.56em)}.rlp{display:none}.rel{column-gap:12px}
   /* Campañas contra las metas: lo que no tiene datos no ocupa renglón */
   .cpr .cpk.na{display:none}
   /* Mapa: los controles en una fila que se desliza, para que el árbol suba */
@@ -1798,6 +1808,10 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 @media (max-width:340px){.row:has(>.kg){flex-wrap:wrap}#varSeg button{padding:0 9px;font-size:12px}}
 @media (max-width:374px){.brand b .lgs .lgG{height:20px}.brand b .lgs .lgS{height:9.5px;margin-bottom:5px}.brand b .lgs{gap:7px}.top{gap:8px 4px}.top .ib,.top .askbtn{width:36px;height:36px;min-height:36px}}
 @media print{.mch{display:none}}
+.thk>*{display:none!important}
+/* La gráfica por día o por semana (div.wkc, charts.js) comparte nombre de clase con las fichas del Weekly (button.wkc, weekly.js), cuyos estilos entran al abrir Reporte semanal: sin esto, al volver a Resultados
+   la gráfica quedaba en una caja de 24 px y se encimaba con lo que sigue */
+div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:inherit;color:inherit}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
