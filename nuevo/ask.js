@@ -387,8 +387,10 @@
   const free = sp => WIDE ? POSTS : scopeOf({ ...sp, periods: NOPER }).posts, now1 = sp => sp.periods.length ? sp.periods : WIDE ? [] : perNow();
   const wkish = ps => ps.length > 0 && ps.every(z => ['week', 'weeks', 'days'].includes(z.kind));
   /* La misma cifra, periodo por periodo, con los tramos que entran en la respuesta marcados */
-  function series(r, mk) { const sp = r.spec, by = wkish(now1(sp)) ? 'week' : 'month', mine = new Set(r.posts); let R = [];
-    try { R = A.askRun({ ...sp, intent: 'group', group: by, periods: [], metrics: [mk], topN: null, breakdownDim: null, vsRest: false, order: 'desc' }, free(sp), { ctx: { fetchedAt: Date.now() } }).rows || []; } catch (e) { return { by, rows: [], hi: [] }; }
+  function series(r, mk) { const sp = r.spec, by = wkish(now1(sp)) ? 'week' : 'month', mine = new Set(r.posts); let R = [], a = 1e9, b = -1e9; r.posts.forEach(p => { const n = A.askD(p).n; if (n != null) { a = Math.min(a, n); b = Math.max(b, n); } }); if (b < a) return { by, rows: [], hi: [] };
+    /* El motor entrega a lo más 60 grupos, de lo más viejo a lo más nuevo: solo se le da el tramo que se va a dibujar */
+    const span = free(sp).filter(p => { const n = A.askD(p).n; return n != null && n >= Math.min(a, b - (by === 'week' ? 98 : 400)) && n <= b + 7; });
+    try { R = A.askRun({ ...sp, intent: 'group', group: by, periods: [], metrics: [mk], topN: null, breakdownDim: null, vsRest: false, order: 'desc' }, span, { ctx: { fetchedAt: Date.now() } }).rows || []; } catch (e) { return { by, rows: [], hi: [] }; }
     R = [...R].sort((a, b) => a.key - b.key); const on = R.map(z => z.posts.filter(p => mine.has(p)).length > z.posts.length * .4), last = on.lastIndexOf(true), first = on.indexOf(true); if (last < 0) return { by, rows: [], hi: [] };
     const from = Math.max(0, Math.min(first, last - 11)), rows = R.slice(from, last + 1); return { by, rows, hi: rows.map((_, i) => on[from + i] ? i : -1).filter(i => i >= 0) }; }
   function prevStats(r) { const sp = r.spec, ps = now1(sp); if (ps.length !== 1 || ps[0].kind === 'year' || !ps[0].prev) return null; const pv = ps[0].prev(); if (!pv) return null; const q0 = A.askRun({ ...sp, intent: 'list', metrics: [], group: null, periods: [pv] }, free(sp), { ctx: { fetchedAt: Date.now() } }); return q0.stats && (q0.posts || []).length ? { label: pv.label, s: q0.stats } : null; }
