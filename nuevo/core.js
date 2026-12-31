@@ -98,6 +98,10 @@ const linkParse = hs => { const m = String(hs || '').replace(/^#/, '').match(/^(
 const linkState = L => { Object.assign(S, { space: L.space, pt: L.pt, end: Math.min(LAST, Math.max(1, L.end)), pauta: L.pauta }); if (L.mons) S.mons = normMons(L.mons); };
 /* Cambiar de año recarga la página: la liga se queda sin año para que no regrese al anterior */
 const goYear = (y, wait) => { LK.lock = true; try { localStorage.setItem('smx-year', y); sessionStorage.setItem('smx-keep', '1'); } catch (e) {} history.replaceState(null, '', '#' + linkBase()); setTimeout(() => location.reload(), wait || 0); };
+/* Una pregunta para EMA en la dirección: «#ema=ER%20básico%20de%20Instagram» abre su ventana con la pregunta hecha (así la llama el menú de la hoja).
+   Va después del # para que nunca viaje a un servidor. Solo pregunta: si la frase pide hacer algo, EMA espera el clic de siempre. */
+const emaQ = hs => { const m = String(hs || '').match(/^#ema(?:=(.*))?$/); if (!m) return null; try { return decodeURIComponent((m[1] || '').replace(/\+/g, ' ')).trim().slice(0, 300); } catch (e) { return ''; } };
+let EMAQ = emaQ(location.hash);
 (() => { const L = linkParse(location.hash); if (!L) return; if (KEEP) { linkState(L); LK.q0 = L.q; } else S.space = L.space; })();
 /* El periodo es una semana, uno o varios meses, o el año completo. Un rango de meses lleva además cuáles son (r.ms) para contar solo sus publicaciones. */
 const range = () => S.pt === 'y' ? [1, LAST] : S.pt === 'm' ? monsRange(S.mons) : [S.end, S.end];
