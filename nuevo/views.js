@@ -1,5 +1,6 @@
 /* ===== Vistas ===== */
 const main = $('#main');
+main.addEventListener('click', e => { const b = e.target.closest('[data-why]'); if (!b) return; e.stopPropagation(); qpAll(b, b.dataset.why, range(), prevRange(), true); });
 /* Parte de un total sin redondeos que engañen: ni «100%» cuando falta algo, ni «0.0%» cuando hay algo */
 const shareTxt = f => f >= .9995 && f < 1 ? '99.9%' : f >= .995 && f < 1 ? (f * 100).toFixed(1) + '%' : f >= .1 ? Math.round(f * 100) + '%' : f > 0 && f < .0005 ? 'menos de 0.1%' : (f * 100).toFixed(1) + '%';
 const poolSkip = (r, skip, extra) => { const keep = S.flt[skip]; delete S.flt[skip]; const out = pool(r, extra); if (keep != null) S.flt[skip] = keep; return out; };
@@ -17,7 +18,7 @@ function opRow(el, id, l, of, o) { let b = $('.opr', el); if (!b) { b = h('<div 
   $$('button', b).forEach((x, k) => { const v = q[k]; $('b', x).textContent = pct(v.v); $('small', x).textContent = `${fmt(v.n)} ${un(v.n)}`; x.className = v.v >= o.meta ? 'ok' : ''; $('i', x).style.transform = `scaleX(${Math.min(1, v.v / mx).toFixed(4)})`; $('u', x).style.left = (o.meta / mx * 100).toFixed(2) + '%'; x.setAttribute('aria-label', `${k ? 'Con pauta' : 'Orgánico'}: ${pct(v.v)} en ${fmt(v.n)} ${un(v.n)}. Ver los contenidos`); }); }
 const MESES = [, 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const FL = { m: ['Mes', MESES], p: ['Red', PL], f: ['Formato', FM], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], inf: ['Influencer', ['Sin influencer', 'Con influencer']], ...(LCUT.li.length ? { li: ['Intención', LCUT.li] } : {}), ...(LCUT.ls.length ? { ls: ['Signal', LCUT.ls] } : {}) };
-const tileHd = (eyebrow, id) => `<div class="hd"><div><div class="eyebrow">${eyebrow.replace(/ · /g, '\u00a0· ')}</div><h2 id="${id}T"></h2></div><div class="hdr"><span class="pill flat sum" id="${id}P" hidden></span><button class="more" data-menu="${id}" aria-label="Más opciones de esta tarjeta">⋯</button></div></div>`;
+const tileHd = (eyebrow, id, why) => `<div class="hd"><div><div class="eyebrow">${eyebrow.replace(/ · /g, '\u00a0· ')}</div><h2 id="${id}T"></h2></div><div class="hdr"><span class="pill flat sum" id="${id}P" hidden></span>${why ? `<button class="whB" data-why="${why}">${EMA_I}<span>¿Por qué?</span></button>` : ''}<button class="more" data-menu="${id}" aria-label="Más opciones de esta tarjeta">⋯</button></div></div>`;
 /* Pastilla resumen de la tarjeta y caja de hallazgo */
 const sum = (id, txt, tone) => { const e = $('#' + id + 'P'); if (!e) return; e.hidden = !txt; e.textContent = txt || ''; e.className = 'pill sum ' + (tone || 'flat'); };
 const find = (id, ttl, txt) => { const e = $('#' + id + 'F'); if (e) e.innerHTML = ttl ? `<b>${esc(ttl)}</b>${esc(txt || '')}` : ''; };
@@ -249,8 +250,8 @@ function buildHoy() {
   <section class="rel s12 cl" id="rl"><div class="eyebrow" id="rlE"></div><button class="lnk" id="rlC">Copiar relato</button><p class="relp" id="rlP"></p><button class="lnk" id="rlM" aria-expanded="false">Leer completo</button></section>
   <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
   ${wstHTML()}
-  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
-  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
+  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE', 'er')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
+  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV', 'vtr')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
   <section class="tile s12" id="gr"><div class="hd"><div><div class="eyebrow" id="grEy"></div><h2 id="grT"></h2></div></div><div class="wfs" id="grB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Dónde se gana y dónde se pierde la meta?</h3><p class="brg s12" id="bg2"></p>
   <section class="tile s6" id="fm">${tileHd(term('ER básico') + ' por formato · Instagram', 'fm')}<div class="bars" id="fmB"></div><div class="fmi" id="fmI"></div><div class="find" id="fmF"></div></section>
