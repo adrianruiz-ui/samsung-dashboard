@@ -5,6 +5,7 @@
    Volumen: el arco va montado en un aro con luz arriba y sombra abajo, la pista es un canal hundido, la lectura es un tubo con brillo y sombra propios
    y el botón una esfera. Todo es vector con degradados (sin filtros SVG, que en algunos navegadores se ven borrosos). Con ratón la carátula se inclina hacia el puntero (fx.js). */
 const GG = { cx: 110, cy: 106, r: 86, A0: 150, SW: 240, N: 40 };
+let RPWH = { w: 0, h: 0 };
 function ggKit() { const { cx, cy, r, A0, SW, N } = GG, cl = t => Math.max(0, Math.min(1, t)), rad = t => (A0 + SW * cl(t)) * Math.PI / 180, pt = (t, rr) => [cx + rr * Math.cos(rad(t)), cy + rr * Math.sin(rad(t))], f = v => v.toFixed(2);
   const arc = (t0, t1, rr = r) => { const [x0, y0] = pt(t0, rr), [x1, y1] = pt(t1, rr); return `M${f(x0)} ${f(y0)}A${rr} ${rr} 0 ${(cl(t1) - cl(t0)) * SW > 180 ? 1 : 0} 1 ${f(x1)} ${f(y1)}`; }, RH = r + 3.2, RS = r - 3.5;
   /* o: id, mark (posición 0 a 1 de la referencia), markTxt, e0 y e1 (rótulos de los extremos), mid (rótulos intermedios [[t, texto]]) */
@@ -109,7 +110,8 @@ function rpData(w) {
   return { w, pw, cur, prv, hasPrev, A, B, v, vp, e, ep, e3, vt: rpVtrAll(cur), nets, erf, trend, fol, byE, byV, cams };
 }
 function updRep() {
-  { const w = rpWeek(); (window.wkReady || (window.wkReady = smxLoad('weekly.js'))).then(() => { const e = $('#rpWk'); e && S.space === 'rep' && rpWeek() === w && wkMount(e, w); }).catch(err => { window.wkReady = null; console.error(err); const e = $('#rpWk'); if (e) e.innerHTML = '<p class="note">No se pudo armar el Weekly. Recarga la página.</p>'; }); }
+  /* El armador del Weekly llega un instante después que lo demás y empujaba el reporte interno hacia abajo: su lugar se aparta con el alto que tuvo la última vez en este ancho de ventana */
+  { const w = rpWeek(), e0 = $('#rpWk'); if (e0 && RPWH.w === VW && RPWH.h) e0.style.minHeight = RPWH.h + 'px'; else if (e0 && !TCH && e0.firstElementChild && e0.firstElementChild.matches('p.note')) { const w0 = e0.offsetWidth; if (w0 >= 1000) e0.style.minHeight = Math.round(w0 * 1.15) + 'px'; } /* la primera vez, un alto aproximado (dos columnas): queda corto a propósito, para crecer un poco y nunca encogerse */ (window.wkReady || (window.wkReady = smxLoad('weekly.js'))).then(() => { const e = $('#rpWk'); if (!(e && S.space === 'rep' && rpWeek() === w)) return; wkMount(e, w); setTimeout(() => { if (!e.isConnected) return; e.style.minHeight = ''; rd(() => { RPWH = { w: VW, h: e.offsetHeight }; }); }, 1500); }).catch(err => { window.wkReady = null; console.error(err); const e = $('#rpWk'); if (e) e.innerHTML = '<p class="note">No se pudo armar el Weekly. Recarga la página.</p>'; }); }
   const w = rpWeek(), D = rpData(w), { A, B, hasPrev, pw } = D, nm = noMx(D.cur), dR = nm ? NaN : hasPrev ? rpD(A.reach, B.reach) : null, dI = nm ? NaN : hasPrev ? rpD(A.basic, B.basic) : null, dN = hasPrev ? rpD(A.n, B.n) : null, ec = enCurso([w, w]);
   $('#rpW').innerHTML = `Semana ${w}<small>${wkDates(w)}</small>`; $('#rpPv').disabled = w <= 1; $('#rpNx').disabled = w >= LAST;
   const scE = rpScope(), wl = A.n ? 0 : pool([1, LAST]).reduce((m, o) => Math.max(m, o.w), 0); head($('#rpT'), A.n || !scE ? `Semana ${w}: ${fmt(A.n)}\u00a0${A.n === 1 ? 'publicación' : 'publicaciones'} para el Weekly` : `Semana ${w}: sin publicaciones de ${scE.replace(/^solo /, 'contenido ')}`);

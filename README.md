@@ -796,3 +796,13 @@ Una segunda prueba en iPhone marcó tropiezo al bajar (46 ms) y más tiempo al e
 - **Entrar por primera vez cuesta más que regresar**: cerca de 48 ms contra 34, igual en la versión anterior. Al comparar dos pruebas, las dos recién abierto el tablero o las dos después de recorrerlo; el resultado copiado ya dice cuánto llevaba abierto y con qué periodo.
 - **Lo que no funcionó**: partir en cuadros la entrada al Mapa. En WebKit lo dejaba vacío de 310 a 410 ms, contra unos 140. Con cada `yield` nuevo hay que medir las dos cosas: el cuadro más lento y cuánto tarda en verse.
 - Comprobado: 239 tarjetas idénticas en teléfono y en computadora, siete espacios sin errores en claro y oscuro, 320, 360 y 375 de ancho sin desbordes, y en WebKit todas las tarjetas aparecen al llegar a ellas.
+
+### Computadora: nada brinca al entrar a un espacio ni al cambiar de semana
+
+Una revisión cuadro por cuadro mostró de dónde venían los números que «saltaban» al abrir una sección.
+
+- **Entrar a un espacio**: las tarjetas de arriba se llenan en varios cuadros y, mientras tanto, se veían vacías, con su título de fábrica y otro alto (en Resultados, la segunda pregunta decía «el año, semana por semana» un instante; en Hoy, las dos tarjetas de meta bajaban 68 px cuando aparecía la tira de semanas). Ahora el espacio espera oculto esos cuadros y aparece ya armado (`lzHold`, `lzShow`, `lzFar` en `views.js`; clase `lzw` en `#main`). Solo en computadora y con tope de 420 ms. El corrimiento medido al entrar baja de 0.09 a 0.02 en Resultados y de 0.04 a 0.01 en Hoy; lo que queda es el menú lateral, que se abre a propósito.
+- **Relato de Hoy**: cambia de largo con cada semana y empujaba todo lo de abajo. En computadora su alto solo crece mientras no cambie el ancho de la ventana (`RLH`), y el renglón de lo que Creatividad encuentra tiene su lugar apartado mientras se busca (`.rlw`).
+- **Reporte semanal**: el armador del Weekly llega después que lo demás y empujaba el reporte interno más de una pantalla. Su lugar se aparta con el alto que tuvo la última vez en ese ancho (`RPWH` en `report.js`); la primera vez, con un alto aproximado que queda corto a propósito.
+- **Sin cambio**: teléfono (sigue con su armado por partes), movimiento reducido y el contenido de las tarjetas.
+- **Cómo se midió**: `salta.js` (serie de valores de cada cifra y corrimientos de layout al entrar) y `cine.js` (cuadros de la entrada) junto a las demás herramientas de medición.

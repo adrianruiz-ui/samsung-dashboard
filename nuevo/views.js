@@ -473,6 +473,7 @@ function* updHoyG() {
 }
 /* Hoy como relato continuo: el periodo en un párrafo (cada frase lleva a su capítulo) y, bajo cada pregunta, una frase puente que arrastra lo que se acaba de ver.
    Todo sale de las mismas cifras que pintan las tarjetas, así que obedece al periodo, la pauta y los filtros */
+let RLH = { w: 0, h: 0 };
 function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
   const igOk = !S.flt.p || fHas('p', IG), E = igOk && er.v != null ? er : null, V = vt.v != null ? vt : null, B = t => `<b>${t}</b>`, n = cur.length, out = [];
   const gap = (x, m) => { const d = Math.abs(x - m); return d.toFixed(d < 10 ? 2 : 1); }, pts = (x, m) => `${gap(x, m)} puntos ${x >= m ? 'arriba' : 'debajo'} de la meta de ${m}%`;
@@ -494,9 +495,12 @@ function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
     if (RL.top) { const o = RL.top; out.push([3, `La pieza más alta por ${RL.isE ? 'interacción' : 'retención'}: ${esc(FM[o.f])} de ${esc(PL[o.p])} del ${esc(String(o.d).slice(0, 5))}, con ${B(pct(RL.isE ? o.er : o.vtr, RL.isE ? 2 : 1))} de ${RL.isE ? 'ER básico' : 'VTR'}.`]); }
     out.push([last, nA ? `${nA === 1 ? 'Un punto pide' : nA + ' puntos piden'} revisión. El primero: ${esc(al[0][1])}.` : noMx(cur) ? 'Lo que sigue: capturar alcance, interacciones y tiempo de vista.' : 'Nada urgente por atender.']);
   }
-  { const cv = n ? cvFind(r, true) : null; cv && out.push(['cre', cv.html]); }
-  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
+  /* Lo que Creatividad encuentra llega un par de segundos después y empujaba las tarjetas: mientras se busca, su renglón ya tiene apartado el lugar */
+  let rlW = ''; { const cv = n ? cvFind(r, true) : null; if (cv) out.push(['cre', cv.html]); else if (n && !TCH && VW >= 900) { const w = Math.min(LAST, r[1]), has = cvList(w); if (has.length >= MINN * 3 && !AXC.has(axSig(has, 'ix', cvSalt(w)))) rlW = ' <span class="rlw" aria-hidden="true">' + 'Creatividad encontró una combinación que rinde más que lo normal. '.repeat(4) + '</span>'; } }
+  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ') + rlW;
   if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
+  /* El relato cambia de largo con cada semana y todo lo de abajo brincaba: en computadora su alto solo crece, nunca se encoge, mientras no cambie el ancho de la ventana */
+  if (!TCH && VW >= 900) { if (RLH.w === VW && RLH.h) P0.style.minHeight = RLH.h + 'px'; rd(() => { const h = P0.offsetHeight; return () => { if (RLH.w !== VW) RLH = { w: VW, h: 0 }; if (h > RLH.h) { RLH.h = h; P0.style.minHeight = h + 'px'; } }; }); }
   P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
   { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span><span class="rlh">Hola${nm ? ', ' + esc(nm) : ''}. </span>Esto es lo importante<i class="rlp"> · ${esc(per)}</i></span>`; } /* EMA cuenta el periodo */
   /* Puentes */
@@ -1094,6 +1098,10 @@ const LZQ = new WeakMap(), lzIQ = lzIO && TCH ? lzObs(LZQ, '150%') : null, lzAt 
 const lzWatch = () => { if (lzIO) for (const c of main.children) { lzIO.observe(c); lzIQ && lzIQ.observe(c); } };
 const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
 const lzSig = () => chaps().map(c => c.textContent).join('|');
+/* Entrar a un espacio en computadora: las tarjetas de arriba se llenan en varios cuadros y, mientras tanto, se veían vacías, con su título de fábrica y otro alto; al llenarse brincaba todo.
+   Ahora el espacio espera oculto esos pocos cuadros y aparece ya armado. lzFar: el bloque que sigue ya se sabe que queda lejos de la vista. */
+let lzwT = 0; const lzFar = id => { if (id == null || !lzIO) return false; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && !e.hidden && lzAt(e) === false; },
+  lzShow = () => { if (!lzwT) return; clearTimeout(lzwT); lzwT = 0; rdNow(); main.classList.remove('lzw'); }, lzHold = () => { main.classList.add('lzw'); clearTimeout(lzwT); lzwT = setTimeout(lzShow, 420); };
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
   if ((LZF || TCH && !sync) && !RM) return lzPump(st); /* en teléfono el cuadro del toque solo mueve el control; las cifras entran en el siguiente */
@@ -1105,12 +1113,13 @@ function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return;
   if (TCH && rdT && !st.rd && now - lzScr > 200) { st.rd = 1; return lzPump(st); } if (TCH && lzBz === now) return lzPump(st); st.rd = 0; rdNow(); const t = performance.now();
   /* En teléfono, con una ventana encima: mientras sube no se arma nada detrás; después entra ya en su lugar, sin animar lo que la ventana tapa */
   if (TCH && SH && !SH.dk) { if (now < SH.t1) return lzPump(st); if (st.next == null || lzNear(st.next) || now > MOVT) lzStep(st, true); else return lzPump(st); }
-  else if (st.next == null || lzNear(st.next)) { do lzStep(st, TCH && S.space === 'map' && st.next != null); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < (TCH ? 1 : LZB)); } /* en el Mapa del teléfono crece el árbol; la tarjeta que se asoma abajo entra ya en su lugar, para no animar las dos cosas a la vez */
+  else if (st.next == null || lzNear(st.next)) { do lzStep(st, TCH && S.space === 'map' && st.next != null); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < (TCH ? 1 : lzwT ? 14 : LZB)); } /* en el Mapa del teléfono crece el árbol; la tarjeta que se asoma abajo entra ya en su lugar, para no animar las dos cosas a la vez */
   else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? now - lzScr > 160 ? 6000 : 20000 : 3200)) lzStep(st, true); /* el tope no cae a media bajada: lo que se acerca ya se llena solo */
-  else return lzPump(st);
+  else { lzwT && lzFar(st.next) && lzShow(); return lzPump(st); }
+  lzwT && (st.done || LZ !== st || lzFar(st.next)) && lzShow();
   if (lzY > 40) lzBz = now; /* solo si de verdad llenó algo en este cuadro */
   lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
-function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
+function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return lzShow(); while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); lzShow(); }
 addEventListener('beforeprint', lzFlush);
 /* ---- Revisor de gráficas ----
    Ninguna gráfica puede quedarse en blanco sin que el tablero se dé cuenta. Con la página quieta y en un rato libre se revisan las tarjetas a la vista:
@@ -1133,7 +1142,7 @@ onScr(() => vgSoon(900));
 function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
-function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
+function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); !TCH && !RM && lzHold(); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); LZ || lzShow(); }
 function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); scrollTo({ top: 0 }); /* antes de tocar nada: después obligaba a acomodar la página */ S.space = s; setSpace(s); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
