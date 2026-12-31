@@ -710,3 +710,12 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 - **Plática con memoria** (`understand` y `merge` en `ask.js`): se puede seguir sin «¿y…?»: «por formato», «los 5 mejores», «solo orgánico». «Contra noviembre» o «contra TikTok» suma a lo anterior para compararlo; si los periodos no duran lo mismo compara por publicación. Arriba queda el hilo y cada paso se puede tocar. Al cerrar y volver a abrir ofrece seguir donde se quedó, solo durante esa visita.
 - **Aprende cómo hablan** (`EMAX.words`): «cuando diga el Fold, me refiero a Galaxy Z Fold7». Antes de guardarlo comprueba que exista en la base. Vive en el navegador (`smx-ema-palabras`); «¿qué has aprendido?» las enseña, se olvidan una por una y «Copiar para el equipo» da un texto que otra persona le pega a EMA. No se comparte solo: no hay servidor.
 - Regla para texto nuevo de EMA: corto y sencillo, como lo diría alguien del equipo en el chat. Nada solemne ni de eslogan.
+
+## Cifras, calor y categorías: tres reglas para todo el tablero
+
+Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
+
+- **Cifras sin dígitos de ancho fijo.** En Montserrat los dígitos tabulares ocupan todos la caja del 0 y el 1 queda flotando («1 7 1»); Poppins no los trae. Una sola regla (`font-variant-numeric:normal` para todo) los apaga en el tablero completo, también en código nuevo. Las columnas de cifras se alinean a la derecha. En «Conteo por tipo de contenido» las columnas de cifras miden lo mismo, así el espacio entre ellas no depende del largo del encabezado.
+- **Mapas de calor por escalones** (`heatQ` en `views.js`, clases `ht0` a `ht4`, vacía `hte`). «Cada semana, día por día» usa hasta cinco tonos separados. Los cortes salen de cómo se reparten los días con publicaciones (partes iguales), no del día más alto, así un par de días fuera de serie no aplana el resto. La leyenda dice el rango real de cada tono y la celda sin posts es solo un contorno. Se recalcula con cada filtro y periodo.
+- **Categorías con colores distintos** (`--k1` a `--k7`, claro y oscuro). Cuando el color separa categorías y no intensidad (de qué están hechas las interacciones, repartos por formato, campaña o producto, la ventana de contenidos) cada una lleva su color; ya no escalones del mismo azul. Las redes conservan su color de marca. El melocotón no entra: sigue significando solo «debajo de la meta».
+- Barra partida: al pasar el cursor el tramo se ilumina, ya no crece.

@@ -1668,6 +1668,23 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* Pantallas angostas o bajitas: la carátula ya no alcanza a rodear el contenido, así que crece y queda de fondo */
 @media (max-width:700px),(max-height:680px){.gbg svg{--gz:max(150vmin,720px);opacity:.5}.gbl{display:none}.ghi{font-size:36px}#gate.ask b{margin-bottom:28px}}
 @media (prefers-reduced-motion:reduce){.gbg,.gbg>i,.gbs,#gate.ask>div>*,#gate.ld .ghi,#gate.ld #gateMsg,#gate.ld .gpr{animation:none}.gbg svg{transition:none}}
+/* ===== Cifras, mapas de calor y categorías: tres reglas para todo el tablero =====
+   1. Cifras. Ninguna cifra lleva dígitos de ancho fijo: en Montserrat cada dígito ocuparía la caja del 0 y el 1 quedaría flotando («1 7 1»); Poppins no los trae. Las columnas se alinean a la derecha y basta.
+      La regla va aquí, una sola vez y para todo, para que el código nuevo no pueda volver a abrir los números. */
+*,*::before,*::after{font-variant-numeric:normal!important}
+/* 2. Calor: cinco escalones separados (ht0 a ht4) y la celda vacía solo con su contorno (hte), para que «sin posts» se distinga de inmediato */
+:root{--ht0:color-mix(in srgb,var(--accent) 20%,var(--card));--ht1:color-mix(in srgb,var(--accent) 38%,var(--card));--ht2:color-mix(in srgb,var(--accent) 58%,var(--card));--ht3:color-mix(in srgb,var(--accent) 78%,var(--card));--ht4:var(--accent);
+  /* 3. Categorías (no intensidad): siete colores distintos entre sí, de la familia de la paleta. El melocotón no entra: solo significa «debajo de la meta» */
+  --k1:#3F93C4;--k2:#302E87;--k3:#A1D9F5;--k4:#8B6FD6;--k5:#2FA39E;--k6:#7C8FD0;--k7:#C58BD0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k1:#A1D9F5;--k2:#5F68DC;--k3:#FFF4EA;--k4:#B79CF0;--k5:#4FC4BD;--k6:#3E8FD0;--k7:#E3A9E6}}
+:root[data-theme="dark"]{--k1:#A1D9F5;--k2:#5F68DC;--k3:#FFF4EA;--k4:#B79CF0;--k5:#4FC4BD;--k6:#3E8FD0;--k7:#E3A9E6}
+.cal i,.legend i.hte{background:none;box-shadow:inset 0 0 0 1px var(--line)}.cal i[class^="ht"],.legend i[class^="ht"]:not(.hte){box-shadow:none}
+.cal i.ht0,.legend i.ht0{background:var(--ht0)}.cal i.ht1,.legend i.ht1{background:var(--ht1)}.cal i.ht2,.legend i.ht2{background:var(--ht2)}.cal i.ht3,.legend i.ht3{background:var(--ht3)}.cal i.ht4,.legend i.ht4{background:var(--ht4)}
+.cal.num i.htd{color:var(--onac)}.legend.hql{gap:6px 14px;margin-top:12px}
+/* Barra partida: al pasar el cursor el tramo se ilumina, ya no crece (un tramo más alto parecía otro dato) */
+.sgt button:hover{transform:none;filter:brightness(1.12) saturate(1.1)}.sgt button{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+/* Conteo por tipo: columnas de cifras del mismo ancho, para que el espacio entre ellas no dependa del largo de cada encabezado */
+.tct{table-layout:fixed}.tct th:first-child{width:clamp(104px,31%,160px)}.tct td:not(:first-child),.tct th:not(:first-child){padding-left:12px;padding-right:0}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
