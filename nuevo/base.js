@@ -36,7 +36,7 @@ const smxBase = (() => {
   /* ---- Junta la hoja 2026 con la 2027, renglón por renglón y ya con la forma de la 2027.
      Una publicación que está en las dos aparece una vez: se reconoce por su link y, si no trae (las Stories), por fecha, formato y cifras.
      En lo de 2026 manda la hoja 2026 (cifras, pauta y correcciones) y la 2027 conserva lo suyo: nombres homologados, copy y etiquetas creativas.
-     Las medidas calculadas salen de las mismas fórmulas de la hoja 2027 (en Instagram las básicas suman Repost; los clics no cuentan como interacción en ninguna red; el CTR usa el alcance cuando no hay impresiones). ---- */
+     Las medidas calculadas salen de las mismas fórmulas de la hoja 2027 (en Instagram las básicas suman Repost; los clics no cuentan como interacción en ninguna red; el CTR es siempre clics entre alcance). ---- */
   const CALC = ['Inter. Básicas', 'Inter. Totales', 'ER Básico %', 'ER Views %', 'ER LAO %', 'CTR %', 'VTR %', 'Tasa de recomendación %', 'Tasa de conversación %'].map(norm);
   const NUMS = ['Semana', 'Año', 'Duración (seg)', 'Alcance', 'Impresiones', 'Views', 'Reacciones', 'Comentarios', 'Compartidos', 'Guardados', 'Repost', 'Clics', 'T. Prom. Vista', 'Nuevos Seguidores', 'Alcance Seguidores', 'Alcance No Seguidores'].map(norm);
   const bare = t => norm(t).replace(/[^a-z0-9]+/g, ''), dmy = t => { const m = String(t || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? [+m[1], +m[2], +m[3]] : null; };
@@ -68,7 +68,7 @@ const smxBase = (() => {
       const reach = g('Alcance'), rx = g('Reacciones'), cm = g('Comentarios') || 0, sh = g('Compartidos') || 0, sv = g('Guardados') || 0, rp = net === 'Instagram' ? g('Repost') || 0 : 0, clk = g('Clics'), im = g('Impresiones'), tw = g('T. Prom. Vista'), du = g('Duración (seg)'), vt = num(r[of('VTR %')]);
       const bas = reach == null && rx == null ? null : (rx || 0) + cm + sh + sv + rp, tot = bas == null ? null : bas + (g('Views') || 0), per = x => reach > 0 && x != null ? x / reach : null;
       set('Inter. Básicas', bas); set('Inter. Totales', tot); set('ER Básico %', per(bas), 2); set('ER Views %', per(tot), 2); set('ER LAO %', per(bas == null ? null : bas + (g('Nuevos Seguidores') || 0)), 2);
-      set('CTR %', (im > 0 || reach > 0) && clk != null ? clk / (im > 0 ? im : reach) : null, 2); set('VTR %', vt > 0 ? vt / 100 : du > 0 && tw > 0 ? tw / du : null, 1); set('Tasa de recomendación %', per(bas == null ? null : sh + sv + rp), 2); set('Tasa de conversación %', per(bas == null ? null : cm), 2);
+      set('CTR %', reach > 0 && clk != null ? clk / reach : null, 2); set('VTR %', vt > 0 ? vt / 100 : du > 0 && tw > 0 ? tw / du : null, 1); set('Tasa de recomendación %', per(bas == null ? null : sh + sv + rp), 2); set('Tasa de conversación %', per(bas == null ? null : cm), 2);
       if (old) out[m] = row; else out.push(row); });
     return out;
   }

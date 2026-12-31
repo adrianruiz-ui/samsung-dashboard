@@ -63,7 +63,7 @@ function normalizeRow(row, platform) {
       // TASAS (ER, ER Básico, CTR). Los TOTALES no se tocan.
       //  · ER Básico > 100%  → hay más interacciones básicas que alcance; la
       //    fila tiene un error de captura y contamina ER Views y ER Básico.
-      //  · CTR > 100%        → más clics que impresiones.
+      //  · CTR > 100%        → más clics que alcance.
       // VTR > 100% NO se marca: en Shorts/Reels es válido por repeticiones.
       out._flags = [];
       // v74 — ER Básico > 100% ya no se marca: el equipo confirmó que esos valores son
@@ -109,7 +109,7 @@ function rateAdd(r, p) {
       // CTR: solo posts con clics registrados (> 0). En pauta y en varias
       // plataformas el clic no se captura y viene en 0; contarlo como 0 real
       // hundiría el CTR. Mismo criterio de "registrado" que en v19.
-      const ctrDen = p.impressions > 0 ? p.impressions : p.reach > 0 ? p.reach : 0; // sin impresiones (X, LinkedIn, Threads), el CTR va sobre alcance, como en la base
+      const ctrDen = p.reach > 0 ? p.reach : 0; // el CTR va siempre sobre alcance, como en la base
       if (p.ctr != null && p.ctr > 0 && ctrDen > 0 && !bad.includes('ctr')) {
         r.ctr_num += p.clics != null ? p.clics : p.ctr * ctrDen / 100;
         r.ctr_den += ctrDen;
@@ -988,7 +988,7 @@ const ASK_DEFS = {
       er: ['ER total', 'Interacciones totales (incluyen reproducciones) entre alcance; es la columna «ER Views %» del Sheet.', 'Como puede pasar de 100 % cuando hay muchas reproducciones, el dashboard usa la mediana por post y no cuenta Stories.'],
       ber: ['ER básico', 'Interacciones básicas (columna «Inter. Básicas») entre alcance; es la columna «ER Básico %» del Sheet.', 'El dashboard lo promedia por post y no cuenta Stories. KPI de cuenta: mínimo 5 % en el feed de Instagram.'],
       vtr: ['VTR', 'View Through Rate: qué porcentaje del video ve la gente en promedio; es la columna «VTR %» del Sheet.', 'El dashboard lo calcula como el promedio simple de la columna (igual que la BDD): cada video pesa lo mismo. El KPI de cuenta usa ese mismo promedio en videos de 0 a 30 s, con meta de 25 %.'],
-      ctr: ['CTR', 'Clics entre impresiones; cuando la red no da impresiones, entre alcance.', 'Solo cuenta posts con clics registrados, porque en varias plataformas y en pauta el clic no se captura y bajaría el número sin razón.'],
+      ctr: ['CTR', 'Clics entre alcance.', 'Solo cuenta posts con clics registrados, porque en varias plataformas y en pauta el clic no se captura y bajaría el número sin razón.'],
       watch: ['Tiempo promedio de vista', 'Segundos que la gente ve el video en promedio; es la columna «T. Prom. Vista» del Sheet.', 'Se promedia entre los posts que tienen el dato.'],
       reach: ['Alcance', 'Personas que vieron el post (columna «Alcance»).', 'Los totales suman el alcance de cada post, así que una misma persona puede contarse en varios posts.'],
       impressions: ['Impresiones', 'Veces que se mostró el post, incluidas las repeticiones a una misma persona.', 'Por eso suelen ser más que el alcance.'],
