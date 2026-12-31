@@ -1703,6 +1703,10 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* Salida: la carátula se abre hacia quien mira, como si se atravesara, y detrás queda el tablero. Mientras carga, la aguja grande gira más rápido */
 #gate.out .gbg svg{transform:scale(2.7)}#gate.ld .gbs,#gate:not(.ask) .gbs{animation-duration:2.6s}
 #gate.ld .ghi{display:block;margin-bottom:10px;animation:gAskC .6s cubic-bezier(.2,.8,.2,1) both}#gate.ld b{margin-bottom:30px}#gate.ld b small{display:none}#gate.ld #gateMsg{animation:gFd .5s .15s both}#gate.ld .gpr{animation:gFd .6s .25s backwards}#gate.fly .ghi{opacity:0;transition:opacity .14s}
+.gpr .emw{position:absolute;left:50%;top:51%;width:60px;margin-left:-30px;color:var(--ink);animation:gFd .4s backwards}.gpr .e-b{animation:emeq 1s ease-in-out infinite}.gpr .e-b:nth-of-type(2){animation-delay:-.33s}.gpr .e-b:nth-of-type(3){animation-delay:-.66s}#gate.fly .gpr .emw{opacity:0;transition:opacity .1s}
+.gnr path{fill:none;stroke-width:5}.gpr .gnr{position:absolute;left:50%;top:66.667%;width:228px;height:228px;margin:-114px 0 0 -114px;max-width:none}.gpr .gnr path{stroke-width:8}#gate.fly .gpr .gnr{opacity:0;transform:scale(1.5);transition:opacity .22s linear,transform .4s var(--ease)}
+:is(.gbg,.gpr) .gnr{opacity:0;transform:rotate(-80deg) scale(.95)}:is(.gbg,.gpr) .gnr.on{opacity:1;transform:none;transition:opacity .3s linear,transform .8s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.gpr .emw,.gpr .e-b{animation:none}:is(.gbg,.gpr) .gnr,:is(.gbg,.gpr) .gnr.on{transform:none;transition:none}}
 .gbt{fill:none;stroke:var(--ink3);stroke-width:4;stroke-dasharray:.55 4.53;opacity:.45}.gbr{fill:none;stroke:var(--line);stroke-width:.7}.gbm{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-linecap:round;display:none}
 .gbl{font:600 5.6px var(--body);letter-spacing:.22em;text-transform:uppercase;fill:var(--ink3)}.gbl.on{fill:var(--accent)}
 .gbs{transform-origin:200px 200px;animation:gbS 14s cubic-bezier(.5,0,.5,1) infinite alternate}.gbs path{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;opacity:.8}.gbs circle{fill:var(--accent);filter:drop-shadow(0 0 4px var(--accent))}
@@ -1718,7 +1722,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 .gG{width:20px;height:20px;flex:none;padding:8px;box-sizing:content-box;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(10,10,40,.18)}#gateBtn.re .gG,#gate:not(.ask) .gG{display:none}
 .gft{font:500 11.5px/1.4 var(--body);color:var(--ink3);margin-top:20px;text-wrap:balance}.gft[hidden],.ghd[hidden],.ghi[hidden]{display:none}
 /* Pantallas angostas o bajitas: la carátula ya no alcanza a rodear el contenido, así que crece y queda de fondo */
-@media (max-width:700px),(max-height:680px){.gbg svg{--gz:max(150vmin,720px);opacity:.5}.gbl{display:none}.ghi{font-size:36px}#gate.ask b{margin-bottom:28px}}
+@media (max-width:700px),(max-height:680px){.gbg svg{--gz:max(150vmin,720px);opacity:.5;max-width:none}.gbl{display:none}.ghi{font-size:36px}#gate.ask b{margin-bottom:28px}}
 @media (prefers-reduced-motion:reduce){.gbg,.gbg>i,.gbs,#gate.ask>div>*,#gate.ld .ghi,#gate.ld #gateMsg,#gate.ld .gpr{animation:none}.gbg svg{transition:none}}
 /* ===== Cifras, mapas de calor y categorías: tres reglas para todo el tablero =====
    1. Cifras. Ninguna cifra lleva dígitos de ancho fijo: en Montserrat cada dígito ocuparía la caja del 0 y el 1 quedaría flotando («1 7 1»); Poppins no los trae. Las columnas se alinean a la derecha y basta.
