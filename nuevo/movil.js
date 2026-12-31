@@ -19,7 +19,7 @@
   /* Leer primero, escribir después: onScr junta las lecturas de todos antes de tocar la página */
   onScr(y => { const dy = y - lastY; lastY = y; if (VW > 640) return shown ? () => show(false) : null;
     acc = dy > 0 === acc > 0 ? acc + dy : dy; read(); const now = performance.now();
-    let want = shown; if (y < 220 || list.length < 2 || SH) want = false; else if (now < hold) want = true; else if (acc < -28) want = true; else if (acc > 36) want = false;
+    let want = shown; if (y < 220 || list.length < 2 || SH || window.EMAG && EMAG.on) want = false; else if (now < hold) want = true; else if (acc < -28) want = true; else if (acc > 36) want = false;
     if (!want && !shown) return null; let k = 0; const lim = 150; for (let i = 0; i < list.length; i++) if (list[i].getBoundingClientRect().top < lim) k = i; if (innerHeight + y >= document.documentElement.scrollHeight - 8) k = list.length - 1;
     return () => { if (want) { draw(); mark(k); } show(want); }; });
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lzFlush(); listT = 0; read(); const c = list[+b.dataset.c]; if (!c) return; hold = performance.now() + 1400; acc = 0; mark(+b.dataset.c);
