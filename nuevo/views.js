@@ -136,7 +136,7 @@ const ctxNav = () => $$('#bnav button').forEach(b => b.setAttribute('aria-presse
 let ctxK = '', ctxP = null; const ctxSig = () => { ctxP = P; return [YEAR, LAST, MLAST, S.pt, S.end, S.mons, S.pauta, JSON.stringify(S.flt), P.length, DB.cut, DB.no26, EMPTY].join('|'); };
 /* Con la página abajo, el renglón de filtros se guarda para dejar más alto a las gráficas; vuelve al pasar el cursor, al llegar con el teclado o al subir */
 { const c = $('#ctx'); let ov = false, t = 0; /* En teléfono el tablero ya es un renglón: no hay nada que guardar; solo cuando ya quedó pegado arriba (stk) tapa la orilla. Solo se escribe cuando algo cambia */
-  const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), at = y => { const dn = y > 60 && VW > 640; put('small', dn); put('stk', VW <= 640 && y > 150); put('fold', dn && !ov && !c.querySelector(':focus-visible')); }, set = () => at(scrollY);
+  const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), at = y => { const dn = y > 60 && VW > 640; put('small', dn); put('stk', VW <= 640 && y > 84); put('fold', dn && !ov && !c.querySelector(':focus-visible')); }, set = () => at(scrollY);
   onScr(y => () => at(y)); c.addEventListener('focusin', set); c.addEventListener('focusout', () => setTimeout(set, 0));
   c.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(() => { ov = true; set(); }, c.classList.contains('fold') ? 90 : 0); }); c.addEventListener('pointerleave', () => { clearTimeout(t); t = setTimeout(() => { ov = false; set(); }, 420); }); }
 

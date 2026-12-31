@@ -700,3 +700,14 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 - **Tema**: la tira de semanas encendía 168 transiciones de color al cambiar de tema (52 semanas). Ahora solo llevan transición el botón que se deja y el que se elige (`.mv`). El cuadro del cambio baja de unos 18 ms a unos 12.
 - Regla para código nuevo: un estado que solo afecta a una zona va como clase en esa zona, no en `body`.
 - Comprobado: la barra se ve idéntica plegada y abierta, y el tema por clic deja los mismos colores que el tablero recién abierto en ese tema.
+
+### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (`nuevo/movil.js`)
+
+Revisión del tablero en teléfono (ancho de 640 o menos). Nada cambia en computadora.
+
+- **Encabezado en una fila**: logos y acciones comparten renglón y el estado cabe en uno. Antes ocupaba cerca de 330 px y la primera cifra de Hoy quedaba cortada; ahora se ve completa al abrir, y en el Mapa el árbol entra en la primera pantalla. Lo que salió de la fila sigue a la mano: actualizar es el botón «Sincronizado», presentar está en el buscador y la fecha ya la dice el centro de control.
+- **Capítulos a la mano** (`#mch`): Hoy y Resultados miden más de diez pantallas y en teléfono no hay menú lateral. Al subir con el dedo aparece una tira con las preguntas numeradas, marca la que se está leyendo y salta a cualquiera con un toque; al bajar se va. No aparece en Historias ni en Reporte.
+- **Tarjetas más cortas**: la fuente al pie cabe en un renglón y se abre al tocarla; en «campañas contra las metas» lo que no tiene datos ya no ocupa renglón; el relato de Hoy se recorta a cuatro renglones; los controles del Mapa van en una fila que se desliza.
+- **Teléfonos de 375 o menos** (iPhone SE y mini, muchos Android): la cifra grande de Hoy con su tacómetro no cabía y toda la página quedaba más ancha que la pantalla. Corregido a 360 y 375.
+- Fluidez: medido en teléfono simulado con traza del hilo principal. Los cuadros largos que quedan en la prueba pasan con la pantalla cubierta (cambio de tema: el recálculo ocurre debajo del velo) o al llenar tarjetas que están fuera de la vista (cerca de un segundo después de entrar a un espacio). No se pudo medir en Safari.
+- Probado en Chromium simulando 360, 375 y 402 de ancho, claro y oscuro, los siete espacios sin errores. Falta verlo en un iPhone real.
