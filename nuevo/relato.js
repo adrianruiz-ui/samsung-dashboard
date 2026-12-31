@@ -55,7 +55,7 @@ const hxP = x => x > 0 && x < .01 ? 'menos de 1%' : x > .99 && x < 1 ? 'más de 
 const hxGoal = (q, m) => `${Math.abs(q - m).toFixed(2)} puntos ${q >= m ? 'arriba' : 'debajo'} de la meta de ${m}%`;
 function hxPlan(cur, prv, r, pr) { const sel = hsSel(), n = cur.length, N = sel.n, UN = hsUp(N), pl = sel.pl, B = hsSum(cur, 'basic'), R = hsSum(cur, 'reach'), cut = hsCut(cur), L = [], per = hsPer(r), big = (id, sc, seg, q, line, b) => L.push({ id, sc, seg, q, line, b });
   /* Contra quién se compara: toda la cuenta en ese mismo periodo. Si hay filtros se respeta la pauta elegida; si lo único elegido es la pauta, se compara contra todo */
-  const inR = o => o.w >= r[0] && o.w <= r[1] && (!r.ms || r.ms.includes(mo(o))), uni = sel.all ? cur : P.filter(o => inR(o) && (sel.pa || passA(o)));
+  const uni = sel.all ? cur : P.filter(o => inR(o, r) && (sel.pa || passA(o)));
   /* En el año, una campaña de ocho semanas se cuenta en sus semanas, no en las 52 */
   let rb = r; if (S.pt === 'y' && !sel.all && n) { const w = cur.map(o => o.w), a = Math.max(r[0], Math.min(...w) - 1), z = Math.min(r[1], Math.max(...w) + 1); if (z - a + 1 <= (r[1] - r[0] + 1) * .8 && z - a >= 3) rb = [a, z]; }
   const X9 = { sel, cut, uni, rb }, er = erOf(cur), vt = vtrOf(cur), out = { sel, cut, X9, n, B, R, L, title: '', lede: '', rb };

@@ -10,7 +10,7 @@
    Las etiquetas cualitativas de 2027 entran solas: todo se arma con CDEC, así que una etiqueta aparece aquí en cuanto la base la trae. */
 
 const AXM = 2, AXTOP = 8; /* piezas para leer un mes dentro de una combinación; opciones por decisión que entran al cruce */
-const axMid = o => (o.w < 1 ? -12 : 0) + mo(o), axRawF = (v, key) => v == null ? '—' : pct(v, key === 'ix' ? 2 : 1);
+const axMid = o => (o.w < 1 && !o.ey ? -12 : 0) + (o.ny ? 12 : mo(o)), /* lo del 1 y 2 de enero en semana 53: aquí sigue con diciembre si es del año siguiente */ axRawF = (v, key) => v == null ? '—' : pct(v, key === 'ix' ? 2 : 1);
 const axVal = (D, v) => String(D.vals[v]), axIc = (D, v) => D.k === 'p' ? pIc(v) : '';
 const axLc = t => { t = String(t); return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
 const axPz = n => fmt(n) + (n === 1 ? ' pieza' : ' piezas');
@@ -169,7 +169,7 @@ const obDef = ing => ({ a: [ing[0].D.k, String(ing[0].r.name)], b: [ing[1].D.k, 
    Desgaste = con 3 meses legibles o más (EVN piezas por mes), antes rendía 8% o más arriba de lo normal y sus dos últimos meses quedan debajo de ese nivel, el último al menos 15 puntos,
    y casi todas las piezas de esos dos meses quedan debajo de lo que traía. Como se revisan cientos de opciones, aquí también se aplica la regla de Benjamini y Hochberg (AXQ). */
 const DGSKIP = ['wd', 'pr', 'e']; /* el día no se gasta; un producto y una etapa bajan por calendario de lanzamiento, no por desgaste creativo */
-const dgList = key => pool(creBase() ? [MINW, LAST] : [1, LAST], o => o.f !== STORIES && o[key] != null);
+const dgList = key => pool(creBase() ? [MINW, LAST] : yrR(), o => o.f !== STORIES && o[key] != null);
 function dgSeries(posts, key) { const g = {}; posts.forEach(o => (g[axMid(o)] ||= []).push(o)); const ms = Object.keys(g).map(Number).sort((a, b) => a - b).map(m => ({ m, l: g[m], n: g[m].length, v: g[m].length >= EVN ? median(g[m].map(o => o[key])) : null })), ok = ms.filter(q => q.v != null); if (ok.length < 3) return null;
   const last = ok[ok.length - 1], prev = ok[ok.length - 2], early = ok.slice(0, -2), ev = early.flatMap(q => q.l.map(o => o[key])), em = ev.length >= MINN ? median(ev) : null; if (em == null) return null;
   let run = 1; for (let i = ok.length - 1; i > 0 && ok[i].v < ok[i - 1].v; i--) run++; const peak = early.reduce((a, q) => q.v > a.v ? q : a, early[0]), low = early.reduce((a, q) => q.v < a.v ? q : a, early[0]);

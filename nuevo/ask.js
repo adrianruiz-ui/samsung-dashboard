@@ -278,7 +278,8 @@
     const mm = p => { const dd = A.parseDate(p.date), m0 = dd ? dd.getMonth() + 1 : null; return p.week <= 2 && m0 === 12 ? 1 : m0; };
     if (sp.periods.length) txt.push(sp.periods.map(z => z.label).join(' / '));
     else { /* Si la pregunta pide verlo por semana, mes o trimestre, un solo tramo no alcanza: se lee el año */
-      const yy = W > 0 || S.pt === 'y' || !!sp.rateUnit || ['week', 'month', 'quarter', 'year'].includes(sp.group); if (W < 3) ps = ps.filter(p => p._wy === YEAR && (yy || (S.pt === 'w' ? +p.week === S.end : S.mons.includes(mm(p))))); txt.push(W > 2 ? 'Toda la base' : yy ? `Todo ${YEAR}` : S.pt === 'm' ? `${capT(range())} de ${YEAR}` : `Semana ${S.end} de ${YEAR}`); add.push(txt[0]);
+      const yy = W > 0 || S.pt === 'y' || !!sp.rateUnit || ['week', 'month', 'quarter', 'year'].includes(sp.group); /* el año y el mes van por la fecha (el 1 y 2 de enero en semana 53 ya son del año nuevo); la semana, por su número */ const dy = p => { const dd = A.parseDate(p.date); return dd && dd.getMonth() === 0 && p.week >= 50 ? dd.getFullYear() : p._wy; };
+      if (W < 3) ps = ps.filter(p => yy ? dy(p) === YEAR : S.pt === 'w' ? p._wy === YEAR && +p.week === S.end : dy(p) === YEAR && S.mons.includes(mm(p))); txt.push(W > 2 ? 'Toda la base' : yy ? `Todo ${YEAR}` : S.pt === 'm' ? `${capT(range())} de ${YEAR}` : `Semana ${S.end} de ${YEAR}`); add.push(txt[0]);
       if (S.flt.m && !W) ps = ps.filter(p => S.flt.m.includes(mm(p))); }
     if (W < 2 && !d.strategies && S.pauta !== 'all') { ps = ps.filter(p => /org/i.test(p.strategy || '') === (S.pauta === 'org')); txt.push(S.pauta === 'org' ? 'solo orgánico' : 'solo pauta'); add.push(txt[txt.length - 1]); }
     const MAP = { p: ['platforms', 'platform', PL], f: ['formats', 'format', FM], c: ['campaigns', 'campaign', DB.c], sc: ['subcampaigns', 'subcampaign', DB.sc], pr: ['products', 'product', DB.pr], t: ['contentTypes', 'content_type', DB.t], e: ['stages', 'stage', DB.e] };
