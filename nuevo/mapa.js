@@ -391,7 +391,9 @@ function iceSync(T, M, fn, H) { const W = $('#icW'); if (!W || !T) return; if (I
 let T3 = null, T3S = 0;
 function t3Load() { if (T3S) return; T3S = 1; import('./tree3d.js?v=' + (window.SMXV || '')).then(m => { T3 = m.default; T3S = T3.ok() ? 2 : 3; }).catch(() => { T3S = 3; }).then(() => { if (T3S === 2 && S.space === 'map' && MP.view === 't') updMap(); }); }
 const mapTipH = l => { const o = l.o, M = MAPM[MP.mode]; return `<b>${PL[o.p]} · ${FM[o.f]}</b><small>${o.d} · ${esc(mapName(DB.c[o.c]))}</small><small>${M.name} ${M.f(l.v)} · ${l.ex ? `${mapHi(o) ? 'arriba' : 'abajo'} de lo típico en ${PL[o.p]} (${M.f(MP.xm[o.p])})` : kpiTxt(l.v, M)}</small>`; };
-function t3Sync(T, M, fn) { const W = $('#t3W'); if (!W || !T) return; if (T3S !== 2) return T3S ? 0 : t3Load();
+/* Adrian (31-dic): prefiere el árbol anterior, en lienzo. El 3D queda apagado; para volver a probarlo, T3ON = true */
+const T3ON = false;
+function t3Sync(T, M, fn) { if (!T3ON) return; const W = $('#t3W'); if (!W || !T) return; if (T3S !== 2) return T3S ? 0 : t3Load();
   if (!T3.mount(W, { branch: id => { mapFocus(MP.focus === String(id) ? null : id); lzFlush(); }, post: (o, el) => { untip(); openPost(o, el); }, tip: (l, x, y) => tip(mapTipH(l.l), x, y - 8), untip, off: () => MP.off || S.space !== 'map' || MP.view !== 't', fail: () => { T3S = 3; mapPills(); if (S.space === 'map' && $('#mp')) updMap(); } })) { T3S = 3; return mapPills(); }
   MP.t3o = MP.only; const C = MP.col, meta = MP.color === 'meta', txt = n => !n.n ? `${fmt(n.xn)} de otras redes` : `<b>${fmt(n.h)}</b> de ${fmt(n.n)} · ${M.f(n.v)}`, subs = new Map();
   const nodes = T.L1.filter(x => x.m).map(x => ({ id: String(x.id), name: x.name, x: x.x, z: x.z, y: x.ty, m: x.m, ok: x.v >= M.meta, none: !x.n, xn: x.n ? x.xn : 0, txt: txt(x), subs: x.subs.filter(s => s.m).map(s => { const q = { name: s.name, x: s.x, z: s.z, y: s.ty, m: s.m, ok: s.v >= M.meta, none: !s.n, xn: s.n ? s.xn : 0, txt: txt(s) }; subs.set(s, q); return q; }) }));

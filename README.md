@@ -834,6 +834,8 @@ El Mapa tiene dos vistas (pastillas Icebergs / Árbol). Icebergs es el resumen p
 
 ### Árbol en 3D (31-dic)
 
+> Apagado el 31-dic: Adrian prefirió el árbol anterior, en lienzo. El código queda en `tree3d.js`; se enciende con `T3ON = true` en `mapa.js`.
+
 La vista «Árbol» del Mapa se dibuja en 3D con `nuevo/tree3d.js` (módulo ES, se carga solo al abrirla). `mapa.js` arma ramas, hojas y colores con `t3Sync` a partir de `MP.tree`; el módulo solo dibuja. Mientras carga, o sin WebGL, se ve el árbol en lienzo de siempre (`mapFrame`).
 
 - Cada hoja es una publicación (malla instanciada): altura = su indicador, tamaño = alcance, color = contra el KPI (o lila, contra lo típico de su red). El aro de luz es el KPI.
