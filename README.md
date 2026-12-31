@@ -658,3 +658,8 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del li
 - Guardar una tarjeta como imagen ya incluye las portadas de TikTok.
 - Una pieza nueva sin portada, o alguien sin permiso para abrir esa hoja, sigue viendo el reproductor como antes.
 - Las portadas vistas quedan guardadas en el equipo: la siguiente visita no las vuelve a pedir.
+
+### Portadas de TikTok: admite imágenes más pesadas (PR 126)
+
+- La hoja privada de portadas puede repartir una imagen en más columnas. El tablero lee ahora todas (D a S), así una portada nueva en alta resolución se ve igual de rápido que las demás.
+- Sin otros cambios visibles.
