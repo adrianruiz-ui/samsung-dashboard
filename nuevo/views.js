@@ -999,8 +999,15 @@ const SIDE = [['Seguimiento', [['hoy', 'Hoy', '<path d="M4 11l8-7 8 7v8a1 1 0 0 
 const SNAME = { hoy: 'Hoy', res: 'Resultados', rep: 'Reporte semanal', cre: 'Creatividad', map: 'Mapa de campañas', ctl: 'Control', his: 'Historias' };
 /* En teléfono la barra de abajo lleva los mismos espacios con su icono; solo el activo muestra su nombre */
 $('#bnav').innerHTML = SIDE.flatMap(g => g[1]).map(x => `<button data-s="${x[0]}" aria-label="${x[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg><span>${{ map: 'Mapa', rep: 'Reporte' }[x[0]] || x[1]}</span></button>`).join('');
-try { document.body.classList.toggle('mini', localStorage.getItem('smx-side') === 'mini'); } catch (e) {}
+try { sideMn(localStorage.getItem('smx-side') === 'mini'); } catch (e) {}
 const STIP = {}; let sideAn = null;
+/* Plegar o abrir la barra: un solo acomodo de la página y después solo se desliza, el contenido no se recalcula en cada cuadro. Un cuadro antes se guarda lo que está más abajo
+   de la pantalla (como al cambiar de tema): el acomodo nuevo solo pinta lo que se ve, y lo demás toma su ancho al terminar, una tarjeta por cuadro */
+function sideFold() { const free = RM ? () => {} : thPark(0, 1), go = () => {
+    const W = $('.wrap'), a = W.getBoundingClientRect(), m = sideMn(!sideMn()); try { localStorage.setItem('smx-side', m ? 'mini' : ''); } catch (x) {}
+    const r = W.getBoundingClientRect(); dispatchEvent(new Event('resize')); if (RM || !W.animate || !r.width) return free();
+    sideAn && sideAn.cancel(); const o = { transformOrigin: '0 0' }, an = sideAn = W.animate([{ ...o, transform: `translateX(${(a.left - r.left).toFixed(2)}px) scaleX(${(a.width / r.width).toFixed(5)})` }, { ...o, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }); an.onfinish = an.oncancel = () => { sideAn === an && (sideAn = null); free(); }; };
+  RM ? go() : requestAnimationFrame(go); }
 /* Con la barra plegada, el rótulo de cada icono lleva su lectura del periodo */
 function sideInfo() { const r = range(), l = EMPTY ? [] : pool(r), v = vtrOf(l).v, e = !S.flt.p || fHas('p', IG) ? erOf(l).v : null, ms = [[v, META.vtr], [e, META.er]].filter(x => x[0] != null), met = ms.filter(x => x[0] >= x[1]).length, nf = Object.keys(S.flt).length, per = rangeTxt(r);
   const grp = k => { const g = {}; l.forEach(o => { if (isVid(o)) (g[o[k]] ||= []).push(o.vtr); }); const ok = Object.values(g).filter(a => a.length >= MINN); return [ok.filter(a => mean(a) >= META.vtr).length, ok.length]; }, nets = grp('p'), cams = grp('c'), org = l.filter(o => o.f !== STORIES && o.ix != null), lab = org.filter(o => o.ix > 1).length, act = new Set(l.map(o => o.p)).size;
@@ -1027,17 +1034,13 @@ let sideT = 0; const sideSoon = () => { if (VW > 1020) return side(); clearTimeo
 /* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
 let spyT = 0; const spyLater = () => { spyT || (spyT = requestAnimationFrame(() => setTimeout(() => { spyT = 0; spy(); }, 0))); };
 function spy(lazy) { if (VW <= 1020) return; const bs = $$('#side .ssub.open button'); if (!bs.length) return; if (S.space === 'his') { const k = hxAt(); return bs.forEach((b, i) => b.classList.toggle('on', i === k)); } const ch = chaps(); let k = 0; const lim = Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) k = ch.length - 1; const w = () => bs.forEach((b, i) => b.classList.contains('on') !== (i === k) && b.classList.toggle('on', i === k)); if (lazy === 1) return w; w(); }
-$('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') { /* Un solo acomodo de la página y después solo se desliza: el contenido no se recalcula en cada cuadro */
-    const W = $('.wrap'), a = W.getBoundingClientRect(), m = document.body.classList.toggle('mini'); try { localStorage.setItem('smx-side', m ? 'mini' : ''); } catch (x) {}
-    const r = W.getBoundingClientRect(); dispatchEvent(new Event('resize'));
-    if (!RM && W.animate && r.width) { sideAn && sideAn.cancel(); const o = { transformOrigin: '0 0' }; sideAn = W.animate([{ ...o, transform: `translateX(${(a.left - r.left).toFixed(2)}px) scaleX(${(a.width / r.width).toFixed(5)})` }, { ...o, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }); sideAn.onfinish = sideAn.oncancel = () => sideAn = null; }
-    return; }
+$('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') return sideFold();
   if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }
   if (b.dataset.a === 'ask') openAsk(); if (b.dataset.a === 'flt') openFilters(b); if (b.dataset.a === 'vw') openViews(b); if (b.dataset.a === 'out') smxSignOut(); });
 onScr(() => spy(1));
 /* Con la barra plegada, cada icono muestra su nombre y su estado al pasar el cursor */
 { const st = h('<div class="stip" role="tooltip"></div>'); document.body.appendChild(st); const off = () => st.classList.remove('on');
-  $('#side').addEventListener('pointerover', e => { const b = e.target.closest('.sit'); if (!b || !document.body.classList.contains('mini')) return off(); const k = b.dataset.s || b.dataset.a, rc = b.getBoundingClientRect(); st.innerHTML = `<b>${esc(SNAME[k] || $('span', b).textContent)}</b><small>${esc(STIP[k] || '')}</small>`; st.style.left = Math.min(rc.right, $('#side').getBoundingClientRect().right - 12) + 12 + 'px'; st.style.top = rc.top + rc.height / 2 + 'px'; st.classList.add('on'); });
+  $('#side').addEventListener('pointerover', e => { const b = e.target.closest('.sit'); if (!b || !sideMn()) return off(); const k = b.dataset.s || b.dataset.a, rc = b.getBoundingClientRect(); st.innerHTML = `<b>${esc(SNAME[k] || $('span', b).textContent)}</b><small>${esc(STIP[k] || '')}</small>`; st.style.left = Math.min(rc.right, $('#side').getBoundingClientRect().right - 12) + 12 + 'px'; st.style.top = rc.top + rc.height / 2 + 'px'; st.classList.add('on'); });
   $('#side').addEventListener('pointerleave', off); $('#side').addEventListener('click', off); }
 /* Calentamiento: mientras el tablero está en reposo se dejan listas las lecturas de Creatividad (las mismas, guardadas en CI),
    para que la primera entrada a ese espacio sea tan rápida como las siguientes. Va por pedacitos y solo en ratos libres. */
@@ -1182,8 +1185,8 @@ try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); i
 const CSV = !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'hidden'));
 const thFin = live => { if (document.getAnimations) for (let k = 0; k < 4; k++) { const l = document.getAnimations().filter(a => a.transitionProperty && !live.has(a) && !(a.effect && a.effect.target && a.effect.target.closest('.thm'))); if (!l.length) break; l.forEach(a => { live.add(a); try { a.finish(); } catch (e) {} }); } };
 const thLive = () => new Set(document.getAnimations ? document.getAnimations() : []);
-/* all: también las que están a la vista (en teléfono el color nuevo las cubre mientras cambian). open(fn) abre primero esas, una por cuadro, y avisa */
-function thPark(every) { if (!CSV) return Object.assign(() => {}, { open: f => f() }); const H = innerHeight, vis = x => x[1].bottom >= -40 && x[1].top <= H + 40, l = [...(every && $('#ctx') ? [$('#ctx')] : []), ...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (every || !vis(x))), see = every ? l.filter(vis) : [];
+/* all: también las que están a la vista (en teléfono el color nuevo las cubre mientras cambian). open(fn) abre primero esas, una por cuadro, y avisa. low: solo lo que está más abajo de la pantalla */
+function thPark(every, low) { if (!CSV) return Object.assign(() => {}, { open: f => f() }); const H = innerHeight, vis = x => x[1].bottom >= -40 && x[1].top <= H + 40, l = [...(every && $('#ctx') ? [$('#ctx')] : []), ...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (low ? x[1].top > H + 40 : every || !vis(x))), see = every ? l.filter(vis) : [];
   l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; e.style.contentVisibility = 'hidden'; }); see.forEach(x => l.splice(l.indexOf(x), 1)); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
   const show = x => { x[0].style.contentVisibility = ''; x[0].style.height = ''; }, out = () => { const x = l.shift(); x && show(x); }, all = () => { while (see.length) show(see.shift()); while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
   const free = () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); };
