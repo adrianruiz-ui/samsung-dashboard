@@ -68,7 +68,7 @@ const smxBase = (() => {
       const reach = g('Alcance'), rx = g('Reacciones'), cm = g('Comentarios') || 0, sh = g('Compartidos') || 0, sv = g('Guardados') || 0, rp = net === 'Instagram' ? g('Repost') || 0 : 0, clk = g('Clics'), im = g('Impresiones'), tw = g('T. Prom. Vista'), du = g('Duración (seg)'), vt = num(r[of('VTR %')]);
       const bas = reach == null && rx == null ? null : (rx || 0) + cm + sh + sv + rp, tot = bas == null ? null : bas + (g('Views') || 0), per = x => reach > 0 && x != null ? x / reach : null;
       set('Inter. Básicas', bas); set('Inter. Totales', tot); set('ER Básico %', per(bas), 2); set('ER Views %', per(tot), 2); set('ER LAO %', per(bas == null ? null : bas + (g('Nuevos Seguidores') || 0)), 2);
-      set('CTR %', reach > 0 && clk != null ? clk / reach : null, 2); set('VTR %', vt > 0 ? vt / 100 : du > 0 && tw > 0 ? tw / du : null, 1); set('Tasa de recomendación %', per(bas == null ? null : sh + sv + rp), 2); set('Tasa de conversación %', per(bas == null ? null : cm), 2);
+      set('CTR %', reach > 0 && clk > 0 ? clk / reach : null, 2); /* sin clics capturados queda vacío */ set('VTR %', vt > 0 ? Math.min(1, vt / 100) : du > 0 && tw > 0 ? Math.min(1, tw / du) : null, 1); /* tope de 100%, como en la base */ set('Tasa de recomendación %', per(bas == null ? null : sh + sv + rp), 2); set('Tasa de conversación %', per(bas == null ? null : cm), 2);
       if (old) out[m] = row; else out.push(row); });
     return out;
   }
