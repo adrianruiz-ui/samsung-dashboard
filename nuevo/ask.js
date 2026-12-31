@@ -289,8 +289,8 @@
     if (fol) return [sp.folGoal ? 'Así va la meta de seguidores.' : 'Esto es lo que tengo de seguidores.'];
     if (k === 'kpi') return ['Así van las dos metas con lo que pediste.', few];
     if (k === 'rank' && m) return [`Revisé ${pubs(r.eligible || n)}. ${sp.order === 'asc' ? 'La más baja' : 'La primera'} en ${lc(m.label)} va con ${hl.value}.`, few];
-    if (k === 'labf' || k === 'group' || k === 'compare') { const b = r.best, g = lc(r.groupLabel || 'grupo'); return [b && b.label != null && b.v != null && m ? `Lo separé por ${g}. Arriba queda ${b.label}, con ${m.fmt(b.v)}.` : k === 'compare' ? 'Aquí van lado a lado.' : `Lo separé por ${g}.`, few || (n ? `Lo saqué de ${pubs(n)}.` : '')]; }
-    if (k === 'value' && m) return [mk === 'posts' ? `Encontré ${pubs(n)}.` : `Me sale ${hl.value} de ${lc(A.askModeLabel(mk, sp.mode))}.`, few || (mk === 'posts' ? '' : `Lo saqué de ${pubs(n)}.`)];
+    if (k === 'labf' || k === 'group' || k === 'compare') { const b = r.best, g = lc(r.groupLabel || 'grupo'); return [b && b.label != null && b.v != null && m ? `Lo separé por ${g}. Arriba queda ${b.label}, con ${m.fmt(b.v)}.` : k === 'compare' ? 'Aquí van lado a lado.' : `Lo separé por ${g}.`, few || (n ? `Revisé ${pubs(n)}.` : '')]; }
+    if (k === 'value' && m) return [mk === 'posts' ? `Encontré ${pubs(n)}.` : `Me sale ${hl.value} de ${lc(A.askModeLabel(mk, sp.mode))}.`, few || (mk === 'posts' ? '' : `Revisé ${pubs(n)}.`)];
     if (k === 'anoms') return [`Encontré ${pubs(n)} que se salen de lo típico.`];
     if (k === 'quality') return [`Encontré ${pubs(n)} con algo por corregir en la hoja.`];
     if (k === 'summary') return [`Encontré ${pubs(n)}. Te dejo el resumen.`, few];
