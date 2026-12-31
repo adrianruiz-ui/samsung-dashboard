@@ -23,7 +23,9 @@ window.EMAZ = (() => {
     { k: 'prod', q: '¿Será el producto?', c: 'Con el mismo producto', w: 'el producto', f: p => real(p.product) },
     { k: 'tipo', q: '¿Será que unas son globales y otras locales?', c: 'Global contra global y local contra local', w: 'el tipo de contenido', f: p => real(p.content_type) },
     { k: 'inf', q: '¿Será el influencer?', c: 'Sin mezclar las que llevan influencer', w: 'el influencer', f: p => /^s[ií]/i.test(p.is_influencer || '') || real(p.influencer_name) ? 'con' : 'sin' },
-    { k: 'dur', q: '¿Será la duración?', c: 'Con una duración parecida', w: 'la duración', f: p => p.duration > 0 ? DB5.findIndex(b => p.duration <= b[0]) : null }];
+    { k: 'dur', q: '¿Será la duración?', c: 'Con una duración parecida', w: 'la duración', f: p => p.duration > 0 ? DB5.findIndex(b => p.duration <= b[0]) : null },
+    /* Con pauta, mientras más gente alcanza una publicación más baja sale su ER: se compara con otras que llegaron a una cantidad parecida */
+    { k: 'alc', q: '¿Será que unas llevaron más pauta que otras?', c: 'Con un alcance parecido entre las que llevaron pauta', w: 'cuánta pauta llevó cada una', mk: ['ber', 'vtr'], f: p => paid(p) ? p.reach > 0 ? 'p' + Math.floor(Math.log10(p.reach) * 2) : null : 'o' }];
   const BASEK = { r: p => p.platform, f: p => p.format || '—', k: kind, p: p => paid(p) ? 'p' : 'o' };
   /* De la comparación más pareja a la más suelta: se usa la primera que alcance. La red y la pauta nunca se sueltan (cada red mide distinto y la pauta multiplica el alcance), salvo que la duda sea justo sobre ellas */
   const LAD = k => k === 'p' ? ['rf', 'rk', 'r'] : k === 'red' ? ['kp', 'p'] : ['rfp', 'rkp', 'rp'], keyF = s => { const F = [...s].map(c => BASEK[c]); return p => F.map(f => f(p)).join('|'); };
@@ -49,7 +51,7 @@ window.EMAZ = (() => {
     R.mw = R.mes.filter(z => z.up === dir).length; R.rep = R.mes.length >= 3 && R.mw / R.mes.length >= 2 / 3;
     /* ¿Será otra cosa? */
     const ex = (main.s - .5) * dir, mide = (r, o) => { const e = (r.s - .5) * dir, st = r.n < MIN ? 'ns' : e >= ex * .5 && e > .02 ? 'no' : r.n >= 15 && e < Math.max(.02, ex * .25) ? 'si' : 'algo'; return { ...o, r, st }; };
-    OTRO.forEach(D => { if (D.k === q.k || q.skip && q.skip.includes(D.k)) return; const fa = a.map(z => D.f(z.p)), fb = b.map(z => D.f(z.p)); if (new Set([...fa, ...fb]).size < 2 || fa.filter(v => v != null).length < a.length * .5) return;
+    OTRO.forEach(D => { if (D.k === q.k || q.skip && q.skip.includes(D.k) || D.mk && !D.mk.includes(q.mk) || D.k === 'alc' && q.k === 'p') return; const fa = a.map(z => D.f(z.p)), fb = b.map(z => D.f(z.p)); if (new Set([...fa, ...fb]).size < 2 || fa.filter(v => v != null).length < a.length * .5) return;
       const ok = z => D.f(z.p) != null, r = pares(a.filter(ok), b.filter(ok), p => key(p) + '|' + D.f(p), Math.max(K.v, 120), 3); const mix = [...new Set(fa)].reduce((s, v) => s + Math.abs(fa.filter(y => y === v).length / fa.length - fb.filter(y => y === v).length / fb.length), 0); R.chk.push(mide(r, { D, k: D.k, q: D.q, mix })); });
     /* Sin la campaña que más pesa */
     if (q.k !== 'camp') { const g = new Map(); main.L.forEach(o => { const c = real(o.z.p.campaign); c && g.set(c, (g.get(c) || 0) + 1); }); const t = [...g].sort((p, r) => r[1] - p[1])[0]; if (t && t[1] >= main.n * .2 && t[1] < main.n) { const no = z => real(z.p.campaign) !== t[0]; R.chk.push(mide(pares(a.filter(no), b.filter(no), key, K.v), { k: 'una', q: '¿Será por una sola campaña?', una: t })); } }
