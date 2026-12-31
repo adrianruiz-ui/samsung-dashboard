@@ -42,7 +42,7 @@
     const L = k => P.filter(o => o.w === k), live = k => { const l = L(k); return { ...agg(l), vtr: vtrW(l), er: erW(l) }; };
     const ks = []; for (let k = w - 6; k <= w; k++) k >= MINW && ks.push(k);
     /* Como en los reportes enviados: la serie de semanas sale de la base de hoy, y el cambio semanal se mide contra lo que se envió el martes anterior */
-    const ser = ks.map(k => ({ k, src: 'live', ...live(k) })), pc0 = cut && cut[wkey(w - 1)], cur = ser[ser.length - 1], /* Sin el corte del martes anterior no hay cambio semanal: la base sigue sumando después del envío y compararla en vivo da cifras absurdas */ prv = pc0 ? { k: w - 1, src: 'cut', ...pc0 } : null, list = L(w);
+    const ser = ks.map(k => ({ k, src: 'live', ...live(k) })), pc0 = cut && cut[wkey(w - 1)], cur = ser[ser.length - 1], /* Con corte, el cambio semanal va contra lo enviado; sin corte, contra la semana previa tal como está hoy en la base */ prv = pc0 ? { k: w - 1, src: 'cut', ...pc0 } : ser.length > 1 && ser[ser.length - 2].k === w - 1 ? ser[ser.length - 2] : null, list = L(w);
     /* Seguidores: de la captura semanal */
     let fol = null; const a = abs(w);
     if (F) { const now = F.rows.filter(x => x.y === a.y && x.w === a.w); if (now.length) {
@@ -55,7 +55,7 @@
     /* Campañas de la semana, de mayor a menor alcance */
     const cg = {}; list.forEach(o => { const k = DB.c[o.c]; if (!k || k === 'NA') return; (cg[k] ||= []).push(o); });
     const cams = Object.keys(cg).map(k => { const l = cg[k]; return { k, ...agg(l), vtr: vtrW(l), posts: [...l].sort((x, y) => ((y.it ?? y.basic ?? 0) - (x.it ?? x.basic ?? 0)) || (y.reach - x.reach)) }; }).sort((x, y) => y.reach - x.reach || y.n - x.n);
-    return { w, ks, ser, cur, prv, list, fol, cams, cutUsed: !!prv };
+    return { w, ks, ser, cur, prv, list, fol, cams, cutUsed: !!pc0 };
   }
   /* Revisión de la data antes de armar: lo que falta se dice aquí, no en la lámina */
   function checks(D, F, Ferr) {
@@ -76,7 +76,7 @@
       add(miss.length ? 2 : 1, miss.length ? `Seguidores: falta capturar ${miss.join(', ')}` : `Seguidores capturados en ${D.fol.rows.length} cuentas`, noPv.length ? 'Sin semana anterior: ' + noPv.join(', ') : '');
       const g = D.fol.rows.filter(r => r.goal); add(g.length ? 1 : 2, g.length ? `Metas de seguidores de ${a.y}: ${g.map(r => r.n).join(', ')}` : `No hay metas de seguidores de ${a.y}`, g.length ? '' : 'Las columnas de meta y la gráfica de avance salen vacías hasta que se capturen en la pestaña «Metas».'); }
     const ec = w >= 1 ? enCurso([w, w]) : ''; ec && add(2, `La semana sigue en curso (corte al ${ec})`, 'El Weekly se arma con la semana cerrada.');
-    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio semanal sale vacío: la base sigue sumando después de cada envío y compararla en vivo no es válido. Pega abajo la liga de la hoja de respaldo de la semana anterior.');
+    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio semanal se calcula contra la semana previa como está hoy en la base, que puede haber crecido desde el envío. Para medirlo contra lo enviado, pega abajo la liga de la hoja de respaldo de la semana anterior.');
     return out;
   }
 
@@ -106,7 +106,7 @@
     return S; }
 
   function week(D, ST, picks) { const S = page(HX.white), w = D.w, y = TOP, h = H1, a = 3.18, b = 4.05, c = W - a - b - 2 * G, C = D.cur, Pv = D.prv, lw_ = wl(w), lp = wl(w - 1);
-    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW pending: no previous Tuesday cut.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
+    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW: vs previous week.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
     /* Performance Across SNS */
     card(S, 'Performance Across SNS', M, y, a, h);
     [[lw_, .86, .82, 'r'], ['WoW', 1.79, .6, 'l'], [lp, 2.42, .6, 'r']].forEach(q => S.T(q[0], M + q[1], y + .44, q[2], .2, { sz: Z.small, c: HX.sub, al: q[3] }));
@@ -378,7 +378,7 @@
           <textarea id="wkTx${i}_0" rows="2" placeholder="First key point" lang="en"></textarea><textarea id="wkTx${i}_1" rows="2" placeholder="Second key point" lang="en"></textarea><button class="lnk" data-sv="${i}">Guardar como pedido</button></div>`; }).join('')}
       ${(() => { const old = (lsGet(stKey(w - 1), {}).extra || []).filter(x => x.ent && !ST.extra.some(y => names(y.ent) === names(x.ent))); return old.length ? `<p style="margin-top:10px">La semana pasada llevó:</p><div class="wkO">${old.map((x, k) => `<button class="klk" data-o="${k}">+ ${e_(names(x.ent))}</button>`).join('')}</div>` : ''; })()}</section>
       <section><h3>Fecha de envío</h3><input type="date" id="wkD" aria-label="Fecha de envío"></section>
-      <section><h3>Corte de la semana anterior <small>${D.cutUsed ? 'en uso' : 'sin corte'}</small></h3><p>El cambio semanal se mide contra lo que se envió el martes pasado. Si la presentación anterior se creó en otro equipo, pega aquí la liga de su hoja de respaldo.</p><input type="url" id="wkL" placeholder="Liga de la hoja de respaldo anterior" aria-label="Liga de la hoja de respaldo de la semana anterior"></section>`;
+      <section><h3>Corte de la semana anterior <small>${D.cutUsed ? 'en uso' : 'sin corte: usa la base de hoy'}</small></h3><p>El cambio semanal se mide contra lo que se envió el martes pasado. Si la presentación anterior se creó en otro equipo, pega aquí la liga de su hoja de respaldo.</p><input type="url" id="wkL" placeholder="Liga de la hoja de respaldo anterior" aria-label="Liga de la hoja de respaldo de la semana anterior"></section>`;
       [0, 1, 2, 3].forEach(i => { const t = $w('#wkT' + i), arr = i < 2 ? ST.say2 : ST.say3; t.value = arr[i % 2] || ''; t.oninput = () => { arr[i % 2] = t.value.replace(/\n+/g, ' '); save(); paint(); }; });
       const redo = () => { save(); draw(1); }, addX = (q, tpl) => { q = String(q || '').trim(); if (!q) return; const m = q.match(/^(.+?):\s*(.+)$/), t = tpl || (m && TPL().find(x => nrm(x.name) === nrm(m[1]))), o = fresh(q, t); if (!o) return note('No encontré en «' + q + '» ninguna campaña, producto, subcampaña, etapa o red de la base. Escribe el nombre como aparece en la base.', 1); if (ST.extra.length >= 8) return note('Caben hasta 8 pedidos extra.', 1); ST.extra.push(o); redo(); };
       const q = $w('#wkLq'); q.type = 'text'; q.value = typed; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addX(q.value); } }; $w('#wkEa').onclick = () => addX(q.value);
@@ -399,7 +399,7 @@
     paint(); }
   function note(t, bad, links) { const r = el && el.querySelector('#wkR'); if (!r) return; r.className = 'wkR on' + (bad ? ' bad' : ''); r.textContent = t; (links || []).forEach(l => { const a = document.createElement('a'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l[0]; r.append(document.createElement('br'), a); }); r.scrollIntoView({ block: bad ? 'center' : 'nearest', behavior: 'smooth' }); bad && typeof xpToast === 'function' && xpToast(t, 1); }
   /* Versión del armador: antes de crear se compara con la publicada, para que una pestaña abierta desde antes no arme la presentación con una versión vieja. Cambia en cada publicación que toque las láminas */
-  const WKV = '2026-12-31.2';
+  const WKV = '2026-12-31.3';
   window.wkMake = async b => { if (busy || !el) return; const t = b.textContent, w = wNow, D = build(w, F, cut), ST = stOf(w); if (!D.list.length) return note('La semana no tiene publicaciones: no hay con qué armar el reporte.', 1);
     if (!window.smxGrant) return note('Esta versión del tablero todavía no puede pedir el permiso de Google. Recarga la página.', 1); busy = true; b.disabled = true;
     try { const live = await fetch('weekly.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => ''), m = live.match(/const WKV = '([^']+)'/); if (m && m[1] !== WKV) { busy = false; b.disabled = false; return note('Hay una versión más nueva del tablero. Recarga la página y vuelve a oprimir «Crear en Google Slides» para que la presentación salga con los últimos ajustes.', 1); } } catch (e) {}
