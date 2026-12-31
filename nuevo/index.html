@@ -532,6 +532,8 @@ body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv
 @keyframes empop{0%{transform:translateY(-16px) scale(.3);opacity:0}60%{transform:translateY(0) scale(1.35);opacity:1}100%{transform:none}}@keyframes emring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.em *{animation:none!important}.em .e-r{opacity:0!important}}
 #rlE{display:flex;align-items:center;gap:8px}#rlE .emi{width:16px;height:16px;color:var(--ink)}.sit .emi{--emd:var(--vol)}
+.emch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}.emch button{min-height:26px;padding:0 6px;margin:0 -2px;border-radius:6px;color:var(--ink2);text-align:left}.emch button:hover{color:var(--ink);text-decoration:underline}.emch i{font-style:normal;color:var(--ink3)}.emch b{font-weight:600;color:var(--ink)}.emgo{align-items:center}
+.emls{display:grid;gap:2px}.emls>div{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr) 32px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.emls b{font-weight:600}.emls span{color:var(--ink2);overflow:hidden;text-overflow:ellipsis}.emls button{width:32px;height:32px;border-radius:10px;color:var(--ink3);font-size:18px}.emls button:hover{background:var(--soft);color:var(--ink)}
 /* Lo que dice EMA antes de cada respuesta, y su presentación */
 .emsay{display:flex;gap:12px;align-items:flex-start}.emsay .emi{width:20px;height:20px;margin-top:3px;color:var(--ink)}.emsay .emi .e-d{animation:none}
 .emsay b{display:block;font:500 17px/1.4 var(--display);letter-spacing:-.01em;text-wrap:balance}.emsay span{display:block;margin-top:2px;color:var(--ink2);font-size:13px}
@@ -1241,7 +1243,7 @@ body.present .folc,body.tv .folc{display:none}@media(max-width:640px){.folc{left
 @media (min-width:1100px){.tile.s12>.bars:not(.nometa) .bar{grid-template-columns:208px minmax(0,1fr) 58px 118px}.tile.s12>.bars.nometa .bar{grid-template-columns:208px minmax(0,1fr) 84px}}
 .axis i.sig.up{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}.axis i.sig.down{background:repeating-linear-gradient(135deg,var(--mark) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--dim)}
 /* Teléfono: el menú de la tarjeta va en la esquina (no en un renglón propio), la tabla por red cabe sin deslizar y el contenido se desvanece bajo la barra inferior */
-.nw{display:none}
+.cmnt .nw{display:none}
 @media (max-width:760px){
 .tile{position:relative}
 .tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:9px;right:8px}
