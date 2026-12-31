@@ -100,6 +100,8 @@
     S.I('logo-ganem-blanco.png', .7, .62, .36 * 3.3, .36, { alt: 'Ganem Group' }).L(.7 + .36 * 3.3 + .16, .64, .7 + .36 * 3.3 + .16, .94, '6B69BE', .75).I('logo-samsung-blanco.png', .7 + .36 * 3.3 + .32, .71, .17 * 6.41, .17, { alt: 'Samsung' });
     S.T('SNS Weekly\nReport', .7, 2.72, 5.6, 1.62, { sz: 44, b: 1, c: HX.white, f: 'h', lh: 1.1 }).T(period(w), .7, 4.5, 6, .32, { sz: 15, c: HX.cov }).T(`Samsung Mexico, sent ${dEn(new Date(ST.sent + 'T12:00:00'), 1)}`, .7, 6.56, 6, .25, { c: HX.cov });
     for (let k = 1; k <= N; k++) { const g = (k - .5) / N * 2 * Math.PI, s = Math.sin(g), c = -Math.cos(g); S.L(cx + r1 * s, cy + r1 * c, cx + r2 * s, cy + r2 * c, k < a.w ? HX.sky : k === a.w ? HX.peach : HX.rest, lw); }
+    /* Borde de rayitas de la v9, por fuera del anillo */
+    for (let k = 0; k < 180; k++) { const g = k / 180 * 2 * Math.PI, sn = Math.sin(g), cs = -Math.cos(g); S.L(cx + 2.86 * sn, cy + 2.86 * cs, cx + 2.93 * sn, cy + 2.93 * cs, '5553B0', .75); }
     S.T('Week', cx - 1.25, 2.55, 2.5, .34, { sz: 15, c: HX.cov, al: 'c' }).T(String(a.w), cx - 1.75, 2.85, 3.5, 1.7, { sz: 110, b: 1, c: HX.white, al: 'c', f: 'h' }).T('of ' + N, cx - 1.25, 4.6, 2.5, .34, { sz: 15, c: HX.cov, al: 'c' });
     return S; }
 
