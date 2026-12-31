@@ -854,6 +854,10 @@ El Mapa tiene dos vistas (pastillas Icebergs / Árbol). Icebergs es el resumen p
 - En ER básico se ven también las demás redes (sin Stories). No cuentan para el KPI: en el árbol son hojas lilas y en los icebergs, placas a ras del agua. Cada una se compara con la mediana del ER básico de su propia red en el periodo (`MP.xm`, `mapHi`): lila claro o placa gruesa si queda arriba. La galería tiene la pestaña «Otras redes».
 - «Solo los que superan el KPI» y la galería de ganadores siguen igual; el titular cuenta cuántos superaron el KPI y de dónde salieron más.
 
+### El Mapa queda solo con el árbol (31-dic)
+
+Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienzo. Los icebergs (`ice.js`) y el árbol 3D (`tree3d.js`) quedan apagados y no se descargan: `MP.view` arranca en `'t'`, las pastillas `#mpX` están ocultas y `T3ON = false`. El ciclo de dibujo tiene un latido (`mapKick`): si el navegador suelta el cuadro pendiente al dormir la pestaña, se vuelve a pedir y el árbol no se queda en blanco.
+
 ### Árbol en 3D (31-dic)
 
 > Apagado el 31-dic: Adrian prefirió el árbol anterior, en lienzo. El código queda en `tree3d.js`; se enciende con `T3ON = true` en `mapa.js`.
