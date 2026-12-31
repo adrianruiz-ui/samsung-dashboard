@@ -247,6 +247,7 @@ function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const 
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
 function buildHoy() {
   main.className = 'grid'; main.innerHTML = `
+  <section class="eaA s12" id="ea" role="note" aria-label="Aviso de EMA" hidden></section>
   <section class="rel s12 cl" id="rl"><div class="eyebrow" id="rlE"></div><button class="lnk" id="rlC">Copiar relato</button><p class="relp" id="rlP"></p><button class="lnk" id="rlM" aria-expanded="false">Leer completo</button></section>
   <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
   ${wstHTML()}
@@ -357,7 +358,7 @@ function* updHoyG() {
   const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
     const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
   RL.top = top[0]; RL.isE = isE;
-  yield; rd(wkStrip); yield; const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo();
+  yield; rd(wkStrip); yield; const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo(); emaAviso();
   updPins();
   yield 'kE';
   kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
@@ -497,7 +498,7 @@ function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
   const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
   if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
   P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
-  { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span>Hola${nm ? ', ' + esc(nm) : ''}. Esto es lo importante<i class="rlp"> · ${esc(per)}</i></span>`; } /* EMA cuenta el periodo */
+  { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span><span class="rlh">Hola${nm ? ', ' + esc(nm) : ''}. </span>Esto es lo importante<i class="rlp"> · ${esc(per)}</i></span>`; } /* EMA cuenta el periodo */
   /* Puentes */
   const both = V && E, m1 = V || E, okV = V && V.v >= META.vtr, okE = E && E.v >= META.er;
   const b2 = !n || !m1 ? '' : both ? (okV && okE ? 'Las dos metas se cumplen. Aquí se ve qué formatos y qué redes las sostienen.' : !okV && !okE ? 'Ninguna de las dos metas se cumple. Aquí se ve en qué formatos y redes queda más cerca y más lejos.'
