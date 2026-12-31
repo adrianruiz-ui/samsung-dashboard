@@ -39,6 +39,7 @@
     if (EXS && EXS.of === POSTS) return EXS.l; const end = lastDay(), near = d => POSTS.filter(p => end - (dayOf(p) || 0) < d), q90 = near(90), mo = tally(POSTS, mi).filter(z => z[1] > 7).map(z => z[0]).sort((a, b) => b - a), dl = new Date(end * 864e5 + 432e5), full = dl.getDate() >= 28 ? mo[0] : mo[1] ?? mo[0];
     const tk = tally(POSTS.filter(p => p.platform === 'TikTok'), mi).filter(z => z[1] > 4 && z[0] <= full).map(z => z[0]).sort((a, b) => b - a)[0], camp = (tally(q90, p => /\d[A-Z]\d/.test(p.campaign) ? '' : real(p.campaign))[0] || [])[0], pr = tally(near(240).filter(p => /\d/.test(p.product || '')), p => real(p.product))[0], prM = pr && tally(POSTS.filter(p => p.product === pr[0]), mi)[0], cp = tally(POSTS.filter(p => p.copy && /mundial/i.test(p.copy)), p => p.platform)[0];
     const G = [['Para empezar una idea', ['¿Qué fechas vienen?', 'Dame ideas para TikTok', '¿Qué temas funcionan?', '¿Cuánto es normal en Instagram?']], ['Para creativos', ['¿Cuánto dura en promedio un Stay & Play en TikTok?', '¿Qué duración funciona mejor en TikTok?', '¿Qué formato funciona mejor en Instagram?', 'Los 5 TikToks con más compartidos de este año']],
+      ['Aprender de los mejores', ['¿Qué hace distintos a los 10 mejores Reels?', '¿Qué tienen en común los 10 mejores TikToks?', 'Enséñame publicaciones gemelas', 'Gemelas donde solo cambia la duración']],
       ['Ponlo a prueba', ['Dicen que los videos cortos jalan más en TikTok', '¿Es cierto que la pauta baja el ER?', 'Dicen que los Reels funcionan mejor que los carruseles', 'Creo que con influencers nos va mejor']],
       ['Resultados', ['¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Interacciones básicas de TikTok vs Instagram este mes', prM && `¿Cómo le fue al ${pr[0]} en ${miT(prM[0])}?`, camp && `¿Cómo le ha ido a ${camp}?`, '¿Cumplimos los KPIs la semana pasada?']],
       ['Copys', [cp && `ER básico de los posts que digan Mundial en ${cp[0]}`, '¿Qué intención de copy funciona mejor en X?', 'Copys con pregunta en Threads contra el resto', 'Mejores copys firmados por el CM']],
@@ -49,6 +50,7 @@
     ['Filtros en tus palabras', 'Plataforma, formato, campaña, subcampaña, producto, influencer, Stay & Play o Tendencia, orgánico o pauta, etapa, duración («menos de 30 s»), con o sin subtítulos o IA.'],
     ['Transformar el tablero', '«Enséñame el tablero solo con futbol», «deja solo los videos de menos de 15 segundos», «todo menos Stories», «enséñame solo lo que cumplió la meta de ER». Todas las secciones se recalculan con eso.'],
     ['Poner a prueba', '«Dicen que los videos cortos jalan más en TikTok», «¿es cierto que la pauta baja el ER?», «¿conviene publicar en la noche?». Compara cada publicación solo con las que se le parecen, busca otra explicación, enseña las que llevan la contraria y, si no alcanza, lo dice.'],
+    ['Aprender de los mejores', '«¿Qué hace distintos a los 10 mejores Reels?» cuenta qué comparten, lo compara con todas las demás y revisa si eso también ayuda fuera de esas 10. «Enséñame gemelas donde solo cambia la duración» junta parejas de publicaciones casi iguales que solo cambian en una cosa.'],
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Cultura y temporadas', 'Fechas de México («¿cómo nos fue en el Buen Fin?», «¿qué viene en febrero?»), temas como futbol, K-pop, humor o mascotas, y familias de producto («los Fold»).'],
     ['Para entender', 'Qué es normal en cada red («¿5% de ER es bueno?»), en qué fijarse primero, qué significa cada métrica e ideas a partir de lo que ya salió bien.'],
@@ -345,7 +347,7 @@
   /* Preguntas para seguir: cada una continúa la respuesta que está en pantalla */
   function suggest(r) { const sp = r.spec, k = r.kind, o = []; if (r.sig) return r.sig; if (!sp || ['help', 'caps', 'define', 'empty', 'loading', 'notice', 'labempty'].includes(k)) return o;
     if (sp.intent === 'fol') { if (!sp.folGoal) o.push('¿y la meta?'); if (sp.group !== 'month' && !sp.folGoal) o.push('¿y por mes?'); if (!sp.folGrowth && !sp.periods.length && !sp.folGoal) o.push('¿y cuántos ganamos?'); if (!sp.dims.platforms) o.push('¿y en Instagram?'); return o; }
-    if (WMT[(sp.metrics || [])[0] || 'binter'] && ['value', 'summary', 'list', 'compare', 'group', 'rank'].includes(k) && !r.lab && !(['group', 'compare'].includes(k) && (r.rows || []).filter(z => z.posts && z.posts.length && !z.low).length < 2) && (r.posts || []).length > 1) o.push('¿Por qué?');
+    if (WMT[(sp.metrics || [])[0] || 'binter'] && ['value', 'summary', 'list', 'compare', 'group', 'rank'].includes(k) && !r.lab && !(['group', 'compare'].includes(k) && (r.rows || []).filter(z => z.posts && z.posts.length && !z.low).length < 2) && (r.posts || []).length > 1) o.push(k === 'rank' && (r.topN || 10) > 4 && (r.posts || []).length > 14 ? '¿Qué los hace distintos?' : '¿Por qué?');
     const pl = sp.dims.platforms; if (!pl && sp.group !== 'platform') o.push('¿y por red?'); else if (pl && pl.length === 1) o.push(`¿y en ${pl[0] === 'TikTok' ? 'Instagram' : 'TikTok'}?`);
     if (['value', 'summary'].includes(k) && (sp.metrics[0] ? ['ber', 'vtr'].includes(sp.metrics[0]) : r.stats && r.stats.nBer)) o.push('¿Eso es bueno?');
     if (sp.group !== 'format' && !sp.dims.formats) o.push('¿y por formato?');
@@ -502,11 +504,15 @@
   window.askLens = async t => { await load(); return lensOf(t); };
   const API = { close: () => close(), base: () => BASE, M, all: () => POSTS, parte, pick: p => pick(p), post: p => toP([p])[0], sel, lensD, yrs, lensGo: (d, to) => { if (d.y && d.y !== YEAR && DB.years.includes(d.y)) return LENS.later(d.t, d.y); close(); LENS.set({ ...d, go: to || (['rep', 'ctl'].includes(S.space) ? 'res' : '') }); }, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
-    why: async (t, dir) => { await smxLoad('porque.js'); return whyCard(t, dir); },
+    why: async (t, dir) => { const b = !t && API.rk(BASE); if (b) return API.dist({ t: 'top', b }); await smxLoad('porque.js'); return whyCard(t, dir); },
     /* Se acuerda: qué tan seguido había pasado lo que está en pantalla y cuándo se cumplió la meta por última vez */
     mem: async f => { window.EMAR || await smxLoad('memoria.js'); return EMAR.habla(f, API); },
     /* Pone a prueba una creencia: razona.js compara parejo y revisa si lo explica otra cosa */
     cree: async (t, seg) => { window.EMAZ || await smxLoad('razona.js'); return EMAZ.cree(t, API, seg); },
+    /* Qué hace distintos a los mejores, y las parejas gemelas (distinto.js, que razona con razona.js) */
+    /* rk: el ranking que está en pantalla, con todas las publicaciones entre las que se eligió */
+    rk: b => { const sp = b && b.spec; if (!sp || sp.intent !== 'rank' || (sp.topN || 10) < 5) return null; const sc = scopeOf(sp), r = prioR(A.askRun(sp, WIDE ? poolOf(sp) : sc.posts, { ctx: { fetchedAt: Date.now() } })); return (r.posts || []).length > 14 ? { spec: sp, list: r.list, posts: r.posts, metricK: r.metricK, chips: r.chips, scopeText: sc.txt } : null; },
+    dist: async D => { window.EMAZ || await smxLoad('razona.js'); window.EMAD || await smxLoad('distinto.js'); return EMAD.va(D, API); },
     read: (t, all) => { const sp = parse(t), has = Object.values(sp.dims).some(v => v && v.length) || sp.periods.length > 0 || !!sp.tema; sp.q = t; const sc = all ? null : scopeOf(sp), r = go1(sp, null, null, sc).r;
       const fz = A.askToDashFilters(sp, POSTS).filters, can = ['platforms', 'formats', 'campaigns', 'subcampaigns', 'products', 'contentTypes', 'stages', 'months', 'weeks', 'strategies'].some(k => fz[k] && fz[k].length) && !sp.tema || typeof fz.year === 'number' && sp.periods.length > 0;
       return { can, spec: sp, has, metric: sp.metrics.length > 0 && !(sp.unused || []).length, posts: r.posts || [], n: (r.posts || []).length, list: r.kind === 'rank' ? r.list || [] : [], mk: r.metricK, scope: r.scopeText || '', what: (r.chips || []).filter(c => c.kind !== 'Métrica' && c.id !== 'group' && c.id !== 'period:none').map(c => c.label).join(' · '), miss: skippedTxt(sp) }; } };
