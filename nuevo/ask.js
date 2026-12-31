@@ -377,7 +377,7 @@
   /* Quién es EMA: se abre al tocar su nombre en la ventana */
   const whoHTML = () => `<div class="emwho"><div><h4>Soy EMA</h4><p>Emerson, Michelle y Adrian, los de Data. Pregúntame lo que quieras de la base.</p></div><div class="emtrio"><div><b>E</b><span>Emerson</span></div><div><b>M</b><span>Michelle</span></div><div><b>A</b><span>Adrian</span></div></div></div>`;
   let LASTC = null; /* la última plática de esta visita, para retomarla */
-  function close() { if (el) { commit(); if (BASE && BASE.chain) LASTC = BASE.chain; clearTimeout(timer); EMAN.close(); el.remove(); el = null; document.body.style.overflow = ''; } }
+  function close() { window.EMAH && EMAH.calla(); if (el) { commit(); if (BASE && BASE.chain) LASTC = BASE.chain; clearTimeout(timer); EMAN.close(); el.remove(); el = null; document.body.style.overflow = ''; } }
   function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; run(); if (!keep && !(res && DEAD.includes(res.kind))) A.askRecentAdd(text); $('input', el).focus(); }
   /* ===== Temas y preguntas de sí o no =====
      Un tema (K-pop, Día de Muertos, los Buds) no es una columna de la base: es un grupo de publicaciones que se reconoce por su nombre o su texto (contexto.js).
@@ -462,6 +462,7 @@
   const API = { close: () => close(), base: () => BASE, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
     why: async (t, dir) => { await smxLoad('porque.js'); return whyCard(t, dir); },
+    voz: async () => { window.EMAH || await smxLoad('voz.js'); await EMAH.lista(); return { say: 'Así sueno en tu equipo.', paint: d => EMAH.pinta(d) }; },
     /* Se acuerda: qué tan seguido había pasado lo que está en pantalla y cuándo se cumplió la meta por última vez */
     mem: async f => { window.EMAR || await smxLoad('memoria.js'); return EMAR.habla(f, API); },
     read: (t, all) => { const sp = parse(t), has = Object.values(sp.dims).some(v => v && v.length) || sp.periods.length > 0 || !!sp.tema; sp.q = t; const sc = all ? null : scopeOf(sp), r = go1(sp, null, null, sc).r;
