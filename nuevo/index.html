@@ -402,6 +402,12 @@ body.y2027 .ctg>.cg:not(.cgp),body.y2027 #perSeg,body.y2027 #pstep,body.y2027 .c
 @media (max-width:640px){.mmini{left:8px;width:92px;height:92px}}
 /* Icebergs en el Mapa: lo que es solo del árbol se guarda; rótulos y pantallas van sobre la escena (ice.js) */
 #mp.ice #mpK,#mp.ice #mpV,#mp.ice #mpO,#mp.ice #mpC,#mp.ice .mmini,#mp.ice #mpZo,#mp.ice #mpZi,#mp.ice #mpL,#mp.ice #mpPk,#mp.ice .msr,#mp:not(.ice) #icW{display:none}#mp.ice .mhint{display:none}#mp.ice #mpAll{white-space:nowrap}
+/* Árbol en 3D (tree3d.js): la escena cubre el lienzo; el buscador y los botones siguen encima */
+#mp:not(.t3) #t3W{display:none}#mp.t3 #mpC,#mp.t3 .mmini,#mp.t3 #mpL,#mp.t3 #mpPk,#mp.t3 .mhint{display:none}#mp.t3 .msr{left:12px;width:min(284px,calc(100% - 250px))}
+.t3b{position:absolute;left:0;top:0;display:flex;gap:8px;align-items:baseline;height:26px;padding:0 10px;border:0;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:600 11.5px var(--display);white-space:nowrap;line-height:26px;opacity:0;transition:opacity .3s,box-shadow .2s;will-change:transform;pointer-events:auto;cursor:pointer}
+.t3b small{font:500 11px var(--body);color:var(--ink2)}.t3b small b{font:600 11.5px var(--display);color:var(--mark)}.t3b.ok small b{color:var(--accent)}.t3b i{font:600 10px var(--body);font-style:normal;line-height:16px;padding:0 6px;border-radius:99px;background:color-mix(in srgb,var(--neu) 30%,transparent);color:var(--ink2)}
+.t3b:hover,.t3b.on{box-shadow:0 0 0 1.5px var(--ink)}.t3b.sub{cursor:default;background:var(--soft)}
+.t3l.row{top:auto;bottom:8px;height:40px;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:0 10px;pointer-events:auto;scrollbar-width:none}.t3l.row .t3b{position:static;flex:none}
 #mp.ice .mwrap{background:#0D0C26}#mp.ice .mhint{color:rgba(255,246,238,.78);background:rgba(13,12,38,.45)}
 .icew{position:absolute;inset:0}.icec{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.icec:active{cursor:grabbing}
 .icel{position:absolute;inset:0;overflow:hidden;pointer-events:none;--ii:#FFF6EE;--ii2:rgba(255,246,238,.8);--ia:#A1D9F5}

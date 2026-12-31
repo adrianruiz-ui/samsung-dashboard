@@ -831,3 +831,12 @@ El Mapa tiene dos vistas (pastillas Icebergs / Árbol). Icebergs es el resumen p
 - Ocho al frente, hasta doce más en la bruma. Tocar un iceberg abre sus subcampañas; los que más rebasan el KPI flotan arriba en pantallas Galaxy (rótulos y pantallas son HTML sobre el lienzo, así las portadas no chocan con CORS); tocar una pantalla abre la ficha de siempre.
 - En ER básico se ven también las demás redes (sin Stories). No cuentan para el KPI: en el árbol son hojas lilas y en los icebergs, placas a ras del agua. Cada una se compara con la mediana del ER básico de su propia red en el periodo (`MP.xm`, `mapHi`): lila claro o placa gruesa si queda arriba. La galería tiene la pestaña «Otras redes».
 - «Solo los que superan el KPI» y la galería de ganadores siguen igual; el titular cuenta cuántos superaron el KPI y de dónde salieron más.
+
+### Árbol en 3D (31-dic)
+
+La vista «Árbol» del Mapa se dibuja en 3D con `nuevo/tree3d.js` (módulo ES, se carga solo al abrirla). `mapa.js` arma ramas, hojas y colores con `t3Sync` a partir de `MP.tree`; el módulo solo dibuja. Mientras carga, o sin WebGL, se ve el árbol en lienzo de siempre (`mapFrame`).
+
+- Cada hoja es una publicación (malla instanciada): altura = su indicador, tamaño = alcance, color = contra el KPI (o lila, contra lo típico de su red). El aro de luz es el KPI.
+- Madera en tubos con textura de corteza hecha en lienzo, sombras reales en escritorio (sin sombras en táctil), tema de noche y de día.
+- Tocar una hoja abre la ficha; el rótulo de una rama la abre y muestra sus subramas; el buscador marca la pieza con un halo. Semanas, filtros, «Solo los que superan el KPI», acercar y «Desde arriba» siguen mandando desde `MP`.
+- Los rótulos van en columnas a los lados; si el lienzo mide menos de 1000 px, en una tira que se desliza abajo.
