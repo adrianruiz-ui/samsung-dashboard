@@ -400,6 +400,13 @@ body.y2027 .ctg>.cg:not(.cgp),body.y2027 #perSeg,body.y2027 #pstep,body.y2027 .c
 .mmini.gone{opacity:0;pointer-events:none}.mmini canvas{display:block;width:100%;height:100%;border-radius:50%;cursor:grab}
 @container (max-width:720px){.msr{left:10px;right:10px;top:10px;width:auto}.msm{width:100%}.mwrap .mmini{top:60px}.mwrap .mzoom{top:60px;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:190px}}
 @media (max-width:640px){.mmini{left:8px;width:92px;height:92px}}
+/* Horizonte: lo que es solo del árbol se guarda y los rótulos de isla van al pie */
+#mp.hz #mpK,#mp.hz #mpV,#mp.hz .mmini,#mp.hz #mpZo,#mp.hz #mpZi,#mp.hz #mpL,#mp:not(.hz) #hzL{display:none}
+#mp.hz .msr{left:12px}#mp.hz .mhint{bottom:auto;top:58px}#mp.hz .mwrap{background:none}
+.hzl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 11px 4px;border-radius:10px;background:none;border:0;font:600 12px var(--display);color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .25s,background .2s,box-shadow .2s;will-change:transform;pointer-events:none;cursor:pointer;line-height:1.25}
+.hzl small{font:500 11px var(--body);color:var(--ink2);font-variant-numeric:tabular-nums}.hzl small b{font-weight:600;color:var(--ink2)}.hzl.ok small b{color:var(--accent)}.hzl.off{color:var(--ink3)}
+.hzl:hover,.hzl:focus-visible{background:var(--soft);box-shadow:0 0 0 1px var(--line)}.hzl.on,.hzl.on:hover{background:var(--soft);box-shadow:0 0 0 1.5px var(--ink)}.hzl[data-sub]{cursor:default}.hzl[data-sub]:hover{background:none;box-shadow:none}
+@container (max-width:720px){#mp.hz .mhint{top:56px}}
 .mzoom{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center}.mzoom .ib,.mzoom .btn{box-shadow:0 0 0 1px var(--line);background:var(--card)}
 .mnet{display:grid;gap:2px}.mnet button{display:grid;grid-template-columns:1fr auto 86px;gap:3px 10px;align-items:baseline;text-align:left;padding:10px 8px;border-radius:14px;transition:background .2s}.mnet button:hover,.mnet button[aria-pressed="true"]{background:var(--soft)}
 .mn1{font:500 13px var(--body);color:var(--ink);display:flex;align-items:center;gap:8px;min-width:0}.mn1 i{width:8px;height:8px;border-radius:50%;flex:none}.mn1 small{font-size:11px;color:var(--ink2);white-space:nowrap}
