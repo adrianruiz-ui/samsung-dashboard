@@ -41,7 +41,7 @@
     const G = [['Para empezar una idea', ['¿Qué fechas vienen?', 'Dame ideas para TikTok', '¿Qué temas funcionan?', '¿Cuánto es normal en Instagram?']], ['Para creativos', ['¿Cuánto dura en promedio un Stay & Play en TikTok?', '¿Qué duración funciona mejor en TikTok?', '¿Qué formato funciona mejor en Instagram?', 'Los 5 TikToks con más compartidos de este año']],
       ['Aprender de los mejores', ['¿Qué hace distintos a los 10 mejores Reels?', '¿Qué tienen en común los 10 mejores TikToks?', 'Enséñame publicaciones gemelas', 'Gemelas donde solo cambia la duración']],
       ['Ponlo a prueba', ['Dicen que los videos cortos jalan más en TikTok', '¿Es cierto que la pauta baja el ER?', 'Dicen que los Reels funcionan mejor que los carruseles', 'Creo que con influencers nos va mejor']],
-      ['Resultados', ['¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Interacciones básicas de TikTok vs Instagram este mes', prM && `¿Cómo le fue al ${pr[0]} en ${miT(prM[0])}?`, camp && `¿Cómo le ha ido a ${camp}?`, '¿Cumplimos los KPIs la semana pasada?']],
+      ['Resultados', ['¿Cuál es el ER básico de Instagram de hace 2 semanas?', 'Interacciones básicas de TikTok vs Instagram este mes', prM && `¿Cómo le fue al ${pr[0]} en ${miT(prM[0])}?`, camp && `¿Cómo le ha ido a ${camp}?`, '¿Cómo llegamos a la meta de ER?', '¿Cumplimos los KPIs la semana pasada?']],
       ['Copys', [cp && `ER básico de los posts que digan Mundial en ${cp[0]}`, '¿Qué intención de copy funciona mejor en X?', 'Copys con pregunta en Threads contra el resto', 'Mejores copys firmados por el CM']],
       ['Explorar la base', [tk != null && `Todos los TikToks de ${miT(tk)}`, '¿Cuál fue el último post de YouTube?', '¿Qué día de la semana publicamos mejor?', '¿A qué hora publicamos mejor en Instagram?']],
       ['Creatividad y comunidad', ['¿Qué contenido le gusta más a la gente en Instagram?', hasLab('Gancho visual') && '¿Qué gancho visual funciona mejor en TikTok?', full != null && `¿Cuántos seguidores ganamos en ${miT(full)}?`, '¿Cómo vamos con la meta de seguidores?']]];
@@ -51,6 +51,7 @@
     ['Transformar el tablero', '«Enséñame el tablero solo con futbol», «deja solo los videos de menos de 15 segundos», «todo menos Stories», «enséñame solo lo que cumplió la meta de ER». Todas las secciones se recalculan con eso.'],
     ['Poner a prueba', '«Dicen que los videos cortos jalan más en TikTok», «¿es cierto que la pauta baja el ER?», «¿conviene publicar en la noche?». Compara cada publicación solo con las que se le parecen, busca otra explicación, enseña las que llevan la contraria y, si no alcanza, lo dice.'],
     ['Aprender de los mejores', '«¿Qué hace distintos a los 10 mejores Reels?» cuenta qué comparten, lo compara con todas las demás y revisa si eso también ayuda fuera de esas 10. «Enséñame gemelas donde solo cambia la duración» junta parejas de publicaciones casi iguales que solo cambian en una cosa.'],
+    ['Ruta a la meta', '«¿Cómo llegamos a la meta de ER?», «¿qué nos falta para la meta de VTR en TikTok?», «¿cómo cerró noviembre contra la meta?». Dice en cuánto quedaría el mes con la mezcla de siempre y qué tendría que cambiar. La mezcla se mueve con botones y el resultado cambia al momento.'],
     ['Fechas', '«Octubre 2026», «hace 2 semanas», «semana 41», «del 1 al 15 de octubre», «Q3», «primer semestre», «los lunes», «últimos 30 días», «este año».'],
     ['Cultura y temporadas', 'Fechas de México («¿cómo nos fue en el Buen Fin?», «¿qué viene en febrero?»), temas como futbol, K-pop, humor o mascotas, y familias de producto («los Fold»).'],
     ['Para entender', 'Qué es normal en cada red («¿5% de ER es bueno?»), en qué fijarse primero, qué significa cada métrica e ideas a partir de lo que ya salió bien.'],
@@ -110,6 +111,8 @@
   function understand(text) {
     const wd = EMAX.wordsOf(text), raw0 = text, LG = EMAC.leer(wd.t); text = LG.t;
     let t = ' ' + fold(text).replace(/[¿?¡!,;:"“”()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', follow = false, lab = null, syn = '';
+    /* «Meta de ER» no es la meta de seguidores: el motor la entiende como KPI */
+    const mkp = / metas? /.test(t) && / (?:er|vtr|engagement|retencion) /.test(t) && !/ (?:seguidores|followers) /.test(t); if (mkp) t = t.replace(/ meta(s?) /g, ' kpi$1 ');
     const fm = t.match(/^ (y si|y|ahora|pero|solo|tambien|ademas) (?=\S)/);
     if (fm && BASE && noFollow !== raw0) { follow = true; if (fm[1] !== 'solo') t = ' ' + t.slice(fm[0].length); }
     /* Sin conector también se sigue la plática: «en Instagram», «contra noviembre», «por formato», «los 5 mejores» */
@@ -123,7 +126,7 @@
       if ((m = t.match(er))) { t = t.replace(er, ' ') + 'er basico '; syn = `Entendí «${LG.dijo || m[1]}» como ER básico: de la gente que vio el contenido, cuánta interactuó.`; }
       else if ((m = t.match(vt))) { t = t.replace(vt, ' ') + 'vtr '; syn = `Entendí «${m[1]}» como VTR: qué tanto del video se ve.`; } }
     if (wd.used.length) syn = `${wd.used.map(z => `Leí «${z.d}» como ${z.y}`).join('. ')}, como me enseñaste.${syn ? ' ' + syn : ''}`;
-    return { ev: LG.ev, raw: LG.raw, text: follow || lab || syn ? t.replace(/\s+/g, ' ').trim() : text, follow, lab, syn, vs: follow && / (?:contra|vs|versus) /.test(' ' + fold(raw0) + ' '), explicitMetric: METRIC_RE.test(t) };
+    return { ev: LG.ev, raw: LG.raw, text: follow || lab || syn || mkp ? t.replace(/\s+/g, ' ').trim() : text, follow, lab, syn, vs: follow && / (?:contra|vs|versus) /.test(' ' + fold(raw0) + ' '), explicitMetric: METRIC_RE.test(t) };
   }
   /* Regla de la cuenta: primero interacciones básicas y ER básico. «Interacciones» sin apellido son las básicas («interacciones totales» sigue
      dando las totales) y un ranking que no nombra métrica ordena por interacciones básicas, no por alcance. */
@@ -346,6 +349,7 @@
   const nearHTML = l => l && l.length ? `<div class="emnr">${l.map(z => `<button ${z.rm ? `data-rm="${x(z.rm)}"` : `data-nr="${x(z.q)}"`}><b>${x(z.t)}</b><span>${pubs(z.n)}</span></button>`).join('')}</div>` : '';
   /* Preguntas para seguir: cada una continúa la respuesta que está en pantalla */
   function suggest(r) { const sp = r.spec, k = r.kind, o = []; if (r.sig) return r.sig; if (!sp || ['help', 'caps', 'define', 'empty', 'loading', 'notice', 'labempty'].includes(k)) return o;
+    if (sp.intent === 'kpi') { o.push('¿Cómo llegamos a la meta de ER?', '¿Qué campañas pasan la meta de ER?', '¿Cómo llegamos a la meta de VTR en TikTok?'); return o; }
     if (sp.intent === 'fol') { if (!sp.folGoal) o.push('¿y la meta?'); if (sp.group !== 'month' && !sp.folGoal) o.push('¿y por mes?'); if (!sp.folGrowth && !sp.periods.length && !sp.folGoal) o.push('¿y cuántos ganamos?'); if (!sp.dims.platforms) o.push('¿y en Instagram?'); return o; }
     if (WMT[(sp.metrics || [])[0] || 'binter'] && ['value', 'summary', 'list', 'compare', 'group', 'rank'].includes(k) && !r.lab && !(['group', 'compare'].includes(k) && (r.rows || []).filter(z => z.posts && z.posts.length && !z.low).length < 2) && (r.posts || []).length > 1) o.push(k === 'rank' && (r.topN || 10) > 4 && (r.posts || []).length > 14 ? '¿Qué los hace distintos?' : '¿Por qué?');
     const pl = sp.dims.platforms; if (!pl && sp.group !== 'platform') o.push('¿y por red?'); else if (pl && pl.length === 1) o.push(`¿y en ${pl[0] === 'TikTok' ? 'Instagram' : 'TikTok'}?`);
@@ -509,6 +513,8 @@
     mem: async f => { window.EMAR || await smxLoad('memoria.js'); return EMAR.habla(f, API); },
     /* Pone a prueba una creencia: razona.js compara parejo y revisa si lo explica otra cosa */
     cree: async (t, seg) => { window.EMAZ || await smxLoad('razona.js'); return EMAZ.cree(t, API, seg); },
+    /* La ruta a la meta de ER o de VTR (camino.js) */
+    ruta: async f => { window.EMAZ || await smxLoad('razona.js'); window.EMAP || await smxLoad('camino.js'); return EMAP.va(f, API); },
     /* Qué hace distintos a los mejores, y las parejas gemelas (distinto.js, que razona con razona.js) */
     /* rk: el ranking que está en pantalla, con todas las publicaciones entre las que se eligió */
     rk: b => { const sp = b && b.spec; if (!sp || sp.intent !== 'rank' || (sp.topN || 10) < 5) return null; const sc = scopeOf(sp), r = prioR(A.askRun(sp, WIDE ? poolOf(sp) : sc.posts, { ctx: { fetchedAt: Date.now() } })); return (r.posts || []).length > 14 ? { spec: sp, list: r.list, posts: r.posts, metricK: r.metricK, chips: r.chips, scopeText: sc.txt } : null; },

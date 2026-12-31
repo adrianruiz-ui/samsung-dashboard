@@ -58,6 +58,7 @@ window.EMAX = (() => {
     /* Lo que sigue a «los… mejores»: se quita la pregunta y la comparación con los demás */
     let s = f.replace(/ (?:y )?(?:que|de|del|a|contra|vs)? ?(?:los|las|el) (?:demas|resto|otr[oa]s)\b.*$/, '').replace(/ que no (?:tienen|tengan|traen|traigan)\b.*$/, ''); const i = s.search(/\b(?:los|las|el|top) (?=(?:\d+ |top |primer|mejor|peor|mas |ganador|\w+ (?:\w+ )?(?:mejor|peor|top|ganador|mas|que|con)))/); s = (i >= 0 ? s.slice(i) : s.slice((s.match(SUP) || { index: 0 }).index)).replace(/\b(?:distint[oa]s?|diferentes?|especial(?:es)?|unic[oa]s?|en comun)\b/g, '').replace(/\bganador[ae]?s?\b/, 'mejores').replace(/\s+/g, ' ').trim();
     if (!/\d/.test(s.replace(/\b20\d\d\b/, ''))) s = /^(?:los|las|el) /.test(s) ? s.replace(/^(los|las|el) /, 'los 10 ') : `los 10 ${s}`; return { t: 'top', q: s.replace(/\bmas baj[oa]s\b/, 'peores').replace(/\bmas alt[oa]s\b/, 'mejores') }; }
+  const META1 = /\bmetas?\b|\bkpis?\b|\bobjetivos?\b|\b(?:al|el|a) (?:5|25) ?(?:%|por ciento)/, META2 = /\b(?:falta|faltan|faltaria|llegar|llegamos|llegariamos|llegue|lleguemos|alcanzar|alcanzamos|alcancemos|cumplir|cumplamos|lograr|logramos|logremos|ruta|camino|necesitamos|necesitariamos|hace falta|hacen falta|tendriamos que|tenemos que|hay que|traza|trazame|planea|planeame|cerro|cierra|cerramos|cerraria)\b/;
   const lazy = (o, f) => { let w = null; Object.defineProperty(o, 'wait', { get: () => w || (w = f()) }); return o; };
 
   function act(raw, api) {
@@ -73,6 +74,8 @@ window.EMAX = (() => {
     /* Poner a prueba lo que se da por hecho, y seguir con lo mismo en otra red o con otra cosa */
     if ((m = CREE.exec(f)) && JALA.test(m[1])) { const t = m[1]; return lazy({ say: 'Déjame pensarlo bien.', sub: 'Reviso si lo explica otra cosa antes de contestarte.' }, () => api.cree(t)); }
     { const f1 = f.replace(/ o (?:sin|con) (?:ellos|ellas|el|ella|eso|nada)$/, ''); if (/\?/.test(raw) && !verb && !INTE.test(f1) && DUDA.test(f1)) return lazy({ say: 'Déjame pensarlo bien.', sub: 'Reviso si lo explica otra cosa antes de contestarte.' }, () => api.cree(f1)); }
+    /* La ruta a la meta: qué falta, cómo se llega, cómo va o cómo cerró. La de seguidores la contesta el motor */
+    if (META1.test(f) && !/\bseguidores\b|\bfollowers\b|\bcomunidad\b|\bsuscriptores\b/.test(f) && !/\b(?:solo lo que|ultima vez|deja|filtra|graficas?|por (?:mes|semana)|kpis)\b/.test(f) && (META2.test(f) || /\b(?:er|vtr|engagement|retencion)\b/.test(f) || /\bvamos\b.*\bla meta$/.test(f))) return lazy({ say: 'Déjame sacar la cuenta.', sub: 'Con lo que promedia cada tipo de publicación y el ritmo de siempre.' }, () => api.ruta(f));
     /* Qué hace distintos a los mejores, y las gemelas */
     { const D = toca(f, api); if (D) return lazy({ say: D.t === 'gem' ? 'Déjame buscar parejas.' : 'Déjame pensarlo bien.', sub: D.t === 'gem' ? 'Junto publicaciones casi iguales que solo cambian en una cosa.' : 'Comparo a esas contra todas las demás, y luego reviso si lo que comparten también ayuda afuera.' }, () => api.dist(D)); }
     if (window.EMAZ && EMAZ.sigue(f, api)) return lazy({ say: 'Déjame pensarlo bien.' }, () => api.cree(f, 1));
