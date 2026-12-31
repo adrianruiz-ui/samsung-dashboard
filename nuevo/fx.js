@@ -28,8 +28,7 @@
 
   /* 4. EMA: su símbolo en el botón y sus estados en la ventana de preguntas */
   { const b = $('#bAsk'); b && !$('.emw', b) && b.appendChild(h(EMA_W)); } /* el botón dice «Pregúntale a» y firma con su logo */
-  /* Al escribirle escucha; cuando la persona se detiene busca un instante y contesta */
-  let ot, ob; document.addEventListener('input', e => { const a = e.target.closest ? e.target.closest('.ask') : null; if (!a) return; a.classList.add('typing'); a.classList.remove('ans', 'busy'); clearTimeout(ot); clearTimeout(ob); ot = setTimeout(() => { a.classList.remove('typing'); if (!e.target.value.trim()) return; a.classList.add('busy'); ob = setTimeout(() => { a.classList.remove('busy'); a.classList.add('ans'); }, 520); }, 700); });
+  /* Sus estados en la ventana (escucha, contesta) los pone nucleo.js */
 
   /* 5. Menú radial: se arrastra desde el botón hacia una acción y, si se sigue, hasta una de sus opciones. También funciona con clic y con teclado */
   const IC = { ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', flt: '<path d="M4 6h16M7 12h10M10 18h4"/>', per: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>', pau: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>', sp: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' };

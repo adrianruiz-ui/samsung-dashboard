@@ -19,7 +19,7 @@ window.EMAV = (() => {
   const NORMAL = 'La mitad de las publicaciones queda arriba de esta cifra y la otra mitad, abajo';
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], dia = p => { const d = Z.A.askD(p).d; return d ? `${d.getDate()} de ${MES[d.getMonth()]}${d.getFullYear() !== YEAR ? ' de ' + d.getFullYear() : ''}` : Z.A.dateShort(p.date); };
   /* «noviembre», «la semana 51»: el periodo como se dice hablando */
-  const hab = t => perL(String(t)).replace(/^s(\d+) '\d\d · .*$/i, 'la semana $1').replace(new RegExp(` (?:de )?${YEAR}$`), '').replace(/^semanas (?=\d)/i, 'las semanas '), Cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const hab = t => PL.includes(String(t)) ? String(t) : perL(String(t)).replace(/^s(\d+) '\d\d · .*$/i, 'la semana $1').replace(new RegExp(` (?:de )?${YEAR}$`), '').replace(/^semanas (?=\d)/i, 'las semanas '), Cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const PLU = { video: 'son videos', foto: 'son fotos', imagen: 'son imágenes', carrusel: 'son carruseles', texto: 'son de puro texto', short: 'son Shorts' }, UNO = { Reels: 'Reel', Stories: 'Story', Shorts: 'Short' };
   const say = (t, s) => `<div class="esS">${EMA_I}<div><h2>${t}</h2>${s ? `<p>${x(s)}</p>` : ''}</div></div>`;
   const sec = (t, inner, note) => inner ? `<section class="esc"><div class="esh"><h3>${x(t)}</h3>${note ? `<span>${x(note)}</span>` : ''}</div>${inner}</section>` : '';
