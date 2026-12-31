@@ -41,8 +41,8 @@
   function build(w, F, cut) {
     const L = k => P.filter(o => o.w === k), live = k => { const l = L(k); return { ...agg(l), vtr: vtrW(l), er: erW(l) }; };
     const ks = []; for (let k = w - 6; k <= w; k++) k >= MINW && ks.push(k);
-    /* Las semanas anteriores se toman del corte guardado cuando existe: el cambio se mide contra lo que se envió, no contra la base de hoy */
-    const ser = ks.map(k => { const c = k < w && cut && cut[wkey(k)]; return { k, src: c ? 'cut' : 'live', ...(c || live(k)) }; }), cur = ser[ser.length - 1], /* Sin el corte del martes anterior no hay cambio semanal: la base sigue sumando después del envío y compararla en vivo da cifras absurdas */ prv = ser.length > 1 && ser[ser.length - 2].k === w - 1 && ser[ser.length - 2].src === 'cut' ? ser[ser.length - 2] : null, list = L(w);
+    /* Como en los reportes enviados: la serie de semanas sale de la base de hoy, y el cambio semanal se mide contra lo que se envió el martes anterior */
+    const ser = ks.map(k => ({ k, src: 'live', ...live(k) })), pc0 = cut && cut[wkey(w - 1)], cur = ser[ser.length - 1], /* Sin el corte del martes anterior no hay cambio semanal: la base sigue sumando después del envío y compararla en vivo da cifras absurdas */ prv = pc0 ? { k: w - 1, src: 'cut', ...pc0 } : null, list = L(w);
     /* Seguidores: de la captura semanal */
     let fol = null; const a = abs(w);
     if (F) { const now = F.rows.filter(x => x.y === a.y && x.w === a.w); if (now.length) {
@@ -55,7 +55,7 @@
     /* Campañas de la semana, de mayor a menor alcance */
     const cg = {}; list.forEach(o => { const k = DB.c[o.c]; if (!k || k === 'NA') return; (cg[k] ||= []).push(o); });
     const cams = Object.keys(cg).map(k => { const l = cg[k]; return { k, ...agg(l), vtr: vtrW(l), posts: [...l].sort((x, y) => ((y.it ?? y.basic ?? 0) - (x.it ?? x.basic ?? 0)) || (y.reach - x.reach)) }; }).sort((x, y) => y.reach - x.reach || y.n - x.n);
-    return { w, ks, ser, cur, prv, list, fol, cams, cutUsed: ser.some(s => s.src === 'cut') };
+    return { w, ks, ser, cur, prv, list, fol, cams, cutUsed: !!prv };
   }
   /* Revisión de la data antes de armar: lo que falta se dice aquí, no en la lámina */
   function checks(D, F, Ferr) {
