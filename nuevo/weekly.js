@@ -42,7 +42,7 @@
     const L = k => P.filter(o => o.w === k), live = k => { const l = L(k); return { ...agg(l), vtr: vtrW(l), er: erW(l) }; };
     const ks = []; for (let k = w - 6; k <= w; k++) k >= MINW && ks.push(k);
     /* Las semanas anteriores se toman del corte guardado cuando existe: el cambio se mide contra lo que se envió, no contra la base de hoy */
-    const ser = ks.map(k => { const c = k < w && cut && cut[wkey(k)]; return { k, src: c ? 'cut' : 'live', ...(c || live(k)) }; }), cur = ser[ser.length - 1], prv = ser.length > 1 && ser[ser.length - 2].k === w - 1 ? ser[ser.length - 2] : null, list = L(w);
+    const ser = ks.map(k => { const c = k < w && cut && cut[wkey(k)]; return { k, src: c ? 'cut' : 'live', ...(c || live(k)) }; }), cur = ser[ser.length - 1], /* Sin el corte del martes anterior no hay cambio semanal: la base sigue sumando después del envío y compararla en vivo da cifras absurdas */ prv = ser.length > 1 && ser[ser.length - 2].k === w - 1 && ser[ser.length - 2].src === 'cut' ? ser[ser.length - 2] : null, list = L(w);
     /* Seguidores: de la captura semanal */
     let fol = null; const a = abs(w);
     if (F) { const now = F.rows.filter(x => x.y === a.y && x.w === a.w); if (now.length) {
@@ -76,7 +76,7 @@
       add(miss.length ? 2 : 1, miss.length ? `Seguidores: falta capturar ${miss.join(', ')}` : `Seguidores capturados en ${D.fol.rows.length} cuentas`, noPv.length ? 'Sin semana anterior: ' + noPv.join(', ') : '');
       const g = D.fol.rows.filter(r => r.goal); add(g.length ? 1 : 2, g.length ? `Metas de seguidores de ${a.y}: ${g.map(r => r.n).join(', ')}` : `No hay metas de seguidores de ${a.y}`, g.length ? '' : 'Las columnas de meta y la gráfica de avance salen vacías hasta que se capturen en la pestaña «Metas».'); }
     const ec = w >= 1 ? enCurso([w, w]) : ''; ec && add(2, `La semana sigue en curso (corte al ${ec})`, 'El Weekly se arma con la semana cerrada.');
-    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio se calcula contra la base de hoy. Al crear la presentación se guarda el corte de esta semana para la siguiente.');
+    add(D.cutUsed ? 1 : 2, D.cutUsed ? 'El cambio contra la semana anterior usa el corte guardado' : 'Sin corte guardado de la semana anterior', D.cutUsed ? '' : 'El cambio semanal sale vacío: la base sigue sumando después de cada envío y compararla en vivo no es válido. Pega abajo la liga de la hoja de respaldo de la semana anterior.');
     return out;
   }
 
@@ -104,7 +104,7 @@
     return S; }
 
   function week(D, ST, picks) { const S = page(HX.white), w = D.w, y = TOP, h = H1, a = 3.18, b = 4.05, c = W - a - b - 2 * G, C = D.cur, Pv = D.prv, lw_ = wl(w), lp = wl(w - 1);
-    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW: vs previous week.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
+    frame(S, 0, 0, 0, `[SNS Summary] Week ${abs(w).w}`, `Week ${abs(w).w}, ${period(w)}`, ST.say2, `${D.cutUsed ? 'WoW: Tuesday cut vs previous Tuesday cut.' : 'WoW pending: no previous Tuesday cut.'} Interactions include views. Average VTR: all videos, average of platforms. Lines: log scale.`, 2, 'Key points of the week (written by the team).');
     /* Performance Across SNS */
     card(S, 'Performance Across SNS', M, y, a, h);
     [[lw_, .86, .82, 'r'], ['WoW', 1.79, .6, 'l'], [lp, 2.42, .6, 'r']].forEach(q => S.T(q[0], M + q[1], y + .44, q[2], .2, { sz: Z.small, c: HX.sub, al: q[3] }));
