@@ -1,4 +1,4 @@
-/* ===== Acabado e interacción: pastillas que se deslizan, tarjetas con profundidad, entrada al hacer scroll, orbe de Pregúntale y menú radial ===== */
+/* ===== Acabado e interacción: pastillas que se deslizan, tarjetas con profundidad, entrada al hacer scroll, símbolo de EMA y menú radial ===== */
 (() => {
   /* 1. Pastillas: la selección se desliza de una opción a otra en lugar de saltar */
   const place = g => { let t = g.querySelector(':scope > .pth'); if (!t) { t = document.createElement('span'); t.className = 'pth'; t.setAttribute('aria-hidden', 'true'); g.prepend(t); g.classList.add('pt'); onWide(g, () => place(g)); }
@@ -26,15 +26,15 @@
     const arm = () => { const l = $$('#main > .tile:not(.rv), #main > .chap:not(.rv), #main > .brg:not(.rv)').filter(t => t.getBoundingClientRect().top > VH * .94); return () => l.forEach(t => { t.classList.add('rv'); io.observe(t); }); };
     let armQ = 0; new MutationObserver(() => { if (armQ) return; armQ = 1; rd(() => { armQ = 0; return arm(); }); }).observe(main, { childList: true }); arm()(); }
 
-  /* 4. Orbe de Pregúntale: quieto en espera, se acelera mientras se escribe y se asienta cuando hay respuesta */
-  const orb = c => h(`<i class="orb${c || ''}" aria-hidden="true"></i>`); { const s = $('#bAsk svg'); s && s.replaceWith(orb(' s')); }
-  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('ask')) { const s = n.querySelector('.askh > svg'); s && s.replaceWith(orb()); } }))).observe(document.body, { childList: true });
-  let ot; document.addEventListener('input', e => { const a = e.target.closest ? e.target.closest('.ask') : null; if (!a) return; a.classList.add('typing'); a.classList.remove('ans'); clearTimeout(ot); ot = setTimeout(() => { a.classList.remove('typing'); a.classList.toggle('ans', !!e.target.value.trim()); }, 900); });
+  /* 4. EMA: su símbolo en el botón y sus estados en la ventana de preguntas */
+  const emi = () => h(EMA_I); { const s = $('#bAsk svg'); s && s.replaceWith(emi()); }
+  /* Al escribirle escucha; cuando la persona se detiene busca un instante y contesta */
+  let ot, ob; document.addEventListener('input', e => { const a = e.target.closest ? e.target.closest('.ask') : null; if (!a) return; a.classList.add('typing'); a.classList.remove('ans', 'busy'); clearTimeout(ot); clearTimeout(ob); ot = setTimeout(() => { a.classList.remove('typing'); if (!e.target.value.trim()) return; a.classList.add('busy'); ob = setTimeout(() => { a.classList.remove('busy'); a.classList.add('ans'); }, 520); }, 700); });
 
   /* 5. Menú radial: se arrastra desde el botón hacia una acción y, si se sigue, hasta una de sus opciones. También funciona con clic y con teclado */
   const IC = { ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', flt: '<path d="M4 6h16M7 12h10M10 18h4"/>', per: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>', pau: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>', sp: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' };
   const opt = (list, cur, f) => list.map(x => ({ t: x[1], on: cur() === x[0], f: () => f(x[0]) }));
-  const TOOLS = [{ k: 'ask', t: 'Preguntar a la base', f: () => openAsk() }, { k: 'flt', t: 'Filtros', f: () => openFilters(fab) },
+  const TOOLS = [{ k: 'ask', t: 'Preguntar a EMA', f: () => openAsk() }, { k: 'flt', t: 'Filtros', f: () => openFilters(fab) },
     { k: 'per', t: 'Periodo', subs: () => opt([['w', 'Semana'], ['m', 'Mes'], ['y', 'Año']], () => S.pt, v => setPt(v)) },
     { k: 'pau', t: 'Pauta', subs: () => opt([['all', 'Todo'], ['org', 'Orgánico'], ['paid', 'Con pauta']], () => S.pauta, v => { S.pauta = v; setPauta(v); update(); }) },
     { k: 'sp', t: 'Ir a', subs: () => opt(Object.keys(SNAME).map(k => [k, SNAME[k]]), () => S.space, v => go(v)) }];
