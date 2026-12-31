@@ -127,6 +127,9 @@ const capT = r => { const t = rangeTxt(r); return t[0].toUpperCase() + t.slice(1
 /* Medidas de la ventana guardadas (leerlas a media actualización obliga al navegador a acomodar la página en ese momento) y lecturas agrupadas:
    lo que necesita medir algo recién pintado lo pide con rd(); al empezar el siguiente cuadro se hacen primero todas las lecturas y luego todas las escrituras,
    así la página se acomoda una sola vez por cuadro. FONTS es la promesa de tipografías lista, pedida una sola vez. */
+/* Barra lateral plegada o abierta. Son dos clases aparte, y no una sola en body: el estado de adentro vive en la propia barra, así plegarla restila sus cien elementos
+   y no los mil y tantos de la página (con una clase en body, reglas como `.sit>span` obligan a revisar todos los `span`) */
+const sideMn = on => { const c = document.body.classList; if (on == null) return c.contains('sdP'); c.toggle('sdP', on); $('#side').classList.toggle('sdm', on); return on; };
 let VW = innerWidth, VH = innerHeight, RWV = 0; addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; RWV++; });
 const FONTS = document.fonts ? document.fonts.ready : Promise.resolve(); FONTS.then(() => RWV++);
 const RDQ = []; let rdT = 0;

@@ -691,3 +691,11 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 
 - La pantalla de entrada ya no usa tarjeta: el contenido vive dentro de la carátula grande, que lleva leyendas curvas (interacciones básicas, ER básico, VTR) como un instrumento. En pantallas angostas o bajitas la carátula crece y queda de fondo.
 - Al entrar (`enter` en loader.js, estado `#gate.ld`) la carátula sigue viva, saluda por nombre y carga ahí mismo con la aguja grande girando más rápido; al terminar se abre hacia quien mira (`#gate.out .gbg svg`) mientras el tacómetro chico viaja a su lugar en Hoy.
+
+### Fluidez del menú lateral y del tema en computadora (PR 131)
+
+- **Menú lateral**: el estado de adentro vive ahora en la propia barra (`.side.sdm`) y en `body` solo queda el margen (`body.sdP`), las dos clases por `sideMn` (core.js). Antes era una sola clase en `body`, y reglas que terminan en `span`, `b` o `svg` obligaban a revisar toda la página: 1,460 elementos restilados para mover la barra; ahora son 110.
+- Al plegar o abrir (`sideFold`), lo que está más abajo de la pantalla se guarda un cuadro antes y toma su ancho al terminar, una tarjeta por cuadro (`thPark(0, 1)`). El cuadro del clic baja de unos 25 ms a unos 11 en el contenedor.
+- **Tema**: la tira de semanas encendía 168 transiciones de color al cambiar de tema (52 semanas). Ahora solo llevan transición el botón que se deja y el que se elige (`.mv`). El cuadro del cambio baja de unos 18 ms a unos 12.
+- Regla para código nuevo: un estado que solo afecta a una zona va como clase en esa zona, no en `body`.
+- Comprobado: la barra se ve idéntica plegada y abierta, y el tema por clic deja los mismos colores que el tablero recién abierto en ese tema.
