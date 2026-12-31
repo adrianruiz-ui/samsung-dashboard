@@ -790,12 +790,14 @@ function buildCre() {
   <div class="s12 note" id="dcN" style="margin:0"></div>
   <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
   <h3 class="chap s12"><b>4</b>¿Qué combinación funciona mejor?</h3>
-  <section class="tile s12" id="cx"><div class="hd"><div><div class="eyebrow">Cruza dos decisiones y mira dónde se juntan los mejores resultados</div><h2 id="cxT"></h2></div><div class="hdr cxs"><span>Cruzar</span><select id="cxA" aria-label="Primera decisión"></select><span>con</span><select id="cxB" aria-label="Segunda decisión"></select></div></div>
+  ${axHTML()}
+  <section class="tile s12" id="cx"><div class="hd"><div><div class="eyebrow">Explora por tu cuenta · cruza dos decisiones y mira dónde se juntan los mejores resultados</div><h2 id="cxT"></h2></div><div class="hdr cxs"><span>Cruzar</span><select id="cxA" aria-label="Primera decisión"></select><span>con</span><select id="cxB" aria-label="Segunda decisión"></select></div></div>
     <div class="scroll" style="max-height:none"><div class="hmx dvg" id="cxG"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba</span><span><i style="background:var(--mark);opacity:.45"></i>Debajo</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
-  <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red?</h3>
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + copyHTML(7) + hypHTML(8);
+  <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
+  ${obHTML()}
+  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + copyHTML(8) + hypHTML(9);
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
@@ -809,7 +811,8 @@ function buildCre() {
 /* Las piezas que respaldan una lectura de Creatividad: la ventana de contenidos, ordenada contra lo normal de su red y formato. Con def, se puede guardar como hipótesis */
 function openEx(from, ttl, posts, key, note, def) { const l = posts.filter(o => o[key] != null); if (!l.length) return xpToast('Este grupo no tiene piezas medibles con los filtros elegidos'); const c = ttl.lastIndexOf(': '), acts = [];
   if (def) { const id = hypId({ key, a: def.a, b: def.b || null, flt: hypFltNames(), pa: S.pauta }), on = () => hypGet().some(h => h.id === id);
-    acts.push([() => on() ? 'Quitar de la bitácora' : 'Guardar como hipótesis', () => { if (on()) { hypSet(hypGet().filter(h => h.id !== id)); xpToast('Quitada de la bitácora'); } else { const r = hypSave(def, key); xpToast(r < 0 ? 'No se pudo guardar: este grupo no tiene piezas medibles' : 'Guardada. El tablero la revisa solo con cada pieza nueva; está al final de Creatividad', r < 0); } updHyp(); }, 1]); }
+    acts.push([() => on() ? 'Quitar de la bitácora' : 'Guardar como hipótesis', () => { if (on()) { hypSet(hypGet().filter(h => h.id !== id)); xpToast('Quitada de la bitácora'); } else { const r = hypSave(def, key); xpToast(r < 0 ? 'No se pudo guardar: este grupo no tiene piezas medibles' : 'Guardada. El tablero la revisa solo con cada pieza nueva; está al final de Creatividad', r < 0); } updHyp(); }, 1]);
+    acts.push([() => pbHas(def, key) ? 'Quitar la prueba' : 'Planear prueba', () => { const x = rdOf(l.map(o => o[key]), 'px' + id); pbToggle(def, key, { med: x.med, n: x.n }); }, 1]); }
   qpSet(from, { n: c > 0 ? ttl.slice(0, c) : ttl, main: c > 0 ? ttl.slice(c + 2) : `${fmt(l.length)} publicaciones`, say: note, ey: `Las piezas detrás de esta lectura · ${key === 'ix' ? 'interacción (ER básico)' : 'retención (VTR)'} · ${creBase() ? `${YEAR - 1} y ${YEAR}` : creAll || S.pt === 'y' ? 'todo ' + YEAR : capT(creRange())}`, l, m: key === 'ix' ? 'er' : 'vtr', ix: key, acts }); }
 
 function updCre(sync) { lzRun(updCreG, sync); }
@@ -866,6 +869,8 @@ function* updCreG() {
   $$('#dcB .axis i').forEach((i, k) => spring(kobj('dc' + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }));
   const off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
   $('#dcN').innerHTML = [`Cómo leer las barras: la línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}. A la derecha rinde más; a la izquierda, menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' ');
+  yield 'ax'; for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where);
+  yield 'gp'; updGp(has, K, key, where);
   yield 'cx';
   /* Cruce de dos decisiones */
   { const opts = CDEC.filter(D => D.x || decs.find(d => d.D === D).rows.length); if (!opts.find(D => D.k === crA && !D.x)) crA = (opts.find(D => !D.x) || opts[0] || {}).k; if (!opts.find(D => D.k === crB) || crB === crA) crB = (opts.find(D => D.k === 'p' && D.k !== crA) || opts.find(D => D.k !== crA) || {}).k;
@@ -883,6 +888,7 @@ function* updCreG() {
     const bst = okc[0], wst = okc[okc.length - 1];
     head($('#cxT'), !A || !B ? 'Sin decisiones para cruzar todavía' : !okc.length ? `${A.n} con ${lcm(B.n)}: aún sin publicaciones suficientes` : bst.m > 1 ? `La mejor combinación: ${pairName(A, bst.a, B, bst.b)}, ${eff(bst.m)} de ${noun}` : `Ninguna combinación de ${lcm(A.n)} con ${lcm(B.n)} supera ${vs.t}`);
     find('cx', okc.length > 1 ? `La más baja: ${pairName(A, wst.a, B, wst.b)}, ${eff(wst.m)}` : '', okc.length > 1 ? `Con ${fmt(wst.n)} publicaciones. Entre la mejor y la más baja hay ${Math.round((bst.m - wst.m) * 100)} puntos: ${bst.m - wst.m >= .5 ? 'aquí la combinación sí cambia el resultado.' : 'la combinación mueve poco el resultado.'}` : ''); }
+  yield 'ob'; updOb(has, K, key, where);
   yield 'rcB';
   /* Receta por red: una fila por red y una columna por decisión. Las columnas en las que ninguna red tiene lectura no se dibujan: se dicen abajo en una línea */
   { const nets = PL.map((n, p) => p).filter(p => has.filter(o => o.p === p).length >= MINN), RC = [['dur', 'Duración'], ['wd', 'Día'], ['t', 'Contenido'], ['cpopen', 'Apertura del copy'], ['cplen', 'Largo del copy']];
@@ -898,12 +904,14 @@ function* updCreG() {
     const y = $('#rcY'); y && y.addEventListener('click', () => { creAll = true; updCre(); });
     $$('#rcB .rcc[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra ${vs.t}` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
   yield 'sgE'; updSig(list, key, where, K);
+  yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
   yield 'ks'; updCopy({ key, noun, raw, where });
+  yield 'pb'; updPb();
   yield 'hy'; updHyp();
   /* Una semana o un mes con pocas piezas alcanza para ver qué rindió, no para leer patrones: los capítulos que saldrían vacíos se guardan y una sola tarjeta dice cuáles son y cómo verlos. Los números de capítulo se recorren */
   { const hd = id => { let e = $('#' + id); while (e && !e.matches('h3.chap')) e = e.previousElementSibling; return e; }, no = [], H = cpHist(key), can = scoped && !creThin();
     const put = (id, els, bare, name) => { const off = can && bare; hd(id).hidden = off; els.forEach(x => { $('#' + x).classList.toggle('crOff', off); }); off && no.push(name); };
-    put('cx', ['cx'], !!$('#cxG .empty'), 'combinaciones'); put('rcB', ['rcB'], !$('#rc'), 'receta por red'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
+    put('cx', ['ax', 'gp', 'cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'combinaciones'); put('rcB', ['ob', 'rcB'], !$('#rc'), 'receta por red y por objetivo'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
     $('#crMo').hidden = !no.length; if (no.length) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Con ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'} todavía no se puede leer esta parte de la guía: ${no.join(', ')}. Con el año completo sí.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; }
     let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); }
 }

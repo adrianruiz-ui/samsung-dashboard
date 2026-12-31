@@ -663,3 +663,15 @@ Probado en contenedor con Chromium: claro, oscuro y teléfono; cada cifra del li
 
 - La hoja privada de portadas puede repartir una imagen en más columnas. El tablero lee ahora todas (D a S), así una portada nueva en alta resolución se ve igual de rápido que las demás.
 - Sin otros cambios visibles.
+
+### Creatividad busca sola: cruces automáticos, lo no probado, recetas por objetivo, desgaste, vida de un signal y pruebas (PR 127)
+
+Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: todo es conteo y mediana sobre las publicaciones de la base. Pensado para 2027: una etiqueta cualitativa entra sola en cuanto la base la trae (todo se arma con `CDEC`).
+
+- **Cruces automáticos** (capítulo 4, arriba del selector manual). Prueba todas las parejas de decisiones y enseña a lo más 5. Para entrar, una combinación necesita: 8 publicaciones, 10 puntos de distancia contra lo normal, rendir distinto que cada opción por su lado, sostenerse en 2 de cada 3 meses y pasar la prueba contra la suerte (prueba de signos y regla de Benjamini y Hochberg sobre todo lo probado, `AXQ` = 10%). La página dice cuántas probó y cuántas se quedaron en cada filtro.
+- **Lo que no hemos probado.** Mapa de las opciones que ganan por separado, de dos en dos: cuáles ya se juntaron, cómo les fue y cuáles son hueco.
+- **Receta por objetivo** (capítulo 5). Se elige red e intención: ingredientes del más firme al menos, qué tan sólida es, su mejor combinación y piezas que ya la siguen.
+- **Desgaste y vida de cada signal** (capítulo 7). Fórmulas que rendían arriba y llevan dos meses bajando, con su curva; y cuántas semanas rinde un contexto cultural desde su primera pieza. No dependen del periodo elegido; sí de la pauta y los filtros.
+- **Pruebas con seguimiento** (capítulo 9, junto a la bitácora). «Planear prueba» desde cualquier hallazgo: cuenta las piezas publicadas después, y al llegar a la meta (8, 12 o 16) da veredicto. Viven en el navegador (`smx-pruebas`).
+- El cruce completo corre por tramos de 4 ms (`axScanG`) para no trabar la página.
+- Probado con una copia de la base 2026 y con un 2027 simulado y etiquetado; falta verlo con la sesión real.
