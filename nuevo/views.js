@@ -497,7 +497,7 @@ function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
   const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ');
   if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
   P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
-  { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span>Hola${nm ? ', ' + esc(nm) : ''}. Esto es lo importante · ${esc(per)}</span>`; } /* EMA cuenta el periodo */
+  { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span>Hola${nm ? ', ' + esc(nm) : ''}. Esto es lo importante<i class="rlp"> · ${esc(per)}</i></span>`; } /* EMA cuenta el periodo */
   /* Puentes */
   const both = V && E, m1 = V || E, okV = V && V.v >= META.vtr, okE = E && E.v >= META.er;
   const b2 = !n || !m1 ? '' : both ? (okV && okE ? 'Las dos metas se cumplen. Aquí se ve qué formatos y qué redes las sostienen.' : !okV && !okE ? 'Ninguna de las dos metas se cumple. Aquí se ve en qué formatos y redes queda más cerca y más lejos.'
@@ -1065,10 +1065,10 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
 /* El esqueleto de un espacio entra por partes: el primer cuadro solo pinta por dentro las tarjetas que caben en la pantalla; las demás ya ocupan su lugar y se abren una por cuadro */
 function inPark() { if (!CSV || RM || document.body.classList.contains('present')) return; const l = [...main.children].slice(VW <= 640 ? 3 : 6).filter(e => !e.hidden && e.classList.contains('tile') && !e.querySelector('iframe,canvas')); if (!l.length) return;
   l.forEach(e => { e.style.contentVisibility = 'hidden'; e.style.containIntrinsicSize = 'auto 420px'; });
-  const one = () => { const e = l.shift(); if (e) { e.style.contentVisibility = ''; e.style.containIntrinsicSize = ''; } }, all = () => { while (l.length) one(); }; inPark.all = all;
-  /* En teléfono esperan a que la página esté quieta: están a más de una pantalla, y se abren de una en una y separadas para que dos cuadros caros no caigan juntos. Si antes se empieza a bajar, se abre
-     solo la que se va acercando. Todo sale del observador (LZP) y del oyente de scroll (lzY): preguntarle scrollY a la página en cada cuadro la obligaba a recalcularse entera a media entrada */
-  const t0 = performance.now(); let t1 = 0; requestAnimationFrame(function n(t) { if (!TCH) one(); else if (lzY > 40 && lzIO) { const k = l.findIndex(e => LZP.get(e)); k > 0 && l.unshift(l.splice(k, 1)[0]); if (k >= 0 && lzBz !== t) { one(); lzBz = t; } } else if (lzY > 40) one();
+  const one = () => { const e = l.shift(); if (e) { e.style.contentVisibility = ''; e.style.containIntrinsicSize = ''; } }, all = () => { while (l.length) one(); }; inPark.all = all; lzWatch();
+  /* En teléfono lo que está a la vista o cerca se abre de inmediato, una por cuadro; lo demás espera a que la página esté quieta, de una en una y separadas para que dos cuadros caros no caigan juntos.
+     Todo sale del observador (lzAt) y del oyente de scroll (lzY): preguntarle scrollY a la página en cada cuadro la obligaba a recalcularse entera a media entrada */
+  const t0 = performance.now(); let t1 = 0; requestAnimationFrame(function n(t) { if (!TCH) one(); else if (lzIO) { const k = l.findIndex(lzAt); k > 0 && l.unshift(l.splice(k, 1)[0]); if (k >= 0 && (lzY <= 40 || lzBz !== t)) { one(); if (lzY > 40) lzBz = t; } } else if (lzY > 40) one();
     if (TCH && t > t1 && ((t - t0 > 900 && resting()) || t - t0 > 8000)) { one(); t1 = t + 90; } l.length && requestAnimationFrame(n); }); }
 /* ---- Armado por partes ----
    Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
@@ -1084,9 +1084,11 @@ onScr(y => { lzScr = performance.now(); lzY = y; });
 /* Qué bloques de la página están a la vista (o arriba de ella) lo lleva un observador: preguntarle la posición a cada bloque obligaba a recalcular la página en cada cuadro.
    Un bloque del que todavía no hay noticia (acaba de crearse) espera un cuadro. El margen de arriba es enorme a propósito: al bajar de un jalón un bloque pasa de «abajo» a «arriba» sin haber estado
    a la vista, y sin ese margen el observador no avisaba y la fila se detenía ahí, con tarjetas vacías en pantalla más de un segundo. */
-const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => LZP.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '200000px 0px 30% 0px' }) : null;
-const lzWatch = () => { if (lzIO) for (const c of main.children) lzIO.observe(c); };
-const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? LZP.get(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
+const LZP = new WeakMap(), lzObs = (M, below) => new IntersectionObserver(es => es.forEach(e => M.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: `200000px 0px ${below} 0px` }), lzIO = 'IntersectionObserver' in window ? lzObs(LZP, '30%') : null;
+/* En teléfono, en cuanto se empieza a bajar, «cerca» pasa a ser pantalla y media: con el margen corto un jalón rápido alcanzaba tarjetas todavía sin abrir */
+const LZQ = new WeakMap(), lzIQ = lzIO && TCH ? lzObs(LZQ, '150%') : null, lzAt = e => (lzIQ && lzY > 40 ? LZQ : LZP).get(e);
+const lzWatch = () => { if (lzIO) for (const c of main.children) { lzIO.observe(c); lzIQ && lzIQ.observe(c); } };
+const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
 const lzSig = () => chaps().map(c => c.textContent).join('|');
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
@@ -1128,7 +1130,7 @@ function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
 function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
-function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); lzY = 0; goT = true; try { update(); } finally { goT = false; } }
+function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
 /* ---- Buscador unificado (Ctrl K) ---- */
@@ -1206,17 +1208,22 @@ try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); i
 const CSV = !!(window.CSS && CSS.supports && CSS.supports('content-visibility', 'hidden'));
 const thFin = live => { if (document.getAnimations) for (let k = 0; k < 4; k++) { const l = document.getAnimations().filter(a => a.transitionProperty && !live.has(a) && !(a.effect && a.effect.target && a.effect.target.closest('.thm'))); if (!l.length) break; l.forEach(a => { live.add(a); try { a.finish(); } catch (e) {} }); } };
 const thLive = () => new Set(document.getAnimations ? document.getAnimations() : []);
-/* all: también las que están a la vista (en teléfono el color nuevo las cubre mientras cambian). open(fn) abre primero esas, una por cuadro, y avisa. low: solo lo que está más abajo de la pantalla */
-function thPark(every, low) { if (!CSV) return Object.assign(() => {}, { open: f => f() }); const H = innerHeight, vis = x => x[1].bottom >= -40 && x[1].top <= H + 40, l = [...(every && $('#ctx') ? [$('#ctx')] : []), ...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (low ? x[1].top > H + 40 : every || !vis(x))), see = every ? l.filter(vis) : [];
-  l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; e.style.contentVisibility = 'hidden'; }); see.forEach(x => l.splice(l.indexOf(x), 1)); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
-  const show = x => { x[0].style.contentVisibility = ''; x[0].style.height = ''; }, out = () => { const x = l.shift(); x && show(x); }, all = () => { while (see.length) show(see.shift()); while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
-  const free = () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); };
-  free.open = f => { const n = () => { if (!see.length) return f(); const live = thLive(); show(see.shift()); thFin(live); requestAnimationFrame(n); }; requestAnimationFrame(n); }; return free; }
+/* Lo que está a la vista nunca se guarda. low: solo lo que está más abajo de la pantalla.
+   En teléfono (deep) se guardan con display:none por dentro (clase thk) y no con content-visibility: Safari recalcula los colores de lo que está guardado con content-visibility aunque no lo pinte, y ese
+   recálculo era el cuadro lento del cambio de tema. Lo que se había deslizado a un lado regresa a su lugar al abrir (THS), y lo que entra con animación aparece ya en su lugar.
+   Las tarjetas con lienzo, marco o video siguen con content-visibility: con display:none el lienzo mide cero y se borra, y un reproductor puede volver a cargarse */
+const THS = new Map(); TCH && document.addEventListener('scroll', e => { const t = e.target; t.nodeType === 1 && THS.set(t, [t.scrollLeft, t.scrollTop]); }, { capture: true, passive: true });
+const thBack = e => THS.forEach(([x, y], t) => { if (!t.isConnected) return void THS.delete(t); if (e.contains(t)) { x && (t.scrollLeft = x); y && (t.scrollTop = y); } });
+const thDone = e => e.getAnimations && e.getAnimations({ subtree: true }).forEach(a => { try { a.animationName && a.effect.getComputedTiming().endTime !== Infinity && a.finish(); } catch (x) {} });
+function thPark(deep, low) { if (!CSV && !deep) return () => {}; const H = innerHeight, vis = x => x[1].bottom >= -40 && x[1].top <= H + 40, l = [...main.children].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 40 && (low ? x[1].top > H + 40 : !vis(x)));
+  l.forEach(([e, r]) => { e.style.height = r.height / (window.smxZoom ? smxZoom() : 1) + 'px'; if (deep && !(CSV && $('canvas,iframe,video', e))) e.classList.add('thk'); else e.style.contentVisibility = 'hidden'; }); l.sort((p, q) => Math.abs(p[1].top) - Math.abs(q[1].top));
+  const show = x => { x[0].style.height = x[0].style.contentVisibility = ''; if (!x[0].classList.contains('thk')) return; x[0].classList.remove('thk'); thBack(x[0]); thDone(x[0]); }, out = () => { const x = l.shift(); x && show(x); }, all = () => { while (l.length) out(); removeEventListener('scroll', all); }; addEventListener('scroll', all, { passive: true, once: true });
+  return () => { const n = () => { if (!l.length) return removeEventListener('scroll', all); out(); requestAnimationFrame(n); }; requestAnimationFrame(n); }; }
 /* La barra del navegador (Safari y Chrome en teléfono) acompaña al tema elegido a mano, no solo al del sistema */
 function thBar() { const t = document.documentElement.dataset.theme; if (t) $$('meta[name=theme-color]').forEach(m => { m.content = t === 'dark' ? '#0D0C26' : '#FFF6EE'; }); }
 function theme() { const de = document.documentElement; if (theme.busy) return; stir(900);
   const dark = de.dataset.theme ? de.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; let free = () => {};
-  const apply = every => { const live = thLive(); if (!RM && !free.open) free = thPark(every === 1); de.dataset.theme = dark ? 'light' : 'dark'; thBar(); thFin(live);
+  const apply = () => { const live = thLive(); de.dataset.theme = dark ? 'light' : 'dark'; thBar(); thFin(live);
     setTimeout(() => { try { localStorage.setItem('smx-tema', de.dataset.theme); } catch (e) {} }, 700); };
   const fin = () => { theme.busy = false; free(); };
   theme.busy = true;
@@ -1229,9 +1236,10 @@ function theme() { const de = document.documentElement; if (theme.busy) return; 
     return; }
   /* En teléfono el tema nuevo se abre como una mancha de luz desde el botón: crece sola en la tarjeta gráfica y, ya que cubre todo, se cambian los colores debajo y se levanta */
   const b = $('#bTheme').getBoundingClientRect(), x = b.left + b.width / 2, y = Math.max(-60, b.top + b.height / 2), R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), at = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, c = dark ? '#FFF6EE' : '#0D0C26';
+  free = thPark(true); /* lo que no se ve se guarda al tocar el botón, mientras crece la mancha: junto con el cambio de colores era el cuadro más lento de todo el tablero */
   const veil = h('<i class="thd" aria-hidden="true"></i>'); veil.style.background = `radial-gradient(closest-side,${c} 66%,${c}00)`; document.body.appendChild(veil); const big = `${at} scale(${(R / 118).toFixed(3)})`;
-  const off = () => { veil.remove(); fin(); }, out = () => { apply(1); free.open(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off))); };
-  veil.animate({ transform: [`${at} scale(.02)`, big] }, { duration: 340, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' }).finished.then(out, out); }
+  const off = () => { veil.remove(); fin(); }, out = () => { apply(); requestAnimationFrame(() => requestAnimationFrame(() => veil.animate({ opacity: [1, 0] }, { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(off, off))); };
+  veil.animate({ transform: [`${at} scale(.02)`, big] }, { duration: 300, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' }).finished.then(out, out); }
 thBar(); /* el tema inicial (oscuro, o el último que se eligió a mano) lo pone index.html antes del primer cuadro */
 $('#bTheme').addEventListener('click', theme);
 $('#skip').addEventListener('click', () => { main.tabIndex = -1; main.focus({ preventScroll: true }); const t = $('.tile, .chap', main); t && t.scrollIntoView({ block: 'center' }); });

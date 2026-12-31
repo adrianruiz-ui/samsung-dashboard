@@ -24,7 +24,13 @@
 .flz footer div{display:flex;gap:8px;flex:none}
 .flz button{font:500 12.5px var(--body);min-height:34px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink)}
 .flz button.go{background:var(--ink);color:var(--card)}
-@media (max-width:640px){.flz{bottom:76px}}`;
+.flz header>div{min-width:0}
+.flz header button{flex:none}
+@media (max-width:640px){.flz{bottom:76px;font-size:12.5px}
+.flz header{padding:14px 14px 10px}.flz header b{font-size:15px}.flz .flzb{margin:0 14px}.flz .flzl{padding:6px 14px 2px}
+.flz table{table-layout:fixed}.flz :is(th,td):nth-child(2){display:none}.flz :is(th,td):nth-child(3){width:58px}.flz :is(th,td):nth-child(4){width:34%}.flz td{white-space:normal;line-height:1.35}.flz td:nth-child(3){white-space:nowrap}
+.flz footer{flex-direction:column;align-items:stretch;gap:10px;padding:10px 14px 14px}.flz footer button{flex:1;min-height:40px}
+.flz.run :is(.flzl,footer){display:none}.flz.run header button{visibility:hidden}.flz.run .flzb{margin-bottom:14px}}`;
   const wait = ms => new Promise(r => setTimeout(r, ms)), raf = () => new Promise(r => requestAnimationFrame(r));
   let busy = false;
 
@@ -40,14 +46,22 @@
   /* El presupuesto depende de la pantalla: un cuadro y medio de su ritmo normal (25 ms a 60 Hz) */
   async function pace() { const fr = []; let last = 0; for (let i = 0; i < 24; i++) { const t = await raf(); if (last) fr.push(t - last); last = t; } fr.sort((a, b) => a - b); return fr[Math.floor(fr.length / 2)] || 16.7; }
 
+  /* El cambio de semana se mide siempre, también si el tablero está en mes o en año: se pasa a semana solo para esos dos pasos, fuera de la medición, y se regresa al periodo que estaba */
+  let was = null;
+  const toWeek = async () => { if (S.pt === 'w') return; was = { pt: S.pt, end: S.end, mon: S.mon, mons: S.mons }; S.pt = 'w'; setPer('w'); update(); await wait(1500); };
+  const fromWeek = async () => { if (!was) return; Object.assign(S, was); was = null; setPer(S.pt); update(); await wait(1500); };
+
+  /* En un equipo lento el tema puede seguir cambiando al acabar el paso: sin esperarlo, el regreso no hacía nada y el tablero se quedaba en el otro tema */
+  const calm = async () => { for (let i = 0; i < 30 && theme.busy; i++) await wait(100); };
+
   function steps() {
     const mini = () => { const b = document.getElementById('sMini'); b && b.click(); }, sample = () => { const r = range(); return pool(r).find(o => o.link) || pool(r)[0] || P[0]; };
-    const wide = innerWidth > 900, canStep = S.pt === 'w' && LAST > 1, back = S.end > 1 ? -1 : 1;
+    const wide = innerWidth > 900, canStep = LAST > 1, back = S.end > 1 ? -1 : 1;
     return [
       wide && ['Plegar el menú lateral', mini, 700],
       wide && ['Desplegar el menú lateral', mini, 700],
-      canStep && ['Cambiar de semana', () => step(back), 1000],
-      canStep && ['Volver a la semana', () => step(-back), 1000],
+      canStep && ['Cambiar de semana', () => step(back), 1000, toWeek],
+      canStep && ['Volver a la semana', () => step(-back), 1000, null, fromWeek],
       ['Abrir los filtros', () => openFilters(document.getElementById('bFlt')), 900],
       ['Cerrar los filtros', () => closeSheet(), 700],
       ['Abrir la ficha de una publicación', () => { const o = sample(); o && openPost(o, document.querySelector('#main .tile')); }, 1000],
@@ -59,25 +73,26 @@
       ['Ir al Mapa de campañas', () => go('map'), 1500],
       ['Ir a Control', () => go('ctl'), 1100],
       ['Regresar a Hoy', () => go('hoy'), 1300],
-      ['Cambiar de tema', () => theme(), 900],
-      ['Regresar el tema', () => theme(), 900]
+      ['Cambiar de tema', () => theme(), 900, null, calm],
+      ['Regresar el tema', () => theme(), 900, null, calm]
     ].filter(Boolean);
   }
 
   async function run(el) {
     if (busy) return; busy = true;
-    const start = { space: S.space, y: scrollY }, list = steps(), body = el.querySelector('tbody'), bar = el.querySelector('.flzb i'), ttl = el.querySelector('header b'), foot = el.querySelector('footer span'), btn = el.querySelector('.go');
-    body.innerHTML = ''; btn.disabled = true; btn.textContent = 'Midiendo…'; foot.textContent = 'No toques nada mientras corre: dura cerca de medio minuto.';
+    const start = { space: S.space, y: scrollY }, list = steps(), body = el.querySelector('tbody'), bar = el.querySelector('.flzb i'), ttl = el.querySelector('header b'), sm = el.querySelector('header small'), foot = el.querySelector('footer span'), btn = el.querySelector('.go');
+    body.innerHTML = ''; btn.disabled = true; btn.textContent = 'Midiendo…'; foot.textContent = sm.textContent = 'No toques nada mientras corre: dura cerca de medio minuto.'; el.classList.add('run');
     if (S.space !== 'hoy') { go('hoy'); await wait(1300); } scrollTo({ top: 0 }); await wait(300);
     const hz = await pace(), budget = hz * 1.5, out = [];
     for (let i = 0; i < list.length; i++) {
-      const [name, act, ms] = list[i]; ttl.textContent = `Paso ${i + 1} de ${list.length}: ${name.toLowerCase()}`;
-      let m; try { m = await measure(act, ms, budget); } catch (e) { m = { n: 0, worst: 0, slow: 0, err: 1 }; }
+      const [name, act, ms, pre, post] = list[i]; ttl.textContent = `Paso ${i + 1} de ${list.length}: ${name.toLowerCase()}`;
+      if (pre) await pre(); let m; try { m = await measure(act, ms, budget); } catch (e) { m = { n: 0, worst: 0, slow: 0, err: 1 }; }
       out.push({ name, ...m }); bar.style.transform = `scaleX(${(i + 1) / list.length})`;
       const tr = document.createElement('tr'); tr.innerHTML = `<td>${name}</td><td>${m.n}</td><td>${Math.round(m.worst)} ms</td><td><em class="${m.bad || m.err ? 'lo' : m.slow ? 'mid' : ''}">${m.err ? 'no se pudo medir' : m.bad ? 'tropiezo: ' + m.slow + (m.slow === 1 ? ' cuadro lento' : ' cuadros lentos') : m.slow ? m.slow + (m.slow === 1 ? ' cuadro perdido' : ' cuadros perdidos') : 'fluido'}</em></td>`; body.appendChild(tr); tr.scrollIntoView({ block: 'nearest' });
+      if (post) await post();
       await wait(250);
     }
-    if (S.space !== start.space) { go(start.space); await wait(600); } scrollTo({ top: start.y });
+    if (S.space !== start.space) { go(start.space); await wait(600); } scrollTo({ top: start.y }); el.classList.remove('run'); sm.textContent = 'Prueba fija de fluidez';
     const bad = out.filter(x => x.bad || x.err), lost = out.filter(x => !x.bad && x.slow).length, worst = out.reduce((a, x) => x.worst > a.worst ? x : a, out[0]);
     ttl.textContent = !bad.length ? (lost ? `Sin tropiezos en los ${out.length} pasos; ${lost === 1 ? 'en 1 se perdió' : 'en ' + lost + ' se perdieron'} uno o dos cuadros` : `Fluido en los ${out.length} pasos: ningún cuadro se pasó de ${Math.round(budget)} ms`) : `${bad.length} de ${out.length} pasos con tropiezos: ${bad.map(x => x.name.toLowerCase()).slice(0, 3).join(', ')}${bad.length > 3 ? ' y más' : ''}`;
     foot.textContent = `Pantalla a ${Math.round(1000 / hz)} cuadros por segundo. El cuadro más lento fue de ${Math.round(worst.worst)} ms, al ${worst.name.toLowerCase()}. ${typeof VG === 'undefined' ? '' : VG.n ? `El revisor tuvo que reparar ${VG.n} ${VG.n === 1 ? 'gráfica' : 'gráficas'}: copia el resultado y pásamelo.` : 'Ninguna gráfica necesitó reparación.'}`;

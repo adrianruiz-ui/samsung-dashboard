@@ -530,7 +530,7 @@ body.tv.present #main>*{opacity:.12}body.tv.present #main>.chap,body.tv.present 
 .relp a:hover i,.relp a:focus-visible i{background:var(--accent);color:var(--onac)}
 .brg{margin:-8px 0 0 32px;max-width:880px;font-size:13px;line-height:1.5;color:var(--ink2)}.brg:empty{display:none}
 #rlM{display:none}
-@media (max-width:760px){.relp{font-size:13.5px;line-height:1.56}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}.rel.cl .relp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}}
+@media (max-width:760px){.relp{font-size:13.5px;line-height:1.56}.brg{margin-left:0}#rlM{display:block;grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px;padding-left:0}.rel.cl .relp{--rh:calc(6*1.56em);max-height:var(--rh);overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(var(--rh) - 1.7em),transparent var(--rh));mask-image:linear-gradient(#000 calc(var(--rh) - 1.7em),transparent var(--rh))}}
 .rv{opacity:0;transform:translateY(28px) scale(.985);animation:none!important}.rv.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .75s var(--ease)}
 body.present .rv{opacity:1;transform:none}.chap.rv b{transform:scale(0)}.chap.rv.in b{transform:none;transition:transform .6s var(--boing) .15s}
 /* EMA: su símbolo y cómo se mueve. En reposo el punto respira; al escribirle las barras de la E se mueven (escucha); una señal las recorre mientras busca; al contestar el punto cae en su lugar */
@@ -1675,7 +1675,8 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* Pantalla de entrada: es la antesala del tablero. Sin caja: el contenido vive dentro de la carátula del tacómetro, que lleva sus leyendas como un instrumento. Fondo con luces de la paleta; saludo por hora y por nombre (el nombre se guarda solo en este navegador) */
 .gbg{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:gFd .7s .3s backwards;transition:opacity .6s var(--ease) .2s}#gate.ask .gbg{animation-delay:0s}#gate.out .gbg{opacity:0}@keyframes gFd{from{opacity:0}}
 .gbg>i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.2;will-change:transform}
-.gbg>i:nth-child(1){left:-18vmax;top:-26vmax;background:var(--accent);animation:gbA 26s ease-in-out infinite alternate}.gbg>i:nth-child(2){right:-22vmax;bottom:-30vmax;background:var(--vol);animation:gbA 32s ease-in-out infinite alternate-reverse}.gbg>i:nth-child(3){left:38%;top:54%;width:36vmax;height:36vmax;background:var(--mark);opacity:.12;animation:gbA 38s ease-in-out infinite alternate}
+/* Las luces van como imagen y no como color: Safari pinta la barra de estado con el color del elemento fijo que toca el borde de arriba, y quedaba una franja celeste */
+.gbg>i:nth-child(1){left:-18vmax;top:-26vmax;background:linear-gradient(var(--accent),var(--accent));animation:gbA 26s ease-in-out infinite alternate}.gbg>i:nth-child(2){right:-22vmax;bottom:-30vmax;background:var(--vol);animation:gbA 32s ease-in-out infinite alternate-reverse}.gbg>i:nth-child(3){left:38%;top:54%;width:36vmax;height:36vmax;background:var(--mark);opacity:.12;animation:gbA 38s ease-in-out infinite alternate}
 @keyframes gbA{to{transform:translate3d(9vmax,6vmax,0) scale(1.12)}}
 .gbg svg{--gz:min(94vmin,860px);position:absolute;left:50%;top:50%;width:var(--gz);height:var(--gz);margin:calc(var(--gz) / -2) 0 0 calc(var(--gz) / -2);overflow:visible;transition:transform 1.05s cubic-bezier(.45,0,.2,1);will-change:transform}
 /* Salida: la carátula se abre hacia quien mira, como si se atravesara, y detrás queda el tablero. Mientras carga, la aguja grande gira más rápido */
@@ -1763,7 +1764,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   .brand .subl{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;gap:10px;min-width:0}.brand .state{display:block;position:relative;padding-left:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.brand .state::before{position:absolute;left:0;top:50%;margin-top:-3.5px}.brand #live{flex:none;font-size:12px}
   .wrap{gap:12px}
   /* Capítulos a la mano: sale de abajo del centro de control al subir con el dedo y se guarda al bajar. Va pegada a él, así no queda una rendija por donde se asome el texto de la página */
-  .mch{position:fixed;left:12px;right:12px;top:40px;z-index:19;display:flex;gap:2px;align-items:center;padding:31px 5px 5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:0 0 22px 22px;background:var(--over,var(--card));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);visibility:hidden;transform:translateY(-44px);transition:transform .3s var(--ease),visibility 0s .3s}
+  .mch{position:fixed;left:12px;right:12px;top:40px;z-index:19;display:flex;gap:2px;align-items:center;padding:31px 5px 5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:0 0 22px 22px;background:linear-gradient(var(--over,var(--card)),var(--over,var(--card)));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);visibility:hidden;transform:translateY(-44px);transition:transform .3s var(--ease),visibility 0s .3s}
   .mch.in{visibility:visible;transform:none;transition:transform .3s var(--ease),visibility 0s}
   .mch button{flex:none;display:flex;align-items:center;gap:8px;min-width:32px;height:32px;padding:0;border-radius:999px;color:var(--ink2);font:500 12.5px/1 var(--body);position:relative}.mch button::after{content:"";position:absolute;inset:-6px -2px}
   .mch button b{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font:600 12.5px var(--display)}.mch button span{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;color:var(--ink)}
@@ -1771,8 +1772,8 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   .mch::-webkit-scrollbar{display:none}body.present .mch,body.tv .mch{display:none}
   /* La fuente de cada tarjeta cabe en un renglón; se toca para leerla completa */
   .tile>.srcb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;cursor:pointer}.tile>.srcb.opn{display:block}
-  /* El relato de Hoy no es protagonista: cuatro renglones y «Leer completo» */
-  .rel.cl .relp{-webkit-line-clamp:4}
+  /* El relato de Hoy no es protagonista: cuatro renglones y «Leer completo». Se corta por altura y se desvanece: -webkit-line-clamp en Safari ponía los puntos en el cuarto renglón y dejaba ver los siguientes. El periodo ya lo dice el centro de control, justo encima */
+  .rel.cl .relp{--rh:calc(4*1.56em)}.rlp{display:none}.rel{column-gap:12px}
   /* Campañas contra las metas: lo que no tiene datos no ocupa renglón */
   .cpr .cpk.na{display:none}
   /* Mapa: los controles en una fila que se desliza, para que el árbol suba */
@@ -1783,6 +1784,10 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 @media (max-width:340px){.row:has(>.kg){flex-wrap:wrap}#varSeg button{padding:0 9px;font-size:12px}}
 @media (max-width:374px){.brand b .lgs .lgG{height:20px}.brand b .lgs .lgS{height:9.5px;margin-bottom:5px}.brand b .lgs{gap:7px}.top{gap:8px 4px}.top .ib,.top .askbtn{width:36px;height:36px;min-height:36px}}
 @media print{.mch{display:none}}
+.thk>*{display:none!important}
+/* La gráfica por día o por semana (div.wkc, charts.js) comparte nombre de clase con las fichas del Weekly (button.wkc, weekly.js), cuyos estilos entran al abrir Reporte semanal: sin esto, al volver a Resultados
+   la gráfica quedaba en una caja de 24 px y se encimaba con lo que sigue */
+div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:inherit;color:inherit}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
