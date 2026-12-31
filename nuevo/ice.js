@@ -147,7 +147,7 @@ const mixN = (a, b, t) => a + (b - a) * t;
 /* ---------- Montaje ---------- */
 let R = null, dead = false, cv = null, lab = null, wrap = null, CB = {}, D = null, raf = 0, W = 0, H = 0, port = false, dirty = 1, lastT = 0, RO = null;
 const front = new Map(), fars = [], gcache = new Map();
-const VIEW = { top: { y: 1.7, ty: .1 }, deep: { y: -1.3, ty: -.8 } }, C = { yaw: 0, tyaw: 0, y: 1.7, ty: .1, d: 18.5, to: { y: 1.7, ty: .1, d: 18.5 }, deep: false };
+const VIEW = { top: { y: 1.5, ty: 1.7 }, deep: { y: -1.3, ty: -.8 } }, C = { yaw: 0, tyaw: 0, y: 1.5, ty: 1.7, d: 18.5, to: { y: 1.5, ty: 1.7, d: 18.5 }, deep: false };
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 function ok() { if (dead) return false; if (R) return true; try { const t = document.createElement('canvas'); return !!(t.getContext('webgl2') || t.getContext('webgl')); } catch (e) { return false; } }
 function geoOf(vUp, vDn, seed, detail) { const k = [vUp.toFixed(3), vDn.toFixed(3), seed.toFixed(2), detail].join('|'); let g = gcache.get(k); if (!g) { g = bergGeo(vUp, vDn, seed, detail); gcache.set(k, g); if (gcache.size > 90) { const o = gcache.keys().next().value; gcache.get(o).dispose(); gcache.delete(o); } } return g; }
@@ -166,7 +166,8 @@ function mount(el, cb) { CB = cb || {}; if (dead) return false;
   if (wrap !== el || !cv.isConnected) { wrap = el; el.appendChild(cv); el.appendChild(lab); RO.disconnect(); RO.observe(el); size(); }
   if (!raf) raf = requestAnimationFrame(frame); return true; }
 function unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.isConnected) { cv.remove(); lab.remove(); } wrap = null; }
-function size() { if (!wrap || !R) return; W = wrap.clientWidth; H = wrap.clientHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; port = W / H < .9; cam.fov = port ? 44 : W / H < 1.3 ? 34 : 27; cam.updateProjectionMatrix(); aim(); dirty = 1; }
+let D0 = null, setPort = false;
+function size() { if (!wrap || !R) return; W = wrap.clientWidth; H = wrap.clientHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; port = W / H < .9; if (D0 && port !== setPort) set(D0); cam.fov = port ? 44 : W / H < 1.3 ? 34 : 27; cam.updateProjectionMatrix(); aim(); dirty = 1; }
 /* La cámara se aleja lo justo para que quepan todos los icebergs del frente */
 function aim() { const v = VIEW[C.deep ? 'deep' : 'top']; let half = 3, top = 1.5; front.forEach(b => { half = Math.max(half, Math.abs(b.tx) + b.a * 1.2); top = Math.max(top, b.top); });
   const hf = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect), need = (half + .8) / Math.tan(hf) + 2.2; C.to = { y: v.y + (C.deep ? 0 : Math.max(0, top - 2.6) * .25), ty: v.ty + (C.deep ? 0 : Math.max(0, top - 2.2) * .45 + (port ? .9 : 0)), d: Math.max(13, Math.min(46, need)) }; dirty = 1;
@@ -174,18 +175,21 @@ function aim() { const v = VIEW[C.deep ? 'deep' : 'top']; let half = 3, top = 1.
 
 /* ---------- Datos: qué icebergs hay y de qué tamaño ---------- */
 /* Placas de hielo a ras del agua: los contenidos de otras redes, que no se miden contra el KPI. El área total de las placas crece con su cantidad */
-function floeGeo(x, K, a, seed, xh = 0) { const N = Math.min(x, 22), r0 = Math.sqrt(x * K * .42 / N / Math.PI), pos = []; let s = seed * 7.13; const rnd = () => { s = Math.sin(s * 91.7 + 3.1) * 43758.5453; return s - Math.floor(s); };
-  for (let i = 0; i < N; i++) { const an = .35 + rnd() * 2.45 + (i % 5 === 4 ? Math.PI : 0), d = a * 1.08 + r0 + Math.sqrt(i / N) * (a * .5 + r0 * 2.6) + rnd() * .2, cx = Math.cos(an) * d * 1.1, cz = Math.sin(an) * d * .8, r = r0 * (.72 + rnd() * .56), m = 6 + (i % 3), th = (i < Math.round(N * xh / x) ? .2 : .035) + rnd() * .03, rot = rnd() * 6.28, R = [];
-    for (let j = 0; j < m; j++) { const t = rot + j / m * 6.2832, q = r * (.78 + rnd() * .36); R.push([cx + Math.cos(t) * q, cz + Math.sin(t) * q]); }
-    for (let j = 0; j < m; j++) { const A = R[j], B = R[(j + 1) % m]; pos.push(cx, th, cz, B[0], th, B[1], A[0], th, A[1], cx, -.1, cz, A[0], -.1, A[1], B[0], -.1, B[1], A[0], th, A[1], B[0], th, B[1], B[0], -.1, B[1], A[0], th, A[1], B[0], -.1, B[1], A[0], -.1, A[1]); } }
+function floeGeo(x, K, a, seed, xh = 0) { const N = Math.min(x, 26), r0 = Math.sqrt(x * K * .42 / N / Math.PI), pos = [], nh = Math.round(N * xh / x); let s = seed * 7.13; const rnd = () => { s = Math.sin(s * 91.7 + 3.1) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < N; i++) { const an = .3 + rnd() * 2.55 + (i % 5 === 4 ? Math.PI : 0), d = a * 1.1 + r0 + Math.sqrt(i / N) * (a * .55 + r0 * 2.8) + rnd() * .25, cx = Math.cos(an) * d * 1.12, cz = Math.sin(an) * d * .8, r = r0 * (.7 + rnd() * .6), m = 9 + (i % 4), hi = i < nh, th = hi ? .11 + rnd() * .09 : .022 + rnd() * .014, rot = rnd() * 6.28, el = .72 + rnd() * .5, R = [], T2 = [], B2 = [], tilt = (rnd() - .5) * .05;
+    for (let j = 0; j < m; j++) { const t = rot + j / m * 6.2832, q = r * (.72 + rnd() * .42), X = Math.cos(t) * q * el, Z = Math.sin(t) * q / el; R.push([cx + X, cz + Z]); T2.push([cx + X * .84, cz + Z * .84, th * (.85 + rnd() * .3) + X * tilt]); B2.push([cx + X * .7, cz + Z * .7]); }
+    const dn = -(hi ? .34 : .09);
+    for (let j = 0; j < m; j++) { const k = (j + 1) % m, A = R[j], B = R[k], At = T2[j], Bt = T2[k], Ab = B2[j], Bb = B2[k];
+      pos.push(cx, th * 1.08, cz, Bt[0], Bt[2], Bt[1], At[0], At[2], At[1],  At[0], At[2], At[1], Bt[0], Bt[2], Bt[1], B[0], 0, B[1],  At[0], At[2], At[1], B[0], 0, B[1], A[0], 0, A[1],
+        A[0], 0, A[1], B[0], 0, B[1], Bb[0], dn, Bb[1],  A[0], 0, A[1], Bb[0], dn, Bb[1], Ab[0], dn, Ab[1],  cx, dn * 1.15, cz, Ab[0], dn, Ab[1], Bb[0], dn, Bb[1]); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeBoundingSphere(); return g; }
-function set(d) { if (!R) return; D = d; d.x2 = d.camps.some(c => c.x); const th = d.dark ? 'night' : 'dawn'; if (th !== theme) setTheme(th);
+function set(d0) { if (!R) return; D0 = d0; /* en vertical caben cuatro al frente; los demás pasan a la bruma */ const nf = port ? 4 : 8, d = D0.camps.length > nf ? { ...d0, camps: d0.camps.slice(0, nf), far: d0.camps.slice(nf).filter(c => c.n).concat(d0.far || []), more: (d0.more || 0) + d0.camps.length - nf } : d0; D = d; setPort = port; const th = d.dark ? 'night' : 'dawn'; if (th !== theme) setTheme(th);
   const all = d.camps.concat(d.far || []), K = 18.6 / Math.max(24, ...all.map(c => c.n)), ids = new Set(d.camps.map(c => c.id));
   front.forEach((b, id) => { if (!ids.has(id)) { scene.remove(b.m); b.m.material.dispose(); if (b.fl) { scene.remove(b.fl); b.fl.geometry.dispose(); b.fl.material.dispose(); } front.delete(id); } });
   let Rr = 0, Ll = 0; d.camps.forEach((c, i) => { let b = front.get(c.id); const g = geoOf(Math.max(.035, c.hit * K), Math.max(.035, (c.n - c.hit) * K), seedOf(c.id), 10), a = g.userData.a;
     if (!b) { b = { m: new T.Mesh(g, iceMat()), k: STILL ? 1 : 0, bob: seedOf(c.id) * 3 }; scene.add(b.m); front.set(c.id, b); } else if (b.m.geometry !== g) b.m.geometry = g;
     if (b.fl && b.fx !== (c.x || 0) + '|' + c.xh) { scene.remove(b.fl); b.fl.geometry.dispose(); b.fl.material.dispose(); b.fl = null; }
-    if (c.x && !b.fl) { b.fl = new T.Mesh(floeGeo(c.x, K, a, seedOf(c.id), c.xh), iceMat(0, .8)); b.fl.material.side = T.DoubleSide; scene.add(b.fl); } b.fx = (c.x || 0) + '|' + c.xh;
+    if (c.x && !b.fl) { b.fl = new T.Mesh(floeGeo(c.x, K, a, seedOf(c.id), c.xh), iceMat(0, .5)); b.fl.material.side = T.DoubleSide; scene.add(b.fl); } b.fx = (c.x || 0) + '|' + c.xh;
     b.c = c; b.a = a; b.top = g.userData.top; b.bot = g.userData.bot; b.i = i;
     let x = 0; if (i) { if (i % 2) { x = Rr + a * .82 + .2; Rr = x + a * .82; } else { x = Ll - a * .82 - .2; Ll = x - a * .82; } } else { Rr = a * .95; Ll = -a * .95; }
     b.tx = x; b.tz = ((i + 1) >> 1) % 2 ? -5.2 : -1.2; if (b.x == null) { b.x = b.tx; b.z = b.tz; } b.m.rotation.y = seedOf(c.id); });
@@ -193,7 +197,7 @@ function set(d) { if (!R) return; D = d; d.x2 = d.camps.some(c => c.x); const th
   fars.splice(0).forEach(m => { scene.remove(m); m.material.dispose(); });
   (d.far || []).slice(0, 12).forEach((f, i) => { const g = geoOf(Math.max(.035, f.hit * K), Math.max(.035, (f.n - f.hit) * K), 9 + i * 1.3, 5), m = new T.Mesh(g, iceMat(.38 + Math.min(.36, i * .035))); m.position.set((i % 2 ? 1 : -1) * (7 + (i * 7.3) % 19), 0, -26 - i * 3.6); scene.add(m); fars.push(m); });
   /* Rótulos y pantallas: nombre y «12 de 40» en la línea de flotación; arriba, los contenidos que más rebasaron el KPI en pantallas Galaxy */
-  lab.innerHTML = d.camps.map((c, i) => `<button class="icn${c.hit ? ' ok' : ''}" data-id="${esc(c.id)}"${d.sub ? ' data-sub="1" tabindex="-1"' : ''}><span>${esc(c.name.length > 26 ? c.name.slice(0, 25).trim() + '…' : c.name)}</span><small>${c.n ? `<b>${c.hit}</b> de ${c.n}` : ''}${c.x ? `<i>+${c.x} en otras redes${c.xh ? ` · ${c.xh} destacan` : ''}</i>` : ''}</small></button>` +
+  lab.innerHTML = d.camps.map((c, i) => `<button class="icn${c.hit ? ' ok' : ''}" data-id="${esc(c.id)}"${d.sub ? ' data-sub="1" tabindex="-1"' : ''}><span>${esc(c.name.length > 26 ? c.name.slice(0, 25).trim() + '…' : c.name)}</span><small>${c.n ? `<b>${c.hit}</b> de ${c.n}` : ''}${c.x ? `<i title="${c.x} contenidos de otras redes${c.xh ? `; ${c.xh} superan lo típico de su red` : ''}">+${c.x}</i>` : ''}</small></button>` +
     c.win.slice(0, i < 3 ? (d.camps.length <= 3 ? 3 : i ? 1 : 2) : 0).map((w, k) => `<button class="icp" data-id="${esc(c.id)}" data-k="${k}" aria-label="Ver la publicación: ${esc(w.f)} del ${esc(w.d)}, ${esc(w.v)}"><i></i>${w.img ? `<img src="${esc(w.img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span><em>${esc(w.f)}</em><b>${esc(w.v)}</b><small>${esc(w.d)}</small></span></button>`).join('')).join('') +
     `<div class="ick">${esc(d.kpiTxt)}</div>${d.more ? `<div class="icf">+${d.more} ${esc(d.more === 1 ? d.unit[0] : d.unit[1])} al fondo</div>` : ''}<button class="icd" aria-pressed="${C.deep}">${C.deep ? 'Volver a la superficie' : 'Ver bajo el agua'}</button>`;
   front.forEach(b => { b.ln = lab.querySelector(`.icn[data-id="${CSS.escape(b.c.id)}"]`); b.ph = [...lab.querySelectorAll(`.icp[data-id="${CSS.escape(b.c.id)}"]`)]; });
@@ -212,10 +216,11 @@ function frame(now) { raf = 0; if (!wrap || !cv.isConnected) return; raf = reque
     if (b.fl) { b.fl.position.set(b.x, w * .5, b.z); b.fl.scale.setScalar(.2 + .8 * b.k); } });
   R.render(scene, cam);
   /* rótulos: bajo la línea de flotación; si dos se enciman, el segundo baja un renglón */
-  const used = []; [...front.values()].sort((a, b) => a.i - b.i).forEach(b => { const l = b.ln; if (!l) return; const hi = false, p = hi ? P(b.x, b.top * b.k + .22, b.z) : P(b.x, C.deep ? b.bot - .35 : -.42, b.z + (C.deep ? 0 : b.a * .9)), w = l.offsetWidth || 90, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p[0])); let y = p[1], lv = 0;
-      if (hi) y -= 40; while (lv < 6 && used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < (D && D.x2 ? 50 : 36))) { y += hi ? -38 : D && D.x2 ? 52 : 38; lv++; } used.push([x, y, w]);
-      l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`; l.style.opacity = b.k > .6 && y < H - 30 ? 1 : 0;
-      const ps = Math.max(.5, Math.min(1.25, 17 / C.d)) * (port ? .8 : 1); b.ph.forEach((ph, k) => { const n = b.ph.length, off = k - (n - 1) / 2, q = P(b.x + off * .74, b.top * b.k + .34 + (k === 0 && n > 1 ? .2 : 0) + (STILL ? 0 : Math.sin(t * .9 + b.bob + k) * .05), b.z + .2); ph.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-100%) scale(${ps.toFixed(3)})`; ph.style.opacity = b.k > .85 && !C.deep && q[1] > 40 ? 1 : 0; ph.style.pointerEvents = b.k > .85 && !C.deep ? '' : 'none'; }); });
+  /* En la superficie el rótulo va sobre la cima (lo hundido queda limpio, que es lo que se lee) y las pantallas flotan encima; bajo el agua, el rótulo baja a la quilla */
+  const used = [[W - 88, 6, 176, 44]]; [...front.values()].sort((a, b) => a.i - b.i).forEach(b => { const l = b.ln; if (!l) return; const up = !C.deep, p = up ? P(b.x, b.top * b.k + .1, b.z) : P(b.x, b.bot - .35, b.z), w = l.offsetWidth || 90, hh = l.offsetHeight || 36, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p[0])); const y0 = up ? p[1] - hh : p[1]; let y = y0, lv = 0, np = up ? b.ph.length : 0; const ps = Math.max(.5, Math.min(1.1, 17 / C.d)) * (port ? .8 : 1), fit = () => { bw = Math.max(w, np * 64 * ps); bh = hh + (np ? 150 * ps : 0); y = y0; lv = 0; while (lv < 30 && hit()) { y += up ? -10 : 10; lv++; } }, hit = () => used.some(u => Math.abs(u[0] - x) < (u[2] + bw) / 2 + 6 && (up ? y - (bh - hh) < u[1] + u[3] + 4 && y + hh > u[1] - 4 : Math.abs(u[1] - y) < hh + 4));
+      let bw, bh; fit(); if (np && y - (bh - hh) < 6) { np = 0; fit(); } used.push([x, up ? y - (bh - hh) : y, bw, bh]);
+      l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`; l.style.opacity = b.k > .6 && y < H - 30 && y > 6 ? 1 : 0;
+      b.ph.forEach((ph, k) => { const n = b.ph.length, off = (k - (n - 1) / 2) * 64 * ps, py = y - 8 - (k === 0 && n > 1 ? 14 : 0) + (STILL ? 0 : Math.sin(t * .9 + b.bob + k) * 3); ph.style.transform = `translate(${(x + off).toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%) scale(${ps.toFixed(3)})`; const on = b.k > .85 && up && np > 0; ph.style.opacity = on ? 1 : 0; ph.style.pointerEvents = on ? '' : 'none'; }); });
   const kp = lab.querySelector('.ick'); if (kp) { const p = P(cam.position.x - cam.aspect * C.d * .2, 0, ZF); kp.style.transform = `translate(12px,${Math.max(48, Math.min(H - 60, p[1])).toFixed(1)}px) translate(0,-50%)`; }
   const fl = lab.querySelector('.icf'); if (fl && fars[1]) { const f = P(fars[1].position.x, 1.5, fars[1].position.z); fl.style.transform = `translate(${f[0].toFixed(1)}px,${f[1].toFixed(1)}px) translate(-50%,-100%)`; fl.style.opacity = C.deep || port ? 0 : .9; } }
 
