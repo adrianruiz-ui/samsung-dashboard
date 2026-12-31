@@ -50,6 +50,9 @@ window.EMAX = (() => {
     const T = teach(raw, api); if (T) return T; raw = words(raw);
     const f = fold(raw).replace(PRE, ''); if (!f) return null; let m;
     const verb = /^(?:me )?(armame|arma|hazme|haz|preparame|prepara|generame|genera|creame|crea|sacame|saca|bajame|baja|bajalo|descargame|descarga|descargalo|exportame|exporta|exportalo|pasame|dame|quiero|necesito|abre|abreme|llevame|ve|vamos|ir|ensename|muestrame|filtra|filtrame|filtralo|pon|ponme|deja|dejame|cambia|cambiame|quita|quitame|limpia|borra|actualiza|copia|copiame|cierra|activa|prende|inicia|empieza)\b/.exec(f), v = verb && verb[1], rest = verb ? f.slice(verb[0].length).trim() : f;
+    /* ¿Por qué? */
+    if ((m = /^(?:y |pero |ok |a ver )?(?:eso |esto )?(?:por que|porque|a que se debe|de donde (?:viene|sale|salio)|que (?:lo|la) (?:movio|subio|bajo))(?: |$)(.*)$/.exec(f))) { const z = m[1].replace(/^(?:nos |les |le )?(?:subio|bajo|crecio|cayo|aumento|disminuyo|fue|paso|esta|estan|anda|andan|bajaron|subieron|cambio|cambiaron)\b ?/, '').replace(/^(?:tan |muy |mas )?(?:alt[oa]s?|baj[oa]s?|asi|bien|mal|eso|esto)?\b ?/, '').replace(/^(?:el|la|los|las) /, '').trim();
+      return { say: 'Lo estoy desglosando.', wait: api.why(z.length > 2 ? z : '', /\b(?:subio|subieron|crecio|aumento)\b/.test(f) ? 1 : /\b(?:bajo|bajaron|cayo|disminuyo)\b/.test(f) ? -1 : 0) }; }
     /* Weekly */
     if (/\b(?:weekly|reporte semanal|reporte de la semana)\b/.test(f) && (v || /^(?:el )?(?:weekly|reporte semanal)/.test(f)) && !/\bexcel\b/.test(f)) { m = /\b(?:semana|s|w) ?(\d{1,2})\b/.exec(f); const w = m ? +m[1] : S.pt === 'w' ? S.end : LAST;
       if (w < 1 || w > LAST) return { say: `La semana ${w} no la tengo todavía.`, sub: `La última con datos es la ${LAST}.`, chips: [`Ármame el Weekly de la semana ${LAST}`] };
