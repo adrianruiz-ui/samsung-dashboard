@@ -1,0 +1,60 @@
+/* ===== «¿Por qué?» =====
+   EMA desglosa un número: de dónde viene el cambio, por red, formato, campaña, pauta o tipo de contenido, y qué piezas pesaron más. Dice de dónde viene, no la causa.
+   Sumas (interacciones, alcance, publicaciones): cada parte aporta lo de ahora menos lo de antes, y las partes suman exacto la diferencia.
+   Promedios (ER básico, VTR): cada parte aporta s1·(m1 − M0) − s0·(m0 − M0), donde s es su parte de las publicaciones, m su promedio y M0 el promedio de antes; también suman exacto.
+   Las piezas de un promedio se miden quitándolas: cuánto cambia el promedio sin esa pieza.
+   EMAW.read({ l, cl, ck, ct, now, m, val, dims }) → lectura. l: publicaciones de ahora; cl: las de antes (sin ellas se lee contra el propio promedio); ck: entre cuántos periodos se reparte cl;
+   ct: cómo se llama lo de antes; m: indicador; val y dims: solo cuando las publicaciones no son las del tablero (Pregúntale a EMA).
+   EMAW.html(lectura, dimensión) → el panel. EMAW.words(lectura) → { say, sub }. */
+window.EMAW = (() => {
+  const sum = (a, f) => a.reduce((s, o) => s + f(o), 0), avg = (a, f) => a.length ? sum(a, f) / a.length : null, OK = o => o.er != null && o.f !== STORIES;
+  const MX = { basic: { k: 'sum', t: 'interacciones básicas', v: ['Subieron', 'Bajaron'], get: o => o.basic || 0 }, reach: { k: 'sum', t: 'de alcance', v: ['Subió', 'Bajó'], get: o => o.reach || 0 }, n: { k: 'sum', t: 'publicaciones', v: ['Subieron', 'Bajaron'], get: () => 1 },
+    er: { k: 'avg', t: 'ER básico', d: 2, u: ['post', 'posts'], f: isFeed, f2: OK, get: o => o.er }, vtr: { k: 'avg', t: 'VTR', d: 1, u: ['video', 'videos'], f: isVid, f2: isVidAll, get: o => o.vtr }, vt: { k: 'avg', t: 'VTR', d: 1, u: ['video', 'videos'], f: isVidAll, get: o => o.vtr } };
+  const nm = (k, v) => cutNA(k, v) ? { c: 'Sin campaña', t: 'Sin tipo' }[k] || 'Sin dato' : FL[k][1][v];
+  const DIMS = [...['p', 'f', 'c', 't'].map(k => ({ k, name: { p: 'Red', f: 'Formato', c: 'Campaña', t: 'Tipo' }[k], key: o => o[k] == null ? -1 : o[k], lab: v => nm(k, v), na: v => cutNA(k, v) })), { k: 'pa', name: 'Pauta', key: o => +!!o.paid, lab: v => +v ? 'Con pauta' : 'Orgánico', na: () => false }];
+  const f1 = (v, W) => v == null ? '—' : W.k === 'avg' ? pct(v, W.M.d) : fmt(v), pp = (v, d = 2) => `${Math.abs(v).toFixed(Math.abs(v) < .095 && d < 2 ? 2 : d)} pts`, pub = n => `${fmt(n)} ${Math.round(n) === 1 ? 'publicación' : 'publicaciones'}`, low = t => /^[A-ZÁÉÍÓÚ]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
+
+  function read(q) { const M = q.val || MX[q.m] || MX.basic, dims = q.dims || DIMS, f = M.f && !q.l.some(M.f) && M.f2 ? M.f2 : M.f || (() => true), has = o => M.k === 'sum' || M.get(o) != null, g = M.get, ck = q.ck || 1;
+    const A = q.l.filter(o => f(o) && has(o)), B0 = (q.cl || []).filter(o => f(o) && has(o)), cmp = B0.length > 0, B = cmp ? B0 : []; if (!A.length) return null;
+    const k = M.k, v1 = k === 'sum' ? sum(A, g) : avg(A, g), v0 = !cmp ? null : k === 'sum' ? sum(B, g) / ck : avg(B, g), d = cmp ? v1 - v0 : 0, W = { M, k, m: q.m, v1, v0, d, cmp, n1: A.length, n0: B.length / ck, ck, ct: q.ct || 'antes', now: q.now || 'Ahora', nt: !!q.nt, A, B };
+    const sg = Math.sign(d) || 1;
+    W.dims = dims.map(D => { const G = new Map(), at = o => { const z = D.key(o); G.has(z) || G.set(z, { v: z, a: [], b: [] }); return G.get(z); }; A.forEach(o => at(o).a.push(o)); B.forEach(o => at(o).b.push(o));
+      const rows = [...G.values()].map(r => { const n1 = r.a.length, n0 = r.b.length / ck, m1 = n1 ? avg(r.a, g) : null, m0 = r.b.length ? avg(r.b, g) : null, t1 = sum(r.a, g), t0 = sum(r.b, g) / ck, s1 = n1 / A.length, s0 = B.length ? r.b.length / B.length : 0;
+        const c = k === 'sum' ? (cmp ? t1 - t0 : t1) : cmp ? s1 * ((m1 ?? v0) - v0) - s0 * ((m0 ?? v0) - v0) : s1 * (m1 - v1), rate = k === 'avg' && cmp && m1 != null && m0 != null ? s1 * (m1 - m0) : 0;
+        return { ...r, lab: D.lab(r.v), na: D.na(r.v), n1, n0, m1, m0, t1, t0, s1, s0, c, rate }; }).sort((x, y) => cmp ? sg * (y.c - x.c) : k === 'sum' ? y.c - x.c : Math.abs(y.c) - Math.abs(x.c));
+      const all = sum(rows, r => Math.abs(r.c)), top = rows[0], big = top && cmp && (k === 'sum' ? top.t1 > v1 * .85 && top.t0 > v0 * .85 : top.s1 > .8 && top.s0 > .8); /* casi todo es de una sola parte: no explica nada */
+      if (cmp && rows.every(r => !r.n1 || !r.b.length) && q.nt) return { ...D, rows: [] }; return { ...D, rows, all, score: rows.length < 2 || !all ? -1 : (top.na ? .4 : 1) * (big ? .3 : 1) * Math.max(0, cmp ? sg * top.c : Math.abs(top.c)) / all * ({ c: .85, t: .8, pa: .9 }[D.k] || 1) }; }).filter(D => D.rows.length > 1);
+    W.best = [...W.dims].sort((x, y) => y.score - x.score)[0] || null;
+    /* Las piezas que más movieron el número, en el sentido en que se movió */
+    const inf = (L, o) => L.length < 2 ? 0 : avg(L, g) - (sum(L, g) - g(o)) / (L.length - 1), P0 = [];
+    if (k === 'sum' && W.m !== 'n') (!cmp || d >= 0 ? A.map(o => ({ o, now: true, c: g(o) })) : ck === 1 ? B.map(o => ({ o, now: false, c: g(o) })) : []).forEach(z => P0.push(z));
+    if (k === 'avg') { A.forEach(o => P0.push({ o, now: true, c: inf(A, o) })); cmp && ck === 1 && B.forEach(o => P0.push({ o, now: false, c: -inf(B, o) })); }
+    W.pieces = P0.filter(z => k === 'sum' ? z.c > 0 : cmp ? sg * z.c > 0 : z.c).sort((x, y) => Math.abs(y.c) - Math.abs(x.c)).slice(0, 3); return W; }
+
+  /* Lo que dice EMA. Corto: de dónde viene, y si es por cantidad o por lo que trajo cada publicación */
+  function words(W) { const D = W.best, T = D && D.rows.find(r => !r.na) && (D.rows[0].na ? D.rows.find(r => !r.na) : D.rows[0]), few = W.k === 'avg' && W.n1 < MINN ? ` Son solo ${W.n1} ${W.n1 === 1 ? W.M.u[0] : W.M.u[1]}: uno solo mueve mucho.` : '';
+    if (!W.cmp) { if (W.k === 'sum') { const p = W.pieces[0], w = p && W.v1 ? p.c / W.v1 : 0; return { say: T ? `Lo que más puso fue ${T.lab}: ${shareTxt(T.c / (W.v1 || 1))}.` : `Todo viene de lo mismo: ${pub(W.n1)}.`, sub: w >= .1 ? `Una sola pieza trajo ${shareTxt(w)}.` : `Está repartido en ${pub(W.n1)}.` }; }
+      const up = D && D.rows.find(r => r.c > 0 && !r.na), dn = D && D.rows.find(r => r.c < 0 && !r.na); return { say: up && dn ? `${up.lab} lo sube, con ${f1(up.m1, W)}, y ${dn.lab} lo baja, con ${f1(dn.m1, W)}.` : up ? `${up.lab} es lo que más lo sube, con ${f1(up.m1, W)}.` : `Es el promedio de ${W.n1} ${W.n1 === 1 ? W.M.u[0] : W.M.u[1]}.`, sub: `No tengo un periodo anterior para comparar: lo leo contra su propio promedio.${few}` }; }
+    const rel = W.k === 'sum' ? Math.abs(W.d) / Math.max(1, W.v0) : Math.abs(W.d) / Math.max(.01, W.v0), flat = rel < .03, sh = T ? T.c / W.d : 0, dn = W.d < 0;
+    const a1 = W.n1 ? W.v1 / W.n1 : 0, a0 = W.n0 ? W.v0 / W.n0 : 0, qty = (W.n1 - W.n0) * a0, yld = W.n1 * (a1 - a0), n0 = Math.round(W.n0);
+    if (flat) return { say: W.nt ? `Van casi iguales: ${f1(W.v1, W)} contra ${f1(W.v0, W)}.` : `Casi no se movió contra ${W.ct}.`, sub: T && Math.abs(T.c) > Math.abs(W.d) * 2 ? `Por dentro sí hubo cambios, pero se compensan.${few}` : few.trim() };
+    const how = !T ? '' : W.nt ? (W.k === 'sum' ? (!T.n1 ? 'aquí no hubo' : !T.b.length ? `en ${W.ct} no hubo` : `${fmt(T.t1)} contra ${fmt(T.t0)}`) : !T.n1 ? `aquí no hubo, y ahí anda en ${f1(T.m0, W)}` : !T.b.length ? `anda en ${f1(T.m1, W)} y del otro lado no hubo` : Math.abs(T.rate) >= Math.abs(T.c - T.rate) ? `${f1(T.m1, W)} contra ${f1(T.m0, W)}` : `aquí pesa ${T.s1 > T.s0 ? 'más' : 'menos'}, y anda en ${f1(T.m0, W)}`) : W.k === 'sum' ? !T.n1 ? 'esta vez no publicó' : !T.b.length ? 'antes no estaba' : `${dn ? 'pasó' : 'subió'} de ${fmt(T.t0)} a ${fmt(T.t1)}` : !T.n1 ? `ya no hubo, y andaba en ${f1(T.m0, W)}` : !T.b.length ? `entró con ${f1(T.m1, W)}` : Math.abs(T.rate) >= Math.abs(T.c - T.rate) ? `pasó de ${f1(T.m0, W)} a ${f1(T.m1, W)}` : `ahora pesa ${T.s1 > T.s0 ? 'más' : 'menos'}, y andaba en ${f1(T.m0, W)}`;
+    const say = !T || sh <= 0 ? 'Es parejo: no hay una parte que lo explique sola.' : sh >= .8 ? `${sh > 1.15 ? 'Viene' : 'Casi todo viene'} de ${T.lab}: ${how}.` : sh >= .5 ? `Más de la mitad viene de ${T.lab}: ${how}.` : `Viene de varios lados. Lo que más pesó: ${T.lab}, que ${how}.`;
+    const sub = W.k === 'avg' ? few.trim() : W.m === 'n' ? '' : Math.sign(qty) === Math.sign(yld) && Math.min(Math.abs(qty), Math.abs(yld)) > Math.abs(W.d) * .2 ? `Hubo ${dn ? 'menos' : 'más'} publicaciones (${fmt(W.n1)} contra ${fmt(n0)}) y cada una trajo ${dn ? 'menos' : 'más'}.` : Math.abs(qty) > Math.abs(yld) ? `Es por cantidad: ${pub(W.n1)} contra ${fmt(n0)}.` : `No es por cantidad: cada publicación trajo ${fmt(a1)} en promedio; ${W.nt ? 'del otro lado' : 'antes'}, ${fmt(a0)}.`;
+    return { say, sub }; }
+
+  /* El panel: del número de antes al de ahora, las partes con su barra y las tres piezas. piece(z) → { ic, t, s } solo cuando las publicaciones no son las del tablero */
+  function html(W, dk, o = {}) { const D = W.dims.find(z => z.k === dk) || W.best, sgn = v => (W.k === 'avg' ? Math.abs(v) < .005 : Math.abs(v) < .5) ? 'igual' : (v > 0 ? '+' : v < 0 ? '−' : '') + (W.k === 'avg' ? pp(v, W.M.d) : fmt(Math.abs(v))), sg = Math.sign(W.d) || 1, w = words(W);
+    const cut = D && D.rows.length > 7 ? 6 : 7, L = D ? D.rows.slice(0, cut) : [], R = D ? D.rows.slice(cut) : [], by = [...L].sort((x, y) => W.cmp ? sg * (y.c - x.c) : y.c - x.c), rest = sum(R, r => r.c), mx = Math.max(1e-9, ...by.map(r => Math.abs(r.c)), Math.abs(rest)), two = [...by.map(r => r.c), rest].some(c => c > mx * .03) && [...by.map(r => r.c), rest].some(c => c < -mx * .03);
+    const det = r => W.k === 'avg' ? (W.cmp ? `${r.m0 == null ? '—' : f1(r.m0, W)} → ${r.m1 == null ? 'no hubo' : f1(r.m1, W)}` : `${f1(r.m1, W)} en ${fmt(r.n1)}`) : W.cmp ? `${r.b.length ? fmt(r.t0) : '—'} → ${r.n1 ? fmt(r.t1) : 'no hubo'}` : pub(r.n1);
+    const bar = c => { const s = Math.abs(c) / mx; return `<i class="whb${two ? ' two' : ''}${c < 0 ? ' ng' : ''}"><u style="transform:scaleX(${Math.max(.012, s).toFixed(3)})"></u></i>`; };
+    const val = c => W.cmp || W.k === 'avg' ? `<b class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}">${sgn(c)}</b>` : `<b>${shareTxt(c / (W.v1 || 1))}</b>`;
+    const pc = o.piece || (z => ({ ic: pIc(z.o.p), t: `${FM[z.o.f]} · ${z.o.d}`, s: cutNA('c', z.o.c) ? 'Sin campaña' : DB.c[z.o.c] }));
+    return `<div class="why"><div class="whh">${o.bare ? '' : `<div class="emsay">${EMA_I}<div><b>${esc(w.say)}</b>${w.sub ? `<span>${esc(w.sub)}</span>` : ''}</div></div>`}
+      <div class="whn">${W.cmp ? `<span><small>${esc(W.ct.replace(/^./, c => c.toUpperCase()))}</small><b>${f1(W.v0, W)}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>` : ''}<span><small>${esc(W.now)}</small><b>${f1(W.v1, W)}</b></span></div></div>
+      ${D ? `<div class="whc"><div class="whl"><div class="qpr"><span>${W.cmp ? `Cuánto ${W.k === 'avg' ? 'movió el promedio' : 'puso o quitó'} cada parte` : W.k === 'avg' ? 'Cuánto sube o baja el promedio' : 'Cuánto puso cada parte'}</span><div class="pills">${W.dims.map(z => `<button data-wd="${z.k}" aria-pressed="${z === D}">${z.name}</button>`).join('')}</div></div>
+        <div class="whrs">${by.map(r => `<button class="whr" data-wk="${esc(String(r.v))}" ${r.n1 || r.b.length ? '' : 'disabled'} title="${r.n1 ? 'Ver sus contenidos' : 'Ver los de antes'}"><span>${D.k === 'p' && !o.piece ? pIc(r.v) : ''}<em>${esc(r.lab)}</em></span>${bar(r.c)}${val(r.c)}<small>${det(r)}</small></button>`).join('')}${R.length ? `<div class="whr"><span><em>Las otras ${R.length}</em></span>${bar(rest)}${val(rest)}<small></small></div>` : ''}</div></div>` : '<div class="whc">'}
+      ${W.pieces.length ? `<div class="whp"><span>${W.pieces.length === 1 ? 'La pieza que más pesó' : 'Las piezas que más pesaron'}</span>${W.pieces.map((z, i) => { const c = pc(z); return `<button data-wp="${i}">${c.ic}<span><b>${esc(c.t)}</b><small>${esc(c.s)}${z.now ? '' : ` · ${esc(W.ct)}`}</small></span><b>${f1(W.M.get(z.o), W)}</b></button>`; }).join('')}</div>` : ''}</div>
+      <p class="note">Esto dice de dónde viene el número, no la causa.</p></div>`; }
+  return { read, words, html, MX };
+})();
