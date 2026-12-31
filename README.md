@@ -741,6 +741,11 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
   - Una escena nueva en `escena.js` que use `.esR`, `.esU`, `.esXr`, `.esCb`, `.esYb`, `.esP`, `.esI` o `.esTb .ln` ya recibe el vuelo sin hacer nada. Si trae otro tipo de dibujo, agregarlo en `land` y en la regla `.est.nf` de `index.html`.
   - Rendimiento: un solo lienzo 2D que se apaga al terminar de contestar (en reposo no gasta nada) y se detiene solo si nadie se mueve en 14 s. Si el equipo no alcanza, `pace` baja primero el brillo y luego la nitidez del lienzo. Con «reducir movimiento» se dibuja quieto y no hay vuelo.
   - La ventana conserva su tamaño (`.askp.emP`) para que nada brinque entre preguntar y contestar.
+- **EMA a la vista fuera de Pregúntale**: solo aparece cuando de verdad está trabajando, nunca de adorno. No va en gráficas, en Creatividad ni en las láminas del cliente.
+  - *Al abrir* (`gateNet` en `loader.js`): en cuanto llega la base, el círculo de la portada se llena con lo que publicó cada red. El tablero no espera a que termine.
+  - *Al armar o actualizar el Weekly* (`work` en `weekly.js`): cada anillo es un paso (permiso, presentación, hoja de respaldo, láminas). Gira mientras Google contesta y se cierra cuando contestó; el de afuera se parte en las láminas y en la vista previa se enciende el marco de la que está en curso. No hay porcentaje ni tiempos inventados. Si algo falla, junto al aviso queda marcado el anillo donde se detuvo. `create` y `refresh` avisan con `say(texto, paso, lámina, total)`: un paso nuevo se suma ahí, en `WST` y en `WR`.
+  - *En «¿Por qué?»*: en Pregúntale los anillos caen en las barras de cada parte (`land` ya reconoce `.why .whb u` y las columnas `.mrW i`); en la ventana de contenidos lo hace `EMAW.split` (`porque.js`) con un lienzo propio de medio segundo que se borra al terminar. Los nombres y las cifras se leen desde el primer cuadro.
+  - Lo que tarda en contestar (`ACT.wait` en `ask.js`) deja girando los anillos y aterriza cuando llega.
 - Regla para texto nuevo de EMA: corto y sencillo, como lo diría alguien del equipo en el chat. Nada solemne ni de eslogan.
 
 ## Cifras, calor y categorías: tres reglas para todo el tablero

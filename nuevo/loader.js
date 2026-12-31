@@ -16,6 +16,11 @@
   const enter = () => { const a = document.getElementById('gateHi'); gate.classList.add('ld'); gate.classList.remove('ask'); hi(false); btn.hidden = true; pr.hidden = false; msg.textContent = 'Abriendo tu tablero…'; if (!a) return; let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (e) {} a.hidden = false; a.textContent = nm ? 'Hola, ' : 'Bienvenido'; if (nm) { const e = document.createElement('em'); e.textContent = nm; a.appendChild(e); } };
   const btnT = (t, re) => { (btn.querySelector('span') || btn).textContent = t; btn.classList.toggle('re', !!re); };
 
+  /* EMA lee la base: su logo espera dentro del tacómetro y, en cuanto llega, el círculo se llena con lo que publicó cada red (mismos colores que PCOL). Es una capa que solo gira y aparece, así que sigue pareja mientras el tablero se arma, y no suma espera */
+  const NETC = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#8D94A1', '#0A66C2', '#B4B9C4'];
+  const gateNet = all => { msg.textContent = `Leí ${all.length.toLocaleString('es-MX')} publicaciones. Armo tu tablero…`; const g = matchMedia('(max-width:700px),(max-height:680px)').matches ? pr : gate.querySelector('.gbg'); /* en teléfono el círculo grande no cabe: rodea al tacómetro */ if (!g || !all.length || gate.hidden) return; const n = NETC.map(() => 0); all.forEach(r => { n[r[0]]++; }); let a = -90; const gap = 1.6, tot = n.filter(Boolean).length * gap, pt = d => { const q = d * Math.PI / 180; return (200 + 170 * Math.cos(q)).toFixed(2) + ' ' + (200 + 170 * Math.sin(q)).toFixed(2); };
+    const s = n.map((v, i) => { if (!v) return ''; const w = v / all.length * (360 - tot), p = `<path d="M${pt(a)}A170 170 0 ${w > 180 ? 1 : 0} 1 ${pt(a + w)}" stroke="${NETC[i]}"/>`; a += w + gap; return p; }).join(''); g.insertAdjacentHTML('beforeend', `<svg class="gnr" viewBox="0 0 400 400">${s}</svg>`); const e = g.lastElementChild; e.getBoundingClientRect(); e.classList.add('on'); };
+
   /* Fin del arranque: si la carátula ya se alcanzó a ver, viaja hasta el tacómetro de ER de Hoy y ahí se funde con él; en otro espacio solo crece un poco y se va */
   const gateGo = async () => { const end = () => { if (gate.classList.contains('out')) { gate.hidden = true; gate.classList.remove('fly'); } }, seen = !document.documentElement.classList.contains('soft') && !pr.hidden && pr.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && +getComputedStyle(pr.parentNode).opacity > .3;
     /* El tablero se llena por partes: se espera a que el tacómetro ya esté quieto en su lugar (nunca más de medio segundo), así se descubre un tablero ya armado y no sus huecos */
@@ -86,7 +91,7 @@
   window.smxLoad = async list => { list = [].concat(list); const txt = await Promise.all(list.map(warm)); for (let i = 0; i < list.length; i++) await runJs(list[i], txt[i]); };
   FILES.forEach(warm);
   /* La marca va primero: los logos se ven desde la pantalla de entrada */
-  const brand = window.smxLoad('brand.js').catch(() => {});
+  const brand = window.smxLoad('brand.js').then(() => pr.insertAdjacentHTML('beforeend', EMA_W)).catch(() => {});
   /* Si el navegador abrió una copia guardada de la página y en el servidor ya hay una más nueva, se recarga sola una vez (antes de armar nada). */
   const pageAge = async () => { const c = new AbortController(), tm = setTimeout(() => c.abort(), 2500); try { const r = await fetch(location.pathname + '?v=' + Date.now().toString(36), { method: 'HEAD', cache: 'no-store', signal: c.signal }), lm = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified); return r.ok && lm && mine && lm - mine > 2000 ? lm : 0; } catch (e) { return 0; } finally { clearTimeout(tm); } };
   const pageFresh = pageAge().then(lm => { try { if (lm && sessionStorage.getItem('smx-fresh') !== String(lm)) { sessionStorage.setItem('smx-fresh', String(lm)); location.reload(); return new Promise(() => {}); } } catch (e) {} });
@@ -102,7 +107,7 @@
     try { window.SMXCOV = smxCov('covIx').catch(() => null); /* la lista de portadas viaja junto con la base */
       let force = false; try { force = !!sessionStorage.getItem('smx-force'); sessionStorage.removeItem('smx-force'); sessionStorage.removeItem('smx-nuevo-cache-6'); } catch (e) {}
       let c = force ? null : await cGet(); if (c && (c.v !== CV || c.email !== auth.email || !Array.isArray(c.rows) || !c.rows.length)) c = null;
-      let fresh = false; if (!c) { say('Leyendo la base en vivo…'); const o = await call('open'); c = o.c; fresh = o.whole; }
+      let fresh = false; if (!c) { say('Estoy leyendo la base…'); const o = await call('open'); c = o.c; fresh = o.whole; }
       cur = c; folSeed = c.fol || null; const all = c.rows;
       const ys = [...new Set(all.map(r => r[1]))].sort(); let y = 0;
       /* ¿Se respeta la vista de la dirección? Solo tras una recarga del propio tablero o con una liga copiada; si no, se abre en el último año y la última semana con datos */
@@ -110,7 +115,7 @@
       if (kp) try { y = +localStorage.getItem('smx-year') || 0; } catch (e) {}
       if (kp) { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
-      window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await brand; await window.smxLoad(FILES); gateGo(); live(fresh);
+      window.DB = build(all, y); window.DB.no26 = c.no26; gateNet(all); await pageFresh; await brand; await window.smxLoad(FILES); gateGo(); live(fresh);
     } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btnT(e.relogin ? 'Continuar con Google' : 'Reintentar', !e.relogin); btn.onclick = e.relogin ? login : () => location.reload(); }
   }
 

@@ -59,5 +59,21 @@ window.EMAW = (() => {
         <div class="whrs">${by.map(r => `<button class="whr" data-wk="${esc(String(r.v))}" ${r.n1 || r.b.length ? '' : 'disabled'} title="${r.n1 ? 'Ver sus contenidos' : 'Ver los de antes'}"><span>${D.k === 'p' && !o.piece ? pIc(r.v) : ''}<em>${esc(r.lab)}</em></span>${bar(r.c)}${val(r.c)}<small>${det(r)}</small></button>`).join('')}${R.length ? `<div class="whr"><span><em>Las otras ${R.length}</em></span>${bar(rest)}${val(rest)}<small></small></div>` : ''}</div></div>` : '<div class="whc">'}
       ${W.pieces.length ? `<div class="whp"><span>${W.pieces.length === 1 ? 'La pieza que más pesó' : 'Las piezas que más pesaron'}</span>${W.pieces.map((z, i) => { const c = pc(z); return `<button data-wp="${i}">${c.ic}<span><b>${esc(c.t)}</b><small>${esc(c.s)}${z.now ? '' : ` · ${esc(W.ct)}`}</small></span><b>${f1(W.M.get(z.o), W)}</b></button>`; }).join('')}</div>` : ''}</div>
       <p class="note">Esto dice de dónde viene el número, no la causa.</p></div>`; }
-  return { read, words, html, MX };
+
+  /* EMA reparte: alrededor de su símbolo se forma un anillo con un pedazo por parte, del tamaño de lo que puso o quitó, y cada pedazo cae en su barra.
+     Los nombres y las cifras se leen desde el primer cuadro; lo único que espera son las barras, medio segundo, con un seguro que las enseña pase lo que pase. En Pregúntale esto lo hace el núcleo (nucleo.js) */
+  let stop = null;
+  function split(host) { stop && stop(); const P = host && host.querySelector('.why'), I = P && P.querySelector('.emsay .emi'), U = P ? [...P.querySelectorAll('.whb u')] : []; if (!I || !U.length || RM || document.hidden) return;
+    const T2 = Math.PI * 2, M = 14, o = P.getBoundingClientRect(), k = o.width ? P.offsetWidth / o.width : 1, at = e => { const b = e.getBoundingClientRect(); return { x: (b.left - o.left) * k + M, y: (b.top - o.top) * k + M, w: b.width * k, h: b.height * k }; }, s = at(I), cx = s.x + s.w / 2, cy = s.y + s.h / 2, R = 17, N = 12, D = Math.min(devicePixelRatio || 1, 2);
+    const L = U.map(u => ({ u, ...at(u), c: getComputedStyle(u).backgroundColor, ng: u.parentNode.classList.contains('ng') })).filter(z => z.w > 0); if (!L.length) return; const tot = L.reduce((a, z) => a + Math.max(z.w, 6), 0), gp = Math.min(.2, 1.6 / L.length); let a = -Math.PI / 2; L.forEach(z => { const q = Math.max(z.w, 6) / tot * T2; z.a = a + gp / 2; z.b = Math.max(z.a + .06, a + q - gp / 2); a += q; });
+    const cv = document.createElement('canvas'), W = P.offsetWidth + M * 2, H = Math.max(...L.map(z => z.y)) + 40; cv.width = W * D; cv.height = H * D; cv.style.cssText = `left:${-M}px;top:${-M}px;width:${W}px;height:${H}px`; cv.setAttribute('aria-hidden', 'true'); const X = cv.getContext('2d'); X.scale(D, D); P.append(cv); P.classList.add('go');
+    let t0 = 0, l0 = 0, raf = 0; const end = () => { cancelAnimationFrame(raf); clearTimeout(safe); cv.remove(); P.classList.remove('go'); U.forEach(u => u.classList.remove('ok')); if (stop === end) stop = null; }, safe = setTimeout(end, 1000); stop = end;
+    const IN = 170, FL = 330, ST = Math.min(26, 150 / L.length);
+    const tick = now => { if (!P.isConnected) return end(); if (!t0) t0 = l0 = now; if (now - l0 > 140) return end(); l0 = now; const t = now - t0; X.clearRect(0, 0, W, H); X.lineJoin = 'round'; let live = 0;
+      L.forEach((z, i) => { const g = Math.min(1, t / IN), gi = 1 - Math.pow(1 - g, 3), d = t - IN * .7 - i * ST, q = Math.max(0, Math.min(1, d / FL)), e = q * q * (3 - 2 * q), e1 = 1 - e, rot = -1.5 * (1 - gi) + q * 1.1, af = q < 1 ? 1 : Math.max(0, 1 - (d - FL) / 70); if (q >= 1) z.u.classList.add('ok'); if (af <= 0) return; live = 1;
+        X.beginPath(); for (let j = 0; j < N; j++) { const f = j / (N - 1), an = z.a + (z.b - z.a) * f * gi + rot, r0 = R * (.6 + .4 * gi), x0 = cx + Math.cos(an) * r0, y0 = cy + Math.sin(an) * r0, x1 = z.ng ? z.x + z.w * (1 - f) : z.x + z.w * f, y1 = z.y + z.h / 2, mx = cx + (x1 - cx) * .28 + Math.cos(an) * 26, my = cy + (y1 - cy) * .62 + Math.sin(an) * 14; X[j ? 'lineTo' : 'moveTo'](e1 * e1 * x0 + 2 * e1 * e * mx + e * e * x1, e1 * e1 * y0 + 2 * e1 * e * my + e * e * y1); }
+        X.globalAlpha = Math.min(1, g * 1.6) * af; X.strokeStyle = z.c; X.lineWidth = 4.5 + (z.h - 4.5) * e; X.stroke(); });
+      if (!live) return end(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); }
+  return { read, words, html, MX, split };
 })();
