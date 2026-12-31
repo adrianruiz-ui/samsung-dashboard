@@ -686,3 +686,8 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 - **Entrada**: fondo con luces de la paleta y la carátula del tacómetro en grande, tarjeta de vidrio con logos, fecha, saludo por hora y por nombre, botón de Google y nota de acceso. El nombre de pila se guarda solo en el navegador (`smx-nombre`) al entrar; quien entra por primera vez ve el saludo sin nombre. Estado `#gate.ask` (loader.js `say`); la carga con el tacómetro que viaja no cambia.
 - **Creatividad**: «Ver esta decisión» no hacía nada cuando la decisión era del copy y estaba abierta la pestaña de la pieza (o al revés): ahora abre primero su pestaña.
 - Revisión con un robot que da clic a todo lo clicable de cada espacio y anota lo que no cambia nada: no encontró otro caso (solo ligas externas, que abren otra pestaña).
+
+### Entrada sin caja y transición al tablero (PR 130)
+
+- La pantalla de entrada ya no usa tarjeta: el contenido vive dentro de la carátula grande, que lleva leyendas curvas (interacciones básicas, ER básico, VTR) como un instrumento. En pantallas angostas o bajitas la carátula crece y queda de fondo.
+- Al entrar (`enter` en loader.js, estado `#gate.ld`) la carátula sigue viva, saluda por nombre y carga ahí mismo con la aguja grande girando más rápido; al terminar se abre hacia quien mira (`#gate.out .gbg svg`) mientras el tacómetro chico viaja a su lugar en Hoy.

@@ -8,10 +8,12 @@
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
   const AUTH_KEY = 'smx-auth', CV = 8, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
-  const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; gate.classList.toggle('ask', !!showBtn); hi(!!showBtn); };
+  const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; gate.classList.toggle('ask', !!showBtn); showBtn && gate.classList.remove('ld'); hi(!!showBtn); };
   /* Entrada: saludo por hora y, si ya entró antes en este navegador, por su nombre */
-  const hi = on => { const a = document.getElementById('gateHi'), d = document.getElementById('gateDay'), f = document.getElementById('gateFt'); if (!a) return; a.hidden = d.hidden = f.hidden = !on; if (!on) return; const now = new Date(), h = now.getHours(); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (e) {}
-    a.textContent = (h < 5 || h >= 19 ? 'Buenas noches' : h < 12 ? 'Buenos días' : 'Buenas tardes') + (nm ? ', ' + nm : ''); d.textContent = now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  const hi = on => { const a = document.getElementById('gateHi'), d = document.getElementById('gateDay'), f = document.getElementById('gateFt'); if (!a) return; d.hidden = f.hidden = !on; a.hidden = !on && !gate.classList.contains('ld'); if (!on) return; const now = new Date(), h = now.getHours(); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (e) {}
+    a.textContent = (h < 5 || h >= 19 ? 'Buenas noches' : h < 12 ? 'Buenos días' : 'Buenas tardes') + (nm ? ', ' : ''); if (nm) { const e = document.createElement('em'); e.textContent = nm; a.appendChild(e); } d.textContent = now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ' ·'); };
+  /* Ya entró: la carátula sigue viva, saluda por su nombre y carga ahí mismo */
+  const enter = () => { const a = document.getElementById('gateHi'); gate.classList.add('ld'); gate.classList.remove('ask'); hi(false); btn.hidden = true; pr.hidden = false; msg.textContent = 'Abriendo tu tablero…'; if (!a) return; let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (e) {} a.hidden = false; a.textContent = nm ? 'Hola, ' : 'Bienvenido'; if (nm) { const e = document.createElement('em'); e.textContent = nm; a.appendChild(e); } };
   const btnT = (t, re) => { (btn.querySelector('span') || btn).textContent = t; btn.classList.toggle('re', !!re); };
 
   /* Fin del arranque: si la carátula ya se alcanzó a ver, viaja hasta el tacómetro de ER de Hoy y ahí se funde con él; en otro espacio solo crece un poco y se va */
@@ -138,7 +140,7 @@
     document.addEventListener('visibilitychange', back); addEventListener('focus', back); setInterval(() => { if (!document.hidden) sync(); }, LIVE_MS);
     syncAt = cur.at; pill('ok'); if (!fresh) setTimeout(sync, 900); /* si abrió con la copia local, se compara contra la hoja enseguida */
   }
-  async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
+  async function login() { btn.disabled = true; try { await signIn(); enter(); await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
   btn.onclick = login;
   if (authLoad()) start(); else { let back = false; try { back = !!localStorage.getItem('smx-nombre'); } catch (e) {} say(back ? 'Qué gusto verte de nuevo. El tablero de Samsung MX está listo: entra con tu cuenta @' + DOMAIN + ' para ver cómo va la semana.' : 'Todo lo que publica Samsung MX, leído en un solo lugar. Entra con tu cuenta @' + DOMAIN + ' para empezar.', true); }
 })();
