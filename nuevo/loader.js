@@ -8,7 +8,11 @@
   const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly', SCOPES = 'openid email profile ' + SHEETS_SCOPE;
   const AUTH_KEY = 'smx-auth', CV = 8, LIVE_MS = +window.SMX_LIVE_MS || 60e3, IDLE_MS = +window.SMX_IDLE_MS || 6000, SOFT_GAP = window.SMX_SOFT_GAP != null ? +window.SMX_SOFT_GAP : 180e3; let cDel = () => Promise.resolve();
   const gate = document.getElementById('gate'), msg = document.getElementById('gateMsg'), btn = document.getElementById('gateBtn');
-  const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; };
+  const pr = document.getElementById('gatePr'), say = (t, showBtn) => { document.documentElement.classList.remove('soft'); gate.hidden = false; gate.classList.remove('out'); gate.classList.add('now'); msg.textContent = t; btn.hidden = !showBtn; pr.hidden = !!showBtn; gate.classList.toggle('ask', !!showBtn); hi(!!showBtn); };
+  /* Entrada: saludo por hora y, si ya entró antes en este navegador, por su nombre */
+  const hi = on => { const a = document.getElementById('gateHi'), d = document.getElementById('gateDay'), f = document.getElementById('gateFt'); if (!a) return; a.hidden = d.hidden = f.hidden = !on; if (!on) return; const now = new Date(), h = now.getHours(); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (e) {}
+    a.textContent = (h < 5 || h >= 19 ? 'Buenas noches' : h < 12 ? 'Buenos días' : 'Buenas tardes') + (nm ? ', ' + nm : ''); d.textContent = now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  const btnT = (t, re) => { (btn.querySelector('span') || btn).textContent = t; btn.classList.toggle('re', !!re); };
 
   /* Fin del arranque: si la carátula ya se alcanzó a ver, viaja hasta el tacómetro de ER de Hoy y ahí se funde con él; en otro espacio solo crece un poco y se va */
   const gateGo = async () => { const end = () => { if (gate.classList.contains('out')) { gate.hidden = true; gate.classList.remove('fly'); } }, seen = !document.documentElement.classList.contains('soft') && !pr.hidden && pr.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && +getComputedStyle(pr.parentNode).opacity > .3;
@@ -33,7 +37,7 @@
           try { const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + resp.access_token } }).then(r => r.json()), email = String(u.email || '').toLowerCase();
             if (!email.endsWith('@' + DOMAIN) || u.email_verified === false) { try { google.accounts.oauth2.revoke(resp.access_token, () => {}); } catch (e) {} return reject(new Error(`${u.email || 'Esa cuenta'} no es una cuenta de Ganem. Entra con tu correo @${DOMAIN}.`)); }
             auth = { token: resp.access_token, exp: Date.now() + (+resp.expires_in || 3600) * 1000, email, name: u.name || email, picture: u.picture || null };
-            try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth)); localStorage.setItem('smx-auth-hint', email); } catch (e) {} resolve();
+            try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth)); localStorage.setItem('smx-auth-hint', email); const fn = String(u.given_name || u.name || '').trim().split(/\s+/)[0]; fn && !/@/.test(fn) && localStorage.setItem('smx-nombre', fn[0].toUpperCase() + fn.slice(1)); } catch (e) {} resolve();
           } catch (e) { reject(new Error('No se pudo verificar tu cuenta de Google.')); } },
         error_callback: e => reject(new Error(e && e.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de terminar.' : e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e intenta de nuevo.' : 'No se pudo iniciar sesión.')) });
       client.requestAccessToken({ prompt: needConsent ? 'consent' : '' }); });
@@ -100,7 +104,7 @@
       if (kp) { const hy = +((location.hash.match(/[?&]y=(\d{4})(?:&|$)/) || [])[1] || 0); if (hy && hy !== y && ys.length && hy >= ys[0] && hy <= ys[ys.length - 1] + 1) { y = hy; try { localStorage.setItem('smx-year', hy); } catch (e) {} } }
       if (!y) y = ys[ys.length - 1] || new Date().getFullYear();
       window.DB = build(all, y); window.DB.no26 = c.no26; msg.textContent = 'Armando el tablero…'; await pageFresh; await brand; await window.smxLoad(FILES); gateGo(); live(fresh);
-    } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btn.textContent = e.relogin ? 'Continuar con Google' : 'Reintentar'; btn.onclick = e.relogin ? login : () => location.reload(); }
+    } catch (e) { say(e.message || 'No se pudo cargar la base.', true); btnT(e.relogin ? 'Continuar con Google' : 'Reintentar', !e.relogin); btn.onclick = e.relogin ? login : () => location.reload(); }
   }
 
   /* ---- En vivo: Google Sheets no avisa cuando alguien edita, así que el tablero pregunta cada minuto mientras está a la vista (y al volver a la pestaña).
@@ -136,5 +140,5 @@
   }
   async function login() { btn.disabled = true; try { await signIn(); btn.hidden = true; await start(); } catch (e) { say(e.message, true); } btn.disabled = false; }
   btn.onclick = login;
-  if (authLoad()) start(); else say('Entra con tu cuenta @' + DOMAIN + ' para ver el tablero. Es el mismo acceso del dashboard actual y solo lee la base.', true);
+  if (authLoad()) start(); else { let back = false; try { back = !!localStorage.getItem('smx-nombre'); } catch (e) {} say(back ? 'Qué gusto verte de nuevo. El tablero de Samsung MX está listo: entra con tu cuenta @' + DOMAIN + ' para ver cómo va la semana.' : 'Todo lo que publica Samsung MX, leído en un solo lugar. Entra con tu cuenta @' + DOMAIN + ' para empezar.', true); }
 })();
