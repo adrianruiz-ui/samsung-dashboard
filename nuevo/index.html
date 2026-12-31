@@ -1660,9 +1660,9 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   #bRefresh,#bPresent,#sub{display:none}.top .ib,.top .askbtn{width:38px;height:38px;min-height:38px}
   .brand .subl{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;gap:10px;min-width:0}.brand .state{display:block;position:relative;padding-left:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.brand .state::before{position:absolute;left:0;top:50%;margin-top:-3.5px}.brand #live{flex:none;font-size:12px}
   .wrap{gap:12px}
-  /* Capítulos a la mano: aparece al subir con el dedo y se va al bajar */
-  .mch{position:fixed;left:12px;right:12px;top:72px;z-index:19;display:flex;gap:2px;align-items:center;padding:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:999px;background:var(--over,var(--card));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .18s,transform .3s var(--ease),visibility 0s .3s}
-  .mch.in{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .3s var(--ease),visibility 0s}
+  /* Capítulos a la mano: sale de abajo del centro de control al subir con el dedo y se guarda al bajar. Va pegada a él, así no queda una rendija por donde se asome el texto de la página */
+  .mch{position:fixed;left:12px;right:12px;top:40px;z-index:19;display:flex;gap:2px;align-items:center;padding:31px 5px 5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:0 0 22px 22px;background:var(--over,var(--card));box-shadow:0 0 0 1px var(--line),0 14px 28px -14px rgba(6,6,28,.6);visibility:hidden;transform:translateY(-44px);transition:transform .3s var(--ease),visibility 0s .3s}
+  .mch.in{visibility:visible;transform:none;transition:transform .3s var(--ease),visibility 0s}
   .mch button{flex:none;display:flex;align-items:center;gap:8px;min-width:32px;height:32px;padding:0;border-radius:999px;color:var(--ink2);font:500 12.5px/1 var(--body);position:relative}.mch button::after{content:"";position:absolute;inset:-6px -2px}
   .mch button b{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font:600 12.5px var(--display)}.mch button span{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;color:var(--ink)}
   .mch button.on{max-width:min(280px,72vw);background:var(--soft)}.mch button.on b{background:var(--ink);color:var(--card);width:26px;height:26px;margin-left:3px}.mch button.on span{display:block}
@@ -1678,7 +1678,7 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 }
 /* Teléfonos de 375 o menos: la cifra grande y su tacómetro no cabían y toda la página quedaba más ancha que la pantalla */
 @media (max-width:389px){.row:has(>.kg){gap:8px}.row:has(>.kg)>.big{font-size:44px}.kg{width:128px;margin-right:0}}
-@media (max-width:340px){.row:has(>.kg){flex-wrap:wrap}}
+@media (max-width:340px){.row:has(>.kg){flex-wrap:wrap}#varSeg button{padding:0 9px;font-size:12px}}
 @media (max-width:374px){.brand b .lgs .lgG{height:20px}.brand b .lgs .lgS{height:9.5px;margin-bottom:5px}.brand b .lgs{gap:7px}.top{gap:8px 4px}.top .ib,.top .askbtn{width:36px;height:36px;min-height:36px}}
 @media print{.mch{display:none}}
 </style>

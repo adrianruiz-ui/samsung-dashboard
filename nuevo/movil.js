@@ -21,7 +21,7 @@
     if (!want && !shown) return null; let k = 0; const lim = 150; for (let i = 0; i < list.length; i++) if (list[i].getBoundingClientRect().top < lim) k = i; if (innerHeight + y >= document.documentElement.scrollHeight - 8) k = list.length - 1;
     return () => { if (want) { draw(); mark(k); } show(want); }; });
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lzFlush(); listT = 0; read(); const c = list[+b.dataset.c]; if (!c) return; hold = performance.now() + 1400; acc = 0; mark(+b.dataset.c);
-    scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - 156), behavior: RM ? 'auto' : 'smooth' }); });
+    scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - 124), behavior: RM ? 'auto' : 'smooth' }); });
   /* Fuente de la tarjeta: un toque la abre completa, otro la vuelve a recoger */
   main.addEventListener('click', e => { if (VW > 640) return; const s = e.target.closest('.tile>.srcb'); s && !e.target.closest('a,button') && s.classList.toggle('opn'); });
 })();

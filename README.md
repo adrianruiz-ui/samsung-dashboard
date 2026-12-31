@@ -701,13 +701,17 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 - Regla para código nuevo: un estado que solo afecta a una zona va como clase en esa zona, no en `body`.
 - Comprobado: la barra se ve idéntica plegada y abierta, y el tema por clic deja los mismos colores que el tablero recién abierto en ese tema.
 
-### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (`nuevo/movil.js`)
+### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)
 
-Revisión del tablero en teléfono (ancho de 640 o menos). Nada cambia en computadora.
+Revisión del tablero en teléfono (ancho de 640 o menos). El diseño en computadora no cambia.
 
-- **Encabezado en una fila**: logos y acciones comparten renglón y el estado cabe en uno. Antes ocupaba cerca de 330 px y la primera cifra de Hoy quedaba cortada; ahora se ve completa al abrir, y en el Mapa el árbol entra en la primera pantalla. Lo que salió de la fila sigue a la mano: actualizar es el botón «Sincronizado», presentar está en el buscador y la fecha ya la dice el centro de control.
-- **Capítulos a la mano** (`#mch`): Hoy y Resultados miden más de diez pantallas y en teléfono no hay menú lateral. Al subir con el dedo aparece una tira con las preguntas numeradas, marca la que se está leyendo y salta a cualquiera con un toque; al bajar se va. No aparece en Historias ni en Reporte.
+- **Encabezado en una fila**: logos y acciones comparten renglón y el estado cabe en uno. A 402 px de ancho pasó de 149 a 63 px de alto, y la primera tarjeta de Hoy empieza 132 px más arriba. Lo que salió de la fila sigue a la mano: actualizar es el botón «Sincronizado», presentar está en el buscador y la fecha ya la dice el centro de control.
+- **Capítulos a la mano** (`#mch`): Hoy y Resultados miden más de diez pantallas y en teléfono no hay menú lateral. Al subir con el dedo sale de abajo del centro de control una tira con las preguntas numeradas; marca la que se está leyendo y salta a cualquiera con un toque. Al bajar se guarda. No aparece en Historias ni en Reporte.
 - **Tarjetas más cortas**: la fuente al pie cabe en un renglón y se abre al tocarla; en «campañas contra las metas» lo que no tiene datos ya no ocupa renglón; el relato de Hoy se recorta a cuatro renglones; los controles del Mapa van en una fila que se desliza.
-- **Teléfonos de 375 o menos** (iPhone SE y mini, muchos Android): la cifra grande de Hoy con su tacómetro no cabía y toda la página quedaba más ancha que la pantalla. Corregido a 360 y 375.
-- Fluidez: medido en teléfono simulado con traza del hilo principal. Los cuadros largos que quedan en la prueba pasan con la pantalla cubierta (cambio de tema: el recálculo ocurre debajo del velo) o al llenar tarjetas que están fuera de la vista (cerca de un segundo después de entrar a un espacio). No se pudo medir en Safari.
-- Probado en Chromium simulando 360, 375 y 402 de ancho, claro y oscuro, los siete espacios sin errores. Falta verlo en un iPhone real.
+- **Teléfonos de 375 o menos**: la cifra grande de Hoy con su tacómetro no cabía y toda la página quedaba más ancha que la pantalla. Corregido y comprobado a 320, 360 y 375.
+- **Tarjetas vacías**: la fila que llena la página esperaba a que se «viera» un bloque oculto, o uno que se pasó de un jalón, y detenía a los que siguen. En la simulación, al entrar al Mapa quedaba una tarjeta sin título 1.8 s y al bajar rápido en Creatividad hasta 1.6 s. Ahora se llenan en 0.3 s o menos. Un bloque con `hidden` cuenta como listo (`lzNear`) y el observador lleva un margen enorme hacia arriba.
+- **Fluidez**: `inPark` leía `scrollY` en cada cuadro y obligaba a recalcular la página entera a media entrada (de 106 recálculos forzados a 8 al regresar a Hoy). En teléfono, medir, abrir y llenar van en cuadros distintos.
+  - Resultado, en teléfono simulado con el procesador a la cuarta parte: cambiar de semana mejora (de 1 a 5 cuadros lentos a 0 a 2 en la mayoría de las vueltas). Entrar a los demás espacios y bajar recién entrado quedan igual, dentro del ruido. El cambio de tema y abrir la ficha no se tocaron.
+- **Regla para medir**: contar cuadros no basta. Una fila detenida no pierde ninguno porque no dibuja nada. Medir también cuánto tarda en verse llena la pantalla.
+- **Regla para código nuevo**: un `yield` con nombre espera a que ese bloque se acerque a la vista; para solo partir el trabajo va `yield` sin nombre.
+- Probado en Chromium simulado: claro y oscuro, siete espacios sin errores, y el texto de 239 tarjetas igual al de la versión anterior. Falta verlo en Safari de iPhone.
