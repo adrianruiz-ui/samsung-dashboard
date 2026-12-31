@@ -680,3 +680,9 @@ Archivo nuevo `nuevo/cruces.js`. Sin IA y sin mandar nada fuera del navegador: t
 
 - **Relevo** (`dgRelay` en `nuevo/cruces.js`): cada fórmula que se gasta trae al lado la apuesta para ocupar su lugar y el botón «Planear prueba». Primero una combinación prometedora sin probar (los huecos del mapa, con todo el año) que no use ninguna opción gastada; si no hay, una opción que rinde arriba con claridad y sigue arriba en los dos meses recientes (primero de la misma decisión). Si no hay nada que cumpla, no se propone nada.
 - **«Creatividad encontró»** (`cvFind`): una frase con la combinación más fuerte que pasó todos los filtros, cuántas piezas del periodo la usaron y, si el periodo llega a la última semana, qué se está gastando y su relevo. Usa lo publicado del arranque del año al final del periodo, por interacción, con la pauta y los filtros elegidos. Entra como una frase más del relato de Hoy (lleva a Creatividad, se copia con «Copiar relato»), bajo «Siguiente paso» y en la nota de la lámina 1 del reporte semanal, de donde la toma el PowerPoint. El barrido corre por tramos; en el reporte, después de pintar.
+
+### Pantalla de entrada nueva y clic de «Ver esta decisión» (PR 129)
+
+- **Entrada**: fondo con luces de la paleta y la carátula del tacómetro en grande, tarjeta de vidrio con logos, fecha, saludo por hora y por nombre, botón de Google y nota de acceso. El nombre de pila se guarda solo en el navegador (`smx-nombre`) al entrar; quien entra por primera vez ve el saludo sin nombre. Estado `#gate.ask` (loader.js `say`); la carga con el tacómetro que viaja no cambia.
+- **Creatividad**: «Ver esta decisión» no hacía nada cuando la decisión era del copy y estaba abierta la pestaña de la pieza (o al revés): ahora abre primero su pestaña.
+- Revisión con un robot que da clic a todo lo clicable de cada espacio y anota lo que no cambia nada: no encontró otro caso (solo ligas externas, que abren otra pestaña).
