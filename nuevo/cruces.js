@@ -177,7 +177,10 @@ function dgSeries(posts, key) { const g = {}; posts.forEach(o => (g[axMid(o)] ||
   /* Contra la suerte: de las piezas de los dos últimos meses, cuántas quedan del otro lado del nivel que traía. Si nada hubiera cambiado sería la mitad */
   let pv = 1; if (st) { const rec = [...prev.l, ...last.l].map(o => o[key]), k = rec.filter(v => st === 'dn' ? v < em : v > em).length; pv = axP(k, rec.length); }
   return { st, pv, ms, ok, last, prev, em, peak: st === 'dn' ? peak : low, run: Math.max(2, run - 1), drop: Math.abs(em - last.v) }; }
-function dgScan(key) { const l = dgList(key), now = Math.max(...l.map(axMid), 1); let out = [], tested = 0;
+/* Se guarda por selección, igual que los cruces (AXC): Hoy lo pide cada vez que se regresa a él y recalcularlo era un cuadro perdido. Los datos no cambian sin recargar la página */
+const DGC = new Map();
+function dgScan(key) { const l = dgList(key), sg = axSig(l, key, 'dg'); let G = DGC.get(sg); if (!G) { DGC.size > 12 && DGC.clear(); DGC.set(sg, G = dgCalc(key, l)); } return G; }
+function dgCalc(key, l) { const now = Math.max(...l.map(axMid), 1); let out = [], tested = 0;
   CDEC.filter(D => !D.x && !DGSKIP.includes(D.k)).forEach(D => { const g = {}; l.forEach(o => { const v = D.get(o); if (v == null || v < 0 || noVal(D.vals[v])) return; (g[v] ||= []).push(o); });
     Object.keys(g).forEach(v => { if (g[v].length < MINN * 2) return; const s = dgSeries(g[v], key); s && tested++; s && s.st && now - s.last.m <= 1 && out.push({ ...s, name: valName(D, +v), D, v: +v, posts: g[v], def: { a: [D.k, String(D.vals[v])], ttl: valName(D, +v) } }); }); });
   /* También las combinaciones que los cruces automáticos encontraron en el año */
@@ -206,7 +209,8 @@ function updDg(key) { const B = $('#dgB'); if (!B) return; const G = dgScan(key)
 /* ---- Relevo: junto a cada fórmula que se gasta, la apuesta que puede ocupar su lugar ----
    Primero una combinación prometedora sin probar (los huecos del mapa, con todo el año) que no use ninguna opción gastada; cada tarjeta recibe una distinta.
    Si no hay huecos, una opción que rinde arriba con claridad y sigue arriba en los dos meses más recientes: primero otra de la misma decisión y, si no hay, la más segura de las demás. Si tampoco, no se propone nada. */
-function dgRelay(G, key) { const dn = G.dn.slice(0, 4); if (!dn.length) return []; const GP = gpScan(G.l, key, 'dg'), worn = new Set(), id = (D, v) => D.k + '|' + v, used = new Set();
+const dgRelay = (G, key) => G.rel || (G.rel = dgRelayCalc(G, key));
+function dgRelayCalc(G, key) { const dn = G.dn.slice(0, 4); if (!dn.length) return []; const GP = gpScan(G.l, key, 'dg'), worn = new Set(), id = (D, v) => D.k + '|' + v, used = new Set();
   G.dn.forEach(x => { if (x.combo) { worn.add(id(x.combo.A, x.combo.a)); worn.add(id(x.combo.B, x.combo.b)); } else worn.add(id(x.D, x.v)); });
   const free = GP.holes.filter(h => !worn.has(id(h.a.D, h.a.v)) && !worn.has(id(h.b.D, h.b.v)));
   return dn.map(x => { const h = free.find(q => !used.has(q.k)); if (h) { used.add(h.k); return { hole: h, def: gpDef(h) }; }

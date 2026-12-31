@@ -83,7 +83,10 @@ function updMap(sync) { lzRun(updMapG, sync); }
 function mapMode() { const er = MP.mode === 'er', K = $('#mpK'); if (er) { if (MP.hier === 'p' || MP.hier === 'pc') { MP.hv = [MP.hier, MP.hier = MP.hier === 'p' ? 'f' : 'c']; MP.focus = null; } if (MP.color !== 'meta') { MP.cv = MP.color; MP.color = 'meta'; } }
   else { if (MP.hv) { if (MP.hier === MP.hv[1]) { MP.hier = MP.hv[0]; MP.focus = null; } MP.hv = null; } if (MP.cv) { MP.color = MP.cv; MP.cv = null; } }
   K.hidden = er; $$('#mpH option').forEach(o => { o.hidden = er && (o.value === 'p' || o.value === 'pc'); }); }
-function* updMapG() { mapMode();
+function* updMapG() {
+  /* Los colores se leen antes de escribir nada: leerlos a la mitad obligaba a recalcular la página en este cuadro */
+  const st = getComputedStyle(document.documentElement), cs = k => st.getPropertyValue(k).trim(); MP.col = { accent: cs('--accent'), ink: cs('--ink'), ink2: cs('--ink2'), ink3: cs('--ink3'), mark: cs('--mark'), dim: cs('--dim'), line: cs('--line'), card: cs('--card'), soft: cs('--soft') };
+  mapMode();
   const r = range(), M = MAPM[MP.mode], H = MAPH[MP.hier], all = pool(r).filter(M.ok), sig = [r, S.pauta, JSON.stringify(S.flt), MP.mode, MP.hier].join('|');
   if (MP.upto == null || MP.upto > r[1] || MP.upto < r[0] || sig !== MP.sig) { mapStop(1); MP.upto = r[1]; }
   if (sig !== MP.sig) { MP.sig = sig;
@@ -95,7 +98,6 @@ function* updMapG() { mapMode();
   /* Lo que el buscador dejó marcado (una ramita o una pieza) sigue marcado mientras siga en el árbol y su rama siga abierta */
   MP.mk = null; if (MP.mark) { const b = T.L1.find(x => String(x.id) === MP.mark.b), sub = b && MP.mark.s != null ? b.subs.find(x => String(x.id) === MP.mark.s) : null, leaf = b && MP.mark.o != null ? T.leaves.find(l => l.o.i === MP.mark.o) : null; if (MP.focus !== MP.mark.b || !(sub || leaf)) MP.mark = null; else MP.mk = { sub, leaf }; }
   mapPills(); $('#mpH').value = MP.hier; const geo = () => { mapSize(); const z = $('#mpAll').parentNode; MP.zrect = [z.offsetLeft, z.offsetTop, z.offsetWidth, z.offsetHeight]; };
-  const st = getComputedStyle(document.documentElement), cs = k => st.getPropertyValue(k).trim(); MP.col = { accent: cs('--accent'), ink: cs('--ink'), ink2: cs('--ink2'), ink3: cs('--ink3'), mark: cs('--mark'), dim: cs('--dim'), line: cs('--line'), card: cs('--card'), soft: cs('--soft') };
   { const C = MP.col; MP.dk = (mapRGB(C.card) || '255').split(',')[0] < 90; MP.bark = MP.dk ? mpMix(mpMix(C.ink2, '#8a705c', .4), C.card, .42) : mpMix(C.ink2, '#7d624e', .42); MP.barkL = mpMix(MP.bark, '#ffffff', .5); MP.barkD = mpMix(MP.bark, '#100f2d', .55); }
   const fn = MP.focus != null ? T.L1.find(x => String(x.id) === MP.focus) : null, vis = (fn ? fn.posts : all).filter(o => o.w <= MP.upto), vals = vis.map(M.get), avg = mean(vals), hit = vals.filter(v => v >= M.meta).length;
   MP.l2 = fn ? fn.subs.slice(0, 10) : []; if (fn && MP.mk && MP.mk.sub && !MP.l2.includes(MP.mk.sub)) MP.l2.push(MP.mk.sub);
