@@ -137,7 +137,7 @@ const ctxNav = () => $$('#bnav button').forEach(b => b.setAttribute('aria-presse
 let ctxK = '', ctxP = null; const ctxSig = () => { ctxP = P; return [YEAR, LAST, MLAST, S.pt, S.end, S.mons, S.pauta, JSON.stringify(S.flt), P.length, DB.cut, DB.no26, EMPTY].join('|'); };
 /* Con la página abajo, el renglón de filtros se guarda para dejar más alto a las gráficas; vuelve al pasar el cursor, al llegar con el teclado o al subir */
 { const c = $('#ctx'); let ov = false, t = 0; /* En teléfono el tablero ya es un renglón: no hay nada que guardar; solo cuando ya quedó pegado arriba (stk) tapa la orilla. Solo se escribe cuando algo cambia */
-  const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), at = y => { const dn = y > 60 && VW > 640; put('small', dn); put('stk', VW <= 640 && y > 150); put('fold', dn && !ov && !c.querySelector(':focus-visible')); }, set = () => at(scrollY);
+  const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), at = y => { const dn = y > 60 && VW > 640; put('small', dn); put('stk', VW <= 640 && y > 84); put('fold', dn && !ov && !c.querySelector(':focus-visible')); }, set = () => at(scrollY);
   onScr(y => () => at(y)); c.addEventListener('focusin', set); c.addEventListener('focusout', () => setTimeout(set, 0));
   c.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(() => { ov = true; set(); }, c.classList.contains('fold') ? 90 : 0); }); c.addEventListener('pointerleave', () => { clearTimeout(t); t = setTimeout(() => { ov = false; set(); }, 420); }); }
 
@@ -357,7 +357,7 @@ function* updHoyG() {
   const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
     const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
   RL.top = top[0]; RL.isE = isE;
-  rd(wkStrip); const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo();
+  yield; rd(wkStrip); yield; const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo();
   updPins();
   yield 'kE';
   kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
@@ -838,7 +838,9 @@ function* updCreG() {
   $('#crEy').textContent = `Guía creativa · ${where}${nf ? ' · con los filtros elegidos' : ''} · ${fmt(has.length)} publicaciones${paA()} con ${raw[1]}`;
   { const el = $('#crRel'), nm = Object.keys(S.flt).length || creAll || S.pt === 'y' ? 'Esta selección' : S.pt === 'w' ? 'La semana ' + S.end : capT(r); el.hidden = !vs.on; if (vs.on) setH(el, `<div><b>${nm} va ${eff(vs.b).slice(1)} ${vs.b < 1 ? 'debajo' : 'arriba'} de lo normal en ${noun}</b>Para que la guía ayude a elegir, aquí cada opción se compara contra ${vs.t}: así se ve qué funcionó mejor dentro de lo que se publicó.</div>`); }
   const say = (D, v) => valName(D, v), ex = (el, row) => openEx(el, `${say(row.D, row.v)}: ${eff(row.x.med)} de ${noun} contra ${vs.t}`, row.posts, key, `Este grupo tiene ${fmt(row.x.n)} publicaciones; cada una se mide contra lo normal de su red y formato${vs.on ? `, y el grupo contra ${vs.t}` : ''} (${lvlTxt(row.x)}). Mira las piezas antes de volverlo regla: puede haber una campaña o un tema detrás.`, { a: [row.D.k, String(row.name)], ttl: say(row.D, row.v) });
-  const decs = CDEC.filter(D => !D.x).map(D => decide(D, list, K)), live = decs.filter(d => d.ok.length >= 2), all = live.flatMap(d => d.ok);
+  /* La primera vez cada decisión se calcula de cero: una por tramo; ya calculadas salen todas en el mismo cuadro */
+  const decs = []; for (const D of CDEC.filter(D => !D.x)) { decs.push(decide(D, list, K)); yield; }
+  const live = decs.filter(d => d.ok.length >= 2), all = live.flatMap(d => d.ok);
   const ups = all.filter(x => x.x.clear && x.x.med > 1).sort((a, b) => (b.x.lvl - a.x.lvl) || b.x.med - a.x.med), dns = all.filter(x => x.x.clear && x.x.med < 1).sort((a, b) => (b.x.lvl - a.x.lvl) || a.x.med - b.x.med);
   /* Titular y tres hallazgos generales */
   const empty = has.length < MINN; const scoped = !creAll && S.pt !== 'y' && !creBase(), thinMsg = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} tiene ${fmt(has.length)} ${has.length === 1 ? 'publicación' + paA('a') : 'publicaciones' + paA()} con ${raw[1]}: son pocas para leer patrones. Cambia a «Todo ${YEAR}» para ver la guía completa`;
@@ -941,6 +943,7 @@ function* updCtlG() { const r = range(), l = pool(r), links = {}; l.forEach(o =>
     ['VTR mayor a 100%', o => o.vtr > 100, 'a', 'Es posible en videos cortos que se repiten, pero también es señal de un dato mal copiado.', 'VTR % o Views'], ['Sin ER básico (no Stories)', o => o.er == null && o.f !== STORIES, 'a', 'El post no entra al promedio de ER de su red ni a la meta de Instagram.', 'Inter. Básicas y Alcance'], ['Sin enlace a la publicación (no Stories)', o => !o.link && o.f !== STORIES, 'a', 'No se puede abrir ni mostrar el contenido desde el tablero. Las Stories no cuentan: no generan link.', 'Link']].map(q => ({ t: q[0], list: l.filter(q[1]), sev: q[2], why: q[3], col: q[4] })).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'e' ? -1 : 1) || b.list.length - a.list.length);
   $('#q1B').innerHTML = `<thead><tr><th>Aviso</th><th>Gravedad</th><th style="text-align:right">Posts</th><th>Por qué importa</th><th>Columna a corregir</th><th></th></tr></thead><tbody>${Q.map((q, k) => `<tr data-k="${k}" class="${q.list.length ? '' : 'cln'}"><td><b style="font-weight:600">${q.t}</b></td><td><span class="sev ${q.list.length ? q.sev === 'e' ? 'e' : '' : 'ok'}">${q.list.length ? q.sev === 'e' ? 'Error' : 'Aviso' : '✓ Limpio'}</span></td><td style="text-align:right">${fmt(q.list.length)}</td><td>${q.why}</td><td>${q.col}</td><td>${q.list.length ? '<button class="btn ghost" style="padding:6px 12px;min-height:30px">Ver filas</button>' : ''}</td></tr>`).join('')}</tbody>`;
   $$('#q1B tbody tr').forEach(d => { const q = Q[+d.dataset.k]; q.list.length && qpOn(d, el => qpSet(el, { n: q.t, ey: `Corrige primero · ${rangeTxt(r)}`, main: `${fmt(q.list.length)} ${q.list.length === 1 ? 'publicación' : 'publicaciones'}`, say: `${q.why} Se corrige en la columna ${q.col} de la hoja.`, l: q.list, m: 'basic', tab: true }), q.t); });
+  yield;
   { const cl = !Q.some(q => q.list.length); $('#q1S').hidden = cl; $('#q1C').hidden = !cl; if (cl) setH($('#q1C'), Q.map(q => `<div><i>✓</i><span>${q.t}<small>${q.why}</small></span></div>`).join('')); }
   const tot = Q.reduce((a, q) => a + q.list.length, 0), ne = Q.filter(q => q.sev === 'e').reduce((a, q) => a + q.list.length, 0); head($('#q1T'), tot ? `${fmt(tot)} avisos en ${fmt(l.length)} publicaciones; ${ne ? ne === 1 ? '1 es un error que cambia las cifras' : fmt(ne) + ' son errores que cambian las cifras' : 'ninguno cambia las cifras'}` : 'Captura limpia en este periodo'); sum('q1', tot ? `${ne ? fmt(ne) + (ne === 1 ? ' error · ' : ' errores · ') : ''}${fmt(tot - ne)} ${tot - ne === 1 ? 'aviso' : 'avisos'}` : '✓ Limpio', ne ? 'warn' : tot ? 'flat' : 'good');
   yield 'q2';
@@ -1062,23 +1065,27 @@ function creWarm() { if (creWarmed || EMPTY || S.space === 'cre') return; creWar
 function inPark() { if (!CSV || RM || document.body.classList.contains('present')) return; const l = [...main.children].slice(VW <= 640 ? 3 : 6).filter(e => !e.hidden && e.classList.contains('tile') && !e.querySelector('iframe,canvas')); if (!l.length) return;
   l.forEach(e => { e.style.contentVisibility = 'hidden'; e.style.containIntrinsicSize = 'auto 420px'; });
   const one = () => { const e = l.shift(); if (e) { e.style.contentVisibility = ''; e.style.containIntrinsicSize = ''; } }, all = () => { while (l.length) one(); }; inPark.all = all;
-  /* En teléfono esperan a que termine la entrada (o a que se empiece a bajar): están a más de una pantalla */
-  const t0 = performance.now(); requestAnimationFrame(function n(t) { if (!TCH || scrollY > 40 || (t - t0 > 900 && !SP.size) || t - t0 > 2000) one(); l.length && requestAnimationFrame(n); }); }
+  /* En teléfono esperan a que la página esté quieta: están a más de una pantalla, y se abren de una en una y separadas para que dos cuadros caros no caigan juntos. Si antes se empieza a bajar, se abre
+     solo la que se va acercando. Todo sale del observador (LZP) y del oyente de scroll (lzY): preguntarle scrollY a la página en cada cuadro la obligaba a recalcularse entera a media entrada */
+  const t0 = performance.now(); let t1 = 0; requestAnimationFrame(function n(t) { if (!TCH) one(); else if (lzY > 40 && lzIO) { const k = l.findIndex(e => LZP.get(e)); k > 0 && l.unshift(l.splice(k, 1)[0]); if (k >= 0 && lzBz !== t) { one(); lzBz = t; } } else if (lzY > 40) one();
+    if (TCH && t > t1 && ((t - t0 > 900 && resting()) || t - t0 > 8000)) { one(); t1 = t + 90; } l.length && requestAnimationFrame(n); }); }
 /* ---- Armado por partes ----
    Cada espacio se llena de arriba hacia abajo en tramos: los `yield` de su función, que avisan qué tarjeta sigue. Ningún cuadro carga con la página entera:
    - Al entrar a un espacio, el primer cuadro solo pone el esqueleto; las tarjetas a la vista se llenan en los cuadros siguientes, unos milisegundos cada uno.
    - Al cambiar algo sin salir del espacio (periodo, filtro, indicador), lo que está arriba o a la vista se actualiza en ese mismo cuadro mientras quepa en
      LZB milisegundos, y lo que no cupo entra en el cuadro siguiente.
    - Lo que queda más abajo espera a que termine el movimiento y entra en ratos libres, sin animar lo que nadie ve (LZOFF apaga los resortes).
+   Un `yield` sin nombre solo parte el trabajo: sigue en el cuadro siguiente sin esperar a que nada esté a la vista.
    lzFlush() termina todo de una vez: lo llama lo que necesita la página completa (saltar a un capítulo, presentar, imprimir, abrir una liga).
    Quien necesite el resultado en el mismo cuadro (por ejemplo, para animar un reacomodo) llama a su función con `true`. */
-let LZ = null, LZF = false, lzScr = 0; const LZB = 5;
-onScr(() => { lzScr = performance.now(); });
+let LZ = null, LZF = false, lzScr = 0, lzY = 0, lzBz = 0; const LZB = 5; /* lzBz: el cuadro en que ya se abrió una tarjeta guardada; en teléfono ese cuadro no carga además con llenar otra */
+onScr(y => { lzScr = performance.now(); lzY = y; });
 /* Qué bloques de la página están a la vista (o arriba de ella) lo lleva un observador: preguntarle la posición a cada bloque obligaba a recalcular la página en cada cuadro.
-   Un bloque del que todavía no hay noticia (acaba de crearse) espera un cuadro. */
-const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => LZP.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '0px 0px 30% 0px' }) : null;
+   Un bloque del que todavía no hay noticia (acaba de crearse) espera un cuadro. El margen de arriba es enorme a propósito: al bajar de un jalón un bloque pasa de «abajo» a «arriba» sin haber estado
+   a la vista, y sin ese margen el observador no avisaba y la fila se detenía ahí, con tarjetas vacías en pantalla más de un segundo. */
+const LZP = new WeakMap(), lzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => LZP.set(e.target, e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '200000px 0px 30% 0px' }) : null;
 const lzWatch = () => { if (lzIO) for (const c of main.children) lzIO.observe(c); };
-const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e ? LZP.get(e) : true; };
+const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? LZP.get(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
 const lzSig = () => chaps().map(c => c.textContent).join('|');
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
@@ -1086,12 +1093,15 @@ function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done:
   lzStep(st);
   while (!st.done && LZ === st && lzNear(st.next) && (sync === true || performance.now() - st.t0 < LZB)) lzStep(st);
   lzWatch(); if (!st.done && LZ === st) lzPump(st); }
-function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return; rdNow(); const t = performance.now();
+function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return;
+  /* En teléfono medir y llenar van en cuadros distintos: juntos, la medida obligaba a acomodar la página y el llenado a acomodarla otra vez en el mismo cuadro */
+  if (TCH && rdT && !st.rd && now - lzScr > 200) { st.rd = 1; return lzPump(st); } if (TCH && lzBz === now) return lzPump(st); st.rd = 0; rdNow(); const t = performance.now();
   /* En teléfono, con una ventana encima: mientras sube no se arma nada detrás; después entra ya en su lugar, sin animar lo que la ventana tapa */
   if (TCH && SH && !SH.dk) { if (now < SH.t1) return lzPump(st); if (st.next == null || lzNear(st.next) || now > MOVT) lzStep(st, true); else return lzPump(st); }
-  else if (st.next == null || lzNear(st.next)) { do lzStep(st); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < LZB); }
+  else if (st.next == null || lzNear(st.next)) { do lzStep(st, TCH && S.space === 'map' && st.next != null); while (!st.done && LZ === st && lzNear(st.next) && performance.now() - t < (TCH ? 1 : LZB)); } /* en el Mapa del teléfono crece el árbol; la tarjeta que se asoma abajo entra ya en su lugar, para no animar las dos cosas a la vez */
   else if ((!SP.size && now - lzScr > 160 && now - st.t0 > 420 && (!TCH || now > MOVT)) || now - st.t0 > (TCH ? 6000 : 3200)) lzStep(st, true);
   else return lzPump(st);
+  if (lzY > 40) lzBz = now; /* solo si de verdad llenó algo en este cuadro */
   lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
 function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return; while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); }
 addEventListener('beforeprint', lzFlush);
@@ -1117,7 +1127,7 @@ function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
 function update() { if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 500); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); creWarmed || setTimeout(creWarm, 2400); clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); }
-function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); goT = true; try { update(); } finally { goT = false; } }
+function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); S.space = s; setSpace(s); scrollTo({ top: 0 }); lzY = 0; goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
 /* ---- Buscador unificado (Ctrl K) ---- */
