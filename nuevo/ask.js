@@ -348,7 +348,7 @@
     const ld = !r.lab && LDIM.map(z => z[0]).find(d => d !== 'Intención' && hasLab(d)); if (ld) o.push(`¿y por ${ld.toLowerCase()}?`);
     return o.slice(0, 5); }
   const commit = () => { clearTimeout(settle); if (res && spec && q.trim().length >= 3 && !['help', 'caps', 'define', 'empty', 'loading', 'notice', 'ctx'].includes(res.kind)) BASE = { q: res.follow || q.trim(), spec, lab: res.lab || null, chain: res.chain || [q.trim()], raw: q.trim(), from: res._from || null, chips: res.chips, hv: res.kind === 'value' && res.headline ? (() => { const mk = res.metricK || spec.metrics[0], z = (res.values || [])[0], v = z ? z.v : null, n = (res.posts || []).length; return v == null || !M[mk] || mk === 'posts' ? null : { mk, v: M[mk].kind === 'rate' || spec.mode ? v : n ? v / n : null }; })() : ['summary', 'list'].includes(res.kind) && res.stats && res.stats.nBer ? { v: res.stats.ber, mk: 'ber' } : null }; };
-  /* ===== La voz de EMA =====
+  /* ===== Cómo escribe EMA =====
      Una frase en primera persona antes de cada respuesta: primero el dato, luego de dónde salió. No cambia ninguna cifra: lee lo que el motor ya calculó.
      Reglas: nunca inventa, avisa cuando hay pocas publicaciones y no califica el contenido. */
   const lc = t => { t = String(t || ''); return /^[A-ZÁÉÍÓÚ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }, pubs = n => `${F(n)} ${n === 1 ? 'publicación' : 'publicaciones'}`;
@@ -377,7 +377,7 @@
   /* Quién es EMA: se abre al tocar su nombre en la ventana */
   const whoHTML = () => `<div class="emwho"><div><h4>Soy EMA</h4><p>Emerson, Michelle y Adrian, los de Data. Pregúntame lo que quieras de la base.</p></div><div class="emtrio"><div><b>E</b><span>Emerson</span></div><div><b>M</b><span>Michelle</span></div><div><b>A</b><span>Adrian</span></div></div></div>`;
   let LASTC = null; /* la última plática de esta visita, para retomarla */
-  function close() { window.EMAH && EMAH.calla(); if (el) { commit(); if (BASE && BASE.chain) LASTC = BASE.chain; clearTimeout(timer); EMAN.close(); el.remove(); el = null; document.body.style.overflow = ''; } }
+  function close() { if (el) { commit(); if (BASE && BASE.chain) LASTC = BASE.chain; clearTimeout(timer); EMAN.close(); el.remove(); el = null; document.body.style.overflow = ''; } }
   function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; run(); if (!keep && !(res && DEAD.includes(res.kind))) A.askRecentAdd(text); $('input', el).focus(); }
   /* ===== Temas y preguntas de sí o no =====
      Un tema (K-pop, Día de Muertos, los Buds) no es una columna de la base: es un grupo de publicaciones que se reconoce por su nombre o su texto (contexto.js).
@@ -462,7 +462,6 @@
   const API = { close: () => close(), base: () => BASE, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
     why: async (t, dir) => { await smxLoad('porque.js'); return whyCard(t, dir); },
-    voz: async () => { window.EMAH || await smxLoad('voz.js'); await EMAH.lista(); return { say: 'Así sueno en tu equipo.', paint: d => EMAH.pinta(d) }; },
     /* Se acuerda: qué tan seguido había pasado lo que está en pantalla y cuándo se cumplió la meta por última vez */
     mem: async f => { window.EMAR || await smxLoad('memoria.js'); return EMAR.habla(f, API); },
     read: (t, all) => { const sp = parse(t), has = Object.values(sp.dims).some(v => v && v.length) || sp.periods.length > 0 || !!sp.tema; sp.q = t; const sc = all ? null : scopeOf(sp), r = go1(sp, null, null, sc).r;
