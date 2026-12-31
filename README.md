@@ -822,12 +822,12 @@ Una revisión cuadro por cuadro mostró de dónde venían los números que «sal
 - **Detalles**: «0%» en lugar de «0.0%» cuando ninguna publicación llega a la meta (`shareTxt`); la tarjeta de influencer sin contenidos ya no deja un hueco (`#mzN>div:empty`); en «Cuántas publicaciones llegan a la meta» la base de las barras llega hasta donde llega la línea de la meta (`.rkw::after`).
 - **Ventana de 1024 de ancho** (media pantalla de una laptop, tableta acostada): en Resultados la fila de redes de «Promedios» y en Control las dos columnas de etiquetado empujaban la página hacia un lado (49 y 10 px de desplazamiento horizontal). La fila de redes se recorre dentro de su caja, los encabezados largos de esa tabla se parten y ya se ve la columna de alcance, y las columnas de etiquetado usan `minmax(0, …)`. En 1280, 1470 y 1920 no había desbordes (a 1920 el tablero usa `zoom`, así que `scrollWidth` parece mayor que la ventana sin serlo: comprobar con `scrollTo`).
 
-### Horizonte en el Mapa de campañas (31-dic)
+### Icebergs en el Mapa de campañas (31-dic)
 
-El Mapa abre en «Horizonte»; el árbol sigue a un clic (pastillas Horizonte / Árbol). Todo vive en `nuevo/mapa.js` (bloque `HZ`, `hzLay`, `hzFrame`, `hzPick`) y usa el mismo árbol de datos (`MP.tree`), los mismos filtros, el buscador y la barra de semanas.
+El Mapa tiene dos vistas (pastillas Icebergs / Árbol). Icebergs es el resumen por campaña; el árbol, contenido por contenido. Las dos usan el mismo árbol de datos (`MP.tree`), los mismos filtros y la barra de semanas. El «Horizonte» en 2D se retiró.
 
-- La superficie del agua es el KPI (ER básico 5% en feed de Instagram, VTR 25% en videos de 0 a 30 s). Cada rama es una isla y cada publicación, una columna: las que superan el KPI salen del agua.
-- Las islas se ordenan por cuántas publicaciones superan el KPI. Cada rótulo dice «12 de 40» y el promedio.
-- «Solo los que superan el KPI» atenúa lo demás en las dos vistas.
-- La galería de ganadores va justo debajo; el titular cuenta cuántos superaron el KPI y de dónde salieron más.
-- Solo dibuja cuando algo cambia; en teléfono, en reposo, no dibuja ningún cuadro.
+- `nuevo/ice.js` (módulo ES, se carga solo al abrir la vista, igual que `h3d.js`): escena en three.js con cielo, mar cortado al frente y hielo en shader. `mapa.js` le pasa los datos con `iceSync`. Sin WebGL, el Mapa cae al árbol.
+- El agua es el KPI (ER básico 5% en feed de Instagram, VTR 25% en videos de 0 a 30 s). De cada iceberg asoma el volumen de los contenidos que lo superan y queda hundido el de los que no; cada contenido ocupa el mismo volumen en todos (`bergGeo` calcula el volumen exacto de cada mitad).
+- Ocho al frente, hasta doce más en la bruma. Tocar un iceberg abre sus subcampañas; los que más rebasan el KPI flotan arriba en pantallas Galaxy (rótulos y pantallas son HTML sobre el lienzo, así las portadas no chocan con CORS); tocar una pantalla abre la ficha de siempre.
+- En ER básico se ven también las demás redes (sin Stories). No cuentan para el KPI: en el árbol son hojas lilas y en los icebergs, placas a ras del agua. Cada una se compara con la mediana del ER básico de su propia red en el periodo (`MP.xm`, `mapHi`): lila claro o placa gruesa si queda arriba. La galería tiene la pestaña «Otras redes».
+- «Solo los que superan el KPI» y la galería de ganadores siguen igual; el titular cuenta cuántos superaron el KPI y de dónde salieron más.
