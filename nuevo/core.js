@@ -155,7 +155,7 @@ const SP = new Map(), REST = new WeakMap(); let raf = 0, last = 0, LZOFF = false
    la página se estuviera moviendo: de ahí salían los tropiezos en iPhone. restRun(fn) espera a que nadie haya tocado ni movido nada en un rato y entonces corre un solo pedacito.
    stir(ms) avisa que algo va a estar en movimiento ese tiempo. */
 const TCH = VW <= 640 || matchMedia('(pointer: coarse)').matches; let MOVT = 0;
-const stir = ms => { MOVT = Math.max(MOVT, performance.now() + ms); }, resting = () => performance.now() > MOVT && !SP.size && !document.hidden;
+const stir = ms => { MOVT = Math.max(MOVT, performance.now() + ms); }, resting = () => performance.now() > MOVT && !SP.size && !document.hidden && !window.ESCENA; /* ESCENA: hay una escena de EMA a pantalla completa */
 ['scroll', 'touchstart', 'touchmove', 'pointerdown', 'wheel', 'keydown'].forEach(t => addEventListener(t, () => stir(TCH ? 1400 : 500), { passive: true, capture: true }));
 function restRun(fn, max = 20000) { const t0 = performance.now(), go = () => { if (!resting() && performance.now() - t0 < max) return void setTimeout(go, 160); window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : fn(null); }; setTimeout(go, 30); }
 /* Una ventana en teléfono se llena por partes, una por cuadro, mientras va subiendo: ningún cuadro carga con todo. En computadora entra completa, como siempre. */

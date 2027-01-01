@@ -5,6 +5,7 @@
    const m = EMAJ.crea(escenario)     escenario: un elemento de 0 por 0 al centro de la pantalla
    m.medir(ancho, alto, telefono)     n = m.nueva(llave, elemento, [x, y, z, s, ry, o, l, rz])     n = m.suelta(elemento, …) no se va con fuera()
    m.ve(n, { x, y, z, s, ry, rz, o, l, f }, retraso)   x, y desde el centro · z profundidad · s tamaño · ry giro · rz inclinación · o presencia · l luz · f cuánto flota
+   n.e: si el elemento se dibuja más chico (en teléfono, a la mitad: cuatro veces menos memoria), cuánto hay que crecerlo
    m.fuera(quedan)                    las que no están en el conjunto se alejan     m.mira(x, y) la cámara sigue al mouse     m.corre() · m.para() */
 window.EMAJ = (() => {
   const F = 1300, MENOS = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -25,8 +26,8 @@ window.EMAJ = (() => {
       K.forEach(paso); EX.forEach(paso); if (m.cada && m.cada(dt, t)) mueve = true; if (mueve && !document.hidden) raf = requestAnimationFrame(cuadro); else poda(); }
     function dib(n, t) { const v = n.v, o = v[5]; if (o < .012) { if (n.vis) { n.b.style.visibility = 'hidden'; n.vis = 0; } return; } if (!n.vis) { n.b.style.visibility = 'visible'; n.vis = 1; }
       const z = Math.min(v[2], F * .7), k = F / (F - z), dr = m.ph || MENOS ? 0 : n.f, a = t / 1000, px = (v[0] + Math.sin(a * .42 + n.fa) * dr - cx * (26 + z * .03)) * k, py = (v[1] + Math.cos(a * .36 + n.fa * 1.7) * dr - cy * (16 + z * .02)) * k;
-      n.b.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) perspective(1000px) rotateY(${v[4].toFixed(2)}deg) rotate(${v[7].toFixed(2)}deg) scale(${(v[3] * k).toFixed(4)})`; const op = Math.min(1, o).toFixed(3); if (op !== n.op) n.b.style.opacity = n.op = op;
-      if (n.sh) { const l = Math.max(0, 1 - v[6]).toFixed(3); if (l !== n.li) n.sh.style.opacity = n.li = l; } const zi = 1000 + Math.round(n.zx + z / 6); if (zi !== n.zi) n.b.style.zIndex = n.zi = zi; }
+      n.b.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) perspective(1000px) rotateY(${v[4].toFixed(2)}deg) rotate(${v[7].toFixed(2)}deg) scale(${(v[3] * k * (n.e || 1)).toFixed(4)})`; const op = Math.min(1, o).toFixed(3); if (op !== n.op) n.b.style.opacity = n.op = op;
+      if (n.sh) { const l = (Math.round(Math.max(0, 1 - v[6]) * 20) / 20).toFixed(2); /* de a veinte pasos: cada cambio de luz obliga a pintar la pieza otra vez */ if (l !== n.li) n.sh.style.opacity = n.li = l; } const zi = 1000 + Math.round(n.zx + z / 6); if (zi !== n.zi) n.b.style.zIndex = n.zi = zi; }
     return m; }
 
   /* ---------- Portadas ---------- */

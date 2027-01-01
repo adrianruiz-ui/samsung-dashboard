@@ -43,7 +43,7 @@ window.EMAK = (() => {
   const CLAVE = ['Gancho visual', 'Beneficio principal', 'Estructura', 'Signal', 'Intención'], ETIQ = [...CLAVE, 'Voz', 'Música', 'Edición', 'Recurso dominante', 'Acción que pide'], lab = (p, l) => p._lab ? real(p._lab[l]) : null;
 
   /* ===== La cuenta ===== */
-  const hm = R => (R.mes || []).filter(z => z.up).length, firme = (R, z = Z1) => !!R && R.st === 'si' && (Math.abs(R.z) >= z || hm(R) >= 6 && 2 * cola(R.mw, hm(R)) < .01), aire = () => new Promise(r => setTimeout(r)), txt = (I, d) => d > 0 ? I.si : I.no;
+  const hm = R => (R.mes || []).filter(z => z.up).length, firme = (R, z = Z1) => !!R && R.st === 'si' && (Math.abs(R.z) >= z || hm(R) >= 6 && 2 * cola(R.mw, hm(R)) < .01), aire = () => new Promise(r => setTimeout(r)), /* Si nadie lo pidió, espera a que no haya nada moviéndose; si alguien lo pide a media cuenta, deja de esperar */ calma = c => new Promise(r => { const go = () => c.prisa || resting() ? r() : setTimeout(go, 120); setTimeout(go); }), txt = (I, d) => d > 0 ? I.si : I.no;
   /* La idea probada solo con las publicaciones que pasan cu. Devuelve el razonamiento, o null si la base no trae con qué */
   const prueba = (I, api, cu) => { if (I.l) { const U = api.all().filter(p => !isSt(p) && lab(p, I.l) && (!cu || cu(p))); return EMAZ.piensa({ a: U.filter(p => lab(p, I.l) === I.v), b: U.filter(p => lab(p, I.l) !== I.v), mk: 'ber', M: api.M, k: 'lab' }); } const W = EMAZ.arma(EMAZ.lee(I.q), api, cu); return W.R || null; };
   /* Las ideas que salen de las etiquetas creativas: cada opción contra las demás opciones de esa misma etiqueta */
@@ -64,9 +64,9 @@ window.EMAK = (() => {
 
   /* Todo junto. Se hace por partes para no trabar la pantalla y se guarda mientras la base no cambie */
   let C = null;
-  function sabe(api, y0) { const all = api.all(); if (C && C.of === all && C.y0 === y0) return C.p; const c = C = { of: all, y0 }; return c.p = (async () => {
+  function sabe(api, y0, fondo) { const all = api.all(); if (C && C.of === all && C.y0 === y0) { if (!fondo) C.prisa = 1; return C.p; } const c = C = { of: all, y0, prisa: !fondo }; return c.p = (async () => {
     const g = new Map(); all.forEach(p => { const y = yr(p); y && !isSt(p) && g.set(y, (g.get(y) || 0) + 1); }); const ys = [...g.keys()].sort((a, b) => a - b), act = ys[ys.length - 1]; let B = g.has(y0) ? y0 : act; /* Sin decir el año, o si va empezando, se habla del anterior y de cómo va en este */ if ((!g.has(y0) || g.get(B) < 300) && g.get(B - 1) >= 300) B--; const N = g.has(B + 1) ? B + 1 : 0, out = [], cuB = p => yr(p) === B, cuN = p => yr(p) === N;
-    let t = performance.now(); const pausa = async () => { if (performance.now() - t > 24) { await aire(); t = performance.now(); } };
+    let t = performance.now(); const pausa = async () => { if (performance.now() - t > (c.prisa ? 24 : 9)) { await (c.prisa ? aire() : calma(c)); t = performance.now(); } };
     for (const I of [...IDEAS, ...deEtiq(all.filter(cuB))]) { await pausa(); const R = prueba(I, api, cuB); if (R) out.push({ I, R, f: firme(R, I.l ? ZL : Z1) }); }
     const by = new Map(out.map(o => [o.I.id, o])), L = out.filter(o => { const p = o.I.pa && by.get(o.I.pa); return !p || !p.f && (o.f || p.R.st === 'depende'); }).filter(o => !(o.R.st === 'depende' && out.some(q => q.I.pa === o.I.id && q.f)));
     if (N) for (const o of L) { await pausa(); o.N = prueba(o.I, api, cuN); if (o.f) o.s = sigue(o.R, o.N); else o.nf = firme(o.N, o.I.l ? ZL : Z1); }
@@ -122,6 +122,6 @@ window.EMAK = (() => {
   async function va(D, api) { if (D.t === 'etiqueta') return { say: 'Qué etiquetar primero', paint: d => pinta(d, vEtiq(api), api) }; const S = await sabe(api, D.y || 0); return { say: D.t === 'falta' ? 'Lo que me falta' : 'Lo que aprendimos', S, paint: d => pinta(d, D.t === 'falta' ? vFalta(S, api) : vSabe(S), api) }; }
 
   /* Para el aviso de Hoy: lo que con la última semana ya se puede asegurar y con la anterior no se podía */
-  async function nuevo(api) { const S = await sabe(api, 0), all = api.all(), fin = Math.max(...all.map(day).filter(v => v != null)), y = S.N || S.B, o = []; for (const q of S.L) { const R = S.N ? q.N : q.R, ya = S.N && q.f; if (ya ? !['sigue', 'cambio'].includes(q.s.k) : !(S.N ? q.nf : q.f)) continue; await aire(); const v = prueba(q.I, api, p => yr(p) === y && fin - day(p) >= 7); if (ya ? sigue(q.R, v).k === q.s.k : firme(v, q.I.l ? ZL : Z1)) continue; o.push({ id: q.I.id, y, R, s: ya ? q.s.k : 'nuevo', B: S.B, N: S.N, dice: txt(q.I, ya ? q.R.dir : R.dir), cta: cta(q.I, R), q: preg(q.I, ya ? q.R.dir : R.dir), mes: R.mes.map(z => (R.dir > 0 ? z.w : z.n - z.w) / z.n), mw: R.mw }); } return o.sort((a, b) => Math.abs(b.R.z) - Math.abs(a.R.z)); }
+  async function nuevo(api) { const S = await sabe(api, 0, 1), all = api.all(), fin = Math.max(...all.map(day).filter(v => v != null)), y = S.N || S.B, o = []; for (const q of S.L) { const R = S.N ? q.N : q.R, ya = S.N && q.f; if (ya ? !['sigue', 'cambio'].includes(q.s.k) : !(S.N ? q.nf : q.f)) continue; await aire(); const v = prueba(q.I, api, p => yr(p) === y && fin - day(p) >= 7); if (ya ? sigue(q.R, v).k === q.s.k : firme(v, q.I.l ? ZL : Z1)) continue; o.push({ id: q.I.id, y, R, s: ya ? q.s.k : 'nuevo', B: S.B, N: S.N, dice: txt(q.I, ya ? q.R.dir : R.dir), cta: cta(q.I, R), q: preg(q.I, ya ? q.R.dir : R.dir), mes: R.mes.map(z => (R.dir > 0 ? z.w : z.n - z.w) / z.n), mw: R.mw }); } return o.sort((a, b) => Math.abs(b.R.z) - Math.abs(a.R.z)); }
   return { va, sabe, nuevo, firme, IDEAS };
 })();

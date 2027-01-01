@@ -12,7 +12,7 @@ window.EMAO = (() => {
   const LS = new Map();
   /* Las portadas ya bajadas se guardan: volver a salir no cuesta nada */
   const baja = p => { let q = LS.get(p); if (!q) { q = { p, im: null }; LS.set(p, q); J.imagen(p, im => { q.im = im; im.classList.add('y'); if (vivo && SG.includes(p)) entra(); }); } return q; };
-  function abre(b) { cierra(); if (MENOS || !b) return; box = b; st = document.createElement('div'); st.className = 'emoL'; if (!document.getElementById('emoCss')) { const s = document.createElement('style'); s.id = 'emoCss'; s.textContent = CSS; document.head.appendChild(s); } box.insertBefore(st, box.querySelector('canvas')); mo = J.crea(st, { max: 60, maxTel: 30 }); mo.cada = gira; CA = window.EMAY ? EMAY.comun(box, st) : null; if (CA) { CA.cada = null; CA.n = 0; IX = null; } }
+  function abre(b) { cierra(); if (MENOS || !b) return; box = b; st = document.createElement('div'); st.className = 'emoL'; if (!document.getElementById('emoCss')) { const s = document.createElement('style'); s.id = 'emoCss'; s.textContent = CSS; document.head.appendChild(s); } box.insertBefore(st, box.querySelector('canvas')); mo = J.crea(st, { max: 60, maxTel: 30 }); mo.cada = gira; CA = window.EMAY ? EMAY.comun(box, st) : null; if (CA) { CA.cada = null; CA.n = 0; IX = null; CA.pierde = () => { CA = null; suelta(); }; } }
   const medir = () => { W = box.offsetWidth; H = box.offsetHeight; ph = W < 700; mo.medir(W, H, ph); };
   /* Una muestra pareja de lo seleccionado: primero las de más interacciones básicas y luego salteadas por toda la lista */
   const tiene = p => J.conPortada(p) && (!J.tk(p) || typeof covHas !== 'function' || covHas(J.tk(p)));

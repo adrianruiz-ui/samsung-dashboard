@@ -57,7 +57,7 @@ window.EMAY = (() => {
     m.ve = (i, x, y, z, w, h, ry, rz, o, l, t, d) => { const a = i * D; T[a] = x; T[a + 1] = y; T[a + 2] = z; T[a + 3] = w; T[a + 4] = h; T[a + 5] = ry; T[a + 6] = rz; T[a + 7] = o; T[a + 8] = l; T[a + 9] = t; De[i] = d || 0; };
     m.corre = () => { if (!raf && vivo) { t0 = performance.now(); raf = requestAnimationFrame(cuadro); } }; m.para = () => { cancelAnimationFrame(raf); raf = 0; }; m.limpia = () => { m.para(); g.clear(g.COLOR_BUFFER_BIT); };
     m.quita = () => { vivo = false; m.para(); const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); cv.remove(); };
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); m.ok = false; m.para(); });
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); m.ok = false; m.para(); if (!vivo) return; /* Pasa al cambiar de app en el teléfono: al volver, quien lo estaba usando arma otra vez su pantalla */ const f = m.pierde, va = () => { document.removeEventListener('visibilitychange', va); cv.remove(); f && f(); }; m.pierde = null; document.hidden ? document.addEventListener('visibilitychange', va) : setTimeout(va, 60); });
     function cuadro(t) { raf = 0; if (!vivo || !m.ok) return; const real = (t - t0) / 1000, dt = Math.min(.05, real), ps = Math.max(1, Math.ceil(dt / .0125)), h = dt / ps, N = m.n; t0 = t; let mueve = false; if (m.cada && m.cada(dt, t)) mueve = true;
       /* Si el equipo no alcanza, primero baja la nitidez */
       if (real > .03 && real < .2) { if (++lento > 20 && res > 1) { res = Math.max(1, res * .72); lento = 0; m.medir(W, H); } } else if (lento) lento--;
@@ -73,6 +73,6 @@ window.EMAY = (() => {
   /* Cómo caben n tarjetas en un rectángulo sin dejar huecos: columnas completas, de izquierda a derecha (o de abajo hacia arriba) */
   function mosaico(n, w, h, prop = .72) { let f = Math.max(1, Math.round(Math.sqrt(n * h * prop / w))); f = Math.min(f, n); const c = Math.ceil(n / f); return { c, f, w: w / c, h: h / f }; }
   /* Uno solo para todas las escenas: nunca hay dos a la vez, y así el equipo prepara la tarjeta de video una vez */
-  let UNO = null; function comun(box, antes) { if (!UNO || !UNO.ok) UNO = crea(box, { n: 16000, antes }); else box.insertBefore(UNO.cv, antes || null); return UNO; }
+  let UNO = null; function comun(box, antes) { if (!UNO || !UNO.ok) UNO = crea(box, { n: 16000, antes }); else box.insertBefore(UNO.cv, antes || null); if (UNO) UNO.pierde = null; return UNO; }
   return { crea, comun, mosaico, F, grupo };
 })();

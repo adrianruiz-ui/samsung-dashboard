@@ -507,7 +507,7 @@
   const OKQ = new Map(), good = t => OKQ.get(t) !== 0, DEAD = ['empty', 'labempty', 'help', 'notice'];
   const probe = t => { if (EMAH.oye(t, API) || EMAX.act(t, API)) return 1; const u = understand(t); if (u.follow) return 1; if (EMAC.tipo(t)) return 1; const s0 = parse(u.text, u.ev, u.sin); return s0.intent === 'fol' ? 1 : DEAD.includes(solve(s0, u, u.lab, false).r.kind) ? 0 : 1; };
   let PRB = 0; function probeAll() { if (PRB || !window.requestIdleCallback) return; PRB = 1; const L = [...new Set([...A.askRecentGet(), ...examples().flatMap(g => g.q)])].filter(t => !OKQ.has(t)); const step = () => { const t = L.shift(); if (t == null) return void (PRB = 0); const b0 = BASE; BASE = null; try { OKQ.set(t, probe(t)); } catch (e) { OKQ.set(t, 0); } BASE = b0;
-      if (el && !OKQ.get(t) && q.trim().length < 3) el.querySelectorAll('[data-q]').forEach(b => { if (b.dataset.q === t) b.remove(); }); requestIdleCallback(step, { timeout: 4000 }); }; requestIdleCallback(step, { timeout: 4000 }); }
+      if (el && !OKQ.get(t) && q.trim().length < 3) el.querySelectorAll('[data-q]').forEach(b => { if (b.dataset.q === t) b.remove(); }); restRun(step, 1e9); }; restRun(step, 1e9); }
   /* peek: solo lee la pregunta y se la enseña al núcleo (nucleo.js); la pantalla de la respuesta se arma cuando la persona se detiene o da Enter. Devuelve true si ya no hay nada que armar */
   /* Lo que no supo se apunta para que el equipo se lo enseñe (pendientes.js). ANT: lo último que se preguntó completo, por si la persona dice «no era eso» */
   let ANT = '', NOID = ''; /* NOID: lo que sonó a una idea y la persona prefiere que se conteste con la base */
@@ -587,8 +587,9 @@
   window.askLens = async t => { await load(); return lensOf(t); };
   /* Contarle una idea completa (aterriza.js) y leer lo que dice la gente (gente.js): son pantallas aparte, encima del tablero, así que esta se cierra */
   const abreP = (p, b) => { const o = toP([p])[0]; if (!o) return xpToast('Esa publicación es de otro año. Cámbialo en el centro de control para verla'); openPost(o, b); };
-  const aterriza = t => smxLoad([!window.EMAC && 'contexto.js', !window.EMAA && 'aterriza.js', !window.EMAF && 'aterriza-vista.js'].filter(Boolean)).then(() => { close(); EMAF.abre({ all: POSTS, texto: t || '', al: abreP }); });
-  const gente = o => smxLoad([!window.EMAY && 'campo.js', !window.EMAE && 'gente.js'].filter(Boolean)).then(() => EMAE.busca(POSTS, o, sel)).then(d => { if (d.say) return { ...d, ch: 1, ask: 1, id: 'sinDicen' }; close(); EMAE.abre({ ...d, al: abreP }); });
+  const NOABRE = 'No pude abrir esta parte. Revisa tu conexión y vuelve a intentarlo.';
+  const aterriza = t => smxLoad([!window.EMAC && 'contexto.js', !window.EMAA && 'aterriza.js', !window.EMAF && 'aterriza-vista.js'].filter(Boolean)).then(() => { close(); EMAF.abre({ all: POSTS, texto: t || '', al: abreP }); }).catch(() => { xpToast(NOABRE, true); });
+  const gente = o => smxLoad([!window.EMAY && 'campo.js', !window.EMAE && 'gente.js'].filter(Boolean)).then(() => EMAE.busca(POSTS, o, sel)).then(d => { if (d.say) return { ...d, ch: 1, ask: 1, id: 'sinDicen' }; close(); EMAE.abre({ ...d, al: abreP }); }).catch(() => ({ say: NOABRE, ch: 1, ask: 1, id: 'sinDicen' }));
   const API = { idea: aterriza, gente, close: () => close(), base: () => BASE, M, all: () => POSTS, hasta: () => lastDay(), ej: () => (examples(), EXS.help), parte, pick: p => pick(p), post: p => toP([p])[0], sel, lensD, yrs, lensGo: (d, to) => { if (d.y && d.y !== YEAR && DB.years.includes(d.y)) return LENS.later(d.t, d.y); close(); LENS.set({ ...d, go: to || (['rep', 'ctl'].includes(S.space) ? 'res' : '') }); }, toP: l => toP(l), dash: (sp, stay) => { const m = applyDash(sp, stay, 1); m && xpToast(m, true); },
     /* ¿Por qué?: la respuesta que está en pantalla (o la pregunta que viene con el «por qué») contra su periodo anterior, su pareja o el resto */
     why: async (t, dir) => { const b = !t && API.rk(BASE); if (b) return API.dist({ t: 'top', b }); await smxLoad('porque.js'); return whyCard(t, dir); },
