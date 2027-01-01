@@ -81,7 +81,7 @@
     const w1 = Object.keys(vote).sort((a, b) => vote[b] - vote[a])[0];
     const mk = (r, w) => [r[0], w, r[3], ix('f', r[5]), r[6], ix('t', r[7]), ix('c', r[8]), ix('pr', r[9]), r[10], r[11], r[12], r[13], r[14], r[15], 0, 0, r[16], r[17], ix('e', r[18]), r[19], r[4], ix('sc', r[20]), r[21], r[22] || '', r[23] || 0, r[24] || 0];
     const rows = cur.map(r => mk(r, r[2])).concat(prev.map(r => mk(r, r[2] - prevLast)));
-    const dk = d => (last >= 52 && d.slice(3) === '01' ? '13' : last <= 2 && d.slice(3) === '12' ? '00' : d.slice(3)) + d.slice(0, 2), lastRows = cur.filter(r => r[2] === last).map(r => r[3]).sort((a, b) => dk(a) < dk(b) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
+    const dk = d => (last >= 52 && d.slice(3) === '01' ? '13' : last <= 2 && d.slice(3) === '12' ? '00' : d.slice(3)) + d.slice(0, 2), lastRows = (cur.length ? cur.filter(r => r[2] === last) : prev.filter(r => r[21] === 1 && r[2] >= 52)).map(r => r[3]).sort((a, b) => dk(a) < dk(b) ? -1 : 1), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], cd = lastRows[lastRows.length - 1];
     return { plats: TABS.map(t => t[0]), ...dic, rows, year, years, last, prevLast, w1: w1 ? w1.split('-').map(Number) : null, nw: Math.max(NWK[year] || 52, last), n: cur.length, labs: LABS, cut: cd ? +cd.slice(0, 2) + ' ' + MES[+cd.slice(3) - 1] : '', email: auth && auth.email };
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
