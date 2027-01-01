@@ -743,6 +743,17 @@ select.ddn{display:none!important}
 .lgs{display:flex;align-items:center;gap:10px;margin-bottom:8px}.lgs svg{display:block;flex:none}.lgs .lgS{height:13px;fill:var(--logoS,#1428A0)}.lgs .lgG{height:26px;fill:var(--ink)}.lgs .lgG .y{fill:#FFD048}.lgs i{width:1px;height:20px;background:var(--line);flex:none}
 .sbrand{align-items:flex-start}.sbrand i{font-size:11px;letter-spacing:-.02em}.sbrand b{font-size:13.5px}
 #gate b .lgs{justify-content:center;margin-bottom:12px}#gate b .lgs .lgS{height:18px}#gate b .lgs .lgG{height:36px}#gate b small{display:block;font:500 13px var(--body);color:var(--ink2)}
+/* Sello del equipo (brand.js, sealHTML): nombre con el & en el acento, y debajo «Performance», un filo y el año en cápsula. Al abrir, una luz cruza el nombre una sola vez */
+.seal{display:block;min-width:0}.seal .sealT{display:block;font:600 14.5px/18px var(--display);letter-spacing:-.012em;white-space:nowrap;color:var(--ink)}
+.seal .sealT em{font-style:normal;font-weight:400;color:var(--accent);margin:0 .06em}
+.seal .sealS{display:flex;align-items:center;gap:7px;margin-top:3px;height:15px;font:600 9.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.seal .sealS i{flex:1;min-width:10px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink3) 55%,transparent),color-mix(in srgb,var(--ink3) 12%,transparent));transform-origin:0 50%}
+.seal .sealS u{flex:none;text-decoration:none;font:600 10px/1 var(--display);letter-spacing:.1em;color:var(--ink2);padding:2.5px 6px 2.5px 7px;border-radius:99px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink3) 42%,transparent)}
+#gate b .seal{display:inline-block;text-align:left;margin-top:2px}#gate b .seal .sealT{font-size:16px;line-height:20px}#gate b .seal .sealS{display:flex;font:600 10px/1 var(--body);color:var(--ink3);margin-top:4px}#gate b .seal .sealS i{flex:0 0 26px}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){@media (prefers-reduced-motion:no-preference){
+.seal .sealT{background:linear-gradient(100deg,var(--ink) 0 42%,var(--emaL) 50%,var(--ink) 58% 100%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sealL 1.5s .7s cubic-bezier(.3,.1,.2,1) both}
+.seal .sealS i{animation:sealF .8s .5s cubic-bezier(.2,.8,.2,1) both}}}
+@keyframes sealL{from{background-position:100% 0}to{background-position:0 0}}@keyframes sealF{from{transform:scaleX(0)}}
 .wkm{display:flex;margin:2px 0 4px}.wkm .pills{max-width:100%;overflow-x:auto}.wkm .pills button{white-space:nowrap}
 .brand b .lgs{margin:2px 0 6px}.brand b .lgs .lgS{height:15px}.brand b .lgs .lgG{height:30px}
 .chart svg text.dmt{font:600 11px var(--body);fill:var(--ink)}.legend .lsc{display:inline-flex;align-items:center;gap:8px}.legend .lsc i{width:54px;height:8px;border-radius:4px;margin:0;background:linear-gradient(90deg,var(--hm0),var(--accent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}.wkc svg text.xl{font:600 10px var(--body);fill:var(--ink3)}.wkc svg text.xt{font:500 10.5px var(--body);fill:var(--ink2)}.wkc .xd{fill:var(--ink)}.wkc .xd.o{fill:var(--card);stroke:var(--ink3);stroke-width:1.2}.wkc .xp{fill:var(--ink2)}.wkc svg text.plt{font:600 11px var(--body);fill:var(--ink2);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;transition:transform .5s var(--ease),opacity .3s}.wkxn{margin-top:6px;font-size:11.5px}.tcx{opacity:.82}
