@@ -901,3 +901,10 @@ Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienz
 - **EMA, «en 2027» en la orilla del año**: un año pedido por su nombre iba por el año de la semana, así que el 1 y 2 de enero (semana 53) quedaban en el año anterior y «¿cómo vamos en 2027?» contestaba que no había nada. `perYear` (`ask-engine.js`) sigue la regla del tablero: año y mes por fecha, semana entera.
 - **EMA no declara ganador sin razonar**: cuando la comparación no pasó por `razona.js` (una semana, un mes, los temas), la respuesta ya no dice «es lo que mejor funciona»; dice quién va arriba y que es una pista (`soft`, en `escena.js`).
 - **Redacción**: «Va 1 publicación», en singular, en la proyección del mes (`camino.js`).
+
+### Revisión de fin de día, segunda vuelta (1-ene)
+
+- **El año nuevo se abre con su primer post.** Si del año solo hay publicaciones del 1 y 2 de enero (que viven en la última semana del año anterior), `EDGE` en `core.js` deja elegir el año y enero con esas cifras. La semana 1 todavía no empieza y lo dice. El tablero sigue abriendo en la última semana con datos.
+- **La proyección dice de dónde sale.** `camino.js`: sin publicaciones del mes avisa que es una proyección hecha con lo de antes; con menos de cinco, que casi toda sale de lo de antes.
+- **Hoy no repite una cuenta cara.** El aviso de pauta (`eaPaut` en `aviso.js`) comparaba cada publicación con sus parecidas en cada entrada a Hoy; ahora lo hace una vez por corte de la base.
+- **Semana que cruza el año.** `wkDatesY` (`views.js`) escribe los dos años en el reporte semanal y en su PowerPoint.

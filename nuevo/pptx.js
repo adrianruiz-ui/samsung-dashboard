@@ -40,8 +40,8 @@
     pres.layout = 'LAYOUT_WIDE'; pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
     pres.title = `Reporte semanal · Semana ${w} de ${YEAR}`; pres.subject = 'Samsung MX · Performance'; pres.author = TEAM; pres.company = 'Ganem Group';
     const [gD, sD, gL, sL] = await Promise.all([logo(LOGO_G, K.ink, 26, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, '1428A0', 13), logo(LOGO_G, 'FFFFFF', 34, '<style>.y{fill:#FFD048}</style>'), logo(LOGO_S, 'FFFFFF', 17)]);
-    const hdr = `Reporte semanal · Semana ${w} · ${dates} de ${YEAR}${ec ? ` · en curso, corte al ${ec}` : ''}`, foot = `${TEAM} · Performance · Samsung MX${rpScope() ? ' · Filtro: ' + rpScope() : ''}`;
-    const notes = `Fuente: BDD Samsung MX, corte ${cutD || 'sin fecha'}. Semana ${w} (${dates} de ${YEAR}) comparada contra ${sem(pw)}. ${rpScope() ? 'Acotado con los filtros del tablero: ' + rpScope() + '.' : 'Incluye todas las publicaciones, con y sin pauta, sin filtros.'} VTR: videos de 0 a 30 segundos, meta ${META.vtr}%. ER básico: publicaciones de feed de Instagram, meta ${META.er}%.`;
+    const hdr = `Reporte semanal · Semana ${w} · ${wkDatesY(w)}${ec ? ` · en curso, corte al ${ec}` : ''}`, foot = `${TEAM} · Performance · Samsung MX${rpScope() ? ' · Filtro: ' + rpScope() : ''}`;
+    const notes = `Fuente: BDD Samsung MX, corte ${cutD || 'sin fecha'}. Semana ${w} (${wkDatesY(w)}) comparada contra ${sem(pw)}. ${rpScope() ? 'Acotado con los filtros del tablero: ' + rpScope() + '.' : 'Incluye todas las publicaciones, con y sin pauta, sin filtros.'} VTR: videos de 0 a 30 segundos, meta ${META.vtr}%. ER básico: publicaciones de feed de Instagram, meta ${META.er}%.`;
 
     /* --- Dos diseños: portada y lámina. Encabezado, logos, pie y número de lámina viven en el diseño, no en cada lámina --- */
     pres.defineSlideMaster({ title: 'PORTADA', background: { color: K.night }, objects: [
@@ -89,7 +89,7 @@
     { const s = pres.addSlide({ masterName: 'PORTADA' }); s.addNotes(notes);
       tx(s, `Reporte semanal · ${YEAR}`, M, 250, 900, 30, { fontSize: 14, color: K.nite2, valign: 'middle' });
       tx(s, `Semana ${w}`, M, 284, 1000, 104, { fontFace: HEAD, fontSize: 66, bold: true, color: 'FFFFFF', valign: 'middle' });
-      tx(s, `${dates} de ${YEAR}${hasPrev ? ' · comparada contra ' + sem(pw) : ''}`, M, 394, 1000, 32, { fontSize: 15, color: K.nite2, valign: 'middle' });
+      tx(s, `${wkDatesY(w)}${hasPrev ? ' · comparada contra ' + sem(pw) : ''}`, M, 394, 1000, 32, { fontSize: 15, color: K.nite2, valign: 'middle' });
       tx(s, nk ? (met === nk ? (nk === 2 ? 'Los dos KPIs de la cuenta cumplen su meta.' : 'El KPI de la semana cumple su meta.') : met ? `${okV ? 'El VTR cumple su meta' : 'El ER básico cumple su meta'}; ${okV ? 'el ER básico' : 'el VTR'} queda debajo.` : (nk === 2 ? 'Los dos KPIs de la cuenta quedan debajo de su meta.' : 'El KPI de la semana queda debajo de su meta.')) : 'Semana sin publicaciones que entren a los KPIs.', M, 452, 900, 40, { fontFace: HEAD, fontSize: 18, color: 'FFFFFF', valign: 'middle' }); }
 
     /* --- 1. Resultados de la semana --- */

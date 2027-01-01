@@ -4,7 +4,7 @@ const PCOL = ['#1877F2', '#E1306C', '#FF0033', '#12B5B0', '#6B7280', '#0A66C2', 
 const STORIES = FM.indexOf('Stories'), IG = PL.indexOf('Instagram');
 const P = DB.rows.map((r, i) => ({ i, p: r[0], w: r[1], d: r[2], f: r[3], paid: r[4], t: r[5], c: r[6], pr: r[7], reach: r[8] || 0, basic: r[9] || 0,
   er: r[10], vtr: r[11], dur: r[12], link: r[13], lab: r[19] || null, sub: r[19] && r[19][10] === 'Sí' ? 1 : 0, ia: r[19] && r[19][11] === 'Sí' ? 1 : 0, inf: r[16], nf: r[17], e: r[18], wd: r[20], sc: r[21], m: r[22], copy: r[23] || '', cm: r[24] || 0, ...(x => ({ imp: x[0], views: x[1], it: x[2], rx: x[3], cmt: x[4], sh: x[5], sv: x[6], clk: x[7], tw: x[8], erv: x[9], erl: x[10], ctr: x[11], trec: x[12], tcon: x[13], rf: x[14], rnf: x[15], rp: x[16] }))(r[25] || []) }));
-const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EMPTY = !DB.last, MINN = 8;
+const META = { vtr: 25, er: 5 }, YEAR = DB.year, LAST = Math.max(1, DB.last), PREVLAST = DB.prevLast || 0, MINW = 1 - PREVLAST, EDGE = !DB.last && DB.rows.some(r => r[22] === 1 && r[1] < 1 && r[1] + (DB.prevLast || 0) >= 52), EMPTY = !DB.last && !EDGE, MINN = 8; /* EDGE: del año solo hay lo del 1 y 2 de enero, que vive en la última semana del año anterior. Ya se pueden ver enero y el año; la semana 1 todavía no empieza */
 /* La orilla del año: el 1 y 2 de enero pueden caer en la semana 53 del año que termina. La semana se queda entera (siete días juntos), pero el mes y el año van por la fecha:
    o.ey marca lo que ya es de este año aunque su semana sea del anterior, y o.ny lo que ya es del año siguiente aunque su semana sea de este. */
 P.forEach(o => { if (o.m === 1 && (o.w >= 1 ? o.w : o.w + PREVLAST) >= 52) o.w >= 1 ? (o.ny = 1) : (o.ey = 1); });
@@ -75,11 +75,11 @@ const MLAST = P.reduce((a, o) => inY(o) && mo(o) > a ? mo(o) : a, 1);
 /* ===== Estado ===== */
 /* Al abrir, el tablero arranca siempre en la última semana con datos. La vista anterior solo se respeta si la recarga fue del propio tablero (datos nuevos, cambio de año) o si se abrió una liga copiada (lleva «l=1»). KEEP lo decide loader.js antes de elegir el año. */
 const KEEP = !!window.SMXKEEP;
-const S = { space: 'hoy', pt: EMPTY || LAST < 4 ? 'w' : 'm', end: LAST, mon: MLAST, pauta: 'all', flt: {}, vara: 'er', dense: false, ej: false, pin: {}, cmp: [] };
+const S = { space: 'hoy', pt: EDGE ? 'm' : EMPTY || LAST < 4 ? 'w' : 'm', end: LAST, mon: MLAST, pauta: 'all', flt: {}, vara: 'er', dense: false, ej: false, pin: {}, cmp: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem('smx-proto') || '{}')); S.flt = {}; S.pin = {}; S.cmp = []; S.ej = false; } catch (e) {}
 if (!KEEP) { Object.assign(S, { pt: 'w', end: LAST, mon: MLAST, pauta: 'all' }); delete S.mons; }
 if (!(S.end >= 1 && S.end <= LAST) || S.yr !== YEAR) S.end = LAST; const normMons = a => { const s = [...new Set((Array.isArray(a) ? a : [a]).map(Number).filter(m => m >= 1 && m <= MLAST))].sort((x, y) => x - y); return s.length ? s : [MLAST]; };
-S.mons = S.yr !== YEAR ? [MLAST] : normMons(S.mons || S.mon); delete S.mon; S.yr = YEAR;
+if (EDGE && S.pt === 'w') S.pt = 'm'; S.mons = S.yr !== YEAR ? [MLAST] : normMons(S.mons || S.mon); delete S.mon; S.yr = YEAR;
 /* S.mon sigue existiendo para elegir un solo mes; S.mons es la lista completa */
 Object.defineProperty(S, 'mon', { get: () => S.mons[S.mons.length - 1], set: v => { S.mons = normMons(v); } });
 const fixPt = () => { if (S.pt === '4') { S.pt = 'm'; S.mon = Math.min(MLAST, monOfWeek(S.end)); } else if (!['w', 'm', 'y'].includes(S.pt)) S.pt = 'y'; }; fixPt();
