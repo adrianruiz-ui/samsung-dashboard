@@ -36,7 +36,7 @@ window.EMAD = (() => {
     const m = api.M[mk], v = val(m, mk), sto = /stor/i.test(what) || (spec.dims.formats || []).some(f => /stor/i.test(f)), U = (posts || []).filter(p => v(p) != null && (sto || !isSt(p)) && !(D.sin || []).some(z => z.t(p))), asc = spec.order === 'asc'; U.sort((p, q) => asc ? v(p) - v(q) : v(q) - v(p));
     const pedido = spec.topN || 10, N = Math.min(Math.max(3, pedido), 20, Math.floor(U.length / 3)); return { mk, m, v, U, N, asc, spec, what, per, pedido }; }
 
-  function mejores(D, api) { const W = lee(D, api); if (!W) return { say: 'No entendí cuáles mejores.', sub: 'Dime cuántas y de qué: una red, un formato, una campaña o un mes.', chips: EJ }; const { U, N, m, mk, asc } = W;
+  function mejores(D, api) { const W = lee(D, api); if (!W) return { no: 1, say: 'No entendí cuáles mejores.', sub: 'Dime cuántas y de qué: una red, un formato, una campaña o un mes.', chips: EJ }; const { U, N, m, mk, asc } = W;
     if (N < 5) return { say: 'Son muy pocas para buscar un patrón.', sub: `Con ese filtro hay ${nP(U.length)} con dato. Con 15 o más ya puedo comparar a las mejores contra las demás.`, chips: EJ };
     horas(api); A.askRun({ ...A.askParse('ER básico por intención de copy', U), intent: 'group', group: 'copyint', periods: [], dims: {}, metrics: ['ber'] }, U, { ctx: {} }); window.EMAC && EMAC.T;
     const top = U.slice(0, N), rest = U.slice(N), all = [], T = [...RAS, ...(window.EMAC ? EMAC.T.filter(z => !z.d).map(z => ({ k: 'tema', id: z.id, g: 1, n: 'el tema', f: p => z.test(p) ? 1 : null, tot: 1, s: () => `hablan de ${z.id === 'kpop' ? z.n : low(z.n)}`, w: z.id === 'kpop' ? z.n : low(z.n) })) : [])]; let rev = new Set(), falta = [];

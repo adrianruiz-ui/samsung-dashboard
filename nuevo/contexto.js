@@ -162,6 +162,7 @@ window.EMAC = (function () {
     [/\bcuant[oa]s? (?:publicamos|subimos|posteamos)(?= $)|\b(?:estamos |andamos )?(?:publicando|subiendo|posteando) (?:mucho|poco|de mas|demasiado)\b/g, 'cuantos posts publicamos por semana'],
     [new RegExp(`\\b(que|cual(?:es)?) (?:es lo que |lo que )?(?:mas |esta )?(?:nos |le |les |se )?(?:esta |estan )?${GOOD}(?: mas| mejor)?\\b`, 'g'), '$1 contenido gusta mas'],
     [new RegExp(`\\b(?:mas |mejor )?(?:nos |le |les |se )?(?:esta |estan )?${GOOD}(?: mas| mejor| bien)?\\b`, 'g'), ' gusta mas'],
+    [/\b(?:(?:que )?(?:tienen?|traen?|usan?|llevan?|usamos|lleva[n]? algo de|son|es|fueron)(?: (?:hech[oa]s?|algo))?(?: (?:de|con|en|por))?|hech[oa]s? (?:de|en|por)|(?<=(?:videos?|posts?|reels?|imagenes|contenidos?|publicaciones) )de) (?:la )?(?:ia|ai|inteligencia artificial)\b/g, 'hechos con ia'],
     [/\b(?:a la banda|a la raza|al publico|a la audiencia|a la comunidad)\b/g, 'a la gente'],
     [/(?<!vacaciones )(?<!vacaciones de )\b(?:en |este |el |de |del )*(primavera|verano|otono|invierno)\b(?! 20)/g, (m, s) => ` de ${{ primavera: 'marzo a mayo', verano: 'junio a agosto', otono: 'septiembre a noviembre', invierno: 'noviembre a diciembre' }[s]} de ${window.YEAR || YEAR}`]
   ];
