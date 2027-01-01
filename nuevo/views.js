@@ -249,11 +249,11 @@ function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '')
    Aquí solo se guarda y se lee la lista (localStorage «smx-fijadas», en este navegador). La respuesta la calcula ask.js con la base del momento,
    con el periodo, la pauta y los filtros del centro de control en todo lo que la pregunta no fija. El motor se carga en un rato libre. */
 const pinList = () => { try { const a = JSON.parse(localStorage.getItem('smx-fijadas') || '[]'); return Array.isArray(a) ? a.filter(z => z && Array.isArray(z.chain) && z.chain.length).slice(0, 6) : []; } catch (e) { return []; } };
-const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap s12"><b>${n}</b>Lo que fijaste desde Pregúntale</h3>` + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') : ''; };
+const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap s12"><b>${n}</b>Lo que fijaste desde Pregúntale</h3>` + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»${p.ed ? `, con ${esc(p.ed)}` : ''}</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') : ''; };
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
   restRun(() => { if (my !== pinRun) return;
-    (askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
+    (askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
@@ -1214,7 +1214,7 @@ let askReady = null;
 let flzReady = null;
 function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-const askNow = () => askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']));
+const askNow = () => askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']));
 function openAsk(q, pin) {
   askNow().then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
@@ -1222,7 +1222,7 @@ $('#bAsk').addEventListener('click', () => openAsk());
 const askFromLink = () => { const t = EMAQ; EMAQ = null; if (t != null) openAsk(t); };
 addEventListener('hashchange', () => { const t = emaQ(location.hash); if (t == null) return; EMAQ = t; save(); const o = $('.ask .askesc'); o && o.click(); askFromLink(); });
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
-const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']); askReady.then(() => askHeat()).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'escena.js', 'nucleo.js', 'razona.js', 'ask.js']); askReady.then(() => askHeat()).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }
