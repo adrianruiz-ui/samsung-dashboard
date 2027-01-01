@@ -418,7 +418,7 @@
     return n ? [`Encontré ${pubs(n)}.`] : ['Aquí está.']; }
   const nombre = () => { try { return localStorage.getItem('smx-nombre') || ''; } catch (e) { return ''; } };
   /* Quién es EMA: se abre al tocar su nombre en la ventana */
-  const whoHTML = () => `<div class="emwho"><div><h4>Soy EMA</h4><p>Emerson, Michelle y Adrian, los de Data. Pregúntame lo que quieras de la base.</p></div><div class="emtrio"><div><b>E</b><span>Emerson</span></div><div><b>M</b><span>Michelle</span></div><div><b>A</b><span>Adrian</span></div></div></div>`;
+  const whoHTML = () => `<div class="emwho"><div><h4>Soy EMA</h4><p>Emerson, Michelle y Adrián, los de Data. Pregúntame lo que quieras de la base.</p></div><div class="emtrio"><div><b>E</b><span>Emerson</span></div><div><b>M</b><span>Michelle</span></div><div><b>A</b><span>Adrián</span></div></div></div>`;
   let LASTC = null; /* la última plática de esta visita, para retomarla */
   function close() { if (el) { commit(); if (BASE && BASE.chain) LASTC = BASE.chain; clearTimeout(timer); EMAN.close(); el.remove(); el = null; document.body.style.overflow = ''; } }
   function ask(text, keep) { if (keep) commit(); else if (!/^\s*¿?\s*(y|ahora|pero|solo|sólo|también|tambien|además|ademas)\s/i.test(text)) BASE = null; q = text; removed = []; limit = 12; $('input', el).value = text; run(); if (!keep && !(res && DEAD.includes(res.kind))) A.askRecentAdd(text); $('input', el).focus(); }
