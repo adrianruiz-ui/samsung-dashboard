@@ -110,7 +110,7 @@ function rateAdd(r, p) {
       // plataformas el clic no se captura y viene en 0; contarlo como 0 real
       // hundiría el CTR. Mismo criterio de "registrado" que en v19.
       const ctrDen = p.reach > 0 ? p.reach : 0; // el CTR va siempre sobre alcance, como en la base
-      if (p.ctr != null && p.ctr > 0 && ctrDen > 0 && !bad.includes('ctr')) {
+      if ((p.clics != null ? p.clics > 0 : p.ctr != null && p.ctr > 0) && ctrDen > 0 && !bad.includes('ctr')) { /* con clics registrados cuenta aunque su CTR redondee a 0.00% */
         r.ctr_num += p.clics != null ? p.clics : p.ctr * ctrDen / 100;
         r.ctr_den += ctrDen;
       }
@@ -162,6 +162,12 @@ function aggFinalize(a) {
 function postYear(p) {
       if (p._wy) return p._wy;
       return calYear(p);
+    }
+/* El año de un periodo va por fecha en la orilla: el 1 y 2 de enero capturados en la semana 53 ya son del año nuevo (la semana sigue entera con su número) */
+function perYear(p) {
+      const dt = parseDate(p.date);
+      if (dt && dt.getMonth() === 0 && +p.week >= 50) return dt.getFullYear();
+      return postYear(p);
     }
 function calYear(p) {
       if (p.year && +p.year > 1900) return +p.year;
@@ -718,7 +724,7 @@ function askPMonths(y1, m1, y2, m2) {
                dash: Y1 === Y2 ? { year: Y1, months } : null };
     }
 function askPYear(y) {
-      return { kind: 'year', current: y === new Date().getFullYear(), label: `${y}`, short: `${y}`, test: (p) => postYear(p) === y, prev: () => askPYear(y - 1), dash: { year: y } };
+      return { kind: 'year', current: y === new Date().getFullYear(), label: `${y}`, short: `${y}`, test: (p) => perYear(p) === y, prev: () => askPYear(y - 1), dash: { year: y } };
     }
 function askPDays(a, b, label) {
       const na = askDayN(a), nb = askDayN(b), len = nb - na + 1;
@@ -822,7 +828,7 @@ const ASK_METRICS = {
       vtr:         { label: 'VTR',               kind: 'rate', pct: true, fmt: askPct, agg: 'vtr_avg', how: 'promedio por video, como la BDD',
                      pv: (p) => p.vtr != null && isFinite(p.vtr) ? p.vtr : null },
       ctr:         { label: 'CTR',               kind: 'rate', pct: true, fmt: askPct, agg: 'ctr_avg', how: 'solo posts con clics registrados',
-                     pv: (p) => p.ctr > 0 && p.impressions > 0 && !(p._flags || []).includes('ctr') ? p.ctr : null },
+                     pv: (p) => p.ctr > 0 && p.reach > 0 && !(p._flags || []).includes('ctr') ? p.ctr : null }, /* sobre alcance, como el total: ya no pide impresiones */
       dur:         { label: 'Duración',          kind: 'avg', field: 'duration', fmt: askSec, how: 'videos con duración capturada' },
       watch:       { label: 'Tiempo promedio de vista', kind: 'avg', field: 'avg_watch_time', fmt: askSec, how: 'posts con el dato capturado' },
     };
@@ -887,7 +893,7 @@ const ASK_GROUPS = {
       influencer: { label: 'Influencer', key: (p) => askIsInfl(p) && p.influencer_name ? String(p.influencer_name).trim() : null },
       month:    { label: 'Mes', key: (p) => { const o = askD(p); return o.y && o.m ? o.y * 100 + o.m : null; }, show: (v) => `${MONTH_NAMES[v % 100 - 1]} ${Math.floor(v / 100)}`, order: (v) => v, chrono: true },
       week:     { label: 'Semana', key: (p) => askD(p).wk, show: (v) => { const [a] = askWkRange(v); return `S${v % 100} '${String(Math.floor(v / 100)).slice(2)} · ${askDS(a)}`; }, order: (v) => v, chrono: true },
-      year:     { label: 'Año', key: (p) => postYear(p), order: (v) => v, chrono: true },
+      year:     { label: 'Año', key: (p) => perYear(p), order: (v) => v, chrono: true },
       dow:      { label: 'Día de la semana', key: (p) => askD(p).dow, show: (v) => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][v], order: (v) => (v + 6) % 7 },
       hour:     { label: 'Horario', key: (p) => { if (!POSTTIME_PLATS.includes(p.platform)) return null; const ms = postTimestamp(p.link); if (ms == null) return null; const b = bandOf(mxDayHour(ms).h); return b >= 0 ? b : null; },
                   show: (v) => bandLabel(v), order: (v) => v },
@@ -1196,7 +1202,7 @@ function askParse(q, allPosts, now = new Date()) {
         if (/^sem/.test(u)) push(off, n === 1 ? askPWeek(askWkAdd(curWk, -1)) : askPWeeks(askWkAdd(curWk, -n), askWkAdd(curWk, -1)));
         else if (/^mes/.test(u)) { const i2 = curY * 12 + curM - 2, i1 = i2 - n + 1; push(off, askPMonths(Math.floor(i1 / 12), i1 % 12 + 1, Math.floor(i2 / 12), i2 % 12 + 1)); }
         else if (/^dia/.test(u)) push(off, askPDays(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n + 1), today, `Últimos ${n} días`));
-        else push(off, n === 1 ? askPYear(curY - 1) : { ...askPYear(curY - 1), label: `${curY - n} a ${curY - 1}`, test: (p) => { const y = postYear(p); return y >= curY - n && y <= curY - 1; }, prev: null, dash: { year: 'all' } });
+        else push(off, n === 1 ? askPYear(curY - 1) : { ...askPYear(curY - 1), label: `${curY - n} a ${curY - 1}`, test: (p) => { const y = perYear(p); return y >= curY - n && y <= curY - 1; }, prev: null, dash: { year: 'all' } });
       });
       eat(/\b(?:vs|versus|contra|comparad[oa]s? con|frente a) (?:el |la )?(mes|semana|ano) (?:pasad[oa]|anterior)\b/g, (m, u, off) => {
         spec.compare = true;
