@@ -88,7 +88,7 @@
     const hz = await pace(), budget = hz * 1.5, out = [];
     for (let i = 0; i < list.length; i++) {
       const [name, act, ms, pre, post] = list[i]; ttl.textContent = `Paso ${i + 1} de ${list.length}: ${name.toLowerCase()}`;
-      if (pre) await pre(); let m; try { m = await measure(act, ms, budget); } catch (e) { m = { n: 0, worst: 0, slow: 0, err: 1 }; }
+      if (pre) await pre(); let m; try { m = await measure(() => { /* igual que un toque de verdad: avisa que hay movimiento, para que el trabajo de fondo espere */ typeof stir === 'function' && stir(TCH ? 1400 : 500); act(); }, ms, budget); } catch (e) { m = { n: 0, worst: 0, slow: 0, err: 1 }; }
       out.push({ name, ...m }); bar.style.transform = `scaleX(${(i + 1) / list.length})`;
       const tr = document.createElement('tr'); tr.innerHTML = `<td>${name}</td><td>${m.n}</td><td>${Math.round(m.worst)} ms</td><td><em class="${m.bad || m.err ? 'lo' : m.slow ? 'mid' : ''}">${m.err ? 'no se pudo medir' : m.bad ? 'tropiezo: ' + m.slow + (m.slow === 1 ? ' cuadro lento' : ' cuadros lentos') : m.slow ? m.slow + (m.slow === 1 ? ' cuadro perdido' : ' cuadros perdidos') : 'fluido'}</em></td>`; body.appendChild(tr); tr.scrollIntoView({ block: 'nearest' });
       if (post) await post();
