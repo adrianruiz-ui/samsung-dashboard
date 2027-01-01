@@ -1958,6 +1958,11 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* La gráfica por día o por semana (div.wkc, charts.js) comparte nombre de clase con las fichas del Weekly (button.wkc, weekly.js), cuyos estilos entran al abrir Reporte semanal: sin esto, al volver a Resultados
    la gráfica quedaba en una caja de 24 px y se encimaba con lo que sigue */
 div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:inherit;color:inherit}
+/* Número o signo al centro de su círculo (se mide lo dibujado, no el renglón). El navegador redondea hacia arriba el renglón de la letra: en un círculo de 16 px,
+   y más con el tablero ampliado en monitores anchos, la cifra quedaba hasta 2 px arriba. Aquí la caja de la letra es exactamente la altura de la cifra. Insignia nueva con una cifra adentro: agregarla a esta lista */
+@supports (text-box:trim-both cap alphabetic){.relp a i:not(:has(svg)),.chap b:not(:has(svg)),.alert i:not(:has(svg)),.crk:not(:has(svg)),.tbh i:not(:has(svg)),.hmx button em:not(:has(svg)),.legend i.rk:not(:has(svg)),.lpc>em:not(:has(svg)),.hsfl i:not(:has(svg)),.obr>i:not(:has(svg)),.mch button b:not(:has(svg)),.fx .fi:not(:has(svg)),.cal.num i:not(:has(svg)),.xqs i:not(:has(svg)),.sbrand i:not(:has(svg)),.wkK li i:not(:has(svg)){display:block;align-content:center;text-align:center;text-box:trim-both cap alphabetic;line-height:1.5;padding:.6px 0 0}.relp a i:not(:has(svg)),.legend i.rk:not(:has(svg)){display:inline-block}button.btn:not(:has(svg)),.mini button:not(:has(svg)){text-box:trim-both cap alphabetic}.seal .sealS u{height:15px;padding-block:0;align-content:center;text-box:trim-both cap alphabetic}.xlH .btn{min-height:40px}}
+/* Lupa, recargar y luna: su dibujo no estaba al centro de su propio lienzo (el lienzo de las dos primeras se corrige en su viewBox) */
+:root:not([data-theme="light"]) #bTheme .thm{transform:translate(.3px,-.4px)}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
    se dibuja con el mismo diseño de 1,720 de ancho y se amplía con zoom de CSS (texto y vectores siguen nítidos). El zoom del navegador se respeta.
@@ -2010,9 +2015,9 @@ div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:
     <div class="seg" id="spaceSeg" role="group" aria-label="Espacio"><span class="thumb"></span>
       <button data-s="hoy" aria-pressed="true">Hoy</button><button data-s="res" aria-pressed="false">Resultados</button><button data-s="rep" aria-pressed="false">Reporte</button><button data-s="cre" aria-pressed="false">Creatividad</button><button data-s="map" aria-pressed="false">Mapa</button><button data-s="his" aria-pressed="false">Historias</button><button data-s="ctl" aria-pressed="false">Control</button></div>
     <div style="display:flex;gap:8px">
-      <button class="ib" id="bRefresh" aria-label="Actualizar datos de la BDD" title="Actualizar datos"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="ib" id="bRefresh" aria-label="Actualizar datos de la BDD" title="Actualizar datos"><svg viewBox="0 -.9 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="askbtn" id="bAsk" aria-label="Pregúntale a EMA" title="Pregúntale a EMA · tecla ?"><span>Pregúntale a</span></button>
-      <button class="ib" id="bSearch" aria-label="Buscar (Ctrl K)" title="Buscar · Ctrl K"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <button class="ib" id="bSearch" aria-label="Buscar (Ctrl K)" title="Buscar · Ctrl K"><svg viewBox=".6 .9 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
       <button class="ib" id="bXls" aria-label="Exportar a Excel" title="Exportar a Excel"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button>
       <button class="ib" id="bPresent" aria-label="Presentar o dejar en pantalla de oficina" title="Presentar o dejar en pantalla de oficina"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
       <button class="ib" id="bTheme" aria-label="Cambiar tema claro u oscuro" title="Tema"><svg class="thm" viewBox="0 0 24 24"><mask id="thmM"><rect width="24" height="24" fill="#fff"/><circle class="tm" cx="29" cy="3" r="7.5" fill="#000"/></mask><circle class="tc" cx="12" cy="12" r="4.6" mask="url(#thmM)"/><g class="tr"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>

@@ -922,3 +922,12 @@ Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienz
 - **Miniatura de un post de texto.** Ya no intenta escribir el copy en 42 px: lleva el dibujo de renglones con el color de su red.
 - **«Por formato» en el Mapa.** Los renglones de la tarjeta lateral ya no se estiran para llenar el alto del árbol.
 - **Fluidez.** Los avisos de Hoy ya no hacen cuentas sobre toda la base en el cuadro de entrada (`eaPaut` se calcula en un rato libre, `eaDates` una vez por día); Creatividad vuelve a prepararse en reposo cuando cambia el periodo (`creSig`); en computadora el trabajo de fondo espera un segundo tras cada cambio, y la medida de la barra de la página espera a que nada se mueva. La prueba de fluidez avisa del movimiento igual que un toque real, para que el trabajo de fondo no se cuele en la medición.
+
+### Cifras e iconos al centro de su círculo (1-ene)
+
+Los puntos numerados del relato de Hoy tenían la cifra 2 px arriba del centro en un monitor ancho. El navegador redondea hacia arriba el renglón de la letra, y con el tablero ampliado (ancho de 1,920) el redondeo crece.
+
+- Regla única al final de los estilos de `index.html` («Número o signo al centro de su círculo»): la caja de la letra se recorta a la altura de la cifra (`text-box: trim-both cap alphabetic`) y se centra. Cubre relato, capítulos, lugares de las listas, láminas, calendario, avisos y las demás insignias. **Una insignia nueva con una cifra adentro se agrega a esa lista.** En un navegador que no conoce `text-box` queda el centrado anterior.
+- El mismo recorte va en los botones de solo texto. No cambia su tamaño, salvo los que ocupan dos renglones, que quedan unos 7 px más bajos.
+- Lupa, recargar y luna: su dibujo no estaba al centro de su propio lienzo.
+- Cómo se midió: se compara cada pantalla con y sin el contenido de las cajas, y se mide el margen de lo dibujado, no el de la caja. Siete espacios y 22 ventanas, a 1,920, 1,470 y 402 de ancho. Queda a lo más 1 px de pantalla de diferencia entre arriba y abajo en las cifras dentro de círculos, con alguna excepción de 2 por el redondeo del propio navegador.
