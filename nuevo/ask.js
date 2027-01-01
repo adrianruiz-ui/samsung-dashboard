@@ -69,7 +69,7 @@
     ['La memoria del equipo', '«Anota que esa semana se cayó TikTok», «anota que del 3 al 5 de marzo no hubo pauta», «¿qué recuerdas de marzo?». Lo guarda con su fecha y se lo recuerda a quien vea esos días. Vive en la pestaña Memoria de la hoja 2027.'],
     ['Se acuerda', '«¿Ya había pasado algo así?» sobre la semana o el mes que estás viendo, y «¿cuándo fue la última vez que cumplimos la meta de ER?».'],
     ['Rankings y comparaciones', 'Mejores y peores posts; mejor formato, duración, día, horario, campaña, producto o influencer; X contra Y; contra el resto; contra el mes pasado.'],
-    ['Copys (TikTok, X y Threads)', 'Lo que dice el texto («posts que digan Mundial», «#GalaxyAI»), su intención, si abre con pregunta, lleva hashtags o link o lo firma el CM.'],
+    ['Copys', 'Lo que dice el texto («posts que digan Mundial», «#GalaxyAI»), su intención, si abre con pregunta, lleva hashtags o link o lo firma el CM.'],
     ['Etiquetas creativas', ''],
     ['Seguidores y metas', 'Total por cuenta, cuántos se ganaron en un mes o semana, qué cuenta creció más y cómo va la meta del año.'],
     ['En tus palabras y por pasos', '«¿Qué le gusta más a la gente?» se entiende como ER básico y «¿qué retiene más?» como VTR. Después de una respuesta puedes seguir con «¿y en TikTok?», «¿y por formato?» o «¿y solo orgánico?».'],

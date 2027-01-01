@@ -30,12 +30,36 @@ window.EMAJ = (() => {
       if (n.sh) { const l = (Math.round(Math.max(0, 1 - v[6]) * 20) / 20).toFixed(2); /* de a veinte pasos: cada cambio de luz obliga a pintar la pieza otra vez */ if (l !== n.li) n.sh.style.opacity = n.li = l; } const zi = 1000 + Math.round(n.zx + z / 6); if (zi !== n.zi) n.b.style.zIndex = n.zi = zi; }
     return m; }
 
-  /* ---------- Portadas ---------- */
-  /* La portada de una publicación, chica: 320 de ancho en Instagram. TikTok sale de la hoja de portadas; las demás redes no la dan */
+  /* ---------- Portadas ----------
+     Ninguna tarjeta se queda vacía. Cada publicación prueba, en orden: la portada que da su red (Instagram y YouTube), la que está guardada en la hoja privada de portadas
+     (portadas.js: TikTok y las redes que no la dan a otros sitios, y el respaldo de las de Instagram que ya se borraron) y, si no hay, su propio texto en grande. */
   const tk = p => ((p.link || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1];
-  function portada(p) { const u = p.link || ''; let m; if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/))) return Promise.resolve(`https://www.instagram.com/p/${m[1]}/media/?size=m`); if ((m = u.match(/(?:shorts\/|[?&]v=|youtu\.be\/|live\/)([\w-]{11})/))) return Promise.resolve(`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`); const t = tk(p); return t && typeof covHas === 'function' && covHas(t) ? covGet(t) : Promise.resolve(''); }
-  const conPortada = p => !!tk(p) || /instagram\.com\/|youtu/.test(p.link || '');
-  /* La imagen entra cuando ya está descifrada, encima de lo que hubiera */
-  const imagen = (p, pon) => portada(p).then(src => { if (!src) return; const im = new Image(); im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.alt = ''; im.onload = () => { if (im.naturalWidth < 80) return; const q = () => { pon(im); requestAnimationFrame(() => im.classList.add('y')); }; im.decode ? im.decode().then(q, q) : q(); }; im.src = src; });
-  return { crea, portada, conPortada, imagen, tk, MENOS };
+  /* Con qué nombre está guardada una publicación, en las portadas y en los copys */
+  const REDK = [[/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/, ''], [/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/, 'ig:'], [/(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/, 'yt:'], [/facebook\.com\/(?:.*\/)?(?:reel|videos)\/(\d+)/, 'fb:'], [/facebook\.com\/.*[?&]fbid=(\d+)/, 'fb:'], [/facebook\.com\/.*\/posts\/(?:[^/]*\/)?(\w+)/, 'fb:'], [/facebook\.com\/share\/\w\/(\w+)/, 'fb:'], [/(?:twitter|x)\.com\/.*\/status\/(\d+)/, 'x:'], [/threads\.(?:com|net)\/.*\/post\/([\w-]+)/, 'th:'], [/linkedin\.com\/.*(?:activity|share|ugcPost)[:-](\d+)/, 'li:']];
+  const CLV = new WeakMap(), clave = p => { let k = CLV.get(p); if (k == null) { const u = p.link || ''; k = ''; for (const [r, n] of REDK) { const m = u.match(r); if (m) { k = n + m[1]; break; } } CLV.set(p, k); } return k; };
+  const hay = p => { const k = clave(p); return !!k && typeof covHas === 'function' && covHas(k); };
+  const viva = p => { const k = clave(p), i = k.slice(3); return k.startsWith('ig:') ? `https://www.instagram.com/p/${i}/media/?size=m` : k.startsWith('yt:') ? `https://i.ytimg.com/vi/${i}/hqdefault.jpg` : ''; };
+  const conPortada = p => hay(p) || !!viva(p) && !MAL.has(p), MAL = new WeakSet();
+  /* Una imagen ya descifrada, o null. YouTube contesta con un cuadro gris de 120 cuando el video es privado o se borró: eso no es una portada */
+  const baja = (src, min, lim) => new Promise(ok => { const im = new Image(); let f = 0; const ya = v => { if (!f) { f = 1; ok(v); } }; im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.alt = ''; im.onload = () => { if (im.naturalWidth < min) return ya(null); const q = () => ya(im); im.decode ? im.decode().then(q, q) : q(); }; im.onerror = () => ya(null); im.src = src; lim && setTimeout(() => ya(null), lim); });
+  const guardada = p => hay(p) ? covGet(clave(p)).then(s => s ? baja(s, 40) : null) : Promise.resolve(null);
+  /* La lista de lo guardado llega junto con la base: quien pregunta antes, la espera */
+  let lista = null; const conLista = () => lista || (lista = Promise.race([Promise.resolve(window.SMXCOV).catch(() => 0), new Promise(r => setTimeout(r, 4000))]));
+  const trae = async p => { const u = viva(p); if (u && !MAL.has(p)) { const min = /ytimg/.test(u) ? 200 : 80; if (!hay(p)) await conLista(); let im = await baja(u, min, hay(p) ? 2600 : 0); if (!im && !hay(p) && min < 200) { await new Promise(r => setTimeout(r, 900)); im = await baja(u, min); } if (im) return im; MAL.add(p); } else if (!hay(p)) await conLista(); return guardada(p); };
+  /* La imagen entra cuando ya está descifrada, encima de la tarjeta de texto, que ya estaba */
+  const imagen = (p, pon) => trae(p).catch(() => null).then(im => { if (im) { pon(im); requestAnimationFrame(() => im.classList.add('y')); } return im; });
+
+  const copy = p => p.copy || '';
+
+  /* ---------- La tarjeta de una publicación ----------
+     Lo que se ve mientras llega la portada, y lo que queda cuando la publicación es solo texto o su red ya no la tiene: lo que dice, grande. Sin texto, su nombre y su fecha */
+  const X1 = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const limpio = p => copy(p).replace(/https?:\/\/\S+|[#@][\p{L}\p{N}_.]+|[\u200b-\u200d\u2060\ufe0f]/gu, '').replace(/[•\-–—_=*]{2,}/g, ' ').replace(/\s+/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
+  const corta = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…';
+  const nombra = p => [p.subcampaign, p.campaign, p.platform].find(z => z && !/^n\/?a$/i.test(z)) || '';
+  const titulo = (p, n = 74) => corta(limpio(p).length > 3 ? limpio(p) : nombra(p), n);
+  const MS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function cara(p) { const r = PL.indexOf(p.platform), t = limpio(p), h = t.length > 3, s = h ? corta(t, 118) : nombra(p), d = String(p.date || '').match(/^(\d+)\/(\d+)/), f = [p.format, d && `${+d[1]} ${MS[+d[2] - 1] || ''}`].filter(Boolean).join(' · ');
+    return `<span class="emC ${s.length < 34 ? 'g' : s.length < 76 ? 'm' : 'c'}" style="--pc:${PCOL[r] || '#5b6b8c'}">${r >= 0 ? pIc(r) : ''}<q>${X1(s)}</q><small>${X1(f)}</small></span>`; }
+  return { crea, conPortada, imagen, tk, clave, hay, copy, titulo, cara, MENOS };
 })();
