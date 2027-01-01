@@ -172,7 +172,7 @@ window.EMAA = (() => {
   const nP = n => `${n.toLocaleString('es-MX')} ${n === 1 ? 'publicación' : 'publicaciones'}`, KZ = { f: 'f', prod: 'prod', inf: 'inf', dur: 'dur', tema: 'tema', mom: 'camp' };
   const MEM = new Map(), ide = (x, E) => [x.k, x.v, E.red && E.red.v, E.pau && E.pau.v, E.f && E.f.v === 'Story'].join('·');
   /* Una parte sola, contra lo demás de su misma red (y con la misma pauta, si ya se sabe) */
-  function juzga(x, E) { const id = ide(x, E); if (MEM.has(id)) return MEM.get(id); const st = E.f && E.f.v === 'Story', T = BASE.filter(p => isSt(p) === st && (!E.red || E.red.t(p)) && (!E.pau || E.pau.t(p)) && (!x.dom || x.dom(p))), a = T.filter(x.t), S1 = new Set(a), b = T.filter(p => !S1.has(p)), r = { x, n: a.length, a, st: 'nada', L: a };
+  function juzga(x, E) { const id = ide(x, E); if (MEM.has(id)) return MEM.get(id); const st = !!(E.f && E.f.v === 'Story'), T = BASE.filter(p => isSt(p) === st && (!E.red || E.red.t(p)) && (!E.pau || E.pau.t(p)) && (!x.dom || x.dom(p))), a = T.filter(x.t), S1 = new Set(a), b = T.filter(p => !S1.has(p)), r = { x, n: a.length, a, st: 'nada', L: a };
     if (a.length) { const R = Z.piensa({ a, b, mk: 'ber', M, k: KZ[x.k] || x.k, skip: x.k === 'tema' || x.k === 'mom' ? ['camp', 'etapa', 'una', 'prod'] : x.k === 'prod' ? ['camp', 'etapa'] : [] }); r.R = R; r.st = R.st; if (R.main) { r.w = R.main.w; r.l = R.main.l; r.m = R.main.n; r.dir = R.dir; } }
     const s = sujeto(x, E), s2 = deQue(x, E), m = r.m || 0, w = r.w || 0; let g = 'ap', h = '', d = '';
     if (!r.n) { h = `${s2} no hay nada todavía.`; d = 'Sería la primera vez.'; g = 'nv'; }
@@ -185,7 +185,7 @@ window.EMAA = (() => {
     Object.assign(r, { g, h, d }); MEM.set(id, r); return r; }
 
   /* Las publicaciones que más se parecen: pesa más el tema y la red que lo demás. Es rápido, así que corre mientras la persona escribe */
-  function cerca(E) { const P1 = partes(E), st = E.f && E.f.v === 'Story', T = BASE.filter(p => isSt(p) === st), tot = P1.reduce((s, x) => s + x.w, 0) || 1, cl = P1.filter(x => x.k === 'tema' || x.k === 'mom' && x.fecha || x.k === 'prod' || x.k === 'inf');
+  function cerca(E) { const P1 = partes(E), st = !!(E.f && E.f.v === 'Story'), T = BASE.filter(p => isSt(p) === st), tot = P1.reduce((s, x) => s + x.w, 0) || 1, cl = P1.filter(x => x.k === 'tema' || x.k === 'mom' && x.fecha || x.k === 'prod' || x.k === 'inf');
     const L = []; T.forEach(p => { let s = 0, m = [], c = 0; P1.forEach((x, i) => { if (x.t(p)) { s += x.w; m.push(i); if (cl.includes(x)) c++; } }); if (!m.length || cl.length && !c) return; if (E.pau && E.pau.t(p)) s += .4; L.push({ p, s, m }); });
     L.sort((a, b) => b.s - a.s || (er(b.p) || 0) - (er(a.p) || 0));
     /* No más de tres de la misma serie, para que se vean ideas distintas */
