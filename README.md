@@ -908,3 +908,10 @@ Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienz
 - **La proyección dice de dónde sale.** `camino.js`: sin publicaciones del mes avisa que es una proyección hecha con lo de antes; con menos de cinco, que casi toda sale de lo de antes.
 - **Hoy no repite una cuenta cara.** El aviso de pauta (`eaPaut` en `aviso.js`) comparaba cada publicación con sus parecidas en cada entrada a Hoy; ahora lo hace una vez por corte de la base.
 - **Semana que cruza el año.** `wkDatesY` (`views.js`) escribe los dos años en el reporte semanal y en su PowerPoint.
+
+### Tres detalles y la prueba de fluidez (1-ene)
+
+- **Comparar con muy poco.** Si un lado de una comparación tiene una o dos publicaciones, EMA deja las cifras a la vista y dice que todavía no alcanza (`thin` en `escena.js`).
+- **Miniatura de un post de texto.** Ya no intenta escribir el copy en 42 px: lleva el dibujo de renglones con el color de su red.
+- **«Por formato» en el Mapa.** Los renglones de la tarjeta lateral ya no se estiran para llenar el alto del árbol.
+- **Fluidez.** Los avisos de Hoy ya no hacen cuentas sobre toda la base en el cuadro de entrada (`eaPaut` se calcula en un rato libre, `eaDates` una vez por día); Creatividad vuelve a prepararse en reposo cuando cambia el periodo (`creSig`); en computadora el trabajo de fondo espera un segundo tras cada cambio, y la medida de la barra de la página espera a que nada se mueva. La prueba de fluidez avisa del movimiento igual que un toque real, para que el trabajo de fondo no se cuele en la medición.

@@ -30,6 +30,6 @@
     t.e.addEventListener('pointermove', e => { if (!t.dg || !t.run) return; const v = t.dg.s + ((t.ax === 'y' ? e.clientY : e.clientX) - t.dg.p) / t.run * t.max; if (t.ax === 'y') t.el.scrollTop = v; else t.el.scrollLeft = v; });
     const end = () => { if (!t.dg) return; t.dg = null; t.e.classList.remove('dg'); on(t, 900); }; t.e.addEventListener('pointerup', end); t.e.addEventListener('pointercancel', end); });
   /* La de la página se vuelve a medir cuando cambia el alto del tablero o de la ventana */
-  let pT = 0; const page = () => { pT = 0; pg.e.classList.toggle('no', !size(pg)); draw(pg); }, pageSoon = () => { pT = pT || setTimeout(page, 120); };
+  let pT = 0; const page = () => { pT = 0; pg.e.classList.toggle('no', !size(pg)); draw(pg); }, pageSoon = () => { pT = pT || setTimeout(function go() { typeof resting === 'function' && !resting() ? (pT = setTimeout(go, 200)) : page(); }, 120); }; /* medir la página obliga a calcularla entera: espera a que termine lo que se esté moviendo */
   new ResizeObserver(pageSoon).observe(document.body); addEventListener('resize', pageSoon); page();
 })();
