@@ -69,6 +69,7 @@
     return warm('base.js').then(() => { const w = worker(); return w ? new Promise((ok, no) => { const id = ++seq; wait.set(id, { ok, no, again: () => here().then(ok, no) }); w.postMessage({ id, op, a }); }) : here(); })
       .catch(e => { if (e.relogin) try { sessionStorage.removeItem(AUTH_KEY); } catch (x) {} throw e; }); };
   window.smxFollowers = () => folMem || (folMem = (folSeed ? Promise.resolve(folSeed) : call('fol')).catch(e => { folMem = null; throw e; }));
+  window.smxPal = () => (folSeed && folSeed.pal) || []; /* cómo le dicen a las cosas en el equipo (pestaña Palabras) */
   window.smxLan = () => (folSeed && folSeed.lan) || []; /* el lanzamiento anotado en la pestaña Metas */
   /* La memoria del equipo (pestaña Memoria). smxMem() es lo último que se leyó; smxMem(1) la vuelve a leer en ese momento */
   window.smxMem = now => { if (!now) return folSeed && folSeed.mem || null; return call('mem').then(m => { memSet(m); return m; }); }; const memSet = m => { const j = JSON.stringify(m); if (!folSeed || JSON.stringify(folSeed.mem || null) === j) return; folSeed.mem = m; try { typeof memoNew === 'function' && memoNew(); } catch (e) {} };
@@ -141,7 +142,7 @@
   async function sync() {
     if (pend) return trySoft(); if (syncing || !cur) return; if (!auth || auth.exp < Date.now() + 20e3) return pill('exp');
     syncing = true; pill('syn');
-    try { const q = await call('sync', cur.rawSig, cur.sig); if (q.data) pend = 'data'; else { cur.rawSig = q.rs; q.mem !== undefined && memSet(q.mem); }
+    try { const q = await call('sync', cur.rawSig, cur.sig); if (q.data) pend = 'data'; else { cur.rawSig = q.rs; q.mem !== undefined && memSet(q.mem); if (q.pal && folSeed) folSeed.pal = q.pal; }
       syncAt = Date.now(); if (!pend && await pageAge()) pend = 'code';
       pend === 'code' && newVer(); pill(pend ? 'new' : 'ok'); pend && trySoft();
     } catch (e) { pill(e.relogin ? 'exp' : 'err'); }
