@@ -141,6 +141,8 @@ window.EMAC = (function () {
     [/\bque (?:hicimos|hubo|paso) (?:de )?(?:diferente|distinto)\b(.*)/g, 'por que nos fue asi $1'],
     [/\bpor que\b.*\b(?:er|engagement|interaccion)\b.*\bpauta\b.*|\bpor que\b.*\bpauta\b.*\b(?:er|engagement)\b.*/g, 'er basico organico contra con pauta'],
     [/\b(?:estamos|vamos|andamos) (?:mejor|peor|igual) que (?:el |la )?(mes|semana|ano) (?:pasad[oa]|anterior)\b/g, 'interacciones basicas y er basico vs $1 anterior'],
+    /* «Las metas», sin decir seguidores, son las dos de contenido: ER básico y VTR */
+    [/^(?!.*\b(?:seguidores|followers|comunidad|suscriptores)\b)(.*)\bcumpl\w+ (?:con )?(?:todas )?(?:las|nuestras|ambas|las dos) metas\b/, '$1cumplimos los kpis'],
     [/^ (?:como )?(?:vamos|estamos|andamos) (?:bien|mal|en (?:las )?metas?|de metas?|con las metas?)(?: o (?:bien|mal))? $/g, ' cumplimos los kpis '],
     [/\b(?:en )?cuanto tiempo (?:pierdo|perdemos|se va|aguanta|se queda) (?:a )?(?:la gente|la audiencia)?/g, 'tiempo promedio de vista '],
     [/\b(?:el |los )?copys? (?:cortos?|largos?) o (?:cortos?|largos?)(?: funcionan?)?(?: mejor)?|\bcuant[oa]s (?:palabras|caracteres)\b.*\bcopys?\b/g, 'que largo del copy funciona mejor'],
