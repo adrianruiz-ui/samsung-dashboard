@@ -73,6 +73,6 @@ window.EMAY = (() => {
   /* Cómo caben n tarjetas en un rectángulo sin dejar huecos: columnas completas, de izquierda a derecha (o de abajo hacia arriba) */
   function mosaico(n, w, h, prop = .72) { let f = Math.max(1, Math.round(Math.sqrt(n * h * prop / w))); f = Math.min(f, n); const c = Math.ceil(n / f); return { c, f, w: w / c, h: h / f }; }
   /* Uno solo para todas las escenas: nunca hay dos a la vez, y así el equipo prepara la tarjeta de video una vez */
-  let UNO = null; function comun(box, antes) { if (!UNO || !UNO.ok) UNO = crea(box, { n: 6000, antes, dpr: innerWidth < 760 ? 2 : 2 }); else box.insertBefore(UNO.cv, antes || null); return UNO; }
+  let UNO = null; function comun(box, antes) { if (!UNO || !UNO.ok) UNO = crea(box, { n: 16000, antes }); else box.insertBefore(UNO.cv, antes || null); return UNO; }
   return { crea, comun, mosaico, F, grupo };
 })();
