@@ -102,7 +102,7 @@ window.EMAC = (function () {
     { id: 'nostalgia', n: 'Nostalgia', q: /\bnostalgia\b|\bnostalgic[oa]s?\b|\bretro\b|\by2k\b/, b: /nostalgi|throwback|\bretro\b|\by2k\b|cuando eramos/ }
   ];
   const TX = Object.fromEntries(T.map(z => [z.id, z]));
-  /* Lo que se lee de cada publicación para reconocer un tema: nombres de campaña y subcampaña, Signal y su texto (la base solo trae el de TikTok, X y Threads) */
+  /* Lo que se lee de cada publicación para reconocer un tema: nombres de campaña y subcampaña, Signal y su copy */
   const TXT = new WeakMap(), txt = p => { let t = TXT.get(p); if (t == null) TXT.set(p, t = fold([p.campaign, p.subcampaign, p._lab && p._lab.Signal, p.copy].filter(Boolean).join(' | ')).toLowerCase().replace(/dia ?mundial ?/g, 'dia ')); return t; };
   const has = z => { if (!z._m) z._m = new WeakMap(); return p => { let v = z._m.get(p); if (v == null) z._m.set(p, v = z.b.test(txt(p))); return v; }; };
   T.forEach(z => { z.test = has(z); });
