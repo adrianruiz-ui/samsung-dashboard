@@ -5,7 +5,8 @@
    La tarjeta (`.cv.tkc`) enseña la portada al instante y «Ver aquí» monta el reproductor detrás; si TikTok no lo abre, la portada se queda y el botón pasa a ser la liga. */
 const COVR = new Map(), COVU = new Map(), COVP = new Map(), COVH = new Set(), COVC = 'smx-tiktok-1'; let covQ = [], covT = 0, covN = 0, covAt = -1e9;
 const covOf = u => (String(u || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1] || '', covHas = id => !!id && COVR.has(id);
-const covSet = l => { COVR.clear(); l.forEach((id, i) => id && COVR.set(id, i + 2)); };
+/* Los números son renglones de «Portadas»; los que empiezan con «o», de «Otras redes» (Instagram, Facebook, X, Threads y LinkedIn) */
+const covSet = l => { COVR.clear(); const c = l.indexOf('|'); l.forEach((id, i) => id && id !== '|' && COVR.set(id, c >= 0 && i > c ? 'o' + (i - c + 1) : i + 2)); };
 try { covSet((localStorage.getItem('smx-cov') || '').split(',')); } catch (e) {}
 /* La lista se revisa al abrir y después, cuando mucho, cada diez minutos */
 function covIx(force, first) { if (!window.smxCov || !first && (document.hidden || !force && performance.now() - covAt < 6e5)) return Promise.resolve(); covAt = performance.now();

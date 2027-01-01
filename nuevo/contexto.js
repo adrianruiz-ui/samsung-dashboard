@@ -102,7 +102,7 @@ window.EMAC = (function () {
     { id: 'nostalgia', n: 'Nostalgia', q: /\bnostalgia\b|\bnostalgic[oa]s?\b|\bretro\b|\by2k\b/, b: /nostalgi|throwback|\bretro\b|\by2k\b|cuando eramos/ }
   ];
   const TX = Object.fromEntries(T.map(z => [z.id, z]));
-  /* Lo que se lee de cada publicación para reconocer un tema: nombres de campaña y subcampaña, Signal y su texto (la base solo trae el de TikTok, X y Threads) */
+  /* Lo que se lee de cada publicación para reconocer un tema: nombres de campaña y subcampaña, Signal y su copy */
   const TXT = new WeakMap(), txt = p => { let t = TXT.get(p); if (t == null) TXT.set(p, t = fold([p.campaign, p.subcampaign, p._lab && p._lab.Signal, p.copy].filter(Boolean).join(' | ')).toLowerCase().replace(/dia ?mundial ?/g, 'dia ')); return t; };
   const has = z => { if (!z._m) z._m = new WeakMap(); return p => { let v = z._m.get(p); if (v == null) z._m.set(p, v = z.b.test(txt(p))); return v; }; };
   T.forEach(z => { z.test = has(z); });
@@ -201,7 +201,7 @@ window.EMAC = (function () {
     'Tiempo promedio de vista': ['Cuántos segundos se queda la gente viendo el video.', 'Columna «T. Prom. Vista», promediada entre los posts que traen el dato.'],
     'CTR': ['De la gente que lo vio, cuánta acabó dando clic.', 'Clics entre alcance, solo en posts con clics registrados.'] };
   const GLO = [[/\b(?:hooks?|ganchos?)\b/, 'Hook', 'Lo primero que se ve o se oye en un video: decide si la gente se queda o sigue de largo.', 'En la base va en la columna «Gancho visual».'], [/\bcta\b|\bcall to action\b|\bllamados? a la accion\b/, 'CTA', 'Lo que le pides a la gente que haga: comenta, guarda, entra a la liga.', 'En la base va en «Acción que pide».'],
-    [/\bcopys?\b/, 'Copy', 'El texto que acompaña al contenido.', 'La base solo trae el de TikTok, X y Threads.'], [/\binsights?\b/, 'Insight', 'Algo que la gente siente o hace, y que explica por qué un contenido le importa.', ''], [/\bugc\b/, 'UGC', 'Contenido hecho por la gente, no por la marca.', ''],
+    [/\bcopys?\b/, 'Copy', 'El texto que acompaña al contenido.', ''], [/\binsights?\b/, 'Insight', 'Algo que la gente siente o hace, y que explica por qué un contenido le importa.', ''], [/\bugc\b/, 'UGC', 'Contenido hecho por la gente, no por la marca.', ''],
     [/\bsignals?\b/, 'Signal', 'El momento o el tema de la cultura con el que se conecta un contenido.', 'Es una columna de la base; se llena al clasificar cada publicación.'], [/\balgoritmo\b/, 'Algoritmo', 'La parte de cada red que decide a quién enseñarle qué. No lo vemos por dentro: solo vemos lo que pasó después.', ''],
     [/\bviral(?:es)?\b/, 'Viral', 'No hay un número oficial. Aquí conviene comparar contra lo normal de cada red.', 'Pregúntame «¿cuánto es normal en TikTok?».'], [/\bawareness\b/, 'Awareness', 'Que más gente conozca o se acuerde de algo. Se mira con el alcance.', ''], [/\bretencion\b/, 'Retención', 'Qué tanto se queda la gente en un video. Aquí la medimos con el VTR.', '']];
   const glosa = text => { const t = fold(text).toLowerCase(); if (!/\bque (?:es|son|significan?|quiere decir)\b|\ba que se refiere/.test(t)) return null; const g = GLO.find(z => z[0].test(t)); return g ? [g[1], g[2], g[3]] : null; };
