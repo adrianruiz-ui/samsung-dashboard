@@ -891,27 +891,13 @@ Una revisión cuadro por cuadro mostró de dónde venían los números que «sal
 - **Detalles**: «0%» en lugar de «0.0%» cuando ninguna publicación llega a la meta (`shareTxt`); la tarjeta de influencer sin contenidos ya no deja un hueco (`#mzN>div:empty`); en «Cuántas publicaciones llegan a la meta» la base de las barras llega hasta donde llega la línea de la meta (`.rkw::after`).
 - **Ventana de 1024 de ancho** (media pantalla de una laptop, tableta acostada): en Resultados la fila de redes de «Promedios» y en Control las dos columnas de etiquetado empujaban la página hacia un lado (49 y 10 px de desplazamiento horizontal). La fila de redes se recorre dentro de su caja, los encabezados largos de esa tabla se parten y ya se ve la columna de alcance, y las columnas de etiquetado usan `minmax(0, …)`. En 1280, 1470 y 1920 no había desbordes (a 1920 el tablero usa `zoom`, así que `scrollWidth` parece mayor que la ventana sin serlo: comprobar con `scrollTo`).
 
-### Icebergs en el Mapa de campañas (31-dic)
-
-El Mapa tiene dos vistas (pastillas Icebergs / Árbol). Icebergs es el resumen por campaña; el árbol, contenido por contenido. Las dos usan el mismo árbol de datos (`MP.tree`), los mismos filtros y la barra de semanas. El «Horizonte» en 2D se retiró.
-
-- `nuevo/ice.js` (módulo ES, se carga solo al abrir la vista, igual que `h3d.js`): escena en three.js con cielo, mar cortado al frente y hielo en shader. `mapa.js` le pasa los datos con `iceSync`. Sin WebGL, el Mapa cae al árbol.
-- El agua es el KPI (ER básico 5% en feed de Instagram, VTR 25% en videos de 0 a 30 s). De cada iceberg asoma el volumen de los contenidos que lo superan y queda hundido el de los que no; cada contenido ocupa el mismo volumen en todos (`bergGeo` calcula el volumen exacto de cada mitad).
-- Ocho al frente, hasta doce más en la bruma. Tocar un iceberg abre sus subcampañas; los que más rebasan el KPI flotan arriba en pantallas Galaxy (rótulos y pantallas son HTML sobre el lienzo, así las portadas no chocan con CORS); tocar una pantalla abre la ficha de siempre.
-- En ER básico se ven también las demás redes (sin Stories). No cuentan para el KPI: en el árbol son hojas lilas y en los icebergs, placas a ras del agua. Cada una se compara con la mediana del ER básico de su propia red en el periodo (`MP.xm`, `mapHi`): lila claro o placa gruesa si queda arriba. La galería tiene la pestaña «Otras redes».
-- «Solo los que superan el KPI» y la galería de ganadores siguen igual; el titular cuenta cuántos superaron el KPI y de dónde salieron más.
-
 ### El Mapa queda solo con el árbol (31-dic)
 
-Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienzo. Los icebergs (`ice.js`) y el árbol 3D (`tree3d.js`) quedan apagados y no se descargan: `MP.view` arranca en `'t'`, las pastillas `#mpX` están ocultas y `T3ON = false`. El ciclo de dibujo tiene un latido (`mapKick`): si el navegador suelta el cuadro pendiente al dormir la pestaña, se vuelve a pedir y el árbol no se queda en blanco.
+Por decisión del equipo el Mapa de campañas usa únicamente el árbol en lienzo (`mapa.js`). Las vistas de icebergs y de árbol en 3D se retiraron del todo el 1-ene: ya no existen `ice.js` ni `tree3d.js`, ni sus pastillas, estilos o textos de ayuda (siguen en el historial de git por si se quisieran recuperar). En ER básico el árbol muestra también las demás redes, sin Stories: no cuentan para el KPI y cada una se compara con la mediana del ER básico de su propia red en el periodo (`MP.xm`, `mapHi`). El ciclo de dibujo tiene un latido (`mapKick`): si el navegador suelta el cuadro pendiente al dormir la pestaña, se vuelve a pedir y el árbol no se queda en blanco.
 
-### Árbol en 3D (31-dic)
+### Revisión de fin de día (1-ene)
 
-> Apagado el 31-dic: Adrian prefirió el árbol anterior, en lienzo. El código queda en `tree3d.js`; se enciende con `T3ON = true` en `mapa.js`.
-
-La vista «Árbol» del Mapa se dibuja en 3D con `nuevo/tree3d.js` (módulo ES, se carga solo al abrirla). `mapa.js` arma ramas, hojas y colores con `t3Sync` a partir de `MP.tree`; el módulo solo dibuja. Mientras carga, o sin WebGL, se ve el árbol en lienzo de siempre (`mapFrame`).
-
-- Cada hoja es una publicación (malla instanciada): altura = su indicador, tamaño = alcance, color = contra el KPI (o lila, contra lo típico de su red). El aro de luz es el KPI.
-- Madera en tubos con textura de corteza hecha en lienzo, sombras reales en escritorio (sin sombras en táctil), tema de noche y de día.
-- Tocar una hoja abre la ficha; el rótulo de una rama la abre y muestra sus subramas; el buscador marca la pieza con un halo. Semanas, filtros, «Solo los que superan el KPI», acercar y «Desde arriba» siguen mandando desde `MP`.
-- Los rótulos van en columnas a los lados; si el lienzo mide menos de 1000 px, en una tira que se desliza abajo.
+- **EMA, CTR por publicación**: la lista «Las más altas en CTR» y el aviso de pocos datos todavía pedían impresiones, aunque el CTR ya es clics entre alcance. Ahora piden alcance (`ask-engine.js`, `pv` del CTR). Una publicación con clics registrados cuenta en el CTR aunque el suyo redondee a 0.00%.
+- **EMA, «en 2027» en la orilla del año**: un año pedido por su nombre iba por el año de la semana, así que el 1 y 2 de enero (semana 53) quedaban en el año anterior y «¿cómo vamos en 2027?» contestaba que no había nada. `perYear` (`ask-engine.js`) sigue la regla del tablero: año y mes por fecha, semana entera.
+- **EMA no declara ganador sin razonar**: cuando la comparación no pasó por `razona.js` (una semana, un mes, los temas), la respuesta ya no dice «es lo que mejor funciona»; dice quién va arriba y que es una pista (`soft`, en `escena.js`).
+- **Redacción**: «Va 1 publicación», en singular, en la proyección del mes (`camino.js`).
