@@ -977,3 +977,19 @@ Los puntos numerados del relato de Hoy tenían la cifra 2 px arriba del centro e
 - El mismo recorte va en los botones de solo texto. No cambia su tamaño, salvo los que ocupan dos renglones, que quedan unos 7 px más bajos.
 - Lupa, recargar y luna: su dibujo no estaba al centro de su propio lienzo.
 - Cómo se midió: se compara cada pantalla con y sin el contenido de las cajas, y se mide el margen de lo dibujado, no el de la caja. Siete espacios y 22 ventanas, a 1,920, 1,470 y 402 de ancho. Queda a lo más 1 px de pantalla de diferencia entre arriba y abajo en las cifras dentro de círculos, con alguna excepción de 2 por el redondeo del propio navegador.
+
+### La nube de copys (1-ene, `nuevo/palabras.js` y `nuevo/nube.js`)
+
+Capítulo 8 de Creatividad: de qué hablan los copys y qué palabras andan mejor. Las dos piezas se cargan al llegar al capítulo o cuando alguien se lo pregunta a EMA. Sin IA y sin librerías.
+
+- **Leer los copys** (`palabras.js`, `PAL`): cuenta conceptos, no palabras sueltas. `TEMAS` es una lista escrita y revisable, un renglón por concepto: `Nombre|formas de decirlo`. Junta variantes (singular, plural, con y sin acento), quita el relleno y reparte por tema. Los equipos se arman con regla, así que un modelo nuevo entra solo. Lo que se repite y no está en la lista aparece en «Más palabras».
+  - **Enseñarle un concepto**: agregar su renglón en el tema que toca. Se escribe sin acentos y en minúsculas; las formas se separan con `|`.
+  - `poco` lee la base en pedacitos para no detener el teléfono; `arma` termina de un jalón lo que falte.
+- **La escena** (`nube.js`, `NUBE`): un lienzo 2D. Cada punto es un copy; al tocar una palabra, sus copys forman un anillo. Arrastrar una palabra sobre otra las junta.
+  - **Por tema**, **Por resultado** (a la derecha, arriba de lo normal), **En tendencia** (contra el periodo anterior; en el año, las últimas 8 semanas contra las 8 previas) y **Con la gente** (lo que escribimos frente a lo que comentan, nunca mezclados).
+  - **Lo normal** se calcula por red, formato y pauta. Sin separar la pauta, las veces salen mal.
+  - El color de resultado pide 8 copys o más. Con menos, la palabra se queda en lila y no se concluye nada.
+  - Obedece al centro de control. «Mi brief» se guarda solo en el navegador de quien lo arma.
+  - El dibujo se duerme cuando nada se mueve, cuando la sección no está a la vista y con la pestaña escondida. Con «reducir movimiento» no hay vuelos.
+- **EMA** (`palabras` en `charla.js`): «¿qué palabras jalan en Instagram en julio?», «¿qué palabras están en tendencia?», «¿de qué habla la gente y nosotros no?», «¿cómo le va a la palabra…?». Contesta con cifras y un botón que abre la nube con esa misma selección. Va antes que `dicen`.
+- **Desde el Estudio de copy**: «Verlo en la nube» traza el texto escrito sobre las palabras de la base.
