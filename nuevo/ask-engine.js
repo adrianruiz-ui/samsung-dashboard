@@ -887,7 +887,7 @@ function askValue(posts, mk, mode, st) {
       return { v: s[mk], n, mode: 'rate' };
     }
 const askModeLabel = (mk, mode) => {
-      const M = ASK_METRICS[mk];
+      const M = ASK_METRICS[mk]; if (M.kind === 'count') return M.label; /* contar publicaciones no lleva «promedio por post» */
       if (mode === 'avg') return M.kind === 'avg' ? (/promedio/i.test(M.label) ? M.label : `${M.label} promedio`) : `${M.label} promedio por post`;
       if (mode === 'median') return `${M.label} · mediana por post`;
       if (mode === 'max') return `${M.label} máximo`;
