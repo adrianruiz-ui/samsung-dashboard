@@ -82,7 +82,7 @@ select{background:var(--soft);border:0;border-radius:999px;padding:8px 12px;font
 .eyebrow{font-size:12px;color:var(--ink2);font-weight:500}
 .term{border-bottom:1px dotted var(--neu);cursor:help}
 h2{font:600 17px/1.25 var(--display);margin:2px 0 0;letter-spacing:-.01em;text-wrap:balance}
-h2 .wd{display:inline-block;white-space:pre}h2 .wd.chg{animation:word .45s var(--ease)}
+h2 .wd{display:inline-block;white-space:pre}h2 .wd.chg{animation:word .45s var(--ease) backwards}
 @keyframes word{from{transform:translateY(6px);opacity:0}}
 .more{flex:none;width:32px;min-height:32px;height:32px;border-radius:50%;color:var(--ink2);font-size:18px;line-height:1}
 .more:hover{background:var(--soft)}
@@ -90,6 +90,7 @@ h2 .wd{display:inline-block;white-space:pre}h2 .wd.chg{animation:word .45s var(-
 .menu button{text-align:left;padding:10px 12px;border-radius:var(--r3);font-size:13px}.menu button:hover{background:var(--soft)}
 .big{font:500 52px/1 var(--display);letter-spacing:-.03em;display:flex;align-items:baseline}
 .big small{font-size:26px;margin-left:2px}
+.ns{display:inline-block;font-style:normal;text-align:center;white-space:pre}
 .roll{display:inline-flex;height:1em;overflow:hidden;font-variant-numeric:normal}.roll i{display:block;font-style:normal;height:1em;overflow:hidden;text-align:center;transition:width .35s cubic-bezier(.2,.8,.2,1)}.roll i b{display:block;font-weight:inherit;will-change:transform;margin:0 -1em}.roll b span{display:block;height:1em;line-height:1em}
 .row{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--body);padding:6px 10px;border-radius:999px;white-space:nowrap;transition:background-color .4s,color .4s}
@@ -1865,6 +1866,8 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 .ask{padding-top:calc(4*var(--vh))}.askp{width:min(1160px,100%);max-height:calc(92*var(--vh))}
 .askh,.est{--ink:#FFF6EE;--ink2:#C6C4E8;--ink3:#ABA9D6;--line:rgba(255,232,214,.16);--soft:rgba(255,246,238,.08);--accent:#A1D9F5;--onac:#14133A;--emd:#FFB199;color:var(--ink)}
 .askh{background:#2A2878;border-bottom-color:var(--line)}.askh input{color:var(--ink);caret-color:var(--accent)}.askh input::placeholder{color:var(--ink3)}.askh .askesc:hover,.askh .askx:hover{color:var(--ink)}
+/* El botón de borrar guarda su lugar aunque no se vea: al aparecer hacía 12 px más alto el encabezado y toda la respuesta bajaba de golpe */
+.askh .askx[hidden]{display:block!important;visibility:hidden}
 .askb.sc{padding:0;gap:0}.est{padding:16px 28px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;background:radial-gradient(56% 96% at 0% 0%,color-mix(in srgb,var(--gc,#5B59C9) 32%,transparent),transparent 68%),linear-gradient(180deg,#2A2878,#17163F 84%)}
 .esb{padding:24px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}.esb:empty{display:none}
 .esU1{display:grid;gap:8px;font-size:12px}.esAv{margin:0;font-size:13px;color:#FFD9C7}.esU1 .emch .lnk{margin-left:6px;color:var(--accent)}.esC1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink2)}.esC1>span{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line)}.esC1>span:has(button){padding-right:2px}.esC1>span button{min-width:24px;min-height:24px;color:var(--ink3);font-size:14px;line-height:1}.esC1>span button:hover{color:var(--ink)}.esC1 em{font-style:normal;color:var(--ink3);margin-left:6px}.esC1 .lnk{color:var(--accent);font-size:12px}

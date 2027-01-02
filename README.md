@@ -1008,3 +1008,13 @@ Capítulo 8 de Creatividad: de qué hablan los copys y qué palabras andan mejor
   - El dibujo se duerme cuando nada se mueve, cuando la sección no está a la vista y con la pestaña escondida. Con «reducir movimiento» no hay vuelos.
 - **EMA** (`palabras` en `charla.js`): «¿qué palabras jalan en Instagram en julio?», «¿qué palabras están en tendencia?», «¿de qué habla la gente y nosotros no?», «¿cómo le va a la palabra…?». Contesta con cifras y un botón que abre la nube con esa misma selección. Va antes que `dicen`.
 - **Desde el Estudio de copy**: «Verlo en la nube» traza el texto escrito sobre las palabras de la base.
+
+### Cifras que cuentan sin moverse, encabezado de EMA y titulares (2-ene)
+
+Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono):
+
+- **Causa de los «números que saltan»**: las cifras que cuentan cambiaban de ancho en cada cuadro (los dígitos de Poppins y Montserrat no miden lo mismo, y «0» crece hasta «7,093,236»), así que empujaban lo que tenían al lado (en EMA hasta 40 px) y bailaban si estaban centradas (tacómetros).
+- **`numTx(el, textoDeEsteCuadro, textoFinal)`** en `core.js`: mientras cuenta, cada signo va en una casilla `.ns` con el ancho del signo final que le toca, contadas desde la derecha; al terminar queda texto normal. Lo usan `count()`, los tacómetros de `report.js`, los seguidores de Hoy y las cifras de las escenas de EMA (`data-cu` en `escena.js`). **Regla**: ninguna cifra se escribe cuadro a cuadro con `textContent`.
+- **Encabezado de EMA**: el botón de borrar la pregunta guarda su lugar aunque esté oculto; al aparecer hacía 12 px más alto el encabezado y toda la respuesta bajaba de golpe.
+- **Titulares (`head`)**: el texto nuevo entra de una vez y solo espera la animación de las palabras que cambian. Antes cambiaba 240 ms después que el resto y, si pasaba de dos renglones a uno, la tarjeta brincaba tarde.
+
