@@ -370,7 +370,7 @@ window.EMAH = (() => {
       if (k === 'filtraPor') { const z = m[1].trim(); if (!api.read(z, 1).has) continue; return { as: `Filtra por ${z}`, id: k }; }
       if (k === 'seccion') { const s = SECR.find(q => q[1].test(m[1])); if (!s) continue; return carta(secc(s[0]), k, api, / ya no| quitaron| extrano| que paso con/.test(t) && s[0] === 'map' ? 'El árbol sigue aquí, en Mapa de campañas.' : ''); }
       if (k === 'bench') return { as: `¿${m[1].replace(' ', '.')}% de ${m[2] === 'vtr' ? 'VTR' : 'ER'} es bueno?`, id: k };
-      if (k === 'consin') return { as: `con ${m[1]} contra sin ${m[1]}`, id: k };
+      if (k === 'consin') { const r = t.slice(m.index + m[0].length).trim(); /* lo que sigue también cuenta: «por formato», «en julio» */ return { as: `con ${m[1]} ${/^(?:por|en|para|de) (?:cada )?(?:formatos?|red(?:es)?|plataformas?|mes(?:es)?|etapas?|campanas?|productos?|tipos?)\b/.test(r) ? 'o' : 'contra'} sin ${m[1]}${r ? ' ' + r : ''}`, id: k }; }
       if (k === 'menos') return { as: `Las 10 publicaciones con menor ER básico de ${YEAR}`, id: k };
       if (k === 'gusto' && /\b(?:mas|menos)\b/.test(m[1])) continue;
       return carta(V[k](m, t, api, raw), k, api); }
