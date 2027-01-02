@@ -89,9 +89,9 @@ function rateAdd(r, p) {
       const bad = p._flags || [];
       if (bad.length) r.flagged += 1;
       if (p.reach > 0 && !bad.includes('er')) {
-        // v59 — ER total = MEDIANA por post, sin Stories. Incluye reproducciones y
-        // no tiene techo (hay posts de 100,000%), así que el promedio se dispara;
-        // la mediana describe el post típico sin que la pauta domine.
+        // ER con views = promedio por post, sin Stories, igual que el dashboard.
+        // No tiene techo (hay posts de 100,000%): ask.js avisa cuando unos pocos
+        // jalan el promedio y dice cuánto trae la publicación de en medio.
         if (p.er != null && p.format !== 'Stories') {
           r.er_num += p.er;
           r.er_den += 1;
@@ -125,7 +125,7 @@ function rateAdd(r, p) {
     }
 function rateFinal(r) {
       return {
-        er_avg:       r.er_vals.length ? medianOf(r.er_vals) : 0,
+        er_avg:       r.er_vals.length ? r.er_vals.reduce((a, b) => a + b, 0) / r.er_vals.length : 0,
         basic_er_avg: r.ber_den ? r.ber_num / r.ber_den : 0,
         ctr_avg:      r.ctr_den ? (r.ctr_num / r.ctr_den) * 100 : 0,
         vtr_avg:      r.vtr_den ? r.vtr_num / r.vtr_den : 0,
@@ -840,7 +840,7 @@ const ASK_METRICS = {
       followers:   { label: 'Nuevos seguidores', kind: 'sum', field: 'new_followers', fmt: fmt },
       ber:         { label: 'ER básico',         kind: 'rate', pct: true, fmt: askPct, agg: 'basic_er_avg', how: 'promedio por post, sin Stories',
                      pv: (p) => askOkRate(p) && p.basic_er != null ? p.basic_er : null },
-      er:          { label: 'ER total',          kind: 'rate', pct: true, fmt: askPct, agg: 'er_avg', how: 'mediana por post, sin Stories',
+      er:          { label: 'ER con views',          kind: 'rate', pct: true, fmt: askPct, agg: 'er_avg', how: 'promedio por post, sin Stories',
                      pv: (p) => askOkRate(p) && p.er != null ? p.er : null },
       vtr:         { label: 'VTR',               kind: 'rate', pct: true, fmt: askPct, agg: 'vtr_avg', how: 'promedio por video, como la BDD',
                      pv: (p) => p.vtr != null && isFinite(p.vtr) ? p.vtr : null },
@@ -917,6 +917,7 @@ const ASK_GROUPS = {
       influencer: { label: 'Influencer', key: (p) => askIsInfl(p) && p.influencer_name ? String(p.influencer_name).trim() : null },
       month:    { label: 'Mes', key: (p) => { const o = askD(p); return o.y && o.m ? o.y * 100 + o.m : null; }, show: (v) => `${MONTH_NAMES[v % 100 - 1]} ${Math.floor(v / 100)}`, order: (v) => v, chrono: true },
       week:     { label: 'Semana', key: (p) => askD(p).wk, show: (v) => { const [a] = askWkRange(v); return `S${v % 100} '${String(Math.floor(v / 100)).slice(2)} · ${askDS(a)}`; }, order: (v) => v, chrono: true },
+      quarter:  { label: 'Trimestre', key: (p) => { const o = askD(p); return o.y && o.m ? o.y * 10 + Math.ceil(o.m / 3) : null; }, show: (v) => `T${v % 10} ${Math.floor(v / 10)}`, order: (v) => v, chrono: true },
       year:     { label: 'Año', key: (p) => perYear(p), order: (v) => v, chrono: true },
       dow:      { label: 'Día de la semana', key: (p) => askD(p).dow, show: (v) => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][v], order: (v) => (v + 6) % 7 },
       hour:     { label: 'Horario', key: (p) => { if (!POSTTIME_PLATS.includes(p.platform)) return null; const ms = postTimestamp(p.link); if (ms == null) return null; const b = bandOf(mxDayHour(ms).h); return b >= 0 ? b : null; },
@@ -983,6 +984,7 @@ const ASK_GROUP_RX = [
       ['durb', /\bduracion (?:ideal|optima|perfecta)\b|\bpor duracion\b|\b(?:que|cual) duracion\b|\bcuanto (?:deben|debe|tienen que|tiene que|deberian|deberia|debemos) durar\b|\b(?:largo|duracion) (?:optim[oa]|ideal|perfect[oa])\b|\bmejor duracion\b|\bduracion (?:que|con) (?:mas|mejor)\b|\bque tan largos?\b/g],
       ['month', /\bpor mes(?:es)?\b|\bmes a mes\b|\bmensual(?:es|mente)?\b|\bcada mes\b|\b(?:que|cual|mejor|peor|en que) mes\b|\bmes (?:con|que) (?:mas|mejor|menos)\b/g],
       ['week', /\bpor semanas?\b|\bsemana a semana\b|\bsemanal(?:es|mente)?\b|\bcada semana\b|\b(?:que|cual|mejor|peor|en que) semana\b|\bsemana (?:con|que) (?:mas|mejor|menos)\b|\btendencia (?:de|del)\b(?= (?:la |el |los |las )?(?:alcance|vtr|er|engagement|interacciones|reproducciones|views|vistas|comentarios|seguidores|posts|publicaciones|impresiones))|\bevolucion\b|\bcomo ha (?:evolucionado|cambiado|ido)\b/g],
+      ['quarter', /\bpor trimestres?\b|\btrimestral(?:es|mente)?\b|\bcada trimestre\b|\btrimestre a trimestre\b|\b(?:que|cual|mejor|peor|en que) trimestre\b|\btrimestre (?:con|que) (?:mas|mejor|menos)\b/g],
       ['year', /\bpor anos?\b|\bano (?:contra|vs) ano\b|\bcada ano\b|\banual(?:es|mente)?\b/g],
       ['platform', /\b(?:por|cada|que|cual|cuales|mejor(?:es)?|peor(?:es)?|en que|de que|en cual) (?:red|redes|plataformas?)(?: sociales?)?\b|\b(?:red|plataforma) (?:con|que) (?:mas|mejor|menos)\b|\bpor red social\b/g],
       ['format', /\b(?:por|cada|que|cual|cuales|mejor(?:es)?|peor(?:es)?|en que|de que|tipo de) formatos?\b|\bformatos? (?:con|que) (?:mas|mejor|menos)\b|\bpor tipo de (?:post|publicacion)\b/g],
@@ -1017,7 +1019,7 @@ const ASK_TERMS = [
       ['dur', /\bduracion\b/],
     ];
 const ASK_DEFS = {
-      er: ['ER total', 'Interacciones totales (incluyen reproducciones) entre alcance; es la columna «ER Views %» del Sheet.', 'Como puede pasar de 100 % cuando hay muchas reproducciones, el dashboard usa la mediana por post y no cuenta Stories.'],
+      er: ['ER con views', 'Interacciones totales (incluyen reproducciones) entre alcance; es la columna «ER Views %» del Sheet.', 'Suele pasar de 100 % cuando hay muchas reproducciones. El dashboard lo promedia por post y no cuenta Stories.'],
       ber: ['ER básico', 'Interacciones básicas (columna «Inter. Básicas») entre alcance; es la columna «ER Básico %» del Sheet.', 'El dashboard lo promedia por post y no cuenta Stories. KPI de cuenta: mínimo 5 % en el feed de Instagram.'],
       vtr: ['VTR', 'View Through Rate: qué porcentaje del video ve la gente en promedio; es la columna «VTR %» del Sheet.', 'El dashboard lo calcula como el promedio simple de la columna (igual que la BDD): cada video pesa lo mismo. El KPI de cuenta usa ese mismo promedio en videos de 0 a 30 s, con meta de 25 %.'],
       ctr: ['CTR', 'Clics entre alcance.', 'Solo cuenta posts con clics registrados, porque en varias plataformas y en pauta el clic no se captura y bajaría el número sin razón.'],
@@ -1392,7 +1394,7 @@ function askParse(q, allPosts, now = new Date()) {
       if (spec.intent === 'compare' && spec.vsRest && ASK_METRICS[spec.metrics[0]].kind === 'sum' && !spec.mode) spec.mode = 'avg';
       if (spec.rateUnit && (spec.intent === 'value' || spec.intent === 'summary' || spec.intent === 'list')) { spec.intent = 'value'; spec.metrics = ['posts']; }
       if (spec.intent === 'group' && !spec.metrics.length) spec.metrics = [['durb', 'hour', 'daytype', 'inflyn', 'audioyn', 'subsyn', 'copyint', 'copyhook', 'copylen', 'copyhash', 'copyvoz'].includes(spec.group) ? 'ber'
-        : superl || perfQ ? (['month', 'week', 'year'].includes(spec.group) ? 'reach' : 'ber') : 'posts'];
+        : superl || perfQ ? (['month', 'week', 'quarter', 'year'].includes(spec.group) ? 'reach' : 'ber') : 'posts'];
       if (spec.intent === 'group' && spec.group === 'durb' && spec.metrics[0] === 'dur') spec.metrics = ['vtr', 'ber'];
       if (spec.intent === 'rank' && !spec.metrics.length) spec.metrics = [spec.dims.copyf || spec.dims.copyint || spec.dims.copytxt || /^copy/.test(spec.group || '') ? 'ber' : 'reach'];
       if (spec.intent === 'rank' && !spec.topN) spec.topN = /\b(?:el|la) (?:§p|post|publicacion|video|reel|tiktok|contenido|pieza|mejor|peor)/.test(t) && !/\b(?:los|las)\b/.test(t) && !/s\b/.test((t.match(/\b(?:mejor|peor)\b\s+(\S+)/) || ['', ''])[1]) ? 1 : 10;
