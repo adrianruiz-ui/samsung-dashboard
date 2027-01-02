@@ -32,7 +32,7 @@ function gauge(el, v, o) {
   const draw = x => GGK.paint(g, 0, x, x), say = x => o.mini ? dl(x) : pct(Math.max(0, x), o.dec ?? 2);
   if (o.still) { draw(t); num.textContent = v == null ? '—' : say(v); return; }
   spring(kobj('gg' + o.id), t, draw, { from: 0, k: 90, c: 13, delay: T.chart });
-  if (v == null) num.textContent = '—'; else spring(kobj('ggn' + o.id), v, x => num.textContent = say(x), { from: 0, delay: T.num });
+  if (v == null) num.textContent = '—'; else spring(kobj('ggn' + o.id), v, x => numTx(num, say(x), say(v)), { from: 0, delay: T.num });
 }
 
 /* Tacómetro contra lo normal (ficha de la pieza). La marca del centro es lo normal de su red y formato (1×). La escala va en veces, de ¼× a 4×,
@@ -43,7 +43,7 @@ function gaugeN(el, x, o) {
   const g = $('.gg', el), num = $('.ggc b', el), cap = 6 / (GG.r * GG.SW * Math.PI / 180), draw = tt => tt >= .5 ? GGK.paint(g, .5 + cap, Math.max(.5 + cap, tt), tt) : GGK.paint(g, Math.min(.5 - cap, tt), .5 - cap, tt);
   if (RM || TCH) { draw(t); num.textContent = xTxt(x); return; } /* en teléfono la ficha ya viene subiendo: el tacómetro llega con su lectura puesta en vez de repintarse cuadro por cuadro */
   draw(.5); num.textContent = xTxt(1); spring(kobj('gx' + o.id), t, draw, { from: .5, k: 90, c: 13, delay: T.chart });
-  spring(kobj('gxn' + o.id), x, v => num.textContent = xTxt(Math.max(0, v)), { from: 1, delay: T.num });
+  spring(kobj('gxn' + o.id), x, v => numTx(num, xTxt(Math.max(0, v)), xTxt(Math.max(0, x))), { from: 1, delay: T.num });
 }
 
 /* ===== Reporte semanal: las láminas de la semana contra la semana anterior =====

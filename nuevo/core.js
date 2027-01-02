@@ -183,7 +183,16 @@ function tick(now) {
 const T = { num: 80, chart: 160, head: 240 };
 
 /* Cifra que cuenta (enteros grandes) */
-function count(el, to, dec = 0, suf = '') { spring(el, to, v => { el.textContent = (dec ? Math.max(0, v).toFixed(dec) : fmt(Math.max(0, v))) + suf; }, { from: 0, delay: T.num }); }
+function count(el, to, dec = 0, suf = '') { const f = v => (dec ? Math.max(0, v).toFixed(dec) : fmt(Math.max(0, v))) + suf, fin = f(to); spring(el, to, v => numTx(el, f(v), fin), { from: 0, delay: T.num }); }
+/* Cifra que cuenta sin moverse: mientras cuenta, cada signo va en una casilla con el ancho del signo final que le toca, contadas desde la derecha (unidades con unidades).
+   Así la cifra mide lo mismo de principio a fin y no empuja a sus vecinos ni baila si está centrada; al terminar queda como texto normal.
+   Toda cifra que cambie cuadro a cuadro se escribe con numTx(el, textoDeEsteCuadro, textoFinal), nunca con textContent */
+function numTx(el, str, fin) {
+  if (str === fin || RM) { el._ns = null; if (el.textContent !== fin || el.firstElementChild) el.textContent = fin; return; }
+  let sl = el._ns; if (!sl || el._nf !== fin || sl[0].parentNode !== el) { el._nf = fin; el.textContent = fin; const ws = [...fin].map(c => rollW(el, c)); el.innerHTML = ws.map(w => `<i class="ns" style="width:${w.toFixed(4)}em"></i>`).join(''); sl = el._ns = [...el.children]; sl.forEach(i => i._c = ''); }
+  const ch = [...str], n = sl.length, d = ch.length - n;
+  for (let i = 0; i < n; i++) { const c = i === 0 && d > 0 ? ch.slice(0, d + 1).join('') : ch[i + d] || ''; if (sl[i]._c !== c) { sl[i]._c = c; sl[i].textContent = c; } }
+}
 /* Dígitos que ruedan (cifras cortas). Cada columna toma el ancho real de su cifra: así el 1 no deja hueco. */
 const rollCv = document.createElement('canvas').getContext('2d');
 const rollM = new Map();
@@ -225,8 +234,9 @@ function sgDom(root) { if (!root) return; const w = document.createTreeWalker(ro
 /* Titular: solo cambian las palabras que cambian */
 function head(el, txt) { txt = sg1(txt);
   if (el.dataset.t === txt) return; const old = (el.dataset.t || '').split(' '), nw = txt.split(' '), first = !el.dataset.t; el.dataset.t = txt;
-  const go = () => { el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join(''); };
-  first || RM ? go() : setTimeout(go, T.head);
+  /* El texto nuevo se pone de una vez y solo su animación espera su turno: antes el titular cambiaba 240 ms después que el resto, y si pasaba de dos renglones a uno la tarjeta entera daba un brinco tardío */
+  const wait = first || RM ? 0 : 90;
+  el.innerHTML = nw.map((w, i) => `<span class="wd${!first && old[i] !== w ? ' chg' : ''}" style="animation-delay:${wait + i * 18}ms">${esc(w)}${i < nw.length - 1 ? ' ' : ''}</span>`).join('');
 }
 /* Avisa cuando un control cambia de ancho por la razón que sea (la barra lateral se abre, entra la ficha a un lado, llega la tipografía) y no solo cuando cambia la ventana: así ninguna pastilla se queda en el lugar viejo */
 const wRO = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => { const t = e.target, w = Math.round(e.contentRect.width); if (t._rw !== w) { t._rw = w; w && t._rf && t._rf(); } })) : null;
