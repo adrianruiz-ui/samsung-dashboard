@@ -37,7 +37,7 @@ function buildMap() {
   <h3 class="chap s12"><b>2</b>¿Cómo queda cada rama contra el KPI?</h3>
   <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>`;
   $('#mcS').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.cs = b.dataset.s; mapCards(); } });
-  $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); });
+  $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); });
   MP.csig = '';
   const cv = $('#mpC'), W = $('#mpW');
   $('#mpM').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.mode = b.dataset.m; updMap(); } });
@@ -184,7 +184,7 @@ function* updMapG() {
       if (cards.length < 3) { const tR = [...named].sort((a, b) => b.reach - a.reach), p = tR.find(x => !used.has(x.key)); p && p.reach && add(p === tR[0] ? 'Más alcance' : 'También llegó a mucha gente', p, `${fmt(p.reach)} de alcance con ${p.n === 1 ? '1 publicación' : fmt(p.n) + ' publicaciones'}: ${share(p.reach, rG)}% del árbol.`); }
       setH($('#miB'), cards.map(c => { const can = inTree.has(c[1].key); return `<${can ? 'button' : 'div'} class="ins"${can ? ` data-id="${esc(c[1].key)}"` : ''}><span>${c[0]}</span><b>${esc(c[1].label)}</b><p>${c[2]}</p>${row(c[1])}${can ? '<em>Ver esta rama en el árbol ↑</em>' : ''}</${can ? 'button' : 'div'}>`; }).join('')); } }
   yield 'mr';
-  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, cap: 12, pick: (i, b) => { const id = H[3]().indexOf(i.label), tree = () => { MP.focus === i.key || mapFocus(i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: 'smooth' }); };
+  $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, cap: 12, pick: (i, b) => { const id = H[3]().indexOf(i.label), tree = () => { MP.focus === i.key || mapFocus(i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); };
     if (id < 0) return tree(); qpEnt(b, H[1], id, { ids: items.map(x => H[3]().indexOf(x.label)).filter(x => x >= 0), name: x => H[3]()[x], m: MP.mode, use: QPU[MP.mode], acts: x => x === id ? [['Ver su rama en el árbol', tree]] : [] }); } });
   head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
 }

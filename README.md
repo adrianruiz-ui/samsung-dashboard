@@ -1058,3 +1058,9 @@ Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono
 - **Encabezado de EMA**: el botón de borrar la pregunta guarda su lugar aunque esté oculto; al aparecer hacía 12 px más alto el encabezado y toda la respuesta bajaba de golpe.
 - **Titulares (`head`)**: el texto nuevo entra de una vez y solo espera la animación de las palabras que cambian. Antes cambiaba 240 ms después que el resto y, si pasaba de dos renglones a uno, la tarjeta brincaba tarde.
 
+## La franja: el centro de control al bajar (`nuevo/`)
+- Al bajar, el centro de control sube con la página hasta quedar en una línea de 48 px: espacio, capítulo que se está leyendo, periodo, lo que filtra (en melocotón) y cuántas publicaciones. Antes se quedaba completo, tapaba 96 px y el título se perdía.
+- Con el cursor, un clic o Enter, esa línea crece hacia abajo y vuelve a ser el tablero completo. Se recoge al salir, con Escape, al tocar fuera o al seguir bajando; no mientras hay un menú o la hoja de filtros abierta.
+- Nada de la página se reacomoda: la barra conserva su alto (`--ch`, lo pone `views.js`) y se pega con un `top` negativo. Lo que crece es solo el fondo (`.ctx::after`); los controles (`.cin`) se colocan con `transform`. Para llevar la vista a un título en computadora, el margen es de 76 px.
+- `stTx` escribe lo elegido (desde `ctx()`), `stCap` el capítulo (desde `spy()`); el estado vive en `FRJ`. Al elegir algo la página cambia de alto y se recorre sola: `FRJ.hold` evita que eso cuente como bajar.
+- Teléfono: el renglón de siempre; cuando queda pegado arriba, su título es el capítulo y abajo van periodo y filtros, siempre en un renglón cada uno.

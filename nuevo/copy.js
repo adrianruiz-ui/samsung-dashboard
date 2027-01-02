@@ -95,7 +95,7 @@ function updNube(c) { nubCtx = c; const b = $('#nuBx'); if (!b) return; if (!nub
 /* Llegar a la nube desde otra parte (EMA, el estudio de copy): con una palabra, un texto, una vista o solo ciertas publicaciones */
 function abreNube(o) { nubP = o; S.space === 'cre' || go('cre'); if (o.todo) { creAll = true; updCre(); } lzFlush(); const t = $('#nu'); if (!t) { nubP = null; return xpToast('Con esta selección no hay copys para armar la nube'); } if (nubCtx) updNube(nubCtx); nubVa(); }
 /* Lo de arriba puede terminar de armarse ya en camino y empujar la nube: se corrige una vez, salvo que la persona ya haya movido la página */
-const nubVa = () => { const c = $('#nu'), t = c.previousElementSibling || c, y = () => Math.max(0, t.getBoundingClientRect().top + scrollY - ($('.ctx') ? $('.ctx').getBoundingClientRect().height + (VW < 900 ? 64 : 22) : 20));
+const nubVa = () => { const c = $('#nu'), t = c.previousElementSibling || c, y = () => Math.max(0, t.getBoundingClientRect().top + scrollY - ($('.ctx') ? VW > 640 ? 76 : $('.ctx').getBoundingClientRect().height + 64 : 20));
   const va = () => scrollTo({ top: y(), behavior: RM ? 'auto' : 'smooth' }), ya = new AbortController(); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => ya.abort(), { signal: ya.signal, passive: true }));
   va(); setTimeout(() => { if (!ya.signal.aborted && S.space === 'cre' && Math.abs(y() - scrollY) > 12) va(); ya.abort(); }, 850); };
 
