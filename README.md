@@ -1041,6 +1041,7 @@ Capítulo 8 de Creatividad: de qué hablan los copys y qué palabras andan mejor
   - **Con la gente** (`ge`): lo que escribimos frente a lo que comentan, nunca mezclados.
   - **Resultado**: la mediana contra lo normal de su red, formato y pauta (sin separar la pauta, las veces salen mal). `fuer` le quita peso cuando hay pocos copys; con menos de 8 la palabra se queda en lila y no se concluye nada.
   - **Los contenidos que la usan** (`pinta`, `llena`): tocar una palabra, frase, hashtag, emoji o un mes de una franja los enseña al lado; en teléfono y tableta, en una hoja. Las portadas son las de `piezas.js` y se piden cuando la tarjeta se acerca a la vista; al tocarlas se abre la ficha (`openPost`). Un ER de más de 100% va al final: es un alcance mal capturado.
+  - Una sola barra de controles: buscador, qué ver y menús de red, medida y tema (`opc`, con los desplegables del tablero; un `<option data-red>` lleva el logo de su red). En una tira de botones de un renglón, `barra.js` no pone su pastilla.
   - Obedece a todos los filtros del centro de control y sus combinaciones (`pool`). Nunca se esconde: con menos de 8 copys lo avisa y los enseña; sin ninguno, dice qué mover. «Mi brief» se guarda solo en el navegador de quien lo arma.
   - El dibujo se duerme cuando nada se mueve, cuando la sección no está a la vista y con la pestaña escondida. Con «reducir movimiento» no hay vuelos.
   - **Con qué se mide**: ER básico o VTR, a la vista en los controles. Es el mismo selector de toda Creatividad (`#varSeg`); cambiarlo no suelta la palabra abierta.
