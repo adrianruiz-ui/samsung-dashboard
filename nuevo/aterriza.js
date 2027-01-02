@@ -18,7 +18,7 @@ window.EMAA = (() => {
   const COMUN = new Set('historia historias tutoria familiar familiares corridos mundo creado creada creadas organizo estudio estadia carrosel ultima ultimo'.split(' ').filter(w => !BIEN.includes(w)));
   const lejos = (a, b, m) => { if (Math.abs(a.length - b.length) > m) return 9; let p2 = null, p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1); } p2 = p; p = c; } return p[b.length]; };
   const arregla = w => { if (MAL[w]) return MAL[w]; w = w.replace(/([a-z])\1{2,}/g, '$1'); if (w.length < 6 || /\d/.test(w) || BIEN.includes(w) || COMUN.has(w)) return w; const m = w.length >= 9 ? 2 : 1; let best = null, bd = m + 1; for (const b of BIEN) { if (b[0] !== w[0] || b.length < 6) continue; const d = lejos(w, b, m); if (d < bd) { bd = d; best = b; } } return best || w; };
-  function palabras(t) { const W = [], re = /[\p{L}\p{N}#@+]+(?:['’][\p{L}]+)*|[.,;:!?…\n()—–]+/gu; let m, f = ' '; while ((m = re.exec(t))) { const p = /^[^\p{L}\p{N}#@+]/u.test(m[0]), w = { t: m[0], i: m.index, j: m.index + m[0].length, p, f: p ? '|' : arregla(C.fold(m[0]).toLowerCase().replace(/^[#@]/, '')) || '·', a: f.length }; f += w.f + ' '; w.b = f.length - 1; W.push(w); } return { W, f }; }
+  function palabras(t) { const W = [], re = /\bk[ -]pop\b|[\p{L}\p{N}#@+]+(?:['’][\p{L}]+)*|[.,;:!?…\n()—–]+/gu; let m, f = ' '; while ((m = re.exec(t))) { const p = /^[^\p{L}\p{N}#@+]/u.test(m[0]), w = { t: m[0], i: m.index, j: m.index + m[0].length, p, f: p ? '|' : arregla(C.fold(m[0]).toLowerCase().replace(/^[#@]/, '').replace(/^k[ -]pop$/, 'kpop')) || '·', a: f.length }; f += w.f + ' '; w.b = f.length - 1; W.push(w); } return { W, f }; }
 
   /* ---------- 2. Las partes ----------
      Cada renglón: [parte, valor, cómo se dice]. Lo primero que se reconoce se aparta para que otra regla no lo vuelva a leer. */
@@ -134,6 +134,8 @@ window.EMAA = (() => {
     PRODS.forEach(z => corre(z.re, (m, a, b) => pon('prod', z, z.n, a, b)));
     C.T.filter(z => z.d).forEach(z => corre(new RegExp(z.q.source, 'g'), (m, a, b) => pon('mom', z, z.n, a - 1, b)));
     NOMB.forEach(z => { const i = s.indexOf(` ${z.k} `); if (i >= 0) { pon('inf', 'con', z.n, i, i + z.k.length + 1, z.n); borra(i, i + z.k.length + 1); } });
+    /* «Una foto de un señor que…»: si la idea empieza así y nadie nombra otro formato, es una foto */
+    { const m = s.match(/^ (?:(?:quiero|queremos|quisiera|tengo|traigo|hagamos|hacer|haria|hariamos|seria|es|pense|pensaba|en|me|imagino|una|idea|de|que|tal|hola|ema) )*?(una foto|unas fotos|fotos?|una imagen|una fotografia) (?=(?:de|con|donde|en|que) )/); if (m && !/ (?:reels?|videos?|tik ?toks?|carrusel(?:es)?|stor(?:y|ies)|historias?|live|shorts?|laminas?) /.test(s)) { const b = m.index + m[0].length - 1, a = b - m[1].length - 1; pon('f', 'Foto', 'Foto', a, b); borra(a, b); } }
     R.forEach(r => corre(r.re, (m, a, b) => { if (r.tm) { const z = temas().find(z => z.id === r.tm); z && pon('tema', z, z.n, a, b); return; } if (r.eco) { if (r.eco === 1 && /foto|noche/.test(m[0])) pon('tema', temas().find(z => z.id === 'foto'), '', a, b, /noche|noct/.test(m[0]) ? '' : 'flojo'); else if (r.eco === 1) pon('tema', temas().find(z => z.id === 'foto'), '', a, b, 'flojo'); return; }
       if (r.dur) { let n = +m[1] || NUM[m[1]] || 0; if (!n) return false; if (/min/.test(m[2])) { n *= 60; if (/ y medio/.test(m[0])) n += 30; else if (m[3]) n += m[3] === 'cuarto' ? 15 : +m[3]; } else if (m[2] === 's' && !/^\d/.test(m[1])) return false; if (n > 600) return false; pon('dur', n, '', a, b); return; }
       const sobreCopy = r.sets[0][0] === 'dur' && / (?:cop(?:y|ys)|textos?|plazo|falda|pelo|cabello|playera|fila|camino|ano|dia|audios?|whatsapp|partido|receta|concierto)(?: \S+)? $/.test(s.slice(Math.max(0, a - 24), a + 1)); if (sobreCopy) return false;
@@ -179,10 +181,12 @@ window.EMAA = (() => {
   function corta(W, H, E, texto) { const quita = new Set(); const sig = h => W[W.indexOf(h.w[h.w.length - 1]) + 1], ant = h => W[W.indexOf(h.w[0]) - 1]; H.forEach(h => { if (!/^(?:red|f|dur|mom|pau|busca)$/.test(h.k) || !h.w.length) return;
       /* «Una catrina que…» y «los Reyes Magos llegan…» son la fecha y también quien sale en la historia */
       if (h.k === 'mom') { const a = ant(h), b = sig(h); if (h.w.length === 1 && a && /^(?:un|una|unos|unas)$/.test(a.f) || b && (!a || !NX.test(a.f)) && (ACC.test(b.f) && !/^(?:con|pero|para)$/.test(b.f) || /(?:ado|ada|ido|ida|ando|iendo)$/.test(b.f))) return; } h.w.forEach(w => quita.add(w)); }); const P2 = W, pr = new Set(); H.forEach(h => { if (/^(?:prod|inf)$/.test(h.k)) h.w.forEach(w => pr.add(w)); }); let i = 0, art = -1;
-    for (; i < P2.length; i++) { const w = P2[i]; if (w.p) { art = -1; continue; } if (quita.has(w) || FM.test(w.f) || MULE.has(w.f) && !AR.test(w.f) || NX.test(w.f) || /^(?:algo|hacer|hagamos|hola|traemos|quiero|corto|cortito|largo|bonito|padre|chido|random)$/.test(w.f)) { art = -1; continue; } if (AR.test(w.f)) { art = i; continue; } break; }
+    for (; i < P2.length; i++) { const w = P2[i]; if (w.p) { art = -1; continue; } /* «un carrusel: fotos viejas de…»: con el formato ya dicho, esas fotos son la historia */ if (/^fotos?$/.test(w.f) && !quita.has(w) && E.f && E.f.v === 'Carrusel' && i > 1) break; /* «donde se vea la cancha vacía» */ if (/^(?:vean?|ven?|aparezcan?|aparecen?|salgan?|muestren?)$/.test(w.f) && i && /^(?:se|donde)$/.test(P2[i - 1].f) && P2[i + 1] && AR.test(P2[i + 1].f)) { art = -1; continue; } if (quita.has(w) || FM.test(w.f) || MULE.has(w.f) && !AR.test(w.f) || NX.test(w.f) || /^(?:algo|hacer|hagamos|hola|traemos|quiero|corto|cortito|largo|bonito|padre|chido|random)$/.test(w.f)) { art = -1; continue; } if (AR.test(w.f)) { art = i; continue; } break; }
     if (i >= P2.length || W.slice(Math.max(0, i - 3), i).some(w => w.f === 'no')) return ''; if (art >= 0) i = art;
     /* Hay comienzos que no se recortan: «la foto perfecta de tu comida», «una cápsula del tiempo», «que los papás entiendan…», «el Grito, grabado de noche» */
     { const f0 = (W[0] || {}).f || '', f1 = (W[1] || {}).f || '', w = P2[i].f; if (i && i < 6 && (/^(?:la|el|las|los)$/.test(f0) && FM.test(f1) || /^capsulas?$/.test(f1) && /^del? tiempo/.test(W.slice(2, 4).map(z => z.f).join(' ')) || f0 === 'que' && AR.test(f1) || AR.test(f0) && /^\w{3,}(?:ado|ada|ido|ida)s?$/.test(w))) i = 0; } let L = P2.slice(i); if (L.length > 3 && L[1].p && AR.test(L[2].f)) L = L.slice(2);
+    /* «de futbol con el S26, sale un niño que…»: si antes solo había partes de la idea, la historia empieza con quien sale */
+    { const k = L.findIndex((w, j) => j && j < 12 && /^(?:sale|salen|aparece|aparecen|hay|sea|seria)$/.test(w.f) && L[j + 1] && AR.test(L[j + 1].f)), te = new Set(H.filter(h => /^(?:tema|prod|mom|red|f|dur)$/.test(h.k)).flatMap(h => h.w)); if (k > 0 && L.slice(0, k).every(w => w.p || te.has(w) || NX.test(w.f) || AR.test(w.f) || MULE.has(w.f))) L = L.slice(k + 1); }
     /* «en blanco y negro de un señor que…»: la historia empieza donde aparece alguien */
     if (i && /^(?:en|con|a)$/.test((P2[i - 1] || {}).f || '') && art < 0) { const k = L.findIndex((w, j) => j && j < 7 && /^(?:de|donde)$/.test(L[j - 1].f) && AR.test(w.f)); if (k > 0) L = L.slice(k); }
     /* Lo que se pide al final («que dure 20 segundos», «con pauta») tampoco es historia */
@@ -263,7 +267,7 @@ window.EMAA = (() => {
     const sabe = J.filter(r => r.g === 'sb').sort((a, b) => (a.st === 'igual') - (b.st === 'igual') || b.m - a.m), ap = J.filter(r => r.g !== 'sb').sort((a, b) => (a.g === 'nv') - (b.g === 'nv') || b.n - a.n);
     /* La pauta mueve el ER aunque la idea sea la misma: se dice siempre que la lleve */
     const refs = L.filter(z => z.m.length >= Math.max(2, mx - 2) && er(z.p) != null && (!E.red || E.red.t(z.p)) && (!E.pau ? !paid(z.p) : E.pau.t(z.p)) && (!E.tema.length || E.tema.some(x => x.t(z.p)))).sort((a, b) => b.m.length - a.m.length || er(b.p) - er(a.p)).slice(0, 3);
-    return { P: P1, T, L, O, ot, V, mx, todo, J, sabe, apuesta: ap, vecinas: vecinas(E, T), refs, tot, de, niv }; }
+    const gi = turnos(vecinas(E, T)), ck = new Set(); return { P: P1, T, L, O, ot, V, mx, todo, J, sabe, apuesta: ap, vecinas: gi.filter(z => !ck.has(z.k) && ck.add(z.k)).slice(0, 3), giros: gi.slice(0, 14), refs, tot, de, niv }; }
 
   /* ---------- 7. Muy cerca y sin probar ----------
      Se cambia una sola parte de la idea y se cuenta si ese conjunto ya existe. Solo se propone lo que no existe y cuyas dos mitades sí tienen historia */
@@ -272,7 +276,9 @@ window.EMAA = (() => {
     ['Carrusel', 'Foto', 'Video'].forEach(v => (!E.f || E.f.v !== v) && prueba('f', hace.f(v))); if (!E.inf || E.inf.v !== 'con') prueba('inf', hace.inf('con')); temas().forEach(z => { if (z.np || E.tema.some(y => y.v === z.id) || E.tema.length > 2 && 0) return; prueba('tema', hace.tema(z), E.tema.length ? Math.min(E.tema.length, 2) : 0); });
     PRODS.filter(z => z.fam && !/^f:(?:tv|pleg|serie|s25)/.test(z.id)).forEach(z => { if (E.prod && z.test({ product: E.prod.n })) return; prueba('prod', hace.prod(z)); });
     if (solo) return CN.map(c => () => pasa(...c)); CN.forEach(c => pasa(...c));
-    const g = new Set(); return out.sort((a, b) => b.v - a.v).filter(z => { if (g.has(z.k)) return false; g.add(z.k); return true; }).slice(0, 3); }
+    return out.sort((a, b) => b.v - a.v); }
+  /* El mejor de cada clase primero, luego el segundo de cada una…: así dos giros seguidos nunca cambian lo mismo */
+  const turnos = V => { const g = new Map(); return V.map(z => { const n = g.get(z.k) || 0; g.set(z.k, n + 1); return { z, n }; }).sort((a, b) => a.n - b.n || b.z.v - a.z.v).map(o => o.z); };
 
   /* Todo lo que va a pedir mira(E), en pedacitos: cada uno deja guardada su cuenta. Así se adelanta mientras la persona escribe */
   const pasos = E => [...(E.pal || []).map(w => () => { dicen(w.f); }), ...partes(E).filter(x => x.k !== 'red').map(x => () => juzga(x, E)), () => pasosV(E)]; const pasosV = E => vecinas(E, BASE.filter(p => isSt(p) === !!(E.f && E.f.v === 'Story')), 1);
