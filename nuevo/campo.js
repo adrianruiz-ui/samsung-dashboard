@@ -19,7 +19,7 @@ window.EMAY = (() => {
   void main(){ float r = min(G.w, min(h.x, h.y)); vec2 q = abs(b) - h + r; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r, a = max(fwidth(d), .001) * .75 + G.z; float m = 1. - smoothstep(-a, a, d); if (m < .004) discard;
     vec2 v = u; float pr = h.x / h.y, ca = ${CW}. / ${CH}.; if (pr > ca) v.y = .5 + (u.y - .5) * ca / pr; else v.x = .5 + (u.x - .5) * pr / ca; v = clamp(v, .012, .988);
     vec3 c = texture(A, G.xy + v * vec2(${CW}. / ${LADO}., ${CH}. / ${LADO}.)).rgb; c = mix(c, T.rgb, K.z);
-    float br = 1. - smoothstep(0., .16, abs(u.x + u.y * .4 - .7 - gi * 1.5)); c += br * .2 * (1. - K.z); c += (1. - smoothstep(0., a * 2.2, abs(d + a * 1.6))) * .16 * (1. - u.y) * (1. - K.z);
+    float br = 1. - smoothstep(0., .16, abs(u.x + u.y * .4 - .7 - gi * 1.5)); c += br * .2 * (1. - K.z) * smoothstep(6., 18., h.y); c += (1. - smoothstep(0., a * 2.2, abs(d + a * 1.6))) * .16 * (1. - u.y) * (1. - K.z);
     c = mix(N, c, K.y); o = vec4(c, 1.) * (m * K.x); }`;
   let FORM = null;
   /* Así se ve una publicación sin portada: el color de su red y el dibujo de su formato */
@@ -31,7 +31,7 @@ window.EMAY = (() => {
     else if (g === 2) { X.beginPath(); X.moveTo(x - 16, y + 12); X.lineTo(x - 5, y - 4); X.lineTo(x + 2, y + 5); X.lineTo(x + 8, y - 1); X.lineTo(x + 16, y + 12); X.closePath(); X.fill(); X.beginPath(); X.arc(x + 8, y - 11, 4, 0, 7); X.fill(); }
     else if (g === 3) [30, 36, 24, 32].forEach((w, i) => { X.globalAlpha = .9 - i * .14; X.fillRect(12, y - 16 + i * 10, w, 4); });
     else { X.beginPath(); X.arc(x, y, 13, 0, 7); X.stroke(); X.beginPath(); X.arc(x, y, 7, 0, 7); X.fill(); }
-    X.globalAlpha = .34; X.fillRect(9, CH * .83, 34, 3); X.fillRect(9, CH * .89, 22, 3); X.globalAlpha = 1; return c; }
+    X.globalAlpha = 1; return c; }
   const sh = (g, t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; };
 
   function crea(box, { n = 3000, antes = null, dpr = 2, niebla = [18, 17, 52] } = {}) {
