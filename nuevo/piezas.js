@@ -35,8 +35,7 @@ window.EMAJ = (() => {
      (portadas.js: TikTok y las redes que no la dan a otros sitios, y el respaldo de las de Instagram que ya se borraron) y, si no hay, su propio texto en grande. */
   const tk = p => ((p.link || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1];
   /* Con qué nombre está guardada una publicación, en las portadas y en los copys */
-  const REDK = [[/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/, ''], [/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/, 'ig:'], [/(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/, 'yt:'], [/facebook\.com\/(?:.*\/)?(?:reel|videos)\/(\d+)/, 'fb:'], [/facebook\.com\/.*[?&]fbid=(\d+)/, 'fb:'], [/facebook\.com\/.*\/posts\/(?:[^/]*\/)?(\w+)/, 'fb:'], [/facebook\.com\/share\/\w\/(\w+)/, 'fb:'], [/(?:twitter|x)\.com\/.*\/status\/(\d+)/, 'x:'], [/threads\.(?:com|net)\/.*\/post\/([\w-]+)/, 'th:'], [/linkedin\.com\/.*(?:activity|share|ugcPost)[:-](\d+)/, 'li:']];
-  const CLV = new WeakMap(), clave = p => { let k = CLV.get(p); if (k == null) { const u = p.link || ''; k = ''; for (const [r, n] of REDK) { const m = u.match(r); if (m) { k = n + m[1]; break; } } CLV.set(p, k); } return k; };
+  const CLV = new WeakMap(), clave = p => { let k = CLV.get(p); if (k == null) CLV.set(p, k = covKey(p.link)); return k; };
   const hay = p => { const k = clave(p); return !!k && typeof covHas === 'function' && covHas(k); };
   const viva = p => { const k = clave(p), i = k.slice(3); return k.startsWith('ig:') ? `https://www.instagram.com/p/${i}/media/?size=m` : k.startsWith('yt:') ? `https://i.ytimg.com/vi/${i}/hqdefault.jpg` : ''; };
   const conPortada = p => hay(p) || !!viva(p) && !MAL.has(p), MAL = new WeakSet();

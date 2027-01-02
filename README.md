@@ -1094,3 +1094,14 @@ Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono
 - Nada de la página se reacomoda: la barra conserva su alto (`--ch`, lo pone `views.js`) y se pega con un `top` negativo. Lo que crece es solo el fondo (`.ctx::after`); los controles (`.cin`) se colocan con `transform`. Para llevar la vista a un título en computadora, el margen es de 76 px.
 - `stTx` escribe lo elegido (desde `ctx()`), `stCap` el capítulo (desde `spy()`); el estado vive en `FRJ`. Al elegir algo la página cambia de alto y se recorre sola: `FRJ.hold` evita que eso cuente como bajar.
 - Teléfono: el renglón de siempre; cuando queda pegado arriba, su título es el capítulo y abajo van periodo y filtros, siempre en un renglón cada uno. EMA va a la derecha (`#ctxE`).
+
+## Revisión completa del tablero (2-ene)
+
+- **Portadas guardadas en todas las secciones** (`portadas.js`): las de «Otras redes» solo las usaba EMA; en tarjetas, fichas y renglones, Facebook, X, Threads y LinkedIn cargaban su reproductor (más de un segundo por pieza y, en teléfono, solo un icono en los renglones). Ahora `covKey(link)` da la clave de cualquier publicación y la portada guardada entra al instante; el reproductor se abre al tocar, o solo en la ficha de computadora. Si la red no lo abre, la portada se queda y el botón lleva a la publicación.
+- **Respaldo de Instagram y YouTube** (`covAlt`, `thBad`, `thOk`): siguen usando su imagen en vivo, que es más grande. Si no llega (publicación borrada o la red no contesta) entra la guardada. YouTube contesta con una imagen gris de 120 px cuando no tiene la pedida: ya no se toma como buena.
+- **Nube de copys, «El año»**: con el 1 y 2 de enero de la semana 53 en la base, los 12 meses empezaban en febrero y se perdía enero. Ahora terminan en el último mes de la base que es del año, no en el de la selección ni en el del año que sigue.
+- **Nube de copys, panel derecho**: entre 1,000 y 1,180 px de ancho se veía vacío, porque el código y la hoja de estilos usaban medidas distintas. Ahora decide la hoja de estilos.
+- **«Igual»**: un cambio menor a 0.5% ya no sale como «▲ 0%», ni cuenta como que subió.
+- **«¿Cómo viene enero?»** en los tacómetros: se veía con el subrayado cortado.
+- **EMA**: «con pauta o sin pauta por formato» y «con influencer o sin influencer en TikTok» ignoraban lo que iba después.
+- **Lo típico del ER con views es la mediana** de los posts de feed, en Hoy y en el reporte; el ER básico y el ER LAO son promedio.
