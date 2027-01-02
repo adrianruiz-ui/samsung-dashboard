@@ -809,6 +809,20 @@ const ASK_SEGMENT_DIMS = ['families', 'props', 'formats', 'strategies', 'content
 const askDimTest = (dim, v) => ASK_FDIMS[dim].test ? (p) => ASK_FDIMS[dim].test(p, v) : (p) => ASK_FDIMS[dim].get(p) === v;
 const askShow = (dim, v) => (ASK_FDIMS[dim].show ? ASK_FDIMS[dim].show(v) : v);
 const askPct = (v) => erFmt(v);
+/* Duraciones como se dicen: «tres minutos», «minuto y medio», «de medio minuto», «de 3 minutos o más». Todo se pasa a segundos antes de leer lo demás */
+const ASK_NW = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, 'veinticinco': 25, treinta: 30, 'treinta y cinco': 35, cuarenta: 40, 'cuarenta y cinco': 45, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100 };
+const askDurWords = (raw) => { if (!/\b(?:segundos?|segs?|minutos?|minutitos?|mins?|horas?)\b|\d ?s\b|\d:\d\d\b/.test(raw)) return raw; const W = `(?:\\d+(?:[.,]\\d+)?|${Object.keys(ASK_NW).sort((a, b) => b.length - a.length).join('|')})`, n = w => ASK_NW[w] || +String(w).replace(',', '.'), S = '(?:segundos?|segs?|s)', MI = '(?:minutos?|minutitos?|mins?)', R = (re, f) => { raw = raw.replace(new RegExp(re, 'g'), f); };
+  R(`\\b(${W}) (?:a|y|-|al) (${W}) ?${MI}\\b(?! y medio)`, (m, a, b) => `${n(a) * 60} y ${n(b) * 60} segundos`); R(`\\b(${W}) (?:a|y|-|al) (${W}) ?${S}\\b`, (m, a, b) => /^(?:treinta|cuarenta|\d+)$/.test(a) && !/^\d/.test(a) && n(b) < 10 ? m : `${n(a)} y ${n(b)} segundos`);
+  R(`\\b(?:(${W}) )?${MI} y medio\\b`, (m, a) => `${(a ? n(a) : 1) * 60 + 30} segundos`); R(`\\b(${W}) ?${MI} (?:con |y )?(${W}) ?${S}\\b`, (m, a, b) => `${n(a) * 60 + n(b)} segundos`); R('\\bmedio minuto\\b', '30 segundos'); R('\\bmedia hora\\b(?! antes| despues)', '1800 segundos'); R(`\\b(${W}) ?${MI}\\b`, (m, a) => `${Math.round(n(a) * 60)} segundos`); R(`\\b((?:duran?|duren?|duraron|mas de|menos de|arriba de|al menos) )(una|dos|tres|\\d) horas?\\b`, (m, p, a) => `${p}${n(a) * 3600} segundos`); R(`\\b(${W}) ?${S}\\b`, (m, a) => `${Math.round(n(a))} segundos`);
+  const N = '(\\d+) segundos', DU = '(?:(?:que )?(?:dur(?:an?|en?|aron|aran|ado|e)|tengan?|tienen?|sean)(?: de)? )?(?:de |con )?';
+  R(`\\b${DU}entre (\\d+) (?:y|a) ${N}\\b`, 'de $1 a $2 segundos'); R(`\\b${DU}(\\d+) y ${N}\\b`, ' de $1 a $2 segundos'); R(`\\b${DU}(?:al menos|minimo|como minimo|por lo menos|desde|a partir de) (?:de |los )?${N}\\b(?! (?:a|hasta))`, ' de $1 a 99999 segundos'); R(`\\b${DU}${N} (?:o mas|en adelante|para arriba|como minimo|minimo)\\b`, ' de $1 a 99999 segundos'); R(`\\b${DU}${N} (?:o menos|para abajo|como maximo|maximo)\\b`, ' hasta $1 segundos');
+  R(`\\b(?:que )?(?:no (?:pas\\w+|super\\w+|rebas\\w+|dur\\w+ mas) (?:de )?(?:los )?|${DU}no mas de )${N}\\b`, ' hasta $1 segundos'); R(`\\b(?:que )?(?:pas(?:an?|en?|aron)|super(?:an?|en?|aron)|rebas(?:an?|en?|aron)) (?:de )?(?:los )?${N}\\b`, ' de mas de $1 segundos'); R(`\\b${DU}(?:mas(?: largos?)? de|por encima de|arriba de|mayor(?:es)? (?:a|de)|superior(?:es)? a) (?:los )?${N}\\b`, ' de mas de $1 segundos'); R(`\\b${DU}(?:menos de|por debajo de|abajo de|debajo de|menor(?:es)? (?:a|de)|inferior(?:es)? a) (?:los )?${N}\\b`, ' de menos de $1 segundos');
+  /* «un video de un minuto» no es de 60 segundos exactos: se toma alrededor, y el chip lo dice */
+  R(`(?<!mas |menos |a \\d{1,5} )\\b(?:de |que dur(?:an?|en?|aron) |dur(?:an?|en?|aron) |con duracion de )(?:unos |como |aprox(?:imadamente)? |alrededor de )?${N}\\b(?! a )`, (m, a, i, t) => /(?:primer\w*|ultim\w*) $/.test(t.slice(0, i)) ? m : ` de ${Math.max(1, +a - Math.max(1, Math.round(a * .1)))} a ${+a + Math.max(1, Math.round(a * .1))} segundos apr${a} `);
+  return raw.replace(/\s+/g, ' '); };
+const askDurT = (s) => s >= 3600 ? `${Math.floor(s / 3600)} h${Math.round(s % 3600 / 60) ? ` ${Math.round(s % 3600 / 60)} min` : ''}` : s >= 60 && s % 60 === 0 ? `${s / 60} min` : s > 90 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
+/* La duración, siempre con las mismas palabras: en el chip, en el titular y en los avisos */
+const askDurSay = (d) => { const { min, max } = d; return d.ap ? `cerca de ${askDurT(d.ap)}` : min != null && max != null ? min >= 60 && max >= 60 || (min % 60 === 0) === (max % 60 === 0) && min >= 60 ? `${askDurT(min)} a ${askDurT(max)}`.replace(/^(\d+) min a (\d+ min)$/, '$1 a $2') : `${min} a ${max} s` : max != null ? `${d.strict ? 'menos de' : 'hasta'} ${askDurT(max)}` : d.incl ? `${askDurT(min)} o más` : `más de ${askDurT(min)}`; };
 const askSec = (v) => v == null ? '—' : `${(+v).toLocaleString('es-MX', { maximumFractionDigits: v < 10 ? 1 : 0 })} s`;
 const askOkRate = (p) => p.reach > 0 && !(p._flags || []).includes('er') && p.format !== 'Stories';
 const ASK_METRICS = {
@@ -1038,6 +1052,7 @@ function askParse(q, allPosts, now = new Date()) {
       // 1) texto normalizado (sin acentos, sin signos)
       let raw = ' ' + askFold(q).replace(/[¿?¡!,;:"“”()\[\]{}]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
       // sinónimos que el equipo agrega en el Sheet de registro
+      raw = askDurWords(raw);
       for (const [a, b] of ASK_SYN) raw = raw.replace(new RegExp('(?<![a-z0-9])' + askEscRx(a) + '(?![a-z0-9])', 'g'), b);
       /* Lo mismo dicho de otra forma, antes de que otra regla se lo lleve: «con inversión» es pauta, «alcance de no seguidores» es una columna */
       raw = raw.replace(/\b(?:con|que (?:llevan?|llevaron|tienen?|tuvieron)) inversion\b/g, 'con pauta').replace(/\b(?:sin|(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?)) (?:inversion|pauta)\b/g, 'sin pauta').replace(/\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b/g, 'organicos')
@@ -1165,6 +1180,8 @@ function askParse(q, allPosts, now = new Date()) {
       eat(new RegExp(`\\b(\\d+)${UNIT} o menos\\b`, 'g'), (m, a, u) => { spec.dur = { ...(spec.dur || {}), max: toS(a, u) }; });
       eat(new RegExp(`\\b(?:de |con )?(?:mas de|mayores? (?:a|de)|arriba de|>=?) (\\d+)${UNIT}\\b`, 'g'), (m, a, u) => { spec.dur = { ...(spec.dur || {}), min: toS(a, u) }; });
 
+      if (spec.dur && spec.dur.max === 99999) spec.dur = { min: spec.dur.min, max: null, incl: true }; eat(/\bapr(\d+)\b/g, (m, a) => { if (spec.dur) spec.dur.ap = +a; });
+
       // 7) TIEMPO
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const curWk = askWkOf(today), curY = today.getFullYear(), curM = today.getMonth() + 1;
@@ -1185,7 +1202,7 @@ function askParse(q, allPosts, now = new Date()) {
         push(off, askPDays(dt, dt));
       });
       // "del 1 al 15 de octubre (de 2025)"
-      eat(new RegExp(`\\b(?:del |de |entre el |entre )?(\\d{1,2}) (?:al|a|y|-) (\\d{1,2}) de ${ASK_MES_RX}${YR}`, 'g'), (m, d1, d2, mes, y, off) => {
+      eat(new RegExp(`\\b(?:del |de |entre el |entre )?(\\d{1,2}) (?:al|a|y|-)(?: el)? (\\d{1,2}) de ${ASK_MES_RX}${YR}`, 'g'), (m, d1, d2, mes, y, off) => {
         const mo = ASK_MES[mes], Y = yOf(y) || inferY(mo); push(off, askPDays(new Date(Y, mo - 1, +d1), new Date(Y, mo - 1, +d2)));
       });
       // "15 de octubre"
@@ -1410,7 +1427,7 @@ const askChipsOf = (spec) => {
       const chips = [];
       for (const [dim, vals] of Object.entries(spec.dims)) for (const v of vals)
         chips.push({ id: `${dim}:${v}`, label: dim === 'formats' && v === '__videos' ? 'Videos' : askShow(dim, v), kind: ASK_FDIMS[dim].label });
-      if (spec.dur) { const { min, max } = spec.dur; chips.push({ id: 'dur', kind: 'Duración', label: min != null && max != null ? `${min}–${max} s` : max != null ? `≤ ${max} s` : `> ${min} s` }); }
+      if (spec.dur) { chips.push({ id: 'dur', kind: 'Duración', label: askDurSay(spec.dur).replace(/^./, c => c.toUpperCase()) }); }
       spec.periods.forEach((p, i) => chips.push({ id: `period:${i}`, kind: 'Periodo', label: p.label }));
       if (!spec.periods.length) chips.push({ id: 'period:none', kind: 'Periodo', label: 'Todo el histórico', fixed: true });
       spec.metrics.forEach((m, i) => chips.push({ id: `metric:${m}`, kind: 'Métrica', label: i === 0 && spec.mode && spec.intent === 'value' ? askModeLabel(m, spec.mode) : ASK_METRICS[m].label }));
@@ -1825,5 +1842,5 @@ const ASK_EXAMPLES = [
 const ASK_RECENT_KEY = 'smx-ask-recent';
 const askRecentGet = () => { try { return JSON.parse(localStorage.getItem(ASK_RECENT_KEY) || '[]').slice(0, 6); } catch { return []; } };
 const askRecentAdd = (q) => { try { const a = [q, ...askRecentGet().filter(x => x !== q)].slice(0, 6); localStorage.setItem(ASK_RECENT_KEY, JSON.stringify(a)); } catch {} };
-return { askDimTest,askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_EXAMPLES,askSec,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
+return { askDimTest,askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_EXAMPLES,askSec,askDurSay,askDurT,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
 })();
