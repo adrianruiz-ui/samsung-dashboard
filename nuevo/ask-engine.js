@@ -630,7 +630,7 @@ const ASK_VOCAB = ('copys texto textos intencion intenciones gancho ganchos larg
 const ASK_STOP = new Set(('para pero entre sobre desde hasta cuando donde tiene tienen tuvo tuvieron fueron estan esta este estos estas '
       + 'cambio cambiaron data datos gano ganaron gana ganan equipo invertir importante importantes seguir haciendo dado trabajado quien ahora salga salgan sale salen cerramos ordenado ordenados ordenadas necesito necesitamos ejemplo ejemplos referencia referencias refes neta oye onda aprendizaje aprendizajes aprendemos aprendimos resumeme lanzar desempeno rendimiento vale pena quiero quisiera queremos dame danos pasame pasanos traeme sacame listame enlistame muestranos ensenanos todo todos todas cual cuales cuanto cuanta hace mismo general nuestro nuestra cuenta gente personas tiempo '
       + 'veces como saber dime menos mayor menor alto alta bajo baja contenido contenidos posts post piezas pieza datos data numero cantidad '
-      + 'volumen solo sin con que los las del por fue han hemos sido salio nos ese esa eso algo cada puedes podrias favor buscar busca '
+      + 'volumen solo sin con que los las del por fue han hemos sido salio salieron aparecieron participaron nos ese esa eso algo cada puedes podrias favor buscar busca '
       + 'muestra ver lista listado mejor peor mas muy bien mal hay habia publicado publicados subido subimos fecha dias mes ano anos '
       + 'semana dia hoy ayer primer primera primeros ultimo ultima viral virales record maximo minimo').split(' '));
 const askCanon = (w) => w.replace(/qu/g, 'k').replace(/c(?=[ei])/g, 's').replace(/z/g, 's').replace(/c/g, 'k')

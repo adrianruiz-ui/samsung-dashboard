@@ -96,7 +96,8 @@
     s.src = src + '?v=' + V; s.onload = () => res(); s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); });
   /* Lo que solo es movimiento: si no llega, lo demás abre igual y contesta igual */
   const ADORNO = new Set(['campo.js', 'pensando.js', 'visto.js']);
-  window.smxLoad = async list => { list = [].concat(list); const txt = await Promise.all(list.map(warm)); for (let i = 0; i < list.length; i++) await runJs(list[i], txt[i]).catch(e => { if (!ADORNO.has(list[i])) throw e; }); };
+  /* Cada módulo corre una sola vez, aunque dos partes lo pidan al mismo tiempo: con dos copias, una se queda sin lo que ya cargó la otra. Si falla, se puede volver a pedir */
+  const HECHO = new Map(); window.smxLoad = async list => { list = [].concat(list).filter(Boolean); const txt = await Promise.all(list.map(f => HECHO.has(f) ? null : warm(f))); for (let i = 0; i < list.length; i++) { const f = list[i]; HECHO.has(f) || HECHO.set(f, runJs(f, txt[i]).catch(e => { HECHO.delete(f); throw e; })); await HECHO.get(f).catch(e => { if (!ADORNO.has(f)) throw e; }); } };
   FILES.forEach(warm);
   /* La marca va primero: los logos se ven desde la pantalla de entrada */
   const brand = window.smxLoad('brand.js').then(() => pr.insertAdjacentHTML('beforeend', EMA_W)).catch(() => {});
