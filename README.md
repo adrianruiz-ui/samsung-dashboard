@@ -1141,3 +1141,19 @@ Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono
 - **EMA**: «con pauta o sin pauta por formato» y «con influencer o sin influencer en TikTok» ignoraban lo que iba después.
 - **El ER con views es el promedio por publicación** de los posts de feed de Instagram, en Hoy, en el reporte y en la presentación, con la misma cuenta de la base (`ervOf` en `core.js`; hasta el 2-ene era la mediana). Si el promedio pasa del doble de la mediana, también se muestra «la de en medio». El avance semanal de la base no da el mismo número porque su total junta todas las redes y las Stories, y su renglón de Instagram incluye Stories. El ER básico y el ER LAO también son promedio.
 - **Tablas en tableta**: el texto oculto de las tablas ya no ensancha la página de Control entre 641 y 768 px (`.tile .scroll` es la referencia de lo que lleva dentro).
+
+## Simplificar y contar algo diferente (2-ene, 18 mejoras)
+
+- **Cajones y capítulos** (`nuevo/orden.js`): un detalle se declara en la plantilla con `dwr(id, nombre, abierto)` … `dwe`; cerrado se lee su nombre y su conclusión. Lo que está dentro de un cajón cerrado no se calcula hasta abrirlo: los pintores van en `odRun([[id, fn], …])`. Para llevar a alguien a una tarjeta usar siempre `odShow(id)`, que abre el cajón, la pestaña y el capítulo. En teléfono los capítulos abren plegados. Las tarjetas que comparten lugar llevan `data-tb` y se cambian con `odTab`.
+- **Creatividad** son tres momentos, el copy vive solo ahí y las campañas solo en el Mapa: en Resultados queda un resumen (`resCm`) con liga. `linkAfter` manda al Mapa las ligas viejas a `pgr` y `rta`.
+- **Hoy** es una historia en tres capítulos. El relato va en tres bloques y cada frase lleva a su tarjeta (`data-c`). «Más datos» abre a la vez las dos tarjetas de indicadores.
+- **Top justo** (Hoy, `nx`): cada publicación se compara contra lo normal de su red y formato (`ix` o `vx`), no en cifras absolutas.
+- **Fuente y método** (`story.js`): `.srcb` es un botón «i» que abre un panel con la fuente y las notas de la tarjeta. Una nota nueva de método se agrega a `INF_N`; si cambia la lectura del dato, se queda a la vista.
+- **`nuevo/hallazgos.js`**, cinco tarjetas. Ninguna sale si no junta `MINN` publicaciones:
+  - `hzS` cuánto se ve un video (mediana del tiempo promedio de vista) según lo que dura, por red.
+  - `hzV` retención contra interacción: cuatro grupos según las dos metas, en videos del feed de Instagram de 0 a 30 s.
+  - `hzM` el 10% con más reacciones por alcance contra el 10% con más guardados, compartidos y reposts por alcance (con al menos 1,000 de alcance).
+  - `hzG` las publicaciones que juntan la mitad de las interacciones básicas del periodo.
+  - `hzC` cada campaña contra lo normal de su red y formato, del primer tercio al último. Es una señal, no una causa.
+- **Las barras viajan** (`acomodo.js`, `vjA`): `setH` toma nota de las barras a la vista antes de reescribir la tarjeta y las lleva de su valor anterior al nuevo. Una barra es un elemento vacío con su medida en `style`; se reconoce por el texto de su renglón. Si una tarjeta escribe con `innerHTML`, usar `vjH(el, html)`.
+- **Las publicaciones salen de la barra** (`saleDe`, desde `qpOpen`): basta pasar a `qpSet`, `qpTime`, `qpEnt` o `qpAll` el elemento que se tocó.
