@@ -920,10 +920,10 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 
 **«Enséñame todo lo de X y Y» enseña los contenidos, no un versus** (`juntos`, `junta1`, `verQ` en `ask.js`). Cuando la frase pide ver («enséñame», «muéstrame», «dame», «pásame», «quiero ver», «qué hemos hecho de», «todo lo de», «lo de») y no pide comparar («contra», «cuál va mejor») ni una métrica, los nombres unidos con «y» o con comas se juntan: sale la lista completa, la publicación que trae a más de uno cuenta una sola vez, y una tarjeta dice cuántas son de cada uno, con botones «Solo …» y «Comparar … contra …» (ids `jun:<n>` y `jun:vs` en `rmChip`; no se registran como corrección). Vale para campañas, subcampañas, creadores, productos y temas, y para dos periodos («todo lo de noviembre y diciembre»). «Todo» ya no sale como palabra no ubicada. Sin verbo de ver («X y Y» a secas) se sigue comparando.
 
-**Peticiones de todos los días** (`parse0`, `umLee`, `umF`, `versus` en `ask.js`). Se armó una lista de 136 peticiones como las que un equipo creativo le hace a Data y se corrigieron las familias que fallaban; las que tropezaban (una palabra sin ubicar, respuesta vacía o «no la entendí») bajaron de 47 a 12.
+**Peticiones de todos los días** (`parse0`, `umLee`, `umF`, `versus` en `ask.js`). Se armó una lista de 136 peticiones como las que un equipo creativo le hace a Data y se corrigieron las familias que fallaban; las que tropezaban (una palabra sin ubicar, respuesta vacía o «no la entendí») bajaron de 47 a 12 y, en la segunda vuelta, a ninguna. No tropezar no es contestar bien: la segunda vuelta leyó cada respuesta contra su pregunta.
 
 - **El «para qué» no es una condición:** «para el brief», «para el deck del cliente», «para repetirlo», «para darle pauta», «y por qué funcionó» se quitan antes de leer.
-- **En enero «este año» todavía no tiene nada:** si el año, semestre o trimestre pedido no tiene publicaciones y no se escribió un año, se contesta con el anterior y se dice. «Del trimestre» es el trimestre en curso o el último con publicaciones.
+- **«Este año» es el año en curso, siempre:** si todavía no tiene publicaciones y no se escribió un año, EMA no cambia de año por su cuenta: lo dice, pide el año o las fechas y ofrece con un toque la misma pregunta con el último año que sí tiene. Vale también para «Q3», «segundo semestre» o un mes que apenas empieza. «Este mes» sigue usando el último mes con publicaciones, y lo dice. «Del trimestre» es el trimestre en curso o el último con publicaciones.
 - **Condiciones con cifra:** «con más de 5% de ER», «más de 100 mil de alcance y menos de 2% de ER», «VTR arriba de 25%» filtran de verdad y un renglón dice qué se contó. Con «cuántos» devuelve la cuenta.
 - **«Buen alcance pero mal ER»:** tercio de arriba de una métrica y tercio de abajo de la otra, dentro de lo que se está viendo; también se dice.
 - **Comparar cosas de distinto tipo:** una etapa contra una campaña, un producto contra un tema, «el teaser o el unboxing». Antes se cruzaban y salía vacío.
@@ -931,7 +931,18 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 - **Una petición de datos larga ya no se toma por una idea contada** (`cuento` en `charla.js`).
 - Más formas de decir: «retiene mejor» es VTR, «genera más conversación» son comentarios, «el bueno» y «chidos» son los mejores, «entre el primer y el segundo semestre» compara.
 
-Todavía tropieza, entre otras: «contenidos parecidos a…», «qué porcentaje lleva pauta», «qué tan seguido publicamos», «evergreen», «colaboraciones».
+Segunda vuelta (`pide`, `pdPon`, `parecido` y `dato1` en `ask.js`). `pide` corre antes que todo lo demás: reescribe lo que el motor ya sabe contestar pero se pide con otras palabras, y apunta en `pd` lo que necesita una cuenta propia, que `dato1` pone en una tarjeta.
+
+- **Qué parte lleva pauta** («qué porcentaje de lo que publicamos lleva pauta», «cuánto del alcance fue pagado»): el porcentaje y las dos cantidades.
+- **Cada cuánto publicamos y cuántos días llevamos sin publicar:** promedio por semana, el hueco más largo y los días desde la última, con aviso de hasta dónde llega la base.
+- **Los mejores y los peores a la vez**, y las más bajas ya no cuentan Stories, que siempre quedarían al final; se dice.
+- **«Parecidos a lo de…»:** lo mejor de la red y el formato en que salió la mayoría, sin contar lo de referencia. Se parece por cómo salió, no por la idea, y se dice.
+- **«Evergreen»** es la campaña de contenido permanente, si existe en la base.
+- **«Orgánico que le ganó a pautado» y «local que le ganó a global»:** lo que queda arriba del promedio del otro lado.
+- **Slides:** mientras la columna esté vacía, lo dice en lugar de contestar de carruseles en general.
+- **«¿Qué hashtags usamos más?»** cuenta usos; «¿cuáles funcionan mejor?» mide rendimiento.
+- **Periodo:** se respeta el del centro de control; solo se abre al año si una lista o un promedio junta menos de 5 publicaciones.
+- «Ok, pero solo…» y «mejor dame…» siguen la conversación.
 
 Sin corregir, a propósito: una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
 
