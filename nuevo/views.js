@@ -291,7 +291,7 @@ const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap 
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
   restRun(() => { if (my !== pinRun) return;
-    (askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
+    (askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
@@ -1272,7 +1272,7 @@ let askReady = null;
 let flzReady = null;
 function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-const askNow = () => askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)));
+const askNow = () => askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)));
 function openAsk(q, pin) {
   askNow().then(() => { askOpen(q, pin); restRun(() => window.VISTO && VISTO.lee(), 1500); }).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
@@ -1280,7 +1280,7 @@ $('#bAsk').addEventListener('click', () => openAsk());
 const askFromLink = () => { const t = EMAQ; EMAQ = null; if (t != null) openAsk(t); };
 addEventListener('hashchange', () => { const t = emaQ(location.hash); if (t == null) return; EMAQ = t; save(); const o = $('.ask .askesc'); o && o.click(); askFromLink(); });
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
-const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)); askReady.then(() => askHeat()).then(() => restRun(() => window.VISTO && VISTO.lee())).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'ask.js'].filter(Boolean)); askReady.then(() => askHeat()).then(() => restRun(() => window.VISTO && VISTO.lee())).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }
