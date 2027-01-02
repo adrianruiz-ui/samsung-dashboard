@@ -97,6 +97,7 @@ window.EMAC = (function () {
     { id: 'mascotas', n: 'Mascotas', q: /\bmascotas?\b|\bperr(?:os?|itos?)\b|\bgat(?:os|itos?)\b|\blomitos?\b|\bmichis?\b/, b: /mascota|\bperr(?:o|os|ito|itos|hijo|hijos)\b|\bgat(?:o|os|ito|itos)\b|\bpets?\b|lomito|michi/ },
     { id: 'familia', n: 'Familia', q: /\bfamilias?\b|\bfamiliares\b/, b: /familia|\bmama\b|\bpapa\b|\bhij[oa]s?\b|abuel/ },
     { id: 'humor', n: 'Humor y memes', q: /\bmemes?\b|\bhumor\b|\bchistes?\b|\bchistos[oa]s?\b|\bcomedia\b|\bgracios[oa]s?\b/, b: /\bmemes?\b|humor|chiste|\bja(?:ja)+\b|\brisas?\b|broma/ },
+    { id: 'howto', n: 'Tutoriales y paso a paso', q: /\bhow ?-?tos?\b|\btutorial(?:es)?\b|\bpaso a paso\b/, b: /\bhow ?-?to\b|tutorial|paso a paso/ },
     { id: 'foto', n: 'Foto y cámara', q: /\bfotografia\b|\bcamaras?\b|\bnightography\b|\bselfies?\b/, b: /fotograf|\bcamara|nightography|\bzoom\b|selfie/ },
     { id: 'viajes', n: 'Viajes', q: /\bviajes?\b|\bviajar\b|\bturismo\b/, b: /\bviaj|vacacion|\bplaya\b|aeropuerto|travel|\bturis/ },
     { id: 'comida', n: 'Comida', q: /\bcomida\b|\brecetas?\b|\bcocina\b|\btacos?\b/, b: /\bcomida\b|receta|\bcocin|\btacos?\b|antojo|\bchef\b/ },
