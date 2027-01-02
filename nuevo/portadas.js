@@ -4,7 +4,7 @@
    Cómo llega: covIx trae la lista de piezas que ya tienen portada (y en qué renglón); covGet trae la imagen, primero de la memoria, luego de lo guardado en el equipo y al final de la hoja, de diez en diez.
    La tarjeta (`.cv.tkc`) enseña la portada al instante y «Ver aquí» monta el reproductor detrás; si la red no lo abre, la portada se queda y el botón pasa a ser la liga.
    Instagram y YouTube sí dan la suya y en más tamaño: esa va primero, y la guardada entra solo si la de la red no llega (covAlt), por ejemplo cuando la publicación se borró. */
-const COVR = new Map(), COVU = new Map(), COVP = new Map(), COVH = new Set(), COVC = 'smx-tiktok-2'; let covQ = [], covT = 0, covN = 0, covAt = -1e9;
+const COVR = new Map(), COVU = new Map(), COVP = new Map(), COVH = new Set(), covC = id => id.includes(':') ? 'smx-otras-2' : 'smx-tiktok-2'; let covQ = [], covT = 0, covN = 0, covAt = -1e9;
 const covOf = u => (String(u || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1] || '', covHas = id => !!id && COVR.has(id);
 /* La clave con que cada publicación está en la hoja: el número en TikTok; en las demás, la red y su clave («fb:123») */
 const COVK = [[/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/, ''], [/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/, 'ig:'], [/(?:youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/, 'yt:'], [/facebook\.com\/(?:.*\/)?(?:reel|videos)\/(\d+)/, 'fb:'], [/facebook\.com\/.*[?&]fbid=(\d+)/, 'fb:'], [/facebook\.com\/.*\/posts\/(?:[^/]*\/)?(\w+)/, 'fb:'], [/facebook\.com\/share\/\w\/(\w+)/, 'fb:'], [/(?:twitter|x)\.com\/.*\/status\/(\d+)/, 'x:'], [/threads\.(?:com|net)\/.*\/post\/([\w-]+)/, 'th:'], [/linkedin\.com\/.*(?:activity|share|ugcPost)[:-](\d+)/, 'li:']];
@@ -15,10 +15,11 @@ try { covSet((localStorage.getItem('smx-cov') || '').split(',')); } catch (e) {}
 /* La lista se revisa al abrir y después, cuando mucho, cada diez minutos */
 function covIx(force, first) { if (!window.smxCov || !first && (document.hidden || !force && performance.now() - covAt < 6e5)) return Promise.resolve(); covAt = performance.now();
   return (first || smxCov('covIx')).then(l => { if (!l) return; const s = l.join(','); let old = null; try { old = localStorage.getItem('smx-cov'); } catch (e) {} covSet(l); if (s === old) return; try { localStorage.setItem('smx-cov', s); } catch (e) {} covUp(); }).catch(() => {}); }
-/* Las portadas se guardan en el navegador por liga. Si en la hoja se corrige la imagen de una que ya existía, sube el número de COVC para que nadie se quede con la anterior */
-if (window.caches) setTimeout(() => restRun(() => caches.delete('smx-tiktok-1').catch(() => {})), 9000);
-const covDisk = async id => { try { const r = await (await caches.open(COVC)).match('/portada/' + id); return r ? await r.blob() : null; } catch (e) { return null; } };
-const covSave = (id, b) => { try { caches.open(COVC).then(c => c.put('/portada/' + id, new Response(b))).catch(() => {}); } catch (e) {} };
+/* Las portadas se guardan en el navegador por liga. Si en la hoja se corrige la imagen de una que ya existía, sube el número en covC para que nadie se quede con la anterior: «smx-tiktok» es TikTok y «smx-otras», las demás redes */
+/* Hasta el 2 de enero de 2027 todo vivía en «smx-tiktok-2»: las de otras redes que quedaron ahí (más chicas) se borran; las de TikTok se conservan */
+if (window.caches) setTimeout(() => restRun(() => { caches.delete('smx-tiktok-1').catch(() => {}); caches.open('smx-tiktok-2').then(async c => { for (const r of await c.keys()) if (/:|%3A/i.test(new URL(r.url).pathname)) await c.delete(r); }).catch(() => {}); }), 9000);
+const covDisk = async id => { try { const r = await (await caches.open(covC(id))).match('/portada/' + id); return r ? await r.blob() : null; } catch (e) { return null; } };
+const covSave = (id, b) => { try { caches.open(covC(id)).then(c => c.put('/portada/' + id, new Response(b))).catch(() => {}); } catch (e) {} };
 /* Lo que se pide en el mismo momento viaja junto; nunca más de tres lecturas a la vez */
 const covRun = () => { covT = 0; while (covQ.length && covN < 3) { const a = covQ.splice(0, 10); covN++;
   smxCov('cov', a.map(x => COVR.get(x.id))).then(l => { let odd = false; a.forEach((x, i) => { const r = l && l[i]; if (r && r[0] === x.id) { covSave(x.id, r[1]); x.ok(r[1]); } else { odd = odd || !!(r && r[0]); x.ok(null); } }); if (odd) covIx(1); }, () => a.forEach(x => x.ok(null))).finally(() => { covN--; covQ.length && covRun(); }); } };
