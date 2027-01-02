@@ -97,7 +97,7 @@ window.MENS = (() => {
   /* La ventana de un contenido */
   const SEL = { si: ['Llegó', 'ok'], contra: ['Llegó, pero en contra', 'no'], poco: ['Llegó poco', 'eq'], no: ['Hablaron de otra cosa', 'eq'] };
   function ficha(o) { const z = de(o); if (!z) return ''; estilo(); const m = z.m, a = asterisco(z), l = llego(z);
-    return `<section class="msF"><div class="msFh"><div class="emNh">${EMA_I}<span>El porqué, listo para el reporte</span></div>${m && SEL[m.e] ? `<span class="msP ${SEL[m.e][1]}">${m.din && m.e === 'si' ? 'Participaron' : SEL[m.e][0]}</span>` : ''}${a && bueno(z) ? '<span class="msP no">Éxito con asterisco</span>' : joya(z) ? '<span class="msP ok">A favor, aunque el ER no lo muestra</span>' : ''}</div><p>${x(parrafo(z))}</p><div class="emNg"><button type="button" data-ms="copia"><span>Copiar párrafo</span></button></div></section>`; }
+    return `<section class="msF"><div class="msFh"><div class="emNh">${EMA_I}<span>El porqué, listo para el reporte</span></div>${m && SEL[m.e] ? `<span class="msP ${SEL[m.e][1]}">${m.din && m.e === 'si' ? 'Participaron' : SEL[m.e][0]}</span>` : ''}${a && bueno(z) ? '<span class="msP no">Éxito con asterisco</span>' : joya(z) ? '<span class="msP ok">A favor, aunque el ER no lo muestra</span>' : ''}</div><p>${x(parrafo(z))}</p><div class="emNg"><button type="button" data-ms="copia"><span>Copiar párrafo</span></button>${window.CASO && CASO.de(o) ? `<button type="button" data-caso="${o.i}"><span>EMA investigó por qué</span></button>` : ''}</div></section>`; }
   const fichaClic = (e, o) => { const b = e.target.closest('[data-ms=copia]'); if (!b) return false; const z = de(o); z && copia(parrafo(z), b); return true; };
 
   /* ---------- Las cuentas de grupo ---------- */
