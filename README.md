@@ -920,6 +920,19 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 
 **«Enséñame todo lo de X y Y» enseña los contenidos, no un versus** (`juntos`, `junta1`, `verQ` en `ask.js`). Cuando la frase pide ver («enséñame», «muéstrame», «dame», «pásame», «quiero ver», «qué hemos hecho de», «todo lo de», «lo de») y no pide comparar («contra», «cuál va mejor») ni una métrica, los nombres unidos con «y» o con comas se juntan: sale la lista completa, la publicación que trae a más de uno cuenta una sola vez, y una tarjeta dice cuántas son de cada uno, con botones «Solo …» y «Comparar … contra …» (ids `jun:<n>` y `jun:vs` en `rmChip`; no se registran como corrección). Vale para campañas, subcampañas, creadores, productos y temas, y para dos periodos («todo lo de noviembre y diciembre»). «Todo» ya no sale como palabra no ubicada. Sin verbo de ver («X y Y» a secas) se sigue comparando.
 
+**Peticiones de todos los días** (`parse0`, `umLee`, `umF`, `versus` en `ask.js`). Se armó una lista de 136 peticiones como las que un equipo creativo le hace a Data y se corrigieron las familias que fallaban; las que tropezaban (una palabra sin ubicar, respuesta vacía o «no la entendí») bajaron de 47 a 12.
+
+- **El «para qué» no es una condición:** «para el brief», «para el deck del cliente», «para repetirlo», «para darle pauta», «y por qué funcionó» se quitan antes de leer.
+- **En enero «este año» todavía no tiene nada:** si el año, semestre o trimestre pedido no tiene publicaciones y no se escribió un año, se contesta con el anterior y se dice. «Del trimestre» es el trimestre en curso o el último con publicaciones.
+- **Condiciones con cifra:** «con más de 5% de ER», «más de 100 mil de alcance y menos de 2% de ER», «VTR arriba de 25%» filtran de verdad y un renglón dice qué se contó. Con «cuántos» devuelve la cuenta.
+- **«Buen alcance pero mal ER»:** tercio de arriba de una métrica y tercio de abajo de la otra, dentro de lo que se está viendo; también se dice.
+- **Comparar cosas de distinto tipo:** una etapa contra una campaña, un producto contra un tema, «el teaser o el unboxing». Antes se cruzaban y salía vacío.
+- **«Lo más reciente de…», «la última vez que…», «el primer post de…»** dan una sola publicación.
+- **Una petición de datos larga ya no se toma por una idea contada** (`cuento` en `charla.js`).
+- Más formas de decir: «retiene mejor» es VTR, «genera más conversación» son comentarios, «el bueno» y «chidos» son los mejores, «entre el primer y el segundo semestre» compara.
+
+Todavía tropieza, entre otras: «contenidos parecidos a…», «qué porcentaje lleva pauta», «qué tan seguido publicamos», «evergreen», «colaboraciones».
+
 Sin corregir, a propósito: una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
 
 ### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)

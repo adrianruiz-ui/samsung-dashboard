@@ -628,7 +628,7 @@ const ASK_VOCAB = ('copys texto textos intencion intenciones gancho ganchos larg
       + 'segundos minutos domingo lunes martes miercoles jueves viernes sabado sabados domingos global local regional muestrame '
       + 'ensename publicamos visualizaciones duran duraron trimestre semestre basico totales historico horario horarios carousel durar deben debe').split(' ');
 const ASK_STOP = new Set(('para pero entre sobre desde hasta cuando donde tiene tienen tuvo tuvieron fueron estan esta este estos estas '
-      + 'quiero quisiera queremos dame danos pasame pasanos traeme sacame listame enlistame muestranos ensenanos todo todos todas cual cuales cuanto cuanta hace mismo general nuestro nuestra cuenta gente personas tiempo '
+      + 'cambio cambiaron data datos gano ganaron gana ganan equipo invertir importante importantes seguir haciendo dado trabajado quien ahora salga salgan sale salen cerramos ordenado ordenados ordenadas necesito necesitamos ejemplo ejemplos referencia referencias refes neta oye onda aprendizaje aprendizajes aprendemos aprendimos resumeme lanzar desempeno rendimiento vale pena quiero quisiera queremos dame danos pasame pasanos traeme sacame listame enlistame muestranos ensenanos todo todos todas cual cuales cuanto cuanta hace mismo general nuestro nuestra cuenta gente personas tiempo '
       + 'veces como saber dime menos mayor menor alto alta bajo baja contenido contenidos posts post piezas pieza datos data numero cantidad '
       + 'volumen solo sin con que los las del por fue han hemos sido salio nos ese esa eso algo cada puedes podrias favor buscar busca '
       + 'muestra ver lista listado mejor peor mas muy bien mal hay habia publicado publicados subido subimos fecha dias mes ano anos '
@@ -1042,7 +1042,7 @@ function askParse(q, allPosts, now = new Date()) {
       /* Lo mismo dicho de otra forma, antes de que otra regla se lo lleve: «con inversión» es pauta, «alcance de no seguidores» es una columna */
       raw = raw.replace(/\b(?:con|que (?:llevan?|llevaron|tienen?|tuvieron)) inversion\b/g, 'con pauta').replace(/\b(?:sin|(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?)) (?:inversion|pauta)\b/g, 'sin pauta').replace(/\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b/g, 'organicos')
         .replace(/\balcance (?:de |en |a |entre )?(?:los |quienes )?no (?:seguidores|nos siguen)\b|\bno seguidores\b/g, 'alcancenoseg').replace(/\balcance (?:de |en |a |entre )?(?:los |nuestros )?seguidores\b/g, 'alcanceseg')
-        .replace(/\b(?:hech[oa]s?|producid[oa]s?) en mexico\b|\bcontenidos? mexican[oa]s?\b/g, ' contenido local ').replace(/\b(?:los |las )?me gustas?\b(?= (?:de|del|en|por|tuv\w+|total\w*|que tuv\w+)\b|\s*$)/g, ' reacciones ').replace(/\b(?:galaxy|familia|linea|gama) ([zsa])\b/g, 'famgx$1').replace(/\bserie ([zs])\b/g, 'famgx$1')
+        .replace(/\bentre (?:el |la )?(primer[oa]?|segund[oa]|1er|2do) y (?:el |la )?(primer[oa]?|segund[oa]|1er|2do) (semestre|trimestre)\b/g, '$1 $3 contra $2 $3').replace(/\bretien\w+(?: mejor| mas)?\b|\bretencion\b/g, ' vtr ').replace(/\b(?:genera\w* |gener[oó] |con )?(?:mas )?conversacion(?:es)?\b/g, ' comentarios ').replace(/\b(?:el|la|los|las) buen[oa]s?\b(?! fin)|\bchid[oa]s?\b/g, ' mejores ').replace(/\b(?:hech[oa]s?|producid[oa]s?) en mexico\b|\bcontenidos? mexican[oa]s?\b/g, ' contenido local ').replace(/\b(?:los |las )?me gustas?\b(?= (?:de|del|en|por|tuv\w+|total\w*|que tuv\w+)\b|\s*$)/g, ' reacciones ').replace(/\b(?:galaxy|familia|linea|gama) ([zsa])\b/g, 'famgx$1').replace(/\bserie ([zs])\b/g, 'famgx$1')
         .replace(/\b(?:tasa|porcentaje|%) de recomendacion\b/g, 'tasareco').replace(/\b(?:tasa|porcentaje|%) de conversacion\b/g, 'tasaconv').replace(/\ber lao\b|\blao\b/g, 'erlao')
         .replace(/\b(?:de |en )?(?:menos de|hasta) (?:un|1) minuto\b/g, 'de menos de 60 segundos').replace(/\b(?:de |en )?mas de (?:un|1) minuto\b/g, 'de mas de 60 segundos')
         .replace(/\b(9|16|4|1|3|2) ?[:x] ?(16|9|5|1|4|3)\b/g, 'prop$1a$2').replace(/\b(en|formato|proporcion|de) (9|16|4|1|3) (16|9|5|1|4)\b(?! (?:de|semanas?|meses|dias|posts?|publicaciones|videos?|reels?|mejores|peores)\b)/g, '$1 prop$2a$3');
@@ -1313,7 +1313,7 @@ function askParse(q, allPosts, now = new Date()) {
       eat(/\bcon pauta\b|\bcon inversion\b|\bque (?:llevan?|llevaron|tienen?|tuvieron) (?:pauta|inversion)\b|\bpautad[oa]s?\b|\bpauta\b|\bpagad[oa]s?\b|\bpaid\b|\bads\b|\bpromocionad[oa]s?\b|\bpatrocinad[oa]s?\b|\bboosteados?\b|\bpautamos\b|\bpublicidad\b/g, () => { addDim('strategies', 'Paid'); });
       eat(/(?<!\bnivel )(?<!\ben )\b(?:contenidos? )?(global|local|regional)(?:es)?\b/g, (m, v) => { addDim('contentTypes', v[0].toUpperCase() + v.slice(1)); });
       /* Familia de producto y proporción (columnas de 2027) */
-      { const fam = (v) => (allPosts || []).some(p => p.family === v) ? v : null, FAMS = [[/\bfamgxz\b|\blos z\b/g, 'Galaxy Z'], [/\bfamgxs\b|\blos s\b/g, 'Galaxy S'], [/\bfamgxa\b|\bgama media\b/g, 'Galaxy A'], [/\bwearables?\b|\busables\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?(?:relojes|watch)\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?tablets?\b|\blas tabs?\b|\blas tablets\b/g, 'Tablets'], [/\b(?:familia |linea |categoria )(?:de )?(?:audio|audifonos)\b/g, 'Audio'], [/\bservicios y ecosistema\b|\becosistema\b|\bservicios\b/g, 'Servicios y ecosistema']];
+      { const fam = (v) => (allPosts || []).some(p => p.family === v) ? v : null, FAMS = [[/\bfamgxz\b|\blos z\b/g, 'Galaxy Z'], [/\bfamgxs\b|\blos s\b/g, 'Galaxy S'], [/\bfamgxa\b|\bgama media\b/g, 'Galaxy A'], [/\bwearables?\b|\busables\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?(?:relojes|watch)\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?tablets?\b|\b(?:las|los|de|del|la) tabs?\b|\blas tablets\b/g, 'Tablets'], [/\b(?:familia |linea |categoria )(?:de )?(?:audio|audifonos)\b/g, 'Audio'], [/\bservicios y ecosistema\b|\becosistema\b|\bservicios\b/g, 'Servicios y ecosistema']];
         for (const [rx, v] of FAMS) if (fam(v)) eat(rx, () => { addDim('families', v); });
         const hasP = (allPosts || []).some(p => p.proportion), pr = (rx, v) => eat(rx, () => { addDim('props', v); if (!hasP && !spec.notices.some(n => n.k === 'prop')) spec.notices.push({ k: 'prop', txt: 'La proporción todavía no está llenada en la base, así que no puedo separar por ella.' }); });
         pr(/\b(?:en |de |formato )?vertical(?:es)?\b/g, 'Vertical'); pr(/\b(?:en |de |formato )?horizontal(?:es)?\b/g, 'Horizontal'); pr(/\b(?:en |de |formato )?cuadrad[oa]s?\b/g, 'Cuadrado');
@@ -1336,7 +1336,7 @@ function askParse(q, allPosts, now = new Date()) {
       if (nm && !spec.topN) spec.topN = Math.min(200, +(nm[1] || nm[2] || nm[3]));
       if (spec.topN) spec.topNExplicit = true;
       const postNoun = ASK_POST_NOUN.test(raw) || /§p[fv]§/.test(t);
-      const latest = /\b(?:ultim[oa]s?|mas recientes?|recientes|lo nuevo|nuev[oa]s)\b/.test(t) && !/\bultim[oa]s? \d/.test(t);
+      const latest = /\b(?:ultim[oa]s?|mas recientes?|recientes?|lo nuevo|nuev[oa]s)\b/.test(t) && !/\bultim[oa]s? \d/.test(t);
       const first = /\bprimer(?:a|o|os|as)?\b(?! (?:trimestre|semestre))/.test(t);
       const countQ = /\bcuant[oa]s\b|\bnumero de\b|\bcantidad de\b|\bvolumen\b|\bcuantas veces\b/.test(t);
       const listQ = /\b(?:ver|veo|muestra|muestrame|mostrar|ensena|ensename|lista|listado|enlista|todos|todas|dame|danos|damelos|pasame|pasanos|listame|enlistame|muestranos|ensenanos|cuales|busca|buscame|encuentra|quiero|necesito|traeme|saca|sacame)\b/.test(t);
@@ -1825,5 +1825,5 @@ const ASK_EXAMPLES = [
 const ASK_RECENT_KEY = 'smx-ask-recent';
 const askRecentGet = () => { try { return JSON.parse(localStorage.getItem(ASK_RECENT_KEY) || '[]').slice(0, 6); } catch { return []; } };
 const askRecentAdd = (q) => { try { const a = [q, ...askRecentGet().filter(x => x !== q)].slice(0, 6); localStorage.setItem(ASK_RECENT_KEY, JSON.stringify(a)); } catch {} };
-return { askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_EXAMPLES,askSec,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
+return { askDimTest,askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_EXAMPLES,askSec,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
 })();

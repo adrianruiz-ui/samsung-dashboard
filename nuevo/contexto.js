@@ -54,7 +54,7 @@ window.EMAC = (function () {
     { id: 'tierra', n: 'Día de la Tierra', q: /\bdia de la tierra\b/, b: /dia de la tierra|earth day/, d: one(3, 22), c: 'Conversación de cuidado del planeta.' },
     { id: 'nino', n: 'Día del Niño', q: /\bdia del? (?:los )?nin[oa]s?\b/, b: /dia del? (?:los )?nin|children'?s day/, d: one(3, 30), c: 'Nostalgia, juegos y fotos de cuando éramos chicos.' },
     { id: 'cinco', n: '5 de mayo', q: /\b(?:5|cinco) de mayo\b/, b: /cinco de mayo|batalla de puebla/, d: one(4, 5), c: 'Se festeja mucho más en Estados Unidos que en México.' },
-    { id: 'madres', n: 'Día de las Madres', q: /\bdia de (?:las? )?ma(?:dres?|mas?)\b|\b10 de mayo\b|\bmother'?s day\b/, b: /dia de (?:las? )?ma(?:dre|ma)|mother'?s day|\bmoms?\b|10 de mayo/, d: one(4, 10), c: 'En México siempre es el 10 de mayo, caiga en el día que caiga.' },
+    { id: 'madres', n: 'Día de las Madres', q: /\bdia de (?:las? )?ma(?:dres?|mas?)\b|\b(?:el|lo|los|la|las) de (?:las )?ma(?:dres|mas)\b|\b10 de mayo\b|\bmother'?s day\b/, b: /dia de (?:las? )?ma(?:dre|ma)|mother'?s day|\bmoms?\b|10 de mayo/, d: one(4, 10), c: 'En México siempre es el 10 de mayo, caiga en el día que caiga.' },
     { id: 'maestro', n: 'Día del Maestro', q: /\bdia del? (?:los )?maestr[oa]s?\b/, b: /dia del maestro/, d: one(4, 15), c: 'Agradecimientos y recuerdos de la escuela.' },
     { id: 'hotsale', n: 'Hot Sale', q: /\bhot ?sale\b/, b: /hot ?sale/, d: y => { const a = nth(y, 4, 1, 4); return [a, add(a, 8)]; }, conf: 1, c: 'La campaña de ventas en línea de fin de mayo.' },
     { id: 'musica21', n: 'Día de la Música', q: /\bdia de la musica\b/, b: /dia de la musica/, d: one(5, 21), c: 'Playlists, conciertos y canciones que marcaron a alguien.' },
