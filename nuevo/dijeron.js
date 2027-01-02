@@ -10,8 +10,8 @@
 window.DIJO = (() => {
   const llave = u => EMAE.llave(u), lla = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), N = n => Math.round(n).toLocaleString('es-MX');
   /* De qué hablan la mayoría, dicho con sujeto */
-  const QUE = { Apple: 'hablan de Apple', 'Lo quieren': 'dicen que lo quieren', halago: 'hablan bien', 'El contenido': 'hablan del video', critica: 'critican', 'BTS y K-pop': 'hablan de BTS', 'Quien sale': 'hablan de quien sale', Precio: 'hablan del precio', 'Cámara': 'hablan de la cámara' };
-  const SIRVE = c => !/^(?:ataque|queja|otro|emoji|juego)$/.test(c.g) && (c.t.match(/\p{L}{3,}/gu) || []).length > 2 && c.t.length > 13 && c.t.length < 150 && !/[•🫦🥵]|https?:/u.test(c.t);
+  const QUE = { Apple: 'hablan de Apple', 'Lo quieren': 'dicen que lo quieren', halago: 'hablan bien', 'El contenido': 'hablan del video', critica: 'critican', 'BTS y K-pop': 'hablan de BTS', 'Quien sale': 'hablan de quien sale', Precio: 'hablan del precio', 'Cámara': 'hablan de la cámara', ia: 'hablan de que usa IA' };
+  const SIRVE = c => !/^(?:ataque|queja|otro|emoji|juego|ajeno)$/.test(c.g) && (c.t.match(/\p{L}{3,}/gu) || []).length > 2 && c.t.length > 13 && c.t.length < 150 && !/[•🫦🥵]|https?:/u.test(c.t);
 
   /* ---------- 1. Qué contenidos se parecen ----------
      Pesa más de qué trata (tema, fecha, palabras poco comunes de la historia) que con qué equipo o en qué formato. Solo entran los que ya tienen comentarios leídos */
@@ -43,7 +43,7 @@ window.DIJO = (() => {
       z.C2 = z.B.map(c => ({ c, v: Math.log2(2 + c.m) - (c.g === 'Quien sale' ? 2.5 : 0) + (c.t.length > 24 && c.t.length < 100 ? 1 : 0) + [...new Set(lla(c.t).split(/[^a-zñ]+/))].filter(w => H.has(w)).length * 2.5 })).sort((a, b) => b.v - a.v).map(q => q.c).filter(c => { const k = lla(c.t).replace(/[^a-z]/g, '').slice(0, 14); return !ini.has(k) && ini.add(k); }).slice(0, 4);
       const g = new Map(); z.C.forEach(c => g.set(c.g, (g.get(c.g) || 0) + 1));
       const top = [...g].filter(([q]) => !/^(?:otro|emoji)$/.test(q)).sort((a, b) => b[1] - a[1])[0]; z.n = z.C.length; z.hay = Math.max(z.n, z.p.comments || 0);
-      z.de = !top || top[1] < Math.max(4, z.n * .12) ? '' : top[0] === 'queja' ? `Ojo: ${top[1]} de ${z.n} son quejas de servicio, no del contenido.` : top[0] === 'ataque' ? `Ojo: ${top[1]} de ${z.n} son contra quien sale.` : top[0] === 'juego' ? `${top[1]} de ${z.n} le siguen el juego a la dinámica.` : QUE[top[0]] ? `${top[1]} de ${z.n} ${QUE[top[0]]}.` : '';
+      z.de = !top || top[1] < Math.max(4, z.n * .12) ? '' : top[0] === 'queja' ? `Ojo: ${top[1]} de ${z.n} son quejas de servicio, no del contenido.` : top[0] === 'ajeno' ? `Ojo: ${top[1]} de ${z.n} hablan de otra cosa, no del contenido.` : top[0] === 'ataque' ? `Ojo: ${top[1]} de ${z.n} son contra quien sale.` : top[0] === 'juego' ? `${top[1]} de ${z.n} le siguen el juego a la dinámica.` : QUE[top[0]] ? `${top[1]} de ${z.n} ${QUE[top[0]]}.` : '';
     });
     const igual = V.length > 1 && V.every(z => z.por === V[0].por); return { V, igual, flojo: !fuerte.length, n: V.reduce((a, z) => a + z.n, 0), hay: V.reduce((a, z) => a + z.hay, 0) };
   }

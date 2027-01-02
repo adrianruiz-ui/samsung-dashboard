@@ -278,6 +278,7 @@ function buildHoy() {
     <div class="fanH"><div class="tbh lo"><i>▼</i><b>Los que menos funcionaron</b><span id="tbBs"></span></div><div class="ccs" id="tbB"></div><div class="fanR" id="tbBr" hidden></div></div></div>
     <div class="find" id="tbF"></div><div class="note" id="tbN"></div></section>
   ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3><p class="brg s12" id="bgZ"></p>
+  <section class="tile s12" id="qj" role="note" aria-label="Quejas de servicio en los comentarios" hidden></section>
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" id="nx" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px"><div class="nxc"><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2><p class="note" id="nxS" hidden></p></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre')); wstWire();
@@ -471,6 +472,7 @@ function* updHoyG() {
     head($('#tbT'), !top.length ? 'Sin contenidos comparables en este periodo' : isE ? `El contenido con más interacción llegó a ${pct(top[0].er)} de ER básico${bot.length ? `; el más bajo, a ${pct(bot[0].er)}` : ''}` : `El video que más retuvo se vio en promedio al ${Math.round(top[0].vtr)}%${bot.length ? `; el que menos, al ${Math.round(bot[0].vtr)}%` : ''}`);
     RL.top = top[0]; RL.isE = isE; find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
     $('#tbN').textContent = isE ? `Se comparan ${fmt(base.length)} publicaciones con link y al menos 1,000 de alcance, para que un post con muy poca gente no gane por azar.${odd ? ` ${odd === 1 ? 'Se deja fuera 1 publicación' : 'Se dejan fuera ' + odd + ' publicaciones'} con ER mayor a 100%: ahí suele haber un alcance mal capturado y conviene revisarlo en la base.` : ''} Respeta los filtros y la pauta elegidos arriba.` : `Se comparan ${fmt(base.length)} videos con link, duración y VTR de hasta 100%. Respeta los filtros y la pauta elegidos arriba.`; }
+  yield 'qj'; updQj(cur, r);
   yield 'fx';
   const fx = al.slice(0, 3).map(x => ({ tone: '', ic: '!', t: x[1], s: x[2], cta: x[3], f: x[4] })), bestO = pool(r, o => o.ix != null && o.er <= 100 && o.reach >= 1000).sort(byTop('ix'))[0];
   if (fx.length < 3 && er.v != null && er.v >= META.er && vt.v != null && vt.v >= META.vtr) fx.push({ tone: 'ok', ic: '✓', t: 'Las dos metas se cumplen', s: `ER básico de feed ${pct(er.v)} y VTR ${pct(vt.v)} en ${rangeTxt(r)}.`, cta: 'Ver los resultados', f: () => go('res') });
@@ -829,7 +831,7 @@ function buildCre() {
     <div class="find" id="cxF"></div></section>
   <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
   ${obHTML()}
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + copyHTML(9) + hypHTML(10);
+  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + cgHTML(9) + copyHTML(10) + hypHTML(11);
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
@@ -940,6 +942,7 @@ function* updCreG() {
   yield 'sgE'; updSig(list, key, where, K);
   yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
   yield 'nu'; { const pv = creAll || creBase() || S.pt === 'y' ? null : prevRange(), one = creList(); updNube({ list: one.filter(o => o.copy), all: one, prev: pv ? { l: pool(pv, o => o.f !== STORIES), t: S.pt === 'w' ? 'la semana anterior' : rangeTxt(pv) } : null, key, noun, where, sig: JSON.stringify([r, r.ms || 0, S.flt, S.pauta]) }); }
+  yield 'cg'; updCg({ list: creList(), where });
   yield 'ks'; updCopy({ key, noun, raw, where });
   yield 'pb'; updPb();
   yield 'hy'; updHyp();
@@ -950,6 +953,16 @@ function* updCreG() {
     $('#crMo').hidden = !no.length; if (no.length) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Con ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'} todavía no se puede leer esta parte de la guía: ${no.join(', ')}. Con el año completo sí.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; }
     let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); }
 }
+/* ---- Lo que dijo la gente (conversa.js): el capítulo de Creatividad y el aviso de quejas de Hoy. Si en la selección no hay conversaciones leídas, no aparecen ---- */
+const cgHTML = n => `
+  <h3 class="chap s12" id="cgH" hidden><b>${n}</b>¿De qué habló la gente en estos contenidos?</h3>
+  <section class="tile s12" id="cg" hidden><div class="hd"><div><div class="eyebrow" id="cgEy"></div><h2 id="cgT"></h2></div><div class="hdr"></div></div><div id="cgB"></div></section>`;
+let cgCtx = null, qjCtx = null; const convErr = () => xpToast('No pude abrir los comentarios. Inténtalo otra vez.', 1);
+function updCg(c) { cgCtx = c; const pinta = () => { const b = $('#cgB'); if (!b || cgCtx !== c) return; const on = CONV.cruce(b, c), was = !$('#cg').hidden; $('#cgH').hidden = $('#cg').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+  window.CONV && CONV.M ? pinta() : convLd().then(M => M && pinta()).catch(() => {}); }
+function updQj(list, r) { const c = qjCtx = {}, pinta = () => { const b = $('#qj'); if (!b || qjCtx !== c) return; const t = CONV.hoy(list, S.pt === 'w' ? `en la semana ${S.end}` : S.pt === 'y' ? `en ${YEAR}` : `en ${rangeTxt(r)}`); b.hidden = !t; if (!t || !setH(b, t) || b._co) return; b._co = 1;
+    b.addEventListener('click', e => { const o = P[+$('.coJc', b).dataset.i], k = e.target.closest('[data-co]'); if (k && k.dataset.co === 'quejas') { k.disabled = true; return void CONV.escena(o, 1).catch(convErr).finally(() => { k.disabled = false; }); } if (k || e.target.closest('.coJc') && ccHit(e)) openPost(o, k || $('.coJc', b)); }); };
+  window.CONV && CONV.M ? pinta() : restRun(() => convLd().then(M => M && pinta()).catch(() => {})); }
 /* ---- Control ---- */
 function buildCtl() { main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12"><b>1</b>¿La captura está limpia y completa?</h3>
