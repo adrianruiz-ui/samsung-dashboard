@@ -292,7 +292,7 @@ const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap 
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
   restRun(() => { if (my !== pinRun) return;
-    (askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'ask.js'].filter(Boolean)))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
+    (askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'territorios.js', 'ask.js'].filter(Boolean)))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
@@ -870,7 +870,7 @@ function buildCre() {
     <div class="find" id="cxF"></div></section>
   <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
   ${obHTML()}
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + cgHTML(9) + msHTML(10) + copyHTML(11) + hypHTML(12);
+  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + cgHTML(9) + msHTML(10) + ttHTML(11) + copyHTML(12) + hypHTML(13);
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
@@ -986,6 +986,7 @@ function* updCreG() {
   yield 'nu'; nub();
   yield 'cg'; updCg({ list: creList(), where });
   yield 'ms'; updMs({ list: creList(), where });
+  yield 'tt'; updTt({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) });
   yield 'ks'; updCopy({ key, noun, raw, where });
   yield 'pb'; updPb();
   yield 'hy'; updHyp();
@@ -1010,6 +1011,13 @@ const msHTML = n => `
 let msCtx = null, msLd0 = null; const msLd = () => msLd0 || (msLd0 = (window.MENS ? Promise.resolve() : smxLoad('mensaje.js')).then(() => MENS.lee()).then(M => { if (!M) msLd0 = null; return M; }, e => { msLd0 = null; throw e; }));
 function updMs(c) { msCtx = c; const pinta = () => { const b = $('#msB'); if (!b || msCtx !== c) return; const was = !$('#ms').hidden, on = MENS.pinta(b, { ...c, eye: $('#msE'), tit: $('#msT') }); $('#msH').hidden = $('#ms').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
   window.MENS && MENS.M ? pinta() : restRun(() => msLd().then(M => M && pinta()).catch(() => {})); }
+/* ---- El mapa de la conversación (territorios.js) ---- */
+const ttHTML = n => `
+  <h3 class="chap s12" id="ttH" hidden><b>${n}</b>¿Qué contenidos se parecen por lo que provocaron?</h3>
+  <section class="tile s12" id="tt" hidden><div class="hd"><div><div class="eyebrow" id="ttE"></div><h2 id="ttT"></h2></div><div class="hdr"></div></div><div id="ttB"></div></section>`;
+let ttCtx = null, ttP = null; const ttLd = () => ttP || (ttP = msLd().then(M => M && smxLoad(['piezas.js', 'territorios.js'].filter(f => !(f[0] === 'p' ? window.EMAJ : window.TERR))).then(() => M)).then(M => { if (!M) ttP = null; return M; }, e => { ttP = null; throw e; }));
+function updTt(c) { ttCtx = c; const pinta = () => { const b = $('#ttB'); if (!b || ttCtx !== c) return; const was = !$('#tt').hidden; $('#ttH').hidden = $('#tt').hidden = false; const on = TERR.pinta(b, { ...c, eye: $('#ttE'), tit: $('#ttT') }); $('#ttH').hidden = $('#tt').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+  window.TERR && MENS.M ? pinta() : restRun(() => ttLd().then(M => M && pinta()).catch(() => {})); }
 function updQj(list, r) { const c = qjCtx = {}, pinta = () => { const b = $('#qj'); if (!b || qjCtx !== c) return; const t = CONV.hoy(list, S.pt === 'w' ? `en la semana ${S.end}` : S.pt === 'y' ? `en ${YEAR}` : `en ${rangeTxt(r)}`); b.hidden = !t; if (!t || !setH(b, t) || b._co) return; b._co = 1;
     b.addEventListener('click', e => { const o = P[+$('.coJc', b).dataset.i], k = e.target.closest('[data-co]'); if (k && k.dataset.co === 'quejas') { k.disabled = true; return void CONV.escena(o, 1).catch(convErr).finally(() => { k.disabled = false; }); } if (k || e.target.closest('.coJc') && ccHit(e)) openPost(o, k || $('.coJc', b)); }); };
   window.CONV && CONV.M ? pinta() : restRun(() => convLd().then(M => M && pinta()).catch(() => {})); }
@@ -1281,7 +1289,7 @@ let askReady = null;
 let flzReady = null;
 function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-const askNow = () => askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'ask.js'].filter(Boolean)));
+const askNow = () => askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'territorios.js', 'ask.js'].filter(Boolean)));
 function openAsk(q, pin) {
   askNow().then(() => { askOpen(q, pin); restRun(() => window.VISTO && VISTO.lee(), 1500); }).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
@@ -1289,7 +1297,7 @@ $('#bAsk').addEventListener('click', () => openAsk());
 const askFromLink = () => { const t = EMAQ; EMAQ = null; if (t != null) openAsk(t); };
 addEventListener('hashchange', () => { const t = emaQ(location.hash); if (t == null) return; EMAQ = t; save(); const o = $('.ask .askesc'); o && o.click(); askFromLink(); });
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
-const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'ask.js'].filter(Boolean)); askReady.then(() => askHeat()).then(() => restRun(() => { window.VISTO && VISTO.lee(); window.MENS && MENS.lee(); })).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'entiende.js', 'pendientes.js', 'tono.js', 'cuento.js', 'cruza.js', 'cuantos.js', 'cada.js', 'promedio.js', 'criterio.js', 'hizo.js', 'parejo.js', 'llega.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'visto.js', 'mensaje.js', 'territorios.js', 'ask.js'].filter(Boolean)); askReady.then(() => askHeat()).then(() => restRun(() => { window.VISTO && VISTO.lee(); window.MENS && MENS.lee(); })).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }
