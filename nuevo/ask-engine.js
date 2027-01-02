@@ -1306,7 +1306,9 @@ function askParse(q, allPosts, now = new Date()) {
         rx.lastIndex = 0;
         t = t.replace(rx, (m) => { if (v === '__videos') videoGroup = true; else addDim('formats', v); return ` §p${v === '__videos' ? 'v' : 'f'}§ `; });
       }
-      if (videoGroup && !(spec.dims.formats || []).length) spec.dims.formats = ['__videos'];
+      /* «Video, carrusel o foto»: el video también entra a la comparación, no solo los otros dos */
+      const con2 = '(?: (?:o|y|e|u|ni|vs|versus|contra))?(?: (?:el|la|los|las|un|una|en|de|solo|puros?))* ', jun = new RegExp(`§pv§${con2}§pf§|§pf§${con2}§pv§`).test(t.replace(/\s+/g, ' ')) && / (?:o|y|e|u|ni|vs|versus|contra) /.test(t);
+      if (videoGroup && (!(spec.dims.formats || []).length || jun && !spec.dims.formats.some(f => ASK_VIDEO_FORMATS.includes(f)))) spec.dims.formats = ['__videos', ...(spec.dims.formats || [])];
       eat(/\borganic[oa]s?\b|\bsin pauta\b|\borganic\b|\borganicamente\b|\b(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?) (?:pauta|inversion)\b|\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b|\bsin (?:inversion|promocion(?:ar)?)\b/g, () => { addDim('strategies', 'Orgánico'); });
       eat(/\bcon pauta\b|\bcon inversion\b|\bque (?:llevan?|llevaron|tienen?|tuvieron) (?:pauta|inversion)\b|\bpautad[oa]s?\b|\bpauta\b|\bpagad[oa]s?\b|\bpaid\b|\bads\b|\bpromocionad[oa]s?\b|\bpatrocinad[oa]s?\b|\bboosteados?\b|\bpautamos\b|\bpublicidad\b/g, () => { addDim('strategies', 'Paid'); });
       eat(/(?<!\bnivel )(?<!\ben )\b(?:contenidos? )?(global|local|regional)(?:es)?\b/g, (m, v) => { addDim('contentTypes', v[0].toUpperCase() + v.slice(1)); });
