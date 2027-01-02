@@ -1842,5 +1842,5 @@ const ASK_EXAMPLES = [
 const ASK_RECENT_KEY = 'smx-ask-recent';
 const askRecentGet = () => { try { return JSON.parse(localStorage.getItem(ASK_RECENT_KEY) || '[]').slice(0, 6); } catch { return []; } };
 const askRecentAdd = (q) => { try { const a = [q, ...askRecentGet().filter(x => x !== q)].slice(0, 6); localStorage.setItem(ASK_RECENT_KEY, JSON.stringify(a)); } catch {} };
-return { askDimTest,askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_EXAMPLES,askSec,askDurSay,askDurT,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
+return { askDimTest,askParse,askRun,askCatalog,askRemoveChip,askToDashFilters,askCopyText,askCsv,askModeLabel,ASK_METRICS,ASK_GROUPS,askStats,ASK_EXAMPLES,askSec,askDurSay,askDurT,askPV,askD,dateShort,erFmt,fmt,KPI_VTR_MIN,KPI_IG_ER_MIN,toNum,calYear,parseDate,askRecentGet,askRecentAdd,normalizeRow,COL_MAP };
 })();

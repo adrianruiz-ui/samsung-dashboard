@@ -201,7 +201,7 @@ window.EMAV = (() => {
   function plain(r) { return { hero: `${say(x(Z.say[0]), Z.say[1])}${r.headline ? big(r.headline.value, r.headline.label) + (r.headline.sub ? `<p class="esE">${x(r.headline.sub)}</p>` : '') : ''}`, body: '', gc: gcOf(r) }; }
 
   function scene(r, z, TIMEG) { Z = z; PX = []; const k = r.kind; let S = null;
-    try { S = k === 'ctx' ? ctxS(r) : k === 'rank' && r.list && r.list.length ? rank(r) : k === 'value' && r.posts.length ? value(r) : (k === 'summary' || k === 'list') && r.posts.length && r.stats ? summary(r) : k === 'compare' && r.rows.length === 2 && r.rows.every(q => q.n) ? versus(r) : ['group', 'compare', 'labf'].includes(k) && r.rows && r.rows.length ? group(r, TIMEG) : k === 'kpi' ? kpi(r) : k === 'define' ? define(r) : r.spec && r.spec.intent === 'fol' && r.headline ? fol(r) : null; } catch (e) { console.error(e); }
+    try { S = r.X ? { ...CRUZA.escena(r, Z, { cvm, say, sec }), gc: gcOf(r) } : k === 'ctx' ? ctxS(r) : k === 'rank' && r.list && r.list.length ? rank(r) : k === 'value' && r.posts.length ? value(r) : (k === 'summary' || k === 'list') && r.posts.length && r.stats ? summary(r) : k === 'compare' && r.rows.length === 2 && r.rows.every(q => q.n) ? versus(r) : ['group', 'compare', 'labf'].includes(k) && r.rows && r.rows.length ? group(r, TIMEG) : k === 'kpi' ? kpi(r) : k === 'define' ? define(r) : r.spec && r.spec.intent === 'fol' && r.headline ? fol(r) : null; } catch (e) { console.error(e); }
     S = S || plain(r); S.px = PX; return S; }
 
   /* Lo que se mueve: las cifras cuentan hasta su valor y las gráficas dicen qué hay bajo el ratón */
