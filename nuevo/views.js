@@ -253,7 +253,7 @@ const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap 
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
   restRun(() => { if (my !== pinRun) return;
-    (askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js']))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
+    (askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js'].filter(Boolean)))).then(async () => { for (const t of ts) { if (my !== pinRun || !t.isConnected) return; const p = a[+t.dataset.pin]; if (!p) continue;
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
@@ -829,7 +829,7 @@ function buildCre() {
     <div class="find" id="cxF"></div></section>
   <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
   ${obHTML()}
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + copyHTML(8) + hypHTML(9);
+  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + copyHTML(9) + hypHTML(10);
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
@@ -939,13 +939,14 @@ function* updCreG() {
     $$('#rcB .rcc[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra ${vs.t}` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
   yield 'sgE'; updSig(list, key, where, K);
   yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
+  yield 'nu'; { const pv = creAll || creBase() || S.pt === 'y' ? null : prevRange(), one = creList(); updNube({ list: one.filter(o => o.copy), all: one, prev: pv ? { l: pool(pv, o => o.f !== STORIES), t: S.pt === 'w' ? 'la semana anterior' : rangeTxt(pv) } : null, key, noun, where, sig: JSON.stringify([r, r.ms || 0, S.flt, S.pauta]) }); }
   yield 'ks'; updCopy({ key, noun, raw, where });
   yield 'pb'; updPb();
   yield 'hy'; updHyp();
   /* Una semana o un mes con pocas piezas alcanza para ver qué rindió, no para leer patrones: los capítulos que saldrían vacíos se guardan y una sola tarjeta dice cuáles son y cómo verlos. Los números de capítulo se recorren */
   { const hd = id => { let e = $('#' + id); while (e && !e.matches('h3.chap')) e = e.previousElementSibling; return e; }, no = [], H = cpHist(key), can = scoped && !creThin();
     const put = (id, els, bare, name) => { const off = can && bare; hd(id).hidden = off; els.forEach(x => { $('#' + x).classList.toggle('crOff', off); }); off && no.push(name); };
-    put('cx', ['ax', 'gp', 'cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'combinaciones'); put('rcB', ['ob', 'rcB'], !$('#rc'), 'receta por red y por objetivo'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
+    put('cx', ['ax', 'gp', 'cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'combinaciones'); put('rcB', ['ob', 'rcB'], !$('#rc'), 'receta por red y por objetivo'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); put('nu', ['nu'], list.filter(o => o.copy).length < 5, 'nube de copys'); put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
     $('#crMo').hidden = !no.length; if (no.length) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Con ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'} todavía no se puede leer esta parte de la guía: ${no.join(', ')}. Con el año completo sí.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; }
     let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); }
 }
@@ -1214,7 +1215,7 @@ let askReady = null;
 let flzReady = null;
 function fluidez() { (flzReady || (flzReady = smxLoad('fluidez.js'))).then(() => openFluidez()).catch(() => { flzReady = null; }); }
 $('#bFlz') && $('#bFlz').addEventListener('click', fluidez);
-const askNow = () => askReady || (askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js']));
+const askNow = () => askReady || (askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js'].filter(Boolean)));
 function openAsk(q, pin) {
   askNow().then(() => askOpen(q, pin)).catch(() => { askReady = null; }); }
 $('#bAsk').addEventListener('click', () => openAsk());
@@ -1222,7 +1223,7 @@ $('#bAsk').addEventListener('click', () => openAsk());
 const askFromLink = () => { const t = EMAQ; EMAQ = null; if (t != null) openAsk(t); };
 addEventListener('hashchange', () => { const t = emaQ(location.hash); if (t == null) return; EMAQ = t; save(); const o = $('.ask .askesc'); o && o.click(); askFromLink(); });
 /* El motor se lee en un rato libre: así el primer clic abre de inmediato en vez de esperar a leerlo en ese momento */
-const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad(['ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js']); askReady.then(() => askHeat()).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
+const askWarm = n => { if (!window.requestIdleCallback || askReady) return; setTimeout(() => restRun(() => { if (askReady) return; if (SH || SP.size || performance.now() - lzScr < 400) return n > 0 && askWarm(n - 1); askReady = smxLoad([!window.PAL && 'palabras.js', 'ask-engine.js', 'ema.js', 'contexto.js', 'charla.js', 'entendi.js', 'pendientes.js', 'escena.js', 'piezas.js', 'campo.js', 'pensando.js', 'nucleo.js', 'razona.js', 'ask.js'].filter(Boolean)); askReady.then(() => askHeat()).catch(() => { askReady = null; }); }), 5000); }; askWarm(3); exWarm(5);
 /* Una pregunta que pidió otro año vuelve aquí después de recargar, con sus filtros */
 try { const a = JSON.parse(sessionStorage.getItem('smx-ask-apply') || 'null'); if (a) { sessionStorage.removeItem('smx-ask-apply'); const src = { p: PL, f: FM, c: DB.c, sc: DB.sc, pr: DB.pr, t: DB.t, e: DB.e }, flt = { ...(a.st.flt.m ? { m: a.st.flt.m } : {}) };
   for (const k in src) { const ix = (a.names[k] || []).map(v => src[k].indexOf(v)).filter(i => i >= 0); if (ix.length) flt[k] = ix; }
