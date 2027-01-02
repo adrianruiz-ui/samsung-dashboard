@@ -25,5 +25,4 @@
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lzFlush(); listT = 0; read(); const c = odShow(list[+b.dataset.c]); if (!c) return; hold = performance.now() + 1400; acc = 0; mark(+b.dataset.c);
     scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - 124), behavior: RM ? 'auto' : 'smooth' }); });
   /* Fuente de la tarjeta: un toque la abre completa, otro la vuelve a recoger */
-  main.addEventListener('click', e => { if (VW > 640) return; const s = e.target.closest('.tile>.srcb'); s && !e.target.closest('a,button') && s.classList.toggle('opn'); });
 })();

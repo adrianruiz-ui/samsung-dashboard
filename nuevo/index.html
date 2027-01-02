@@ -2016,7 +2016,6 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
   .mch button.on{max-width:min(280px,72vw);background:var(--soft)}.mch button.on b{background:var(--ink);color:var(--card);width:26px;height:26px;margin-left:3px}.mch button.on span{display:block}
   .mch::-webkit-scrollbar{display:none}body.present .mch,body.tv .mch{display:none}
   /* La fuente de cada tarjeta cabe en un renglón; se toca para leerla completa */
-  .tile>.srcb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;cursor:pointer}.tile>.srcb.opn{display:block}
   /* El relato de Hoy no es protagonista: cuatro renglones y «Leer completo». Se corta por altura y se desvanece: -webkit-line-clamp en Safari ponía los puntos en el cuarto renglón y dejaba ver los siguientes. El periodo ya lo dice el centro de control, justo encima */
   .rel.cl .relp{--rh:calc(4*1.56em)}.rlp{display:none}.rel{column-gap:12px}
   /* Campañas contra las metas: lo que no tiene datos no ocupa renglón */
@@ -2072,6 +2071,16 @@ div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:
 @media (min-width:900px){.relp:has(.rlb){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-count:auto;gap:12px 36px}}@media (max-width:899px){.rlb+.rlb{margin-top:10px!important}}
 .mas{border-top:1px solid var(--line);padding-top:4px}.mas[hidden]{display:none}.mas summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;font:500 13px/1.3 var(--body);color:var(--ink2)}.mas summary::-webkit-details-marker{display:none}.mas summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s var(--ease)}.mas[open] summary::after{transform:translateY(2px) rotate(225deg)}.mas summary:hover{color:var(--ink)}.mas .stats{margin:8px 0 14px}.stats>.ringw:last-child{flex:0 0 auto}
 @media (min-width:901px){#sg #sgL{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-items:start}#sg .sgm{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 28px}#sg .sgm>.eyebrow{grid-column:1/-1}}
+/* Fuente y notas de método: una «i» en la esquina de la tarjeta (story.js, infOn) */
+@media screen{#tbN,#ex>.note,#avN,#mzNn,#tcN,#axN,#dgN,#mr>.note,#lbN,.wkxn{display:none!important}
+#main .tile>.srcb{margin:auto -6px -8px auto;align-self:flex-end;justify-self:end;width:22px;height:22px;flex:none;font-size:0;line-height:0;color:transparent;cursor:pointer;position:relative;border-radius:50%;overflow:visible;box-shadow:inset 0 0 0 1.4px var(--ink3);opacity:.75;transition:opacity .2s var(--ease),box-shadow .2s var(--ease),background-color .2s var(--ease)}
+#main .tile>.srcb::before{content:"";position:absolute;inset:-9px}#main .tile>.srcb::after{content:"";position:absolute;left:50%;top:50%;width:1.8px;height:6.5px;margin:-1.6px 0 0 -.9px;border-radius:1px;background:var(--ink2);box-shadow:0 -3.4px 0 -0px transparent;background-clip:padding-box}
+#main .tile>.srcb{background:radial-gradient(circle 1.15px at 50% 6.6px,var(--ink2) 92%,transparent) no-repeat}#main .tile>.srcb:hover,#main .tile>.srcb[aria-expanded]{opacity:1;box-shadow:inset 0 0 0 1.4px var(--ink)}
+body.present #main .tile>.srcb,body.tv #main .tile>.srcb{display:none}}
+#infP{position:fixed;z-index:60;width:min(340px,calc(100vw - 20px));padding:16px 18px;border-radius:16px;background:var(--card);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line),0 18px 50px -12px rgba(5,6,30,.55);font:400 13px/1.5 var(--body);transform-origin:100% 100%}#infP b{display:block;font:600 14px/1.3 var(--display);color:var(--ink);margin-bottom:6px}#infP p{margin:0 0 8px}#infP small{display:block;font-size:12px;color:var(--ink2);padding-top:8px;border-top:1px solid var(--line)}
+/* Una protagonista por capítulo: su titular pesa más; las demás acompañan */
+@media (min-width:761px){#main :is(#kE,#tb,#pz,#wk,#rt,#hm,#ex,#av,#cmr,#wl,#cg,#mp,#mr,#pgr)>.hd h2{font-size:22px;line-height:1.25;letter-spacing:-.018em}}
+@media (min-width:1381px){#kE{grid-column:span 7}#kV{grid-column:span 5}}
 @media print{.odv{display:none}.fdx{position:static!important}}
 </style>
 <script>/* Pantallas anchas. En monitores de 1,800 puntos o más el tablero crece para llenar la pantalla en lugar de quedarse como una columna con márgenes:
