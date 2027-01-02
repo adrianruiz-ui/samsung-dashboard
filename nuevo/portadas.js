@@ -3,7 +3,7 @@
    y el tablero la lee con la sesión de cada persona, igual que la base. Aquí no hay ligas ni imágenes: sin permiso para abrir esa hoja, todo sigue como antes, con el reproductor.
    Cómo llega: covIx trae la lista de piezas que ya tienen portada (y en qué renglón); covGet trae la imagen, primero de la memoria, luego de lo guardado en el equipo y al final de la hoja, de diez en diez.
    La tarjeta (`.cv.tkc`) enseña la portada al instante y «Ver aquí» monta el reproductor detrás; si TikTok no lo abre, la portada se queda y el botón pasa a ser la liga. */
-const COVR = new Map(), COVU = new Map(), COVP = new Map(), COVH = new Set(), COVC = 'smx-tiktok-1'; let covQ = [], covT = 0, covN = 0, covAt = -1e9;
+const COVR = new Map(), COVU = new Map(), COVP = new Map(), COVH = new Set(), COVC = 'smx-tiktok-2'; let covQ = [], covT = 0, covN = 0, covAt = -1e9;
 const covOf = u => (String(u || '').match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/) || [])[1] || '', covHas = id => !!id && COVR.has(id);
 /* Los números son renglones de «Portadas»; los que empiezan con «o», de «Otras redes» (Instagram, Facebook, X, Threads y LinkedIn) */
 const covSet = l => { COVR.clear(); const c = l.indexOf('|'); l.forEach((id, i) => id && id !== '|' && COVR.set(id, c >= 0 && i > c ? 'o' + (i - c + 1) : i + 2)); };
@@ -11,6 +11,8 @@ try { covSet((localStorage.getItem('smx-cov') || '').split(',')); } catch (e) {}
 /* La lista se revisa al abrir y después, cuando mucho, cada diez minutos */
 function covIx(force, first) { if (!window.smxCov || !first && (document.hidden || !force && performance.now() - covAt < 6e5)) return Promise.resolve(); covAt = performance.now();
   return (first || smxCov('covIx')).then(l => { if (!l) return; const s = l.join(','); let old = null; try { old = localStorage.getItem('smx-cov'); } catch (e) {} covSet(l); if (s === old) return; try { localStorage.setItem('smx-cov', s); } catch (e) {} covUp(); }).catch(() => {}); }
+/* Las portadas se guardan en el navegador por liga. Si en la hoja se corrige la imagen de una que ya existía, sube el número de COVC para que nadie se quede con la anterior */
+if (window.caches) setTimeout(() => restRun(() => caches.delete('smx-tiktok-1').catch(() => {})), 9000);
 const covDisk = async id => { try { const r = await (await caches.open(COVC)).match('/portada/' + id); return r ? await r.blob() : null; } catch (e) { return null; } };
 const covSave = (id, b) => { try { caches.open(COVC).then(c => c.put('/portada/' + id, new Response(b))).catch(() => {}); } catch (e) {} };
 /* Lo que se pide en el mismo momento viaja junto; nunca más de tres lecturas a la vez */
