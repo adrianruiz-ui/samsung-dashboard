@@ -1186,6 +1186,11 @@ EMA solo lee. Cinco respuestas nuevas en `charla.js` (`limite`, que `ask.js` con
 ### Otros
 
 - `gente.js`: la portada podía llegar cuando la escena de comentarios ya se había cerrado y dejaba un error en la consola.
+- `weekly.js`: «Armar» con el renglón de láminas extra vacío ya no es un clic mudo: lleva el cursor al renglón y dice qué falta.
+
+### Lo que se probó y pasó sin cambios
+
+Todos los botones de las siete secciones en computadora y en teléfono; un recorrido de once pasos repetido dos veces (entrar, secciones, filtros, previews, EMA, cambiar, regresar, recargar); miniaturas contra su publicación, también con Instagram, YouTube o la hoja de portadas caídos; datos envenenados con HTML en campañas, copys y comentarios; nueve anchos de pantalla sin desbordes; 364 preguntas a EMA contra la versión anterior; y que los comentarios que atacan a quien sale no se lean en ninguna sección, ventana ni respuesta.
 
 ### Cómo repetirla
 
