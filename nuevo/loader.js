@@ -89,7 +89,7 @@
   }
   /* ---- Archivos del tablero: se confirman contra el servidor todos a la vez (mientras llegan los datos) y corren en orden.
      Si no cambiaron, el servidor contesta «sin cambios» y se usa la copia del navegador: nunca corre lógica vieja y casi nunca se vuelve a descargar. ---- */
-  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'portadas.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'cruces.js', 'orden.js', 'aviso.js', 'lente.js', 'views.js', 'movil.js', 'barra.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
+  const V = window.SMXV || Date.now().toString(36), FILES = ['core.js', 'portadas.js', 'charts.js', 'mapa.js', 'copy.js', 'export.js', 'report.js', 'more.js', 'story.js', 'relato.js', 'semana.js', 'punto.js', 'mezcla.js', 'tacto.js', 'acomodo.js', 'recorrido.js', 'evidencia.js', 'cruces.js', 'hallazgos.js', 'orden.js', 'aviso.js', 'lente.js', 'views.js', 'movil.js', 'barra.js', 'fx.js'], warmed = window.SMXW || {}; /* index.html ya los pidió */
   const warm = src => warmed[src] || (warmed[src] = fetch(src + '?v=' + V, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
   /* Lo que ya llegó se corre directo de la memoria, sin volver a pedirlo; si un archivo no llegó, se pide como siempre */
   const runJs = (src, txt) => new Promise((res, rej) => { const s = document.createElement('script'); if (txt != null) { s.textContent = txt + '\n//# sourceURL=' + src; document.body.appendChild(s); return res(); }

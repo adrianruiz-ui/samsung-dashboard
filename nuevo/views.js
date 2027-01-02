@@ -3,7 +3,7 @@ const main = $('#main');
 main.addEventListener('click', e => { { const f = e.target.closest('.tile>.srcb'); if (f) { e.stopImmediatePropagation(); return void infOn(f); } } const ex = e.target.closest('.emxA'); if (ex) { e.stopPropagation(); return void exGo(ex.closest('.tile')); } const g = e.target.closest('[data-mem]'); if (g) { e.stopPropagation(); return void (window.EMAR ? Promise.resolve() : smxLoad('memoria.js')).then(() => EMAR.open(g)); } const b = e.target.closest('[data-why]'); if (!b) return; e.stopPropagation(); qpAll(b, b.dataset.why, range(), prevRange(), true); });
 /* EMA explica cualquier gráfica (explica.js): su símbolo va en la esquina de estas tarjetas, siempre junto a los tres puntos. Se pone al armar el espacio, antes de pintar, para que nada se recorra.
    Una tarjeta nueva entra aquí y en READ de explica.js. Mientras alguien no lo ha usado nunca, el de la primera tarjeta dice «Explícame» */
-const EXI = new Set('kE kV gr fm pl cm sg tb pz wk rt mzI av ex hm mzV mzR rta pgr mzN cd ca tc cr wl cu cw ax gp cx ob rc sgI sgS sgX sgW dg sl ks kl pb hy mp mk mi mr mc cz q1 q2 lb q3'.split(' '));
+const EXI = new Set('kE kV gr fm pl cm sg tb pz wk rt mzI av ex hm mzV mzR rta pgr mzN cd ca tc cr wl cu cw ax gp cx ob rc sgI sgS sgX sgW dg sl ks kl pb hy mp mk mi mr mc cz q1 q2 lb q3 hzS hzV hzM hzG hzC'.split(' '));
 const exId = t => t.id || (($(':scope > .hd h2', t) || {}).id || '').replace(/T$/, '');
 let exNew = false; try { exNew = !localStorage.getItem('smx-ex'); } catch (e) {}
 function exDeco() { if (EMPTY || S.space === 'rep' || S.space === 'his') return; $$('.tile', main).forEach(t => { if ($('.emxA', t)) return; const id = exId(t); if (!EXI.has(id) && !/^dc-/.test(id)) return; const hd = $(':scope > .hd', t); if (!hd) return; let hr = $(':scope > .hdr', hd); if (!hr) { hr = document.createElement('div'); hr.className = 'hdr'; hd.appendChild(hr); const m = $(':scope > .more', hd); m && hr.appendChild(m); }
@@ -592,6 +592,8 @@ function buildRes() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12" id="pzC"><b>1</b>¿Cuánto suma lo que elegiste?</h3>
   <section class="tile s12" id="pz"><div class="hd"><div><div class="eyebrow" id="pzEy"></div><h2 id="pzT"></h2></div><div class="hdr"><button class="btn" id="pzAll"></button></div></div><div class="ovs" id="pzO"></div></section>
+  ${dwr('dGa', 'Las que hicieron la mitad')}
+  ${hzGH()}
   <h3 class="chap s12"><b>2</b><span id="wkQ">¿Cómo se movió el año, semana por semana?</span></h3>
   <section class="tile s12" id="wk"><div class="hd"><div><div class="eyebrow" id="wkEy"></div><h2 id="wkT"></h2></div><div class="hdr"><span class="pill flat sum" id="wkP" hidden></span></div></div><div class="wkm"><div class="pills" id="wkM" role="group" aria-label="Indicador"><button data-m="basic" aria-pressed="true">Interacciones<span class="hidem">&nbsp;básicas</span></button><button data-m="er" aria-pressed="false">ER básico</button><button data-m="reach" aria-pressed="false">Alcance</button><button data-m="n" aria-pressed="false">Publicaciones</button><button data-m="vtr" aria-pressed="false">VTR 0 a 30 s</button><button data-m="vt" aria-pressed="false">VTR total</button></div></div><div id="wkB"></div>${lupHTML()}<div class="find" id="wkF"></div></section>
   <h3 class="chap s12"><b>3</b><span id="rtQ">¿Cómo le fue a cada red?</span></h3>
@@ -730,7 +732,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#rtS button[data-p]').forEach(b => { const x = sg.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => rtOpen(b, x.p)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${esc(x.name)} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rtL.length, topR = byR.find(x => x.p >= 0) || byR[0], allR = qpSum(rtL, 'basic');
   head($('#rtT'), sg1(!tot ? 'Sin publicaciones en el periodo' : !allR ? `${fmt(tot)} publicaciones sin interacciones básicas registradas` : rowsA.length < 2 ? `${fmt(tot)} publicaciones${wIn || (topR ? ' en ' + topR.name : '')} suman ${fmt(allR)} interacciones básicas` : `${topR.name} concentra ${topR.basic / allR >= .995 && topR.basic < allR ? 'casi todas las interacciones básicas' : Math.round(topR.basic / allR * 100) + '% de las interacciones básicas'} de ${fmt(tot)} publicaciones${wIn}`));
-  yield* odRun([['mzI', mzInt], ['hm', () => resHm(r)], ['ex', () => resEx(r)], ['av', updAv], ['mzV', mzVol], ['mzR', mzOut], ['mzN', mzInf], ['cmr', () => resCm(r)], ['cd', () => resCd(r)], ['tc', updTc]]);
+  yield* odRun([['hzG', hzG], ['mzI', mzInt], ['hm', () => resHm(r)], ['ex', () => resEx(r)], ['av', updAv], ['mzV', mzVol], ['mzR', mzOut], ['mzN', mzInf], ['cmr', () => resCm(r)], ['cd', () => resCd(r)], ['tc', updTc]]);
 }
 /* Consulta rápida: barras por lo que se elija */
 function resEx(r) {
@@ -888,6 +890,12 @@ function buildCre() {
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow" id="cuE"></div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
   <section class="tile s6" id="cw"><div class="hd"><div><div class="eyebrow" id="cwE"></div><h2 id="cwT"></h2></div></div><div id="cwB"></div></section>
   <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
+  ${dwr('dS4', 'Cuántos segundos tienes')}
+  ${hzSH()}
+  ${dwr('dLv', 'Lo vieron contra interactuaron')}
+  ${hzVH()}
+  ${dwr('dMg', 'Me gusta contra guardar y compartir')}
+  ${hzMH()}
   ${dwr('dDc', 'Decisión por decisión')}
   <div class="s12 dcg" id="dcB"></div>
   <div class="s12 note" id="dcN" style="margin:0"></div>
@@ -968,6 +976,7 @@ function* updCreG() {
   const dcWire = (B, k0) => { $$('.dv', B).forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); })); $$('.axis i', B).forEach((i, k) => k0 ? spring(kobj(k0 + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }) : i.style.width = i.dataset.w + '%'); };
   /* Dos columnas que se llenan parejo: cada tarjeta entra en la que va más corta, así no quedan huecos entre tarjetas de distinto alto */
   const dcPut = (B, arr, k0) => { const cols = ['', ''], hh = [0, 0]; arr.forEach(d => { const c = hh[1] < hh[0] ? 1 : 0; cols[c] += dcHTML(d); hh[c] += 2.4 + Math.min(7, d.ok.length) + (d.weak.length ? .7 : 0); }); B.classList.toggle('one', arr.length === 1); B.innerHTML = cols.map(c => `<div class="dcl">${c}</div>`).join(''); dcWire(B, k0); };
+  J.push(['hzS', hzS], ['hzV', hzV], ['hzM', hzM]);
   J.push(['dcB', () => { const l = sure.filter(d => !d.D.cp), off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k); dcPut($('#dcB'), l, 'dc'); ['dcB', 'dcN'].forEach(k => $('#' + k).classList.toggle('crOff', !l.length));
     $('#dcN').innerHTML = [`La línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}: a la derecha rinde más, a la izquierda menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' '); }]);
   J.push(['ax', function* () { for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where); }], ['gp', () => updGp(has, K, key, where)]);
