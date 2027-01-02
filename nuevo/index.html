@@ -1523,29 +1523,52 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
 #main{isolation:isolate}.ccs.fan{isolation:isolate}
 .fre span span{color:var(--ink3)}
 /* ---- La franja ----
-   Al bajar, el tablero sube con la página hasta que solo queda su último tramo de 48 px, y ahí se vuelve una línea: espacio, capítulo, periodo, lo que filtra y cuántas publicaciones.
+   Al bajar, el encabezado (título, estado, EMA y herramientas) se queda a la vista y el centro de control sube hasta él: su fondo lo abraza y son una sola pieza (.mrg en la barra, .in en el encabezado).
+   Al seguir bajando, los controles se guardan bajo el encabezado y queda una línea de 48 px: a la izquierda espacio, capítulo y estado; al centro periodo, lo que filtra y cuántas publicaciones; a la derecha EMA y las herramientas.
    Con el cursor, un clic o el teclado, esa misma línea crece hacia abajo y vuelve a ser el tablero completo.
-   No se reacomoda nada de la página: la barra conserva su alto (--ch, lo pone views.js) y se pega con un top negativo; lo que crece es solo el fondo (::after), y los controles se colocan debajo de la línea con transform. */
-.cst{display:none}
-@media (max-width:640px){.cin{display:contents}}
+   Son los mismos botones de siempre, no copias. El encabezado y la barra conservan su alto (--th y --ch, los pone views.js) para que la página no brinque; lo que crece es solo el fondo (::after). --cy es dónde va la orilla de arriba de la barra; --e, cuánto ha abrazado al encabezado. */
+@property --e{syntax:"<number>";inherits:false;initial-value:0}
+.cst,.cse,#stA,#stB{display:none}
+@media (max-width:640px){.cin,.brr{display:contents}}
 @media (min-width:641px){
+  .top{position:sticky;top:var(--tt,6px);z-index:21;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:var(--rh,auto);align-content:start;gap:12px 20px;min-height:var(--th,0)}.top>.brand{min-width:0;transition:transform .36s var(--ease)}.top>.tls{transition:transform .36s var(--ease)}.top>.seg{grid-column:1/-1;grid-row:2;justify-self:start;transition:opacity .16s,visibility 0s .16s}
+  .brr{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}.brr b{flex:none;transition:font-size .36s var(--ease)}.brand .subl{white-space:nowrap}.brand .state{white-space:nowrap;gap:0}.brand .state::before{margin-right:6px;flex:none}
+  .brand .brr b{color:var(--ink)}#sub,.state .sv,.state .sx{display:inline-block;max-width:420px;overflow:hidden;white-space:pre;transition:max-width .36s var(--ease),margin .36s var(--ease),opacity .2s}
+  .top .ib,.top .askbtn{transition:transform .35s var(--boing),background .24s,color .24s,width .36s var(--ease),margin .36s var(--ease),opacity .2s}.brand b,.brand span,.brand .live{transition:color .24s,font-size .36s var(--ease),max-width .36s var(--ease),margin .36s var(--ease),opacity .2s}
+  /* El encabezado, ya dentro de la franja: mismos elementos, con los colores del centro de control */
+  .top.in{--card:#302E87;--ink:#FFF6EE;--ink2:#D3D2F0;--ink3:#BDBCE6;--soft:#403EA0;--accent:#FFE8D6;--good:#A1D9F5;--warn:#FFC3B6;color:var(--ink);pointer-events:none}.top.in button{pointer-events:auto}
+  .top.in>.brand{transform:translateX(18px);max-width:calc(var(--lw) - 18px)}.top.in>.tls{transform:translateX(-7px)}.top.in>.seg{opacity:0;visibility:hidden}.top.in>.seg button{pointer-events:none}
+  .top.in .brr b{font-size:16.5px;line-height:1.3}.top.in #stB{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.5 var(--body);color:var(--ink2)}
+  .top.in .subl{flex-wrap:nowrap;overflow:hidden}.top.in .subl>*{font-size:11.5px}.top.in #sub,.top.in .state .sx{max-width:0;opacity:0}.top.in #sub{margin-right:-14px}
+  .top.in .live{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.top.in .subl:has(.live:not(.ok,.syn)) .state{display:none}
+  /* Con menos ancho se acorta primero el estado, luego las herramientas que tienen otro camino; EMA siempre se queda */
+  .top.in[data-w="m"] .state .sv,.top.in[data-w="s"] .state .sv{max-width:0;opacity:0}.top.in[data-w="s"] .state,.top.in[data-w="x"] .state{display:none}
+  .top.in:not([data-w="l"]) #bRefresh,.top.in[data-w="s"] #bPresent,.top.in[data-w="x"] #bPresent{width:0;min-width:0;padding:0;margin-right:-8px;opacity:0;visibility:hidden;overflow:hidden}
+  .top.in[data-w="x"] .askbtn>span{display:none}
   .ctx,.ctx.small{top:calc(56px - var(--ch,48px));background:none;box-shadow:none;border-color:transparent}
-  .ctx::after{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid transparent;border-radius:24px;background:var(--fill) padding-box,var(--rimc);box-shadow:inset 0 1px 0 rgba(214,234,255,.13),0 0 0 1px var(--cring),0 18px 34px -18px var(--csh);pointer-events:none}
-  .ctx.small::after{top:calc(100% - 48px);bottom:0;border-radius:20px;transition:bottom .4s var(--ease)}
-  .ctx.small.opn::after{bottom:calc(13px - 100%)}
+  .ctx::after{content:"";--e:0;position:absolute;z-index:-1;inset:-1px;top:calc(-1px + (7px - var(--cy,0px))*var(--e));border:1px solid transparent;border-radius:24px;background:var(--fill) padding-box,var(--rimc);box-shadow:inset 0 1px 0 rgba(214,234,255,.13),0 0 0 1px var(--cring),0 18px 34px -18px var(--csh);pointer-events:none;transition:--e .34s var(--ease),border-radius .3s}
+  .ctx.mrg::after{--e:1}
+  .ctx.small::after{bottom:0;border-radius:20px;transition:--e .34s var(--ease),bottom .4s var(--ease),border-radius .3s}
+  .ctx.small.opn::after{bottom:calc(7px - 100%)}
   /* Lo que pasa por detrás se desvanece antes de tocar la orilla de la pantalla */
   .ctx::before{content:"";position:absolute;z-index:-2;left:-17px;right:-17px;top:calc(100% - 56px);height:34px;background:linear-gradient(var(--bg) 45%,transparent);opacity:0;transition:opacity .2s;pointer-events:none}.ctx.small::before{opacity:1}
-  .cst{display:flex;align-items:center;gap:14px;position:absolute;z-index:1;left:0;right:0;bottom:0;height:48px;min-height:0;padding:0 14px 0 18px;text-align:left;border-radius:20px;color:var(--ink);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .3s var(--ease),visibility 0s .16s}
+  .cst{display:flex;align-items:center;justify-content:center;gap:12px;position:absolute;z-index:1;left:0;right:0;bottom:0;height:48px;min-height:0;padding:0 calc(var(--rw) + 20px) 0 calc(var(--lw) + 14px);text-align:left;border-radius:20px;color:var(--ink);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .3s var(--ease),visibility 0s .16s}
   .ctx.small .cst{opacity:1;visibility:visible;transform:none;transition:opacity .24s,transform .36s var(--ease),visibility 0s}.cst:focus-visible{outline-offset:-3px;border-radius:20px}
   .cst>svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s var(--ease)}.ctx.opn .cst>svg{transform:rotate(180deg)}
-  .cst1{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:10px;white-space:nowrap}.cst1 b{flex:none;font:600 15px/1.4 var(--display)}.cst1 span{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.5 var(--body);color:var(--ink2)}
-  .cst2{flex:0 1 auto;min-width:0;display:flex;gap:6px;overflow:hidden}.cst2 i{flex:0 1 auto;min-width:44px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:28px;padding:0 12px;border-radius:99px;font:600 12.5px/28px var(--body);background:linear-gradient(180deg,#FFC3B6,#F2918C);color:#17163F}.cst2 i.p{flex:none;background:color-mix(in srgb,var(--card) 80%,#0D0C26);box-shadow:inset 0 0 0 1px rgba(8,8,34,.3),inset 0 1px 3px rgba(6,6,28,.62);color:var(--ink)}
+  .cst2{flex:0 1 auto;min-width:0;display:flex;gap:6px;overflow:hidden}.cst2 i{flex:0 1 auto;min-width:44px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:28px;padding:0 12px;border-radius:99px;font:600 12.5px/28px var(--body);background:linear-gradient(180deg,#FFC3B6,#F2918C);color:#17163F}.cst2 i.m{flex:none}.cst2 i.p{flex:none;background:color-mix(in srgb,var(--card) 80%,#0D0C26);box-shadow:inset 0 0 0 1px rgba(8,8,34,.3),inset 0 1px 3px rgba(6,6,28,.62);color:var(--ink)}
   .cst3{flex:none;font-size:12.5px;color:var(--ink2);white-space:nowrap}.cst3 b{color:var(--ink);font-weight:600}
+  /* Los controles se guardan bajo el encabezado conforme la barra sube */
+  .ctx.tuck:not(.small) .cin{-webkit-mask-image:linear-gradient(transparent calc(51px - var(--cy)),#000 calc(63px - var(--cy)));mask-image:linear-gradient(transparent calc(51px - var(--cy)),#000 calc(63px - var(--cy)))}
   .ctx.small .cin{opacity:0;visibility:hidden;transform:translateY(calc(100% - 3px));transition:opacity .14s,visibility 0s .14s,transform 0s .14s}
-  .ctx.small.opn .cin{opacity:1;visibility:visible;transform:translateY(calc(100% + 11px));transition:opacity .24s .07s,visibility 0s,transform .4s var(--ease)}
+  .ctx.small.opn .cin{opacity:1;visibility:visible;transform:translateY(calc(100% + 17px));transition:opacity .24s .07s,visibility 0s,transform .4s var(--ease)}
+  .top:is([data-w="s"],[data-w="x"])~.ctx .cst3{display:none}.top:not([data-w="l"])~.ctx .cst2 i{max-width:130px}
 }
-@media (min-width:641px) and (max-width:900px){.cst3{display:none}.cst2 i{max-width:130px}}
-.stUp{animation:stUp .34s var(--ease)}@keyframes stUp{from{opacity:0;transform:translateY(8px)}}#stB{display:block}
+/* Dark propio del centro de control, también en el encabezado cuando va dentro */
+@media (min-width:641px){:root[data-theme="dark"] .top.in{--card:#282673;--soft:#38368E}}
+@media (min-width:641px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top.in{--card:#282673;--soft:#38368E}}
+/* Sin barra lateral el encabezado lleva los logos; dentro de la franja dice el espacio */
+@media (min-width:641px) and (max-width:1020px){#sub{display:none}.brand .subl{flex-wrap:nowrap}.brand .state{flex:0 1 auto;min-width:0;overflow:hidden}.state .sv{flex:none}.state .sx{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.top.in .brr b{display:none}.top.in #stA{display:block;flex:none;font:600 16.5px/1.3 var(--display);color:var(--ink)}}
+.stUp{animation:stUp .34s var(--ease)}@keyframes stUp{from{opacity:0;transform:translateY(8px)}}
 @container (min-width:1290px){.ctx .seg button{padding:0 17px}}
 @container (max-width:1240px){.cg{padding:0 10px}.cgr{gap:6px}.ctx .seg button{padding:0 10px}#perBtn{width:122px}.ctx .dd{padding:0 8px 0 12px}.ctx .flt{min-width:112px;padding:0 10px}}
 /* Con menos ancho se acomoda en dos renglones completos, sin huecos */
@@ -1557,11 +1580,12 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;z-inde
   .cts{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left}.cts>svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.cts>svg:last-child{transition:transform .3s var(--ease)}
   .cts span{flex:1;min-width:0;display:grid;gap:1px}.cts b{font:600 15px/1.3 var(--display);color:var(--ink)}/* Pegado arriba dice el capítulo: siempre en un renglón, para que la barra no cambie de alto */.ctx.stk .cts b{font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cts small{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cts small.on{color:var(--accent);font-weight:600}
   .ctx.open .cts>svg:last-child{transform:rotate(180deg)}
+  /* Pegado arriba, EMA también acompaña */.ctx.stk .cse{display:grid;place-items:center;position:absolute;z-index:1;right:9px;top:9px;width:38px;height:38px;min-height:0;border-radius:50%;background:var(--ink);color:#302E87;animation:stUp .3s var(--ease)}.cse .emw{width:26px;height:auto}.ctx.stk .cts{padding-right:58px}
   .ctg{position:absolute;left:0;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;gap:16px;padding:16px 14px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 1px 0 rgba(214,234,255,.13),0 0 0 1px var(--cring),0 30px 50px -18px rgba(8,10,18,.7);opacity:0;visibility:hidden;transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:opacity .2s,transform .3s var(--ease),visibility 0s .3s}
   .ctx.open .ctg{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .34s var(--ease),visibility 0s}
   .cg{padding:0}.cgr{flex-wrap:wrap}.ctx .seg,.ctx .dd,.ctx .pstep{height:44px}.ctx .seg button{height:38px;flex:1 1 auto;padding:0 8px}.cg .seg{flex:1}
   .cg+.cg::before{display:none}#perBtn{flex:1}.ctx:not(.open) .chips{display:none}.cgp .pstep{flex:1 0 100%;order:3}.ctx .pstep .ib{width:40px;height:40px}.ctx .chips{padding:0 12px 12px}.frl{flex-direction:column;align-items:stretch}.frc{display:grid;grid-template-columns:1fr 1fr}.fcb{flex:1}.fchip:last-child:nth-child(odd){grid-column:1/-1}.fre{justify-content:space-between;padding:4px 6px 4px 14px;min-height:46px;border-top:1px solid var(--line)}.fcx{width:36px;height:36px;margin:0 4px 0 0}.fall{height:40px}}
-@media (prefers-reduced-motion:reduce){.ctg,.cts svg,.cst,.cst>svg,.cin,.ctx::after,.ctx::before{transition:none!important}.stUp{animation:none}}
+@media (prefers-reduced-motion:reduce){.ctg,.cts svg,.cst,.cst>svg,.cin,.ctx::after,.ctx::before,.top,.top *{transition:none!important}.stUp{animation:none}}
 /* ---- Historias: un solo escenario por capítulos ---- */
 .hxH{display:flex;align-items:flex-start;justify-content:space-between;gap:16px 32px;margin:4px 0 2px}.hxh{min-width:0;max-width:1080px}.hxH h2{font:600 27px/1.2 var(--display);letter-spacing:-.022em;margin:6px 0 0;text-wrap:balance}.hxH p{margin:8px 0 0;font:400 13.5px/1.55 var(--body);color:var(--ink2);text-wrap:pretty}.hxa{display:flex;gap:8px;flex:none;align-items:center;padding-top:4px}
 .hxbk,.hxpl{min-height:36px;padding:0 16px;border-radius:999px;font:600 12.5px var(--body);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.hxbk{box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);background:var(--card)}.hxbk[hidden]{display:none}.hxpl{background:var(--ink);color:var(--card);padding-left:12px}.hxpl svg{width:18px;height:18px;fill:currentColor}
@@ -2049,10 +2073,10 @@ div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:
 <aside class="side" id="side" aria-label="Navegación"></aside>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><b>Samsung MX · Performance</b><span class="subl"><span id="sub"></span><span class="state" id="state"></span></span></div>
+    <div class="brand"><span class="brr"><b>Samsung MX · Performance</b><span id="stA"></span><span id="stB"></span></span><span class="subl"><span id="sub"></span><span class="state" id="state"></span></span></div>
     <div class="seg" id="spaceSeg" role="group" aria-label="Espacio"><span class="thumb"></span>
       <button data-s="hoy" aria-pressed="true">Hoy</button><button data-s="res" aria-pressed="false">Resultados</button><button data-s="rep" aria-pressed="false">Reporte</button><button data-s="cre" aria-pressed="false">Creatividad</button><button data-s="map" aria-pressed="false">Mapa</button><button data-s="his" aria-pressed="false">Historias</button><button data-s="ctl" aria-pressed="false">Control</button></div>
-    <div style="display:flex;gap:8px">
+    <div class="tls" style="display:flex;gap:8px">
       <button class="ib" id="bRefresh" aria-label="Actualizar datos de la BDD" title="Actualizar datos"><svg viewBox="0 -.9 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="askbtn" id="bAsk" aria-label="Pregúntale a EMA" title="Pregúntale a EMA · tecla ?"><span>Pregúntale a</span></button>
       <button class="ib" id="bSearch" aria-label="Buscar (Ctrl K)" title="Buscar · Ctrl K"><svg viewBox=".6 .9 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
@@ -2063,7 +2087,8 @@ div.wkc{height:auto;min-height:0;padding:0;border-radius:0;box-shadow:none;font:
   </div>
   <div class="ctx" id="ctx" role="region" aria-label="Centro de control: lo que elijas aquí cambia todo el tablero">
     <button class="cts" id="ctxS" aria-expanded="false" aria-controls="ctxG"><svg class="cti" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span><b id="ctsA"></b><small id="ctsB"></small></span><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
-    <button class="cst" id="ctxF" aria-expanded="false" aria-controls="ctxC"><span class="cst1"><b id="stA"></b><span id="stB"></span></span><span class="cst2" id="stC"></span><span class="cst3" id="stN"></span><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
+    <button class="cst" id="ctxF" aria-expanded="false" aria-controls="ctxC"><span class="cst2" id="stC"></span><span class="cst3" id="stN"></span><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></button>
+    <button class="cse" id="ctxE" aria-label="Pregúntale a EMA"></button>
     <div class="cin" id="ctxC">
     <div class="ctg" id="ctxG">
       <div class="cg cgp"><div class="cgl">Periodo<em id="cmpv"></em></div><div class="cgr">

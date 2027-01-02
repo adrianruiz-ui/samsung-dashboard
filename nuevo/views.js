@@ -143,7 +143,8 @@ function ctx() {
   { const x = [S.pauta === 'org' ? 'Orgánico' : S.pauta === 'paid' ? 'Pauta' : '', hsAnd((S.flt.t || []).map(i => FL.t[1][i])), LENS.n, nfl ? `${nfl} ${nfl === 1 ? 'filtro' : 'filtros'}` : ''].filter(Boolean); $('#ctsA').textContent = isY ? `Año ${YEAR}` : isM ? `${capT(r)} de ${YEAR}` : `Semana ${S.end} · ${wkDates(S.end)}`; const s = $('#ctsB'); s.textContent = x.length ? x.join(' · ') : 'Todo el contenido, con y sin pauta'; s.classList.toggle('on', !!x.length); }
   { const nm = k => S.flt[k].map(i => String(FL[k][1][i])), few = a => a.length < 3 ? hsAnd(a) : `${a[0]} y ${a.length - 1} más`, x = [S.pauta === 'org' ? 'Orgánico' : S.pauta === 'paid' ? 'Pauta' : '', S.flt.t ? few(nm('t')) : '', LENS.n, ...fk.map(k => few(nm(k)))].filter(Boolean);
     stTx(isY ? `Año ${YEAR}` : isM ? capT(r) : `Semana ${S.end}`, x, n); }
-  $('#state').textContent = `En vivo · corte ${DB.cut} · ${fmt(n)} posts${DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? ' · falta traer la hoja 2026' : ' · sin la hoja 2026' : ''}`; $('#state').title = DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? 'La BDD 2026 tardó en contestar. El tablero la vuelve a pedir solo en la siguiente revisión, cada minuto.' : 'Tu cuenta no pudo abrir la BDD 2026, donde se siguen capturando las últimas semanas del año: aquí ves la copia que hay en la BDD 2027. Pide a Data que te comparta la hoja 2026 como lector.' : '';
+  /* .sv y .sx se guardan cuando el encabezado viaja en la franja: las publicaciones ya van al centro */
+  setH($('#state'), `<span class="sv">En vivo · </span>corte ${esc(DB.cut)}<span class="sx"> · ${fmt(n)} posts${DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? ' · falta traer la hoja 2026' : ' · sin la hoja 2026' : ''}</span>`); $('#state').title = DB.no26 && YEAR === 2026 ? DB.no26 === 2 ? 'La BDD 2026 tardó en contestar. El tablero la vuelve a pedir solo en la siguiente revisión, cada minuto.' : 'Tu cuenta no pudo abrir la BDD 2026, donde se siguen capturando las últimas semanas del año: aquí ves la copia que hay en la BDD 2027. Pide a Data que te comparta la hoja 2026 como lector.' : '';
   ctxNav(); ctxK = ctxSig();
 }
 const ctxNav = () => $$('#bnav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.space));
@@ -153,18 +154,35 @@ let ctxK = '', ctxP = null; const ctxSig = () => { ctxP = P; return [YEAR, LAST,
    stTx: lo elegido, lo escribe ctx(). stCap: el capítulo que se está leyendo, lo escribe spy(). En teléfono lo mismo va en el renglón que ya existe, cuando queda pegado arriba. */
 const FRJ = { on: false, stk: false, per: '', x: [], cap: '', sp: '' };
 const stRoll = (e, t) => { if (e.textContent === t) return; e.textContent = t; if (!FRJ.on && !FRJ.stk) return; e.classList.remove('stUp'); requestAnimationFrame(() => e.classList.add('stUp')); };
-function stTx(per, x, n) { FRJ.per = per; FRJ.x = x; FRJ.hold = performance.now() + 1500; FRJ.a = $('#ctsA').textContent; FRJ.b = $('#ctsB').textContent; const l = x.length > 4 ? [...x.slice(0, 3), `${x.length - 3} más`] : x;
-  setH($('#stC'), `<i class="p">${esc(per)}</i>${l.map(t => `<i>${esc(t)}</i>`).join('')}`); setH($('#stN'), `<b>${fmt(n)}</b> ${n === 1 ? 'post' : 'posts'}`); $('#ctxF').title = [per, ...x].join(' · '); stPh(); }
+function stTx(per, x, n) { FRJ.per = per; FRJ.x = x; FRJ.hold = performance.now() + 1500; FRJ.a = $('#ctsA').textContent; FRJ.b = $('#ctsB').textContent; stFit();
+  setH($('#stN'), `<b>${fmt(n)}</b> ${n === 1 ? 'post' : 'posts'}`); $('#ctxF').title = [per, ...x].join(' · '); stPh(); }
+/* Con más de dos filtros se lee el primero y cuántos más; con poco ancho, solo cuántos. Cuando hay filtros, el lado del título cede lugar */
+function stFit() { const tp = $('.top'), w = tp._w, k = tp.dataset.w, x = FRJ.x, n = x.length; if (!w || VW <= 640) return; const few = k === 's' || k === 'x', l = n < 2 || n === 2 && k === 'l' ? x : few ? [`${n} filtros`] : [x[0], `${n - 1} más`];
+  setH($('#stC'), `<i class="p">${esc(FRJ.per)}</i>${l.map((t, i) => `<i${i || few && n > 1 ? ' class="m"' : ''}>${esc(t)}</i>`).join('')}`);
+  const lw = Math.round(w * ({ l: .35, m: .33 }[k] || .31) - (n ? few ? 20 : 54 : 0)); for (const e of [tp, $('#ctx')]) e.style.setProperty('--lw', lw + 'px'); }
 function stCap(t) { const sp = SNAME[S.space]; if (sp !== FRJ.sp) { FRJ.sp = sp; $('#stA').textContent = sp; stPh(); } if (t !== FRJ.cap) { FRJ.cap = t; stRoll($('#stB'), t); stPh(); } }
-function stPh() { if (VW > 640 || FRJ.a == null) return; const on = FRJ.stk; stRoll($('#ctsA'), on ? FRJ.cap || FRJ.sp || SNAME[S.space] : FRJ.a); const t = on ? [FRJ.per, ...FRJ.x].join(' · ') : FRJ.b, b = $('#ctsB'); b.textContent !== t && (b.textContent = t); }
-{ const c = $('#ctx'), f = $('#ctxF'), tp = $('.top'); let H = 0, Y0 = 0, t = 0, at0 = 0, opT = 0, op = false;
+function stPh() { if (VW > 640 || FRJ.a == null) return; const on = FRJ.stk; stRoll($('#ctsA'), on ? FRJ.cap || FRJ.sp || SNAME[S.space] : FRJ.a); const t = on ? [FRJ.per, ...(FRJ.x.length ? FRJ.x : ['corte ' + DB.cut])].join(' · ') : FRJ.b, b = $('#ctsB'); b.textContent !== t && (b.textContent = t); }
+{ const c = $('#ctx'), f = $('#ctxF'), tp = $('.top'); let H = 0, Y0 = 0, Yc = 0, TH = 0, M = 72, mg = false, mgT = -1e3, cy = NaN, t = 0, at0 = 0, opT = 0, op = false;
   const put = (k, v) => c.classList.contains(k) !== v && c.classList.toggle(k, v), busy = () => perEl || yrEl || SH;
   const open = v => { if (op === v) return; op = v; opT = performance.now(); at0 = scrollY; put('opn', v); f.setAttribute('aria-expanded', v); if (v) dispatchEvent(new Event('resize')); else perClose(); };
+  let szT = 0;
+  /* mg: la barra ya toca al encabezado y lo abraza. cy: dónde va su orilla de arriba; solo se escribe mientras se mueve */
+  const merge = (y, f) => { if (VW <= 640) return; const t = Math.max(56 - H, Yc - y), on = y > 3 && t <= (mg ? M + 6 : M); if (on !== mg) { mg = on; mgT = performance.now(); put('mrg', on); tp.classList.toggle('in', on); } const v = on ? t : M; if (v !== cy || f) { cy = v; c.style.setProperty('--cy', v.toFixed(1) + 'px'); put('tuck', v < 51); } };
   const at = y => { const dn = VW > 640 && y > Y0, sk = VW <= 640 && y > 84, ch = dn !== FRJ.on || sk !== FRJ.stk; FRJ.on = dn; FRJ.stk = sk; if (op && performance.now() < FRJ.hold) at0 = y; /* al elegir algo la página cambia de alto y se recorre sola: eso no cuenta como bajar */ if (op && (!dn || Math.abs(y - at0) > 70 && !SH)) { clearTimeout(t); open(false); } put('small', dn); put('stk', sk); if (ch) { stPh(); spyLater(); } };
   /* Dónde se vuelve línea: cuando los controles ya van saliendo por arriba. Se mide al cambiar de alto, nunca al bajar */
-  const size = () => { if (VW <= 640) return at(scrollY); const h = c.offsetHeight; if (h !== H) { H = h; c.style.setProperty('--ch', h + 'px'); } Y0 = tp.offsetTop + tp.offsetHeight + 14 + (H - 56) * .55; at(scrollY); };
-  const ro = new ResizeObserver(size); ro.observe(c); ro.observe(tp); addEventListener('resize', () => requestAnimationFrame(size)); size();
-  onScr(y => () => at(y));
+  const size = () => { if (VW <= 640) { if (mg) { mg = false; put('mrg', false); tp.classList.remove('in'); } return at(scrollY); }
+    const w = tp.offsetWidth, k = w >= 1130 ? 'l' : w >= 900 ? 'm' : w >= 740 ? 's' : 'x'; tp.dataset.w = k;
+    /* El alto del encabezado se mide como es arriba de la página, no dentro de la franja */
+    const soon = performance.now() - mgT < 450; if (soon) { clearTimeout(szT); szT = setTimeout(size, 480); }
+    if (!soon && !mg || w !== tp._w) { mg && tp.classList.remove('in'); tp.style.setProperty('--th', '0px'); tp.style.setProperty('--rh', 'auto'); TH = tp.offsetHeight; const b = $('.brand'), rh = Math.max(b.offsetHeight, 36); tp.style.setProperty('--th', TH + 'px'); tp.style.setProperty('--rh', rh + 'px'); tp.style.setProperty('--tt', (31.5 - rh / 2).toFixed(1) + 'px'); M = Math.max(66, 31.5 - rh / 2 + TH + 8); mg && tp.classList.add('in'); }
+    tp._w = w;
+    stFit(); const rw = (k === 'x' ? 64 : 154) + { l: 5, m: 4, s: 3, x: 3 }[k] * 44; for (const e of [tp, c]) e.style.setProperty('--rw', rw + 'px');
+    const h = c.offsetHeight; if (h !== H) { H = h; c.style.setProperty('--ch', h + 'px'); }
+    const W = tp.parentElement, cs = getComputedStyle(W); Yc = W.offsetTop + parseFloat(cs.paddingTop) + TH + (parseFloat(cs.rowGap) || 0);
+    Y0 = Yc + H - 87; merge(scrollY, true); at(scrollY); };
+  const ro = new ResizeObserver(size); ro.observe(c); const rt = new ResizeObserver(() => requestAnimationFrame(size)); rt.observe(tp); rt.observe($('.brand', tp)); addEventListener('resize', () => requestAnimationFrame(size)); size();
+  onScr(y => () => { merge(y); at(y); });
+  { const e = $('#ctxE'); e.appendChild(h(EMA_W)); e.addEventListener('click', () => openAsk()); }
   f.addEventListener('click', () => { clearTimeout(t); if (op && performance.now() - opT < 450) return; open(!op); });
   const leave = () => { clearTimeout(t); t = setTimeout(() => busy() ? leave() : c.contains(document.activeElement) && document.activeElement.matches(':focus-visible') ? 0 : open(false), 420); };
   c.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(t); if (FRJ.on && !op) t = setTimeout(() => FRJ.on && open(true), 170); });
@@ -1096,7 +1114,7 @@ function side() { const el = $('#side'), ch = chaps(); sideInfo();
     on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
-  if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; spyLater(); }
+  if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; $('#stA').textContent = SNAME[S.space]; spyLater(); }
 /* En teléfono la barra lateral no se ve: se pone al día con la página quieta */
 let sideT = 0; const sideSoon = () => { if (VW > 1020) return side(); clearTimeout(sideT); sideT = setTimeout(restRun, 900, () => side()); };
 /* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
