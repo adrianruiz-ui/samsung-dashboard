@@ -912,6 +912,8 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 
 «Galerías» y «álbumes» son carruseles (salvo «galerías de Unpacked», que sigue siendo ese tema) y «me gusta de los reels» son las reacciones, no una pregunta de «qué gusta más» (`contexto.js`).
 
+**«Enséñame todo lo de X y Y» enseña los contenidos, no un versus** (`juntos`, `junta1`, `verQ` en `ask.js`). Cuando la frase pide ver («enséñame», «muéstrame», «dame», «pásame», «quiero ver», «qué hemos hecho de», «todo lo de», «lo de») y no pide comparar («contra», «cuál va mejor») ni una métrica, los nombres unidos con «y» o con comas se juntan: sale la lista completa, la publicación que trae a más de uno cuenta una sola vez, y una tarjeta dice cuántas son de cada uno, con botones «Solo …» y «Comparar … contra …» (ids `jun:<n>` y `jun:vs` en `rmChip`; no se registran como corrección). Vale para campañas, subcampañas, creadores, productos y temas, y para dos periodos («todo lo de noviembre y diciembre»). «Todo» ya no sale como palabra no ubicada. Sin verbo de ver («X y Y» a secas) se sigue comparando.
+
 Sin corregir, a propósito: una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
 
 ### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)
