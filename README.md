@@ -910,7 +910,9 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 - **Como lo dice el equipo:** el producto sin «Galaxy» por delante, «los S», «las Tab», «hecho en México» (contenido Local), un hashtag que es nombre de subcampaña, «top 5 posts por duración», «posts de texto con más alcance», «creadores».
 - **«AI» suelto** que nadie usó se avisa en la tarjeta de «una parte no la entendí». Una etiqueta cuya columna está vacía ya no le gana a una subcampaña que se llama igual.
 
-Sin corregir, a propósito: «galerías» se lee como el tema de galerías y no como carrusel; una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
+«Galerías» y «álbumes» son carruseles (salvo «galerías de Unpacked», que sigue siendo ese tema) y «me gusta de los reels» son las reacciones, no una pregunta de «qué gusta más» (`contexto.js`).
+
+Sin corregir, a propósito: una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
 
 ### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)
 

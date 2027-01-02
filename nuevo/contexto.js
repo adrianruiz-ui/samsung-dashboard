@@ -147,6 +147,8 @@ window.EMAC = (function () {
     [/\b(?:en )?cuanto tiempo (?:pierdo|perdemos|se va|aguanta|se queda) (?:a )?(?:la gente|la audiencia)?/g, 'tiempo promedio de vista '],
     [/\b(?:el |los )?copys? (?:cortos?|largos?) o (?:cortos?|largos?)(?: funcionan?)?(?: mejor)?|\bcuant[oa]s (?:palabras|caracteres)\b.*\bcopys?\b/g, 'que largo del copy funciona mejor'],
     [/\b(?:videos? )?(?:mas )?(?:cortos?|largos?) o (?:mas )?(?:cortos?|largos?)\b(?: funcionan?)?(?: mejor)?/g, 'que duracion funciona mejor'],
+    [/\b(?:(?:los|las) )?me gustas?(?= (?:de|del|en|por|tuv\w+|totales|que tuv\w+)\b|\s*$)/g, 'reacciones'],
+    [/\b(?:galerias?|albumes|album)\b(?! (?:de )?unpacked)/g, 'carruseles'],
     [/\b(?:usar |usando |con |los |poner )?emojis?\b/g, 'copys con emoji'],
     [/\b(?:usar |la |funciona )?(?:ia|inteligencia artificial)\b(?= (?:funciona|sirve|ayuda|jala|rinde|gusta))/g, 'con ia'],
     [/\b(funcionan?|sirven?|conviene|jala|ayuda) (?:usar |hacer(?:lo)? con |la )*(?:ia|inteligencia artificial)\b/g, '$1 con ia'],
@@ -173,7 +175,7 @@ window.EMAC = (function () {
     for (const [re, to] of LEX) { re.lastIndex = 0; t = t.replace(re, to).replace(/\s+/g, ' '); if (!t.startsWith(' ')) t = ' ' + t; if (!t.endsWith(' ')) t += ' '; }
     if (g0 && t !== f0) w.push(g0[0]);
     /* Pregunta de sí o no («¿conviene hacer carruseles?»): se contesta comparando contra lo demás */
-    const ev = EVAL.test(f0) && !ASKW.test(f0) && !ASKW.test(t) && !/\b(?:mejores|peores|top)\b/.test(f0);
+    const ev = EVAL.test(f0.replace(/\bme gustas?\b(?! (?:mas|como|que|el|la|lo|este|esta|ese|esa))/g, " ")) && !ASKW.test(f0) && !ASKW.test(t) && !/\b(?:mejores|peores|top)\b/.test(f0);
     if (ev) t = t.replace(/\b(?:vale la pena|valen la pena|conviene|convienen|sirven?|ayudan?|deberiamos|hay que|hacer|usar|publicar|subir|meter|nos va (?:bien|mejor|mal)|si)\b/g, ' ').replace(/\b(?:nos )?(?:funcionan?|funciono|funcionaron)\b(?: mejor| bien)?|\bgustan?\b(?: mas)?(?: a la gente)?|\bnos\b/g, ' ').replace(/\bretienen?\b(?: mas| mejor)?/g, ' vtr ').replace(/ x (?=$|en |para )/g, ' twitter ').replace(/\s+/g, ' ');
     return { t: t === f0 ? text : t.trim(), changed: t !== f0, dijo: w[0] || '', ev, raw: f0 }; }
 
