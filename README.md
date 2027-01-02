@@ -1014,17 +1014,20 @@ Capítulo 8 de Creatividad: de qué hablan los copys y qué palabras andan mejor
 - **Leer los copys** (`palabras.js`, `PAL`): cuenta conceptos, no palabras sueltas. `TEMAS` es una lista escrita y revisable, un renglón por concepto: `Nombre|formas de decirlo`. Junta variantes (singular, plural, con y sin acento), quita el relleno y reparte por tema. Los equipos se arman con regla, así que un modelo nuevo entra solo. Lo que se repite y no está en la lista aparece en «Más palabras».
   - **Enseñarle un concepto**: agregar su renglón en el tema que toca. Se escribe sin acentos y en minúsculas; las formas se separan con `|`.
   - `poco` lee la base en pedacitos para no detener el teléfono; `arma` termina de un jalón lo que falte.
-- **La escena** (`nube.js`, `NUBE`): un lienzo 2D. Cada punto es un copy; al tocar una palabra, sus copys forman un anillo. Arrastrar una palabra sobre otra las junta.
-  - **Por tema**, **Por resultado** (a la derecha, arriba de lo normal), **En tendencia** (contra el periodo anterior; en el año, las últimas 8 semanas contra las 8 previas) y **Con la gente** (lo que escribimos frente a lo que comentan, nunca mezclados).
-  - **Lo normal** se calcula por red, formato y pauta. Sin separar la pauta, las veces salen mal.
-  - El color de resultado pide 8 copys o más. Con menos, la palabra se queda en lila y no se concluye nada.
-  - Obedece al centro de control. «Mi brief» se guarda solo en el navegador de quien lo arma.
+- **La escena** (`nube.js`, `NUBE`, 2-ene): cuatro direcciones sobre las mismas palabras, cada una contesta una pregunta del creativo. Un lienzo 2D, sin librerías.
+  - **Lo que jala** (`jala`): qué palabras usar y cuáles soltar. El tamaño y el color son el resultado; cuánto se usa va aparte, en la línea de abajo.
+  - **Combinaciones** (`junta`): con qué juntar tu palabra. Alrededor está lo que ya fue en el mismo copy; tocar otra la suma. «Enséñame una pareja» busca las que juntas quedaron mejor que cada una por su lado.
+  - **El año** (`ano`): cuándo insistir y cuándo darle descanso. Las franjas son los 12 meses que terminan en el último con datos; con una semana o un mes elegidos, las palabras, las cifras y los contenidos son los de ese periodo, comparado con el resto, y sus meses van iluminados. Se ordena por cómo le fue o por cuánto se usó.
+  - **Tu copy en vivo** (`copy`): cada palabra de lo que se escribe crece según cómo le ha ido, con cambios del mismo tema. No se guarda ni se manda a ningún lado.
+  - **Con la gente** (`ge`): lo que escribimos frente a lo que comentan, nunca mezclados.
+  - **Resultado**: la mediana contra lo normal de su red, formato y pauta (sin separar la pauta, las veces salen mal). `fuer` le quita peso cuando hay pocos copys; con menos de 8 la palabra se queda en lila y no se concluye nada.
+  - **Los contenidos que la usan** (`pinta`, `llena`): tocar una palabra, frase, hashtag, emoji o un mes de una franja los enseña al lado; en teléfono y tableta, en una hoja. Las portadas son las de `piezas.js` y se piden cuando la tarjeta se acerca a la vista; al tocarlas se abre la ficha (`openPost`). Un ER de más de 100% va al final: es un alcance mal capturado.
+  - Obedece a todos los filtros del centro de control y sus combinaciones (`pool`). Nunca se esconde: con menos de 8 copys lo avisa y los enseña; sin ninguno, dice qué mover. «Mi brief» se guarda solo en el navegador de quien lo arma.
   - El dibujo se duerme cuando nada se mueve, cuando la sección no está a la vista y con la pestaña escondida. Con «reducir movimiento» no hay vuelos.
-  - **Con qué se mide**: ER básico o VTR, a la vista bajo la nube. Es el mismo selector de toda Creatividad (`#varSeg`); cambiarlo no suelta la palabra abierta.
+  - **Con qué se mide**: ER básico o VTR, a la vista en los controles. Es el mismo selector de toda Creatividad (`#varSeg`); cambiarlo no suelta la palabra abierta.
   - **Cambio de periodo**: si la nube está a la vista (`nubVis`), `updCreG` la actualiza primero y arma lo demás después. En su turno tardaba hasta 1.8 s en computadora; así, un cuadro.
-  - `centra` lleva cada grupo ya acomodado al centro de su espacio. `explica` escribe qué enseña cada vista.
-- **EMA** (`palabras` en `charla.js`): «¿qué palabras jalan en Instagram en julio?», «¿qué palabras están en tendencia?», «¿de qué habla la gente y nosotros no?», «¿cómo le va a la palabra…?». Contesta con cifras y un botón que abre la nube con esa misma selección. Va antes que `dicen`.
-- **Desde el Estudio de copy**: «Verlo en la nube» traza el texto escrito sobre las palabras de la base.
+- **EMA** (`palabras` en `charla.js`): «¿qué palabras jalan en Instagram en julio?», «¿qué palabras están en tendencia?», «¿de qué habla la gente y nosotros no?», «¿cómo le va a la palabra…?». Contesta con cifras y un botón que abre la dirección que toca con esa misma selección. Va antes que `dicen`.
+- **Desde el Estudio de copy**: «Verlo en la nube» lleva el texto escrito a «Tu copy en vivo», y de ahí «Estudiarlo red por red» regresa.
 
 ### Cifras que cuentan sin moverse, encabezado de EMA y titulares (2-ene)
 
