@@ -1777,8 +1777,9 @@ html.sbj,html.sbj *{scrollbar-width:none}html.sbj::-webkit-scrollbar,html.sbj ::
 /* La tabla de una ventana ocupa justo el alto que le queda, sin hueco abajo ni doble desplazamiento */
 @media (min-width:641px){.sheet .in>#dTb{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.sheet .in>#dTb>.scroll{max-height:none;min-height:0;flex:0 1 auto}.sheet .in>#dTb>:not(.scroll){flex:none}}
 /* Dentro del tablero las tablas se ven completas; el desplazamiento interno queda para las ventanas con listas largas */
-.tile .scroll{max-height:none}
+.tile .scroll{max-height:none;position:relative}
 .tile .tbl th{position:static;background:none}
+@media (min-width:641px) and (max-width:900px){.tile .tbl th,.tile .tbl td{padding-left:7px;padding-right:7px}}
 /* Encabezado de tarjeta: si los controles dejan el título angosto, bajan a su propio renglón; el menú de la tarjeta se queda en la esquina */
 @media (min-width:761px){.tile>.hd{flex-wrap:wrap;row-gap:12px}.tile>.hd>div:first-child{flex:1 1 280px;min-width:0}.tile>.hd>.hdr{flex:0 1 auto;max-width:100%}.creh>.hd>div:first-child{flex-basis:420px}}
 @media (min-width:761px) and (max-width:1240px){.tile{position:relative}.tile>.hd>.hdr>.more,.tile>.hd>.hdr>.xb{position:absolute;top:14px;right:12px}.tile>.hd>.hdr:has(>:not(.more,.xb,[hidden]))>:is(.more,.xb){top:18px}.tile>.hd>.hdr:has(>.more,>.xb){margin-right:36px}.tile>.hd:has(>.hdr>.more,>.hdr>.xb)>div:first-child{padding-right:28px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden]))){display:contents}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden])))>:is(.more,.xb){top:14px}.tile>.hd>.hdr:not(:has(>:not(.more,.xb,.emxA,[hidden])))>.emxA{position:absolute;top:17px;right:46px;margin:0}.tile>.hd:has(>.hdr>.emxA):not(:has(>.hdr>:not(.more,.xb,.emxA,[hidden])))>div:first-child{padding-right:58px}.tile>.hd>.hdr{flex-wrap:wrap}}

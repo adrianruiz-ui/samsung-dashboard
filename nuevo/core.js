@@ -17,6 +17,8 @@ const isFeed = o => o.p === IG && o.f !== STORIES && o.er != null;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString('es-MX');
+/* ER con views: promedio por publicación, como en la base. Si unas cuantas lo jalan (más del doble de la de en medio) también se da la de en medio */
+const ervOf = l => { const v = l.filter(o => isFeed(o) && o.erv != null).map(o => o.erv), t = x => x == null ? '—' : Math.round(x).toLocaleString('es-MX') + '%', m = mean(v), d = v.length ? median(v) : null; return { v: m, t: t(m), d: m != null && v.length > 2 && m > d * 2 ? t(d) : '' }; };
 const pct = (n, d = 2) => n == null ? '—' : n.toFixed(d) + '%';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -273,7 +275,7 @@ const GLOS = {
   'ER básico': 'En simple: qué tanto de la gente que vio la publicación reaccionó, comentó, compartió o guardó. Cálculo: interacciones básicas ÷ alcance. Las básicas son reacciones, comentarios, compartidos y guardados; en Instagram suman repost. Los clics no cuentan como interacción en ninguna red. Ejemplo: 2,061 ÷ 40,638 = 5.07%.',
   'VTR': 'En simple: qué tanto del video se ve en promedio. Un VTR de 40% quiere decir que la gente vio, en promedio, 40% de su duración. Es la columna «VTR %» de la base, promediada por video: cada video pesa lo mismo sin importar sus reproducciones. La meta de 25% aplica a videos de 0 a 30 segundos.',
   'lo típico': 'En simple: lo que normalmente logra una publicación de la misma red y formato. 2× lo típico es el doble de lo normal. Cálculo: la mediana del mismo indicador entre los posts de la misma red y formato en el año: los orgánicos contra los orgánicos y los que llevan pauta contra los que llevan pauta. Solo se calcula con 8 posts o más; si el año aún no los junta, se usa la base del año anterior.',
-  'ER con views': 'En simple: la interacción más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Aquí se muestra lo típico (la mediana), porque unas cuantas piezas con pauta disparan el promedio.',
+  'ER con views': 'En simple: la interacción más las reproducciones. Cálculo de la base: interacciones totales (las básicas más las views) ÷ alcance. Por eso suele pasar de 100%: una persona puede ver la pieza más de una vez. No tiene meta; sirve para leer consumo. Es el promedio por publicación del feed de Instagram, sin Stories. Una pieza con poco alcance y muchas reproducciones puede subirlo mucho; cuando eso pasa también se muestra la de en medio. El total del avance semanal de la base sale distinto porque junta todas las redes y las Stories.',
   'ER LAO': 'En simple: la interacción más el crecimiento. Cálculo de la base: (interacciones básicas + seguidores ganados) ÷ alcance. Solo existe en Instagram y no tiene meta; sirve para ver si una pieza, además de gustar, sumó comunidad.',
   'orgánico': 'Publicaciones sin pauta. La pauta concentra casi todo el alcance, por eso cada pieza se compara contra las de su mismo tipo: orgánico contra orgánico y pauta contra pauta.',
 };

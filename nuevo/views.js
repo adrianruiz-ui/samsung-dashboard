@@ -413,7 +413,7 @@ function* updHoyG() {
   yield; rd(wkStrip); yield; const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo(); emaAviso();
   updPins();
   yield 'kE';
-  kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = a.filter(o => o.erv != null).map(o => o.erv), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views') + ' · lo típico', v.length ? pct(median(v), 0) : '—'], [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
+  kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = ervOf(l), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views'), v.t], ...(v.d ? [['ER con views · la de en medio', v.d]] : []), [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
   yield 'kV';
   kpi('kV', { k: 'vtr', of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
   yield 'gr';
