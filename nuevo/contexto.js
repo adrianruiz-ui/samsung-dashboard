@@ -16,7 +16,8 @@ window.EMAC = (function () {
   const wtx = n => { const [y, w] = wkOf(add(new Date(), -7 * n)); return `semana ${w} de ${y}`; };
   const span = n => { const a = wkOf(add(new Date(), -7 * n)), b = wkOf(add(new Date(), -7)); return a[0] === b[0] ? `semana ${a[1]} a ${b[1]} de ${b[0]}` : null; };
   /* Devuelve la pregunta con las semanas relativas ya numeradas, y si hablaba de un tiempo relativo a hoy */
-  function when(text) {
+  const MM = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre';
+  function when(text, ult) {
     let t = fold(text), n0 = t; const R = (re, f) => { t = t.replace(re, f); };
     R(/\b(?:vs|versus|contra|comparad[oa]s? con|frente a) (?:la )?semana (?:pasada|anterior)\b/gi, () => `${wtx(0)} vs ${wtx(1)}`);
     R(/\bhace (\d+|una|dos|tres|cuatro) semanas?\b/gi, (m, k) => wtx({ una: 1, dos: 2, tres: 3, cuatro: 4 }[k.toLowerCase()] || +k));
@@ -25,7 +26,9 @@ window.EMAC = (function () {
     R(/\b(?:la )?semana (?:pasada|anterior)\b|\bla (?:pasada|ultima) semana\b/gi, () => wtx(1));
     R(/\b(?:en )?esta semana(?: actual| en curso)?\b(?! \d)|\bsemana actual\b/gi, () => wtx(0));
     R(/\b((?:va|vamos|van|viene|llevamos|cerramos|pinta) (?:en )?)(?:el|la) (mes|semana|ano)\b(?! (?:pasad|anterior|del?\b|que))/gi, (m, a, u) => a + (/^sem/i.test(u) ? wtx(0) : /^mes/i.test(u) ? 'este mes' : 'este ano'));
-    const rel = t !== n0 || /\b(?:este mes|mes (?:pasado|anterior|actual)|ultim[oa]s? (?:\d+ )?(?:mes|meses|dias?|semanas?)|hoy|ayer|antier|hace \d+ (?:dias?|meses))\b/i.test(t);
+    /* «Desde octubre» llega hasta el último mes que tiene publicaciones, no es solo octubre */
+    const rel0 = t !== n0; if (ult != null) R(new RegExp(`\\bdesde (?:el mes de |principios de |inicios de |mediados de |finales de )?(${MM})(?: (?:de |del )?(20\\d\\d))?\\b(?! (?:a|al|hasta|y|-) )`, 'gi'), (m, a, y) => { const u = new Date(ult * 864e5 + 432e5), i = MM.split('|').indexOf(a.toLowerCase()), yy = y ? +y : u.getFullYear() - (i > u.getMonth() ? 1 : 0), f = MM.split('|')[u.getMonth()]; return i === u.getMonth() && yy === u.getFullYear() ? `en ${f} de ${yy}` : yy * 12 + i > u.getFullYear() * 12 + u.getMonth() ? m : `de ${a} de ${yy} a ${f} de ${u.getFullYear()}`; });
+    const rel = rel0 || /\b(?:este mes|mes (?:pasado|anterior|actual)|ultim[oa]s? (?:\d+ )?(?:mes|meses|dias?|semanas?)|hoy|ayer|antier|hace \d+ (?:dias?|meses))\b/i.test(t);
     return { t: t === n0 ? text : t, rel };
   }
 
@@ -144,6 +147,9 @@ window.EMAC = (function () {
     /* «Las metas», sin decir seguidores, son las dos de contenido: ER básico y VTR */
     [/^(?!.*\b(?:seguidores|followers|comunidad|suscriptores)\b)(.*)\bcumpl\w+ (?:con )?(?:todas )?(?:las|nuestras|ambas|las dos) metas\b/, '$1cumplimos los kpis'],
     [/^ (?:como )?(?:vamos|estamos|andamos) (?:bien|mal|en (?:las )?metas?|de metas?|con las metas?)(?: o (?:bien|mal))? $/g, ' cumplimos los kpis '],
+    [/\b(?:los |las |mis |nuestros )?highlights?(?= (?:de (?:la |esta )?semana|del? (?:el )?(?:mes|ano|trimestre)|semanal(?:es)?|de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)))/g, 'las 5 mejores publicaciones'],
+    [/\b(?:videos? |reels? |tiktoks? )?de (\d+)(?: ?(?:segundos?|segs?|s))? (?:contra|vs|versus|o) (?:los |las )?(?:videos? |reels? |tiktoks? )?(?:de )?(\d+)(?: ?(?:segundos?|segs?|s))?(?= )(?! (?:de|comentarios|publicaciones|mejores|peores))/g, 'que duracion funciona mejor'],
+    [/\b(?:que|cual es el|cuanto|cuanta) (?:es el )?(?:porcentaje|proporcion|parte|%)(?: de (?:nuestros |los |las )?(?:contenidos?|posts?|publicaciones))? ?(?:de|en|con|lleva|es|va con|fue)? ?(?:la )?(?:pauta|pautad[oa]s?|organic[oa]s?|paid)\b(?: (?:llevamos|tenemos|hay|traemos|vamos))?/g, 'cuantas publicaciones organicas vs con pauta'],
     [/\b(?:en )?cuanto tiempo (?:pierdo|perdemos|se va|aguanta|se queda) (?:a )?(?:la gente|la audiencia)?/g, 'tiempo promedio de vista '],
     [/\b(?:el |los )?copys? (?:cortos?|largos?) o (?:cortos?|largos?)(?: funcionan?)?(?: mejor)?|\bcuant[oa]s (?:palabras|caracteres)\b.*\bcopys?\b/g, 'que largo del copy funciona mejor'],
     [/\b(?:videos? )?(?:mas )?(?:cortos?|largos?) o (?:mas )?(?:cortos?|largos?)\b(?: funcionan?)?(?: mejor)?/g, 'que duracion funciona mejor'],

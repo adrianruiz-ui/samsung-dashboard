@@ -95,7 +95,7 @@
   const runJs = (src, txt) => new Promise((res, rej) => { const s = document.createElement('script'); if (txt != null) { s.textContent = txt + '\n//# sourceURL=' + src; document.body.appendChild(s); return res(); }
     s.src = src + '?v=' + V; s.onload = () => res(); s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.body.appendChild(s); });
   /* Lo que solo es movimiento: si no llega, lo demás abre igual y contesta igual */
-  const ADORNO = new Set(['campo.js', 'pensando.js']);
+  const ADORNO = new Set(['campo.js', 'pensando.js', 'visto.js']);
   window.smxLoad = async list => { list = [].concat(list); const txt = await Promise.all(list.map(warm)); for (let i = 0; i < list.length; i++) await runJs(list[i], txt[i]).catch(e => { if (!ADORNO.has(list[i])) throw e; }); };
   FILES.forEach(warm);
   /* La marca va primero: los logos se ven desde la pantalla de entrada */
