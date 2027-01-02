@@ -1,0 +1,38 @@
+/* EMA entiende lo que le escriben aunque venga con errores de dedo o con el nombre completo de algo de la base, y se fija en qué parte de la pregunta
+   se quedó sin usar. Sin IA: todo sale de los nombres que ya están en la base.
+   - `dedo`: una palabra que no reconoció y que está a una letra de un nombre de la base (o de una red, un formato o una métrica) se lee como ese nombre, y se dice.
+   - `nombres`: el nombre completo de una campaña, subcampaña, producto o creador, escrito tal cual, gana sobre cualquier otra lectura.
+   - `callo`: palabras de la pregunta que piden una condición y que nadie usó. */
+window.EMAEN = (() => {
+  const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), toks = s => fold(s).replace(/[^a-z0-9ñ]+/g, ' ').trim().split(' ').filter(Boolean), rx = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /* Palabras que no son de la base pero que también se escriben mal: redes, formatos y métricas */
+  const FIJAS = 'instagram facebook youtube tiktok linkedin threads twitter reels stories historias carrusel carruseles shorts videos fotos texto alcance impresiones reproducciones interacciones basicas comentarios compartidos guardados reacciones seguidores engagement retencion duracion reposts views likes clics organico organicos pauta pautados subtitulos influencer influencers campana subcampana formato producto semana noviembre diciembre septiembre octubre febrero'.split(' ');
+  /* Palabras comunes que se parecen a un nombre de la base y no lo son */
+  const COMUN = new Set('color colores mundo cosas casas lista listo parte partes punto puntos ronda mejora mejoro viaje viajes canta cuenta cuento pasos paso fuerte forma formas serie series clase clases plan planes regalo regalos fotos video marca marcas gente reto retos ideas idea final finales nueva nuevo nuevas nuevos cuales cuanto cuanta tanto tanta estan estas estos este esta todas todos desde hasta entre sobre hacia luego antes ahora donde quien porque cuando tiene tienen hacer hecho dicho visto salio salen sacar saque subir subio bajar bajo igual mismo misma otros otras alguna alguno algun nada nadie mucho mucha poco poca veces vamos vimos fueron fuera hubo haber habia sera seria puede puedo pueden deben debe quiero quieres dame dime ver mira oye hola gracias favor porfa bueno buena malo mala peor peores mejor mejores mas menos tipo tipos'.split(' '));
+  let V = null, VP = null, NOM = null;
+  /* Distancia entre dos palabras; voltear dos letras vecinas cuenta como un solo error */
+  function dl(a, b, max) { const n = a.length, m = b.length; if (Math.abs(n - m) > max) return max + 1; let p2 = null, p1 = Array.from({ length: m + 1 }, (_, j) => j);
+    for (let i = 1; i <= n; i++) { const c = [i]; let lo = i; for (let j = 1; j <= m; j++) { const k = a[i - 1] === b[j - 1] ? 0 : 1; let v = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + k); if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1); c[j] = v; if (v < lo) lo = v; } if (lo > max) return max + 1; p2 = p1; p1 = c; } return p1[m]; }
+  function base(posts) { if (VP === posts && V) return V; VP = posts; V = new Map(); NOM = []; const seen = new Set();
+    const put = (w, show) => { if (w.length >= 4 && !/^\d+$/.test(w) && !V.has(w)) V.set(w, show); };
+    FIJAS.forEach(w => put(w, w)); [['product', 'products'], ['campaign', 'campaigns'], ['subcampaign', 'subcampaigns'], ['influencer_name', 'influencers']].forEach(([f, k]) => new Set((posts || []).map(p => String(p[f] || '').trim()).filter(Boolean)).forEach(v => { const t = toks(v); if (/^n\/?a$/i.test(v)) return; String(v).split(/[^\p{L}\p{N}]+/u).filter(Boolean).forEach(w => put(fold(w), w)); const key = k + '|' + t.join(' '); if (t.length >= 2 && !seen.has(key)) { seen.add(key); NOM.push({ k, v, t, f: t.join(' ') }); } }));
+    NOM.sort((a, b) => b.f.length - a.f.length); return V; }
+  /* Errores de dedo. `raros` son las palabras que el motor no reconoció; `sabe` dice si alguien más sí la entiende (un tema, una etiqueta) */
+  function dedo(text, posts, raros, sabe) { base(posts); const used = []; let t = String(text); const R = new Set((raros || []).map(fold));
+    toks(text).forEach(w => { if (w.length < 5 || !R.has(w) || V.has(w) || COMUN.has(w) || /^\d/.test(w) || sabe && sabe(w)) return; const max = w.replace(/\d+$/, '').length >= 8 ? 2 : 1; let best = null, bd = max + 1, tie = false;
+      V.forEach((show, k) => { if (k[0] !== w[0] || k === w + 's' || w === k + 's' || k === w + 'es' || w === k + 'es') return; const d = dl(w, k, max); if (d < bd) { bd = d; best = [k, show]; tie = false; } else if (d === bd && best && best[0] !== k) tie = true; });
+      if (!best || bd > max || tie) return; const re = new RegExp('(?<![\\p{L}\\p{N}])' + w.split('').map(c => ({ a: '[aáà]', e: '[eéè]', i: '[iíì]', o: '[oóò]', u: '[uúùü]', n: '[nñ]' })[c] || rx(c)).join('') + '(?![\\p{L}\\p{N}])', 'giu'); let hit = false; t = t.replace(re, () => { hit = true; return best[1]; }); if (hit) used.push({ d: w, y: best[1], au: 1 }); });
+    return { t, used }; }
+  /* Nombres completos de la base escritos tal cual en la pregunta, del más largo al más corto y sin encimarse */
+  function nombres(text, posts, comun) { base(posts); let t = ' ' + toks(text).join(' ') + ' '; const out = [];
+    for (const z of NOM) { const i = t.indexOf(' ' + z.f + ' '); if (i < 0) continue; if (comun && z.t.every(comun)) continue; if (out.some(o => o.f === z.f)) { continue; } out.push(z); t = t.slice(0, i) + ' ' + '·'.repeat(z.f.length) + ' ' + t.slice(i + z.f.length + 2); t = t.replace(new RegExp(' ' + rx(z.f) + ' ', 'g'), ' · '); }
+    return out; }
+  /* La pregunta sin esos nombres (para quien no debe tropezar con ellos) */
+  const sinNom = (text, l, con) => l.reduce((t, z) => t.replace(new RegExp('(?<![\\p{L}\\p{N}])' + z.t.map(w => w.split('').map(c => ({ a: '[aáà]', e: '[eéè]', i: '[iíì]', o: '[oóò]', u: '[uúùü]', n: '[nñ]' })[c] || rx(c)).join('')).join('[^\\p{L}\\p{N}]+') + '(?![\\p{L}\\p{N}])', 'giu'), con == null ? ' ' : con), String(text));
+  /* ---- Lo que se quedó sin usar ----
+     Palabras que piden una condición («formato», «texto», «lanzamiento», «minutos»…). Si el motor termina de leer y alguna sigue ahí, nadie la usó. */
+  const PIDE = new Set('formato formatos plataforma plataformas fmttexto texto textos lanzamiento semestre trimestre minuto minutos segundos hashtag hashtags pregunta preguntas humor venta gancho ganchos intencion intenciones longitud firmados horario horarios global local regional organico organicos organica pagado pautado pautados influencer influencers tendencia tendencias teaser sustain unpacked domingo lunes martes miercoles jueves viernes sabado sabados domingos enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre vertical verticales horizontal horizontales cuadrado cuadrados proporcion slides subtitulos musica audio emojis emoji duracion'.split(' '));
+  const DICE = { copys: 'copy', fmttexto: 'texto' };
+  function callo(q, spec) { const t = toks(String(spec && spec._t || '').replace(/§p\w*§/g, ' ')), Q = new Set(toks(q)), out = []; t.forEach(w => { if (!PIDE.has(w)) return; const d = DICE[w] || w; const o = [...Q].find(x => x === d || x === d + 's' || x + 's' === d || x === w) || (Q.has('texto') || Q.has('textos') ? d === 'copy' && (Q.has('texto') ? 'texto' : 'textos') : ''); const y = o || [...Q].find(x => x.length >= 4 && dl(x, d, 1) <= 1) || d; if (!out.includes(y)) out.push(y); }); return out; }
+  return { base, dedo, nombres, sinNom, callo, dl, PIDE };
+})();

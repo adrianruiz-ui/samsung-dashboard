@@ -16,7 +16,7 @@ window.EMAI = (function () {
     campaigns: { n: 'Campaña', t: '¿Qué campaña?', f: 'campaign', g: 'campaign', b: 'una campaña' },
     subcampaigns: { n: 'Subcampaña', t: '¿Qué subcampaña?', f: 'subcampaign', g: 'subcampaign', b: 'una subcampaña' },
     influencers: { n: 'Influencer', t: '¿Qué influencer?', f: 'influencer_name', g: 'influencer', b: 'un influencer' },
-    flags: { n: 'Cómo está hecho', t: '¿Cómo está hecho?', v: [['infl', 'Con influencer'], ['noinfl', 'Sin influencer'], ['subs', 'Con subtítulos'], ['nosubs', 'Sin subtítulos'], ['audio', 'Con audio'], ['noaudio', 'Sin audio'], ['ai', 'Hecho con IA']] },
+    flags: { n: 'Cómo está hecho', t: '¿Cómo está hecho?', v: [['infl', 'Con influencer'], ['noinfl', 'Sin influencer'], ['subs', 'Con subtítulos'], ['nosubs', 'Sin subtítulos'], ['audio', 'Con audio'], ['noaudio', 'Sin audio'], ['ai', 'Hecho con IA'], ['noai', 'Sin IA']] },
     contentTypes: { n: 'Global, local o regional', t: '¿De dónde es el contenido?', f: 'content_type', g: 'content' },
     stages: { n: 'Etapa de la campaña', t: '¿Qué etapa?', f: 'stage', g: 'stage', s: v => String(v).replace(/^\d+\.\s*/, '') },
     objectives: { n: 'Objetivo', t: '¿Qué objetivo?', f: 'objective', g: 'objective' },

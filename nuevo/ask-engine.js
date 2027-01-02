@@ -654,6 +654,7 @@ function askLev(a, b, max) {
     }
 function askFix(tok) {
       if (tok.length < 4 || /[\d§]/.test(tok) || ASK_VSET.has(tok) || ASK_STOP.has(tok)) return tok;
+      if (/^(?:famgx[zsa]|grabad[oa]s?|segundo|segunda|primero|tercero|cuarto|fmttexto|alcanceseg|alcancenoseg|tasareco|tasaconv|erlao)$/.test(tok)) return tok;
       const c = ASK_CANON.get(askCanon(tok)); if (c) return c;
       if (tok.length < 5) return tok;
       const max = tok.length >= 8 ? 2 : 1; let best = null, bd = max + 1;
@@ -758,7 +759,7 @@ function askCatalog(allPosts) {
         const sk = dim + '|' + k; if (seen.has(sk)) return; seen.add(sk);
         const tok = (w) => w.replace(/&/g, '\\s*(?:&|and|y)?\\s*').replace(/([a-z])(?=\d)/g, '$1\\s*').replace(/(\d)(?=[a-z])/g, '$1\\s*');
         const src = pre + k.split(' ').map(tok).join('[\\s\\-]*');
-        entries.push({ dim, value: v, len: k.replace(/ /g, '').length, pri, rx: new RegExp('(?<![a-z0-9])' + src + '(?![a-z0-9])', 'g') });
+        entries.push({ dim, value: v, len: k.replace(/ /g, '').length + (/galaxy/.test(pre) ? 6 : 0), pri, rx: new RegExp('(?<![a-z0-9])' + src + '(?![a-z0-9])', 'g') });
       };
       const vals = (f) => [...new Set(allPosts.map(f).filter(Boolean))];
       vals(p => p.product).forEach(v => add('products', v, 0));
@@ -786,10 +787,12 @@ const ASK_FDIMS = {
       campaigns:    { label: 'Campaña',      get: (p) => p.campaign },
       subcampaigns: { label: 'Subcampaña',   get: (p) => p.subcampaign },
       influencers:  { label: 'Influencer',   get: (p) => p.influencer_name ? String(p.influencer_name).trim() : null },
+      families:     { label: 'Familia',      get: (p) => p.family || null },
+      props:        { label: 'Proporción',   test: (p, v) => { const z = String(p.proportion || '').toLowerCase().replace(/\s+/g, ''); return !!z && (v === 'Vertical' ? /^(?:9:16|4:5|2:3|3:4|vertical)/.test(z) : v === 'Horizontal' ? /^(?:16:9|4:3|horizontal)/.test(z) : v === 'Cuadrado' ? /^(?:1:1|cuadrad)/.test(z) : z === v); } },
       special:      { label: 'Contenido TikTok', get: (p) => ttGroupOf(p).k, show: (v) => v === 'stay' ? 'Stay & Play' : v === 'tend' ? 'Tendencia' : v },
-      flags:        { label: 'Atributo', test: (p, v) => v === 'infl' ? askIsInfl(p) : v === 'noinfl' ? !askIsInfl(p) : v === 'ai' ? askYes(p.ai)
+      flags:        { label: 'Atributo', test: (p, v) => v === 'infl' ? askIsInfl(p) : v === 'noinfl' ? !askIsInfl(p) : v === 'ai' ? askYes(p.ai) : v === 'noai' ? !askYes(p.ai)
                       : v === 'subs' ? askYes(p.subtitles) : v === 'nosubs' ? !askYes(p.subtitles) : v === 'audio' ? askYes(p.audio) : v === 'noaudio' ? !askYes(p.audio) : true,
-                      show: (v) => ({ infl: 'Con influencer', noinfl: 'Sin influencer', ai: 'Hecho con IA', subs: 'Con subtítulos', nosubs: 'Sin subtítulos', audio: 'Con audio', noaudio: 'Sin audio' }[v] || v) },
+                      show: (v) => ({ infl: 'Con influencer', noinfl: 'Sin influencer', ai: 'Hecho con IA', noai: 'Sin IA', subs: 'Con subtítulos', nosubs: 'Sin subtítulos', audio: 'Con audio', noaudio: 'Sin audio' }[v] || v) },
       // v84 — copy
       copytxt:      { label: 'El copy dice', test: (p, v) => !!p.copy && cpFold(p.copy).includes(v), show: (v) => `«${v}»` },
       copyint:      { label: 'Intención del copy', get: (p) => { const c = copyProfile(p); return c ? c.intent : null; } },
@@ -802,7 +805,7 @@ const ASK_FDIMS = {
                         link: 'Manda a link o compra', coment: 'Pide comentar', noprod: 'No nombra el producto', remate: 'Producto como remate', corto: 'Copy corto (≤60)', largo: 'Copy largo (+200)', emoji: 'Con emojis', any: 'Con copy' }[v] || v) },
       dows:         { label: 'Día', test: (p, v) => askD(p).dow === v, show: (v) => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][v] },
     };
-const ASK_SEGMENT_DIMS = ['formats', 'strategies', 'contentTypes', 'stages', 'objectives', 'products', 'campaigns', 'subcampaigns', 'influencers', 'special', 'flags', 'copytxt', 'copyint', 'copyf'];
+const ASK_SEGMENT_DIMS = ['families', 'props', 'formats', 'strategies', 'contentTypes', 'stages', 'objectives', 'products', 'campaigns', 'subcampaigns', 'influencers', 'special', 'flags', 'copytxt', 'copyint', 'copyf'];
 const askDimTest = (dim, v) => ASK_FDIMS[dim].test ? (p) => ASK_FDIMS[dim].test(p, v) : (p) => ASK_FDIMS[dim].get(p) === v;
 const askShow = (dim, v) => (ASK_FDIMS[dim].show ? ASK_FDIMS[dim].show(v) : v);
 const askPct = (v) => erFmt(v);
@@ -829,6 +832,13 @@ const ASK_METRICS = {
                      pv: (p) => p.vtr != null && isFinite(p.vtr) ? p.vtr : null },
       ctr:         { label: 'CTR',               kind: 'rate', pct: true, fmt: askPct, agg: 'ctr_avg', how: 'solo posts con clics registrados',
                      pv: (p) => p.ctr > 0 && p.reach > 0 && !(p._flags || []).includes('ctr') ? p.ctr : null }, /* sobre alcance, como el total: ya no pide impresiones */
+      repost:      { label: 'Repost',            kind: 'sum', field: 'repost', fmt: fmt, how: 'solo Instagram lo trae' },
+      lao:         { label: 'ER LAO',            kind: 'avg', pct: true, fmt: askPct, how: 'promedio por post de Instagram: interacciones básicas y seguidores ganados entre alcance', pv: (p) => p.er_lao != null && isFinite(p.er_lao) ? p.er_lao : null },
+      reco:        { label: 'Tasa de recomendación', kind: 'avg', pct: true, fmt: askPct, how: 'promedio por post con el dato capturado', pv: (p) => p.reco != null && isFinite(p.reco) ? p.reco : null },
+      conv:        { label: 'Tasa de conversación', kind: 'avg', pct: true, fmt: askPct, how: 'promedio por post con el dato capturado', pv: (p) => p.conv != null && isFinite(p.conv) ? p.conv : null },
+      reachf:      { label: 'Alcance en seguidores', kind: 'avg', pct: true, fmt: askPct, how: 'qué parte del alcance fueron seguidores, promedio por post', pv: (p) => p.reach_f != null && isFinite(p.reach_f) ? p.reach_f : null },
+      reachnf:     { label: 'Alcance en no seguidores', kind: 'avg', pct: true, fmt: askPct, how: 'qué parte del alcance fue gente que no nos sigue, promedio por post', pv: (p) => p.reach_nf != null && isFinite(p.reach_nf) ? p.reach_nf : null },
+      slides:      { label: 'Slides',            kind: 'avg', field: 'slides', fmt: (v) => v == null ? '—' : (+v).toLocaleString('es-MX', { maximumFractionDigits: 1 }), how: 'carruseles con el dato capturado' },
       dur:         { label: 'Duración',          kind: 'avg', field: 'duration', fmt: askSec, how: 'videos con duración capturada' },
       watch:       { label: 'Tiempo promedio de vista', kind: 'avg', field: 'avg_watch_time', fmt: askSec, how: 'posts con el dato capturado' },
     };
@@ -922,12 +932,14 @@ const ASK_PLAT_RX = [
       ['Threads', /\bthreads\b/g],
     ];
 const ASK_FORMAT_RX = [
-      ['Reels', /\breels?\b/g], ['Short', /\bshorts?\b/g], ['Stories', /\b(?:stories|story|historias?|storys)\b/g],
-      ['Carrusel', /\b(?:carrusel(?:es)?|carousels?|carrousel)\b/g], ['Foto', /\b(?:fotos?|imagen(?:es)?|estatic[oa]s?|post estatico)\b/g],
-      ['Texto', /\b(?:textos?|solo texto)\b/g], ['Live', /\b(?:lives?|en vivo|transmisi(?:on|ones))\b/g],
-      ['__videos', /\bvideos?\b/g],
+      ['Reels', /\b(?:reels?|rils?)\b/g], ['Short', /\bshorts?\b/g], ['Stories', /\b(?:stories|story|historias?|storys|storis|instastor(?:y|ies))\b/g],
+      ['Carrusel', /\b(?:carrusel(?:es)?|carousels?|carrousel)\b/g], ['Foto', /\b(?:fotos?|fotografias?|imagen(?:es)?(?: fijas?)?|(?:graficas? |post )?estatic[oa]s?|stills?)\b/g],
+      ['Texto', /\bfmttexto\b/g], ['Live', /\b(?:lives?|live ?streams?|streams?|streaming|directos?|(?:transmisi(?:on|ones) )?en vivo|transmisi(?:on|ones))\b/g],
+      ['__videos', /\b(?:videos?|vids?|clips?|audiovisual(?:es)?)\b/g],
     ];
 const ASK_METRIC_RX = [
+      ['lao', /\berlao\b/g], ['reco', /\btasareco\b|\brecomendacion(?:es)?\b/g], ['conv', /\btasaconv\b/g], ['reachnf', /\balcancenoseg\b/g], ['reachf', /\balcanceseg\b/g],
+      ['repost', /\breposts?\b|\breposte(?:o|os|ado|ados|aron)\b/g], ['slides', /\b(?:cuantas |numero de )?slides\b/g],
       ['watch', /\btiempo (?:promedio )?(?:de )?(?:vista|visualizacion|reproduccion|visionado)\b|\bwatch ?time\b|\bcuanto tiempo (?:lo |los |la |las )?(?:ven|vieron|miran)\b|\btiempo promedio de vista\b/g],
       ['er', /\b(?:er|engagement(?: rate)?|tasa de (?:interaccion|engagement)) (?:total|views|de views|de reproducciones|con views)\b|\bengagement total\b/g],
       ['ber', /\b(?:er|engagement(?: rate)?|tasa de (?:interaccion|engagement)) basico\b|\ber b\b|\bengagement rate\b|\btasa de (?:interaccion|engagement)\b|\bengagement\b|\ber\b|\b(?:mas|mejor) engagement\b/g],
@@ -1027,6 +1039,13 @@ function askParse(q, allPosts, now = new Date()) {
       let raw = ' ' + askFold(q).replace(/[¿?¡!,;:"“”()\[\]{}]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
       // sinónimos que el equipo agrega en el Sheet de registro
       for (const [a, b] of ASK_SYN) raw = raw.replace(new RegExp('(?<![a-z0-9])' + askEscRx(a) + '(?![a-z0-9])', 'g'), b);
+      /* Lo mismo dicho de otra forma, antes de que otra regla se lo lleve: «con inversión» es pauta, «alcance de no seguidores» es una columna */
+      raw = raw.replace(/\b(?:con|que (?:llevan?|llevaron|tienen?|tuvieron)) inversion\b/g, 'con pauta').replace(/\b(?:sin|(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?)) (?:inversion|pauta)\b/g, 'sin pauta').replace(/\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b/g, 'organicos')
+        .replace(/\balcance (?:de |en |a |entre )?(?:los |quienes )?no (?:seguidores|nos siguen)\b|\bno seguidores\b/g, 'alcancenoseg').replace(/\balcance (?:de |en |a |entre )?(?:los |nuestros )?seguidores\b/g, 'alcanceseg')
+        .replace(/\b(?:galaxy|familia|linea|gama) ([zsa])\b/g, 'famgx$1').replace(/\bserie ([zs])\b/g, 'famgx$1')
+        .replace(/\b(?:tasa|porcentaje|%) de recomendacion\b/g, 'tasareco').replace(/\b(?:tasa|porcentaje|%) de conversacion\b/g, 'tasaconv').replace(/\ber lao\b|\blao\b/g, 'erlao')
+        .replace(/\b(?:de |en )?(?:menos de|hasta) (?:un|1) minuto\b/g, 'de menos de 60 segundos').replace(/\b(?:de |en )?mas de (?:un|1) minuto\b/g, 'de mas de 60 segundos')
+        .replace(/\b(9|16|4|1|3|2) ?[:x] ?(16|9|5|1|4|3)\b/g, 'prop$1a$2').replace(/\b(en|formato|proporcion|de) (9|16|4|1|3) (16|9|5|1|4)\b(?! (?:de|semanas?|meses|dias|posts?|publicaciones|videos?|reels?|mejores|peores)\b)/g, '$1 prop$2a$3');
 
       // v84 — copy: lo que dice el texto, su intención y sus rasgos
       {
@@ -1036,6 +1055,8 @@ function askParse(q, allPosts, now = new Date()) {
         raw = raw.replace(/ (?:que|donde|cuyo copy|en los que el copy|cuyo texto) (?:digan?|dice|diga|mencionen?|menciona|mencionan|hablen? de|habla de|usen? la palabra|usen? el hashtag|usen?|lleven?|incluyan?|tengan? la palabra) (?:la palabra |el hashtag |la frase )?((?:#?[a-z0-9ñ]+)(?: (?!(?:en|durante|del|de|con|vs|contra|por|y|este|esta|ese|esa|ultim[oa]s?|semanas?|mes|meses|ano|anos|20\d\d|que|cual|como|o)\b)#?[a-z0-9ñ]+){0,3})(?= |$)/, (m, w) => { addDim('copytxt', w.trim()); return ' §pc§ '; });
         raw = raw.replace(/ con (?:la palabra|el hashtag|la frase) (#?[a-z0-9ñ]+)/, (m, w) => { addDim('copytxt', w); return ' §pc§ '; });
         raw = raw.replace(/ (#[a-z0-9ñ_]{2,})(?= |$)/g, (m, w) => { addDim('copytxt', w); return ' §pc§ '; });
+        /* «Texto» también es un formato (X, LinkedIn, Threads): si la frase no habla del copy, es ese */
+        const txFmt = /\btextos?\b/.test(raw) && !/\bcop(?:y|ys|ies|i)\b|\bcaptions?\b|\btextos? (?:del?|de los|de las) (?:post|publicacion|video|reel|copy)|\b(?:que|como|cual) (?:dicen?|digan?|decia) (?:el|los) textos?\b|\btextos? (?:que|con|sin|largos?|cortos?)\b/.test(raw);
         if (copyCtx) {
           const F = [
             ['q', /\b(?:con|que (?:tienen|llevan|hacen)|que abren con|que empiezan con) (?:una |un )?pregunta(?:s)?\b|\bpreguntas? en el copy\b/],
@@ -1058,6 +1079,7 @@ function askParse(q, allPosts, now = new Date()) {
           ];
           for (const [k, rx] of I) if (rx.test(raw)) { addDim('copyint', k); raw = raw.replace(rx, ' §pc§ '); }
           if (!spec.dims.copytxt && !spec.dims.copyf && !spec.dims.copyint && /\bcop(?:y|ys|ies|i)\b/.test(raw)) addDim('copyf', 'any');
+          if (txFmt && !spec.dims.copytxt && !spec.dims.copyf && !spec.dims.copyint) raw = raw.replace(/\b(?:(?:solo|puro|puros|formatos?(?: de)?) )?textos?\b/g, ' fmttexto ');
           raw = raw.replace(/\bcop(?:y|ys|ies|i)\b|\btextos?\b|\bcaptions?\b/g, ' copys ');
         }
         raw = raw.replace(/\s+/g, ' ');
@@ -1273,9 +1295,10 @@ function askParse(q, allPosts, now = new Date()) {
       eat(/\btendencias?\b(?! (?:de|del) (?:la |el |los |las )?(?:alcance|vtr|er|engagement|interacciones|reproducciones|views|vistas|comentarios|seguidores|posts|publicaciones|impresiones))|\btrends?\b|\btrending\b/g, () => { addDim('special', 'tend'); });
       eat(/\bsin (?:influencers?|creadores?)\b/g, () => { addDim('flags', 'noinfl'); });
       eat(/\b(?:influencers?|influenciador(?:es|as?)?|creador(?:es|as?)? de contenido|creators?|talentos?)\b/g, () => { addDim('flags', 'infl'); });
-      eat(/\b(?:con|hechos? con|generad[oa]s? con|usando) (?:ia|ai|inteligencia artificial)\b/g, () => { addDim('flags', 'ai'); });
-      eat(/\bcon subtitulos\b/g, () => { addDim('flags', 'subs'); });
-      eat(/\bsin subtitulos\b/g, () => { addDim('flags', 'nosubs'); });
+      eat(/\b(?:sin|que no (?:usan?|llevan?|tienen?)|no (?:hechos?|generad[oa]s?) con) (?:ia|ai|inteligencia artificial)\b/g, () => { addDim('flags', 'noai'); });
+      eat(/\b(?:con|hechos? con|generad[oa]s? con|usando|que (?:usan?|llevan?|tienen?)) (?:ia|ai|inteligencia artificial)\b/g, () => { addDim('flags', 'ai'); });
+      eat(/\b(?:sin|que no (?:llevan?|tienen?|traen?)) subtitulos?\b|\bno subtitulad[oa]s?\b/g, () => { addDim('flags', 'nosubs'); });
+      eat(/\b(?:con|que (?:llevan?|tienen?|traen?)) subtitulos?\b|\bsubtitulad[oa]s?\b/g, () => { addDim('flags', 'subs'); });
       eat(/\bcon (?:audio|musica|sonido)\b/g, () => { addDim('flags', 'audio'); });
       eat(/\bsin (?:audio|musica|sonido)\b/g, () => { addDim('flags', 'noaudio'); });
       let videoGroup = false;
@@ -1284,11 +1307,18 @@ function askParse(q, allPosts, now = new Date()) {
         t = t.replace(rx, (m) => { if (v === '__videos') videoGroup = true; else addDim('formats', v); return ` §p${v === '__videos' ? 'v' : 'f'}§ `; });
       }
       if (videoGroup && !(spec.dims.formats || []).length) spec.dims.formats = ['__videos'];
-      eat(/\borganic[oa]s?\b|\bsin pauta\b|\borganic\b|\borganicamente\b/g, () => { addDim('strategies', 'Orgánico'); });
-      eat(/\bcon pauta\b|\bpautad[oa]s?\b|\bpauta\b|\bpagad[oa]s?\b|\bpaid\b|\bads\b|\bpromocionad[oa]s?\b|\bpatrocinad[oa]s?\b|\bboosteados?\b|\bpautamos\b|\bpublicidad\b/g, () => { addDim('strategies', 'Paid'); });
+      eat(/\borganic[oa]s?\b|\bsin pauta\b|\borganic\b|\borganicamente\b|\b(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?) (?:pauta|inversion)\b|\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b|\bsin (?:inversion|promocion(?:ar)?)\b/g, () => { addDim('strategies', 'Orgánico'); });
+      eat(/\bcon pauta\b|\bcon inversion\b|\bque (?:llevan?|llevaron|tienen?|tuvieron) (?:pauta|inversion)\b|\bpautad[oa]s?\b|\bpauta\b|\bpagad[oa]s?\b|\bpaid\b|\bads\b|\bpromocionad[oa]s?\b|\bpatrocinad[oa]s?\b|\bboosteados?\b|\bpautamos\b|\bpublicidad\b/g, () => { addDim('strategies', 'Paid'); });
       eat(/(?<!\bnivel )(?<!\ben )\b(?:contenidos? )?(global|local|regional)(?:es)?\b/g, (m, v) => { addDim('contentTypes', v[0].toUpperCase() + v.slice(1)); });
+      /* Familia de producto y proporción (columnas de 2027) */
+      { const fam = (v) => (allPosts || []).some(p => p.family === v) ? v : null, FAMS = [[/\bfamgxz\b|\blos z\b/g, 'Galaxy Z'], [/\bfamgxs\b/g, 'Galaxy S'], [/\bfamgxa\b|\bgama media\b/g, 'Galaxy A'], [/\bwearables?\b|\busables\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?(?:relojes|watch)\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?tablets?\b/g, 'Tablets'], [/\b(?:familia |linea |categoria )(?:de )?(?:audio|audifonos)\b/g, 'Audio'], [/\bservicios y ecosistema\b|\becosistema\b|\bservicios\b/g, 'Servicios y ecosistema']];
+        for (const [rx, v] of FAMS) if (fam(v)) eat(rx, () => { addDim('families', v); });
+        const hasP = (allPosts || []).some(p => p.proportion), pr = (rx, v) => eat(rx, () => { addDim('props', v); if (!hasP && !spec.notices.some(n => n.k === 'prop')) spec.notices.push({ k: 'prop', txt: 'La proporción todavía no está llenada en la base, así que no puedo separar por ella.' }); });
+        pr(/\b(?:en |de |formato )?vertical(?:es)?\b/g, 'Vertical'); pr(/\b(?:en |de |formato )?horizontal(?:es)?\b/g, 'Horizontal'); pr(/\b(?:en |de |formato )?cuadrad[oa]s?\b/g, 'Cuadrado');
+        eat(/\b(?:en |de |formato )?prop(\d+)a(\d+)\b/g, (m, a, b) => { addDim('props', a + ':' + b); if (!hasP && !spec.notices.some(n => n.k === 'prop')) spec.notices.push({ k: 'prop', txt: 'La proporción todavía no está llenada en la base, así que no puedo separar por ella.' }); }); }
       const stageOf = (w) => cat.stages.find(s => askFold(s).includes(w));
       eat(/\b(?:etapa (?:de )?)?(teaser|unpacked|launch|sustain)\b/g, (m, w) => { const s = stageOf(w); if (!s) return false; addDim('stages', s); });
+      eat(/\b(?:etapa (?:de )?)?sostenimiento\b/g, () => { const s = stageOf('sustain'); if (!s) return false; addDim('stages', s); });
       eat(/\betapa (?:de )?lanzamiento\b/g, () => { const s = stageOf('launch'); if (!s) return false; addDim('stages', s); });
       eat(/\b(?:objetivo (?:de )?)(awareness|oferta|pre ?order|registro|dinamica|er|invitacion|ugc|cta)\b|\b(dinamicas?|ugc)\b/g, (m, a, b) => {
         const w = askFold(a || b).replace(/s$/, '').replace(' ', ''); const o = cat.objectives.find(x => askFold(x).replace(/\s/g, '').startsWith(w)); if (!o) return false; addDim('objectives', o);

@@ -892,6 +892,16 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 - **Categorías con colores distintos** (`--k1` a `--k7`, claro y oscuro). Cuando el color separa categorías y no intensidad (de qué están hechas las interacciones, repartos por formato, campaña o producto, la ventana de contenidos) cada una lleva su color; ya no escalones del mismo azul. Las redes conservan su color de marca. El melocotón no entra: sigue significando solo «debajo de la meta».
 - Barra partida: al pasar el cursor el tramo se ilumina, ya no crece.
 
+### EMA entiende más y avisa cuando no (`entiende.js`)
+
+- **«Texto» también es un formato** (X, LinkedIn y Threads). «Solo en formato texto», «posts de texto» o «puro texto» filtran ese formato; cuando la frase habla del copy («qué dice el texto», «textos con pregunta») sigue siendo el copy.
+- **Errores de dedo** (`EMAEN.dedo`): una palabra que el motor no reconoció y que está a una letra de un nombre de la base, de una red, de un formato o de una métrica se lee como ese nombre, y se dice («Leí «therads» como «Threads»»). Voltear dos letras cuenta como un solo error; plural y singular no cuentan como error; nunca toca una palabra que ya se entendía.
+- **Nombres completos** (`EMAEN.nombres`): el nombre completo de una campaña, subcampaña, producto o creador gana sobre un tema, una etiqueta, un «sin» que es parte del nombre y la plática («Galaxy AI» ya no contesta que EMA no usa IA).
+- **Más formas de decirlo**: formatos (fotografías, stills, directos, streams, clips, instastories), pauta («con inversión», «no pautados», «que no llevan pauta»), «sin IA», «subtitulados», «sostenimiento», «menos de un minuto».
+- **Columnas de 2027 que no conocía**: Familia de producto («Galaxy Z», «wearables»), Proporción («verticales», «9:16»; si la columna está vacía lo dice), Slides, Repost, ER LAO, tasas de recomendación y de conversación, alcance en seguidores y en no seguidores.
+- **Cuando una parte no se entendió** (`EMAEN.callo` y `nouHTML` en `ask.js`): además de las palabras que el motor no conoce, se revisan las que piden una condición («formato», «lanzamiento», «minutos»…) y que nadie usó. Si queda alguna, arriba de la respuesta sale «Ojo 👀 Hubo una parte que no entendí» y el titular no se celebra.
+- **Cómo se mide**: `window.askLee(frase)` devuelve lo que EMA leyó. Con 5,120 frases armadas con cada columna y cada valor de la base (como las diría un creativo, con errores de dedo y en dos partes) pasó de leer completas 70% a 90%, y de callar lo que no entendió en 13% a 6%.
+
 ### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)
 
 Revisión del tablero en teléfono (ancho de 640 o menos). El diseño en computadora no cambia.
