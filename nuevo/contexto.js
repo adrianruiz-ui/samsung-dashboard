@@ -86,7 +86,7 @@ window.EMAC = (function () {
     { id: 'findeano', n: 'Fin de año', q: /\bfin de ano\b|\bnochevieja\b|\b31 de dic(?:iembre)?\b/, b: /fin de ano|31 de diciembre/, d: one(11, 31), c: 'Doce uvas, recuentos y fiesta.' },
 
     { id: 'futbol', n: 'Futbol', q: /\bfut(?:bol)?\b|\bseleccion(?: mexicana)?\b|\bliga mx\b/, b: /futbol|mundial|\bgol(?:es|azo)?\b|porter[oa]s?\b|seleccion mexicana|liga mx|\bfwc\b|\bcancha\b|world cup/ },
-    { id: 'kpop', n: 'K-pop', q: /\bk ?-?pop\b|\barmy\b|\barmys\b|\bidols?\b|\bfans? de bts\b/, b: /k ?-?pop|\bbts\b|j-?hope|\barmy\b|yunjin|le sserafim|blackpink|stray kids|seventeen|\bidols?\b/ },
+    { id: 'kpop', n: 'K-pop', q: /\bk ?-?pop\b|\bk ?-?culture\b|\bcultura (?:coreana|k)\b|\barmy\b|\barmys\b|\bidols?\b|\bfans? de bts\b/, b: /k ?-?pop|\bbts\b|j-?hope|\barmy\b|yunjin|le sserafim|blackpink|stray kids|seventeen|\bidols?\b/ },
     { id: 'conciertos', n: 'Conciertos y festivales', q: /\bconciertos\b|\bfestival(?:es)?\b/, b: /concierto|festival|corona capital|pal norte|\bgira (?:de|mundial)\b|\btour\b/ },
     { id: 'musica', n: 'Música', q: /\bcanciones?\b|\bplaylists?\b|\bcontenidos? de musica\b/, b: /\bmusica\b|cancion|playlist|spotify/ },
     { id: 'gaming', n: 'Videojuegos', q: /\bgam(?:er|ers|ing)\b|\bvideojuegos?\b|\be-?sports\b/, b: /\bgam(?:er|ers|ing|es?)\b|videojuego|e-?sports|\barena\b|play galaxy/ },
