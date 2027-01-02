@@ -61,12 +61,19 @@ window.CONV = (() => {
     return { F: F.slice(0, 4), firme }; }
   const tarjeta = ({ o, r }) => { const q = otros(r)[0]; return `<article class="cc coC" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}<h4>${x(r.tit)}</h4>${q ? `<q>${x(q[0].length > 110 ? q[0].slice(0, 108).replace(/\s+\S*$/, '') + '…' : q[0])}${q[1] ? ` <small>${corazon}${N(q[1])}</small>` : ''}</q>` : ''}<small>${pIc(o.p)}${PL[o.p]} · ${o.d}</small>${o.er != null ? `<div class="coE"><span>ER básico</span><b>${pct(o.er)}</b>${o.er > 100 ? '<span>Pasa de 100%: hay que revisar su alcance en la BDD</span>' : ''}</div>` : ''}<div class="cl"><button data-ficha="1">Ver la conversación</button></div></article>`; };
   const titulo = (L, FA) => { const [a, b] = FA; return !a || a.k < 3 ? `La gente habló de cosas distintas en estos ${N(L.length)} contenidos` : !b ? `En estos ${N(L.length)} contenidos la gente habló sobre todo ${a.n}` : a.k === b.k ? `La gente habló tanto ${a.n} como ${b.n}: ${N(a.k)} contenidos cada tema` : `De ${N(L.length)} contenidos, en ${N(a.k)} la gente habló ${a.n} y en ${N(b.k)}, ${b.n}`; };
-  /* El comentario que le pone voz al tema: de los que escogió quien escribió cada lectura, el de más me gusta que quepa en un renglón o dos */
-  const voz = g => { let b = null; g.L.forEach(z => { const q = otros(z.r)[0]; if (q && q[0].length <= 84 && (!b || (q[1] || 0) > (b[1] || 0))) b = q; }); return b; };
+  /* Cada comentario de la hoja ya trae su tema: con eso el globo de una tarjeta habla de lo mismo que la tarjeta. KT dice qué temas de comentario cuentan para cada tema de conversación */
+  const KT = { 'Quien sale': ['Quien sale'], 'Su fandom': ['BTS y K-pop'], 'El producto': ['Cámara', 'Precio', 'Batería y fallas'], 'El contenido': ['El contenido'], Apple: ['Apple'], 'Las ganas de tenerlo': ['Lo quieren'], 'La dinámica': ['Participan en la dinámica', 'Siguen el juego'], 'Algo ajeno al contenido': ['Ajenos al contenido'], 'Que está hecho con IA': ['La IA del video'], 'El servicio': ['Servicio y entregas'] };
+  let CK = null, CKp = null, ckNo = 0;
+  const leeK = () => CKp || (CKp = Promise.resolve(window.smxCov ? smxCov('com') : null).then(R => { if (!R) { ckNo = 1; return null; } const K = new Map(); R.forEach(([u, t, m, , k]) => { const key = k && llave(u); if (key) (K.get(key) || K.set(key, []).get(key)).push([t, m, k]); }); return CK = K; }, () => { ckNo = 1; return null; }));
+  /* Los comentarios del tema, hasta dos por contenido, primero los de más me gusta */
+  const delTema = (g, max) => { const ks = KT[g.t], C = [], ya = new Set(); if (!CK || !ks) return C; g.L.forEach(z => (CK.get(llave(z.o.link)) || []).filter(c => ks.includes(c[2]) && c[0].length >= 8 && c[0].length <= max).sort((a, q) => q[1] - a[1]).slice(0, 2).forEach(c => { const k = plano(c[0]).slice(0, 24); if (k && !ya.has(k)) { ya.add(k); C.push(c); } })); return C.sort((a, q) => q[1] - a[1]); };
+  /* El comentario que le pone voz al tema: uno que hable de ese tema y, entre esos, el de más me gusta. Mientras llegan los comentarios (o si no llegan), el de más me gusta de los que escogió quien escribió cada lectura */
+  const voz = g => { let b = delTema(g, 84)[0] || null; if (!b) g.L.forEach(z => { const q = otros(z.r)[0]; if (q && q[0].length <= 84 && (!b || (q[1] || 0) > (b[1] || 0))) b = q; }); return b; };
   function cruce(b, c) { const L = juntas(c.list); if (L.length < 3) return false; estilo(); ult = c;
     const g0 = new Map(); L.forEach(z => { const t = DE[z.r.tipo] ? z.r.tipo : 'El contenido'; (g0.get(t) || g0.set(t, []).get(t)).push(z); }); const G = [...g0].map(([t, l]) => ({ t, L: l })).sort((a, q) => q.L.length - a.L.length), mx = G[0].L.length; if (!G.some(g => g.t === tipo)) tipo = null; const { F, firme } = dice(L, G), T = G.find(g => g.t === tipo) || firme && firme.g || G[0], nc = L.reduce((a, z) => a + z.r.n, 0);
     /* Primero los que más se platicaron y, entre ellos, los de más me gusta */
     const V = T.L.slice().sort((a, q) => q.r.n - a.r.n).slice(0, 5);
+    if (!CK && !ckNo && !CKp) leeK().then(K => K && b.isConnected && ult === c && cruce(b, c));
     const okL = L.filter(z => med(z.o)), vara = okL.length ? okL.filter(z => up(z.o)).length / okL.length : 0;
     const FA = FAM.map(([n, c, t]) => { const l = G.filter(g => t.includes(g.t)); return { n, c, G: l, k: l.reduce((a, g) => a + g.L.length, 0) }; }).filter(f => f.k).sort((a, q) => q.k - a.k);
     $('#cgEy').textContent = `Lo que dijo la gente · ${c.where} · leí ${N(nc)} comentarios en ${N(L.length)} contenidos`; head($('#cgT'), titulo(L, FA));
@@ -86,8 +93,8 @@ window.CONV = (() => {
 
   /* Un tema abierto: lo que escribieron, cómo les fue contra sus parecidos y en qué contenidos */
   function abreT(from, g, z) { const f = z.FA.find(q => q.G.includes(g)) || z.FA[0], m = g.L.filter(q => med(q.o)), u = m.filter(q => up(q.o)).length, nc = g.L.reduce((a, q) => a + q.r.n, 0);
-    /* Hasta dos comentarios por contenido, de los que escogió quien escribió cada lectura; primero los de más me gusta */
-    const ya = new Set(), C = []; g.L.forEach(q => otros(q.r).slice(0, 2).forEach(c => { const k = plano(c[0]).slice(0, 24); if (c[0].length <= 150 && !ya.has(k)) { ya.add(k); C.push(c); } })); C.sort((a, q) => (q[1] || 0) - (a[1] || 0));
+    /* Comentarios que hablan de este tema; si no hay tres, los que escogió quien escribió cada lectura */
+    let C = delTema(g, 150); if (C.length < 3) { const ya = new Set(); C = []; g.L.forEach(q => otros(q.r).slice(0, 2).forEach(c => { const k = plano(c[0]).slice(0, 24); if (c[0].length <= 150 && !ya.has(k)) { ya.add(k); C.push(c); } })); C.sort((a, q) => (q[1] || 0) - (a[1] || 0)); }
     const v = z.vn ? z.vu / z.vn : 0, lado = m.length < 3 ? '' : u / m.length > v + .08 ? 'Este tema queda arriba del conjunto.' : u / m.length < v - .08 ? 'Este tema queda debajo del conjunto.' : 'Este tema va parejo con el conjunto.';
     openSheet(from, body => { body.innerHTML = `<div class="coX" style="--c:var(${f.c})"><em><i></i>La gente habló ${x(f.n)}</em><h2 class="coW">${x(NOM[g.t] || g.t)}</h2><p class="coXs">${N(g.L.length)} ${g.L.length === 1 ? 'contenido' : 'contenidos'} · leí ${N(nc)} comentarios con texto</p>
       <div class="coXg"><div><h3>Lo que escribieron</h3><div class="coQ coXq">${C.slice(0, 8).map(([t, k], i) => `<q class="${i ? '' : 'g'}" style="--i:${i}">${x(t)}${k ? ` <small>${corazon}${N(k)}</small>` : ''}</q>`).join('')}</div></div>
