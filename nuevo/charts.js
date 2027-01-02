@@ -199,7 +199,7 @@ function openPost(o, from) { const bld = body => { window.cvLend && cvLend(embed
   stage(body, [
     () => add(`<div class="ficV">${(vd(o.ix, 'interacción', o.er, s && s.mer, 'ER básico') + vd(o.vx, 'retención', o.vtr, s && s.mvtr, 'VTR')) || `<div class="na"><b>Sin base</b><span>para comparar</span><small>Su red y formato tienen menos de 8 publicaciones ${o.paid ? 'con pauta' : 'orgánicas'}.</small></div>`}</div>`),
     ...[0, 1].map(k => () => { const q = $$('.fvq', body)[k]; q && gaugeN(q, +q.dataset.x, { id: o.i + q.dataset.n, noun: q.dataset.n }); }),
-    () => add((window.VISTO ? VISTO.ficha(o) : '') + (window.CONV ? CONV.ficha(o) : '')),
+    () => add((window.VISTO ? VISTO.ficha(o) : '') + (window.CONV ? CONV.ficha(o) : '') + (window.MENS ? MENS.ficha(o) : '')),
     () => add(`${kp.length ? `<div class="tags">${kp.map(k => `<span class="tag kp ${k[0] ? 'ok' : ''}">${k[0] ? '✓ ' : ''}${k[1]}</span>`).join('')}</div>` : ''}<div class="kv">${stats.map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`),
     () => add(`${distHTML(o)}`),
     () => add(`<div class="ficS"><div class="eyebrow">Decisiones creativas</div><div class="tags">${LABELS.map(L => { const k = DB.labs.indexOf(L.k), v = o.lab && o.lab[k]; return v ? `<span class="tag">${L.k}: ${esc(v)}</span>` : S.ej && !L.real && L.get(o) != null ? `<span class="tag">${L.k}: ${L.vals[L.get(o)]} (ejemplo)</span>` : `<span class="tag none">${L.k}: sin etiquetar</span>`; }).join('')}${o.inf ? '<span class="tag">Con influencer</span>' : ''}</div></div>${cp ? `<div class="ficS"><div class="eyebrow">Copy · lectura automática del texto</div><blockquote class="fcp">${esc(cp.raw)}</blockquote><div class="tags">${cpChips(cp)}</div></div>` : ''}`)]);
@@ -208,6 +208,9 @@ function openPost(o, from) { const bld = body => { window.cvLend && cvLend(embed
   /* Lo que dijo la gente, entendido (conversa.js). Casi siempre ya llegó cuando se abre la ventana; si no, entra en su lugar en cuanto llega */
   R.addEventListener('click', e => { const b = e.target.closest('[data-co=todos]'); if (!b || b.disabled) return; b.disabled = true; CONV.escena(o, 0, closeSheet).catch(() => xpToast('No pude abrir los comentarios. Inténtalo otra vez.', 1)).finally(() => { b.disabled = false; }); });
   if (o.link && !(window.CONV && CONV.M)) convLd().then(() => { if (!R.isConnected || $('.coF', R)) return; const t = CONV.ficha(o), a = $('.viF', R) || $('.ficV', R); t && (a ? a.insertAdjacentHTML('afterend', t) : add(t)); }).catch(() => {});
+  /* El porqué, escrito (mensaje.js): copy, comentarios y resultado en un párrafo para el reporte */
+  R.addEventListener('click', e => { window.MENS && MENS.fichaClic(e, o); });
+  if (o.link && !(window.MENS && MENS.M)) setTimeout(() => restRun(() => { if (!body.isConnected || !R.isConnected) return; msLd().then(() => { if (!R.isConnected || $('.msF', R)) return; const t = MENS.ficha(o), a = $('.coF', R) || $('.viF', R) || $('.ficV', R); t && (a ? a.insertAdjacentHTML('afterend', t) : add(t)); }).catch(() => {}); }), 500);
   /* Qué pasa en el contenido, escrito por quien lo vio (visto.js). Igual: si llega después, entra en su lugar */
   if (o.link && !(window.VISTO && VISTO.M)) viLd().then(() => { if (!R.isConnected || $('.viF', R)) return; const t = VISTO.ficha(o), a = $('.ficV', R); t && (a ? a.insertAdjacentHTML('afterend', t) : add(t)); }).catch(() => {});
   /* Qué dijo la gente: aparece solo si ya se guardaron comentarios de esta publicación (gente.js) */
