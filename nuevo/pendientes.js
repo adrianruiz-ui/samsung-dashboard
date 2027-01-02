@@ -37,7 +37,7 @@ window.EMAS = (() => {
     p.h = setTimeout(() => { if (P !== p) return; if (p.fin || sigue && sigue()) cierra(z.q); else P = null; }, 12000); }
   /* Dio Enter (o se quedó) sobre algo que ya estaba en pantalla: ahora sí cuenta, y se le avisa */
   function cierra(q) { if (!P || P.fin || P.z.q !== q) return; P.fin = true; const d = document.querySelector('.askb .qeN'); if (d) d.innerHTML = dentro(); if (document.hidden) suelta(); }
-  const T = () => P.ant ? ['Esta ya la tenía anotada.'] : P.si ? [P.z.ant ? 'Anoté tu pregunta anterior para que me la enseñen.' : P.larga ? 'La anoté.' : 'La anoté para que me la enseñen.', 'No la guardes'] : P.larga && !P.no ? ['Esta no la guardo.', 'Guárdala para que me la enseñen'] : ['No la guardé.', 'Mejor sí'];
+  const T = () => P.ant ? ['Esta ya la tenía anotada.'] : P.si ? [P.z.ant ? 'Anoté tu pregunta anterior para que me la enseñen.' : P.larga ? 'Ya la anoté.' : 'Ya la anoté para revisarla con el equipo.', 'No la guardes'] : P.larga && !P.no ? ['Esta no la guardo.', 'Guárdala para que me la enseñen'] : ['No la guardé.', 'Mejor sí'];
   const dentro = () => { const [a, b] = T(); return `${x(a)}${b ? ` <button type="button" class="lnk" data-pn>${x(b)}</button>` : ''}`; };
   const nota = () => P ? `<p class="qeN" role="status">${P.fin ? dentro() : ''}</p>` : '';
   const toca = b => { if (!P) return; P.si = !P.si; P.no = 1; const d = b.closest('.qeN'); d.innerHTML = dentro(); const c = d.querySelector('button'); c && c.focus({ preventScroll: true }); };
