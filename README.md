@@ -1109,4 +1109,5 @@ Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono
 - **«Igual»**: un cambio menor a 0.5% ya no sale como «▲ 0%», ni cuenta como que subió.
 - **«¿Cómo viene enero?»** en los tacómetros: se veía con el subrayado cortado.
 - **EMA**: «con pauta o sin pauta por formato» y «con influencer o sin influencer en TikTok» ignoraban lo que iba después.
-- **Lo típico del ER con views es la mediana** de los posts de feed, en Hoy y en el reporte; el ER básico y el ER LAO son promedio.
+- **El ER con views es el promedio por publicación** de los posts de feed de Instagram, en Hoy, en el reporte y en la presentación, con la misma cuenta de la base (`ervOf` en `core.js`; hasta el 2-ene era la mediana). Si el promedio pasa del doble de la mediana, también se muestra «la de en medio». El avance semanal de la base no da el mismo número porque su total junta todas las redes y las Stories, y su renglón de Instagram incluye Stories. El ER básico y el ER LAO también son promedio.
+- **Tablas en tableta**: el texto oculto de las tablas ya no ensancha la página de Control entre 641 y 768 px (`.tile .scroll` es la referencia de lo que lleva dentro).
