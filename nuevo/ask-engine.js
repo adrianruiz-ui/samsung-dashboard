@@ -628,7 +628,7 @@ const ASK_VOCAB = ('copys texto textos intencion intenciones gancho ganchos larg
       + 'segundos minutos domingo lunes martes miercoles jueves viernes sabado sabados domingos global local regional muestrame '
       + 'ensename publicamos visualizaciones duran duraron trimestre semestre basico totales historico horario horarios carousel durar deben debe').split(' ');
 const ASK_STOP = new Set(('para pero entre sobre desde hasta cuando donde tiene tienen tuvo tuvieron fueron estan esta este estos estas '
-      + 'quiero quisiera queremos dame todos todas cual cuales cuanto cuanta hace mismo general nuestro nuestra cuenta gente personas tiempo '
+      + 'quiero quisiera queremos dame danos pasame pasanos traeme sacame listame enlistame muestranos ensenanos todo todos todas cual cuales cuanto cuanta hace mismo general nuestro nuestra cuenta gente personas tiempo '
       + 'veces como saber dime menos mayor menor alto alta bajo baja contenido contenidos posts post piezas pieza datos data numero cantidad '
       + 'volumen solo sin con que los las del por fue han hemos sido salio nos ese esa eso algo cada puedes podrias favor buscar busca '
       + 'muestra ver lista listado mejor peor mas muy bien mal hay habia publicado publicados subido subimos fecha dias mes ano anos '
@@ -1337,7 +1337,7 @@ function askParse(q, allPosts, now = new Date()) {
       const latest = /\b(?:ultim[oa]s?|mas recientes?|recientes|lo nuevo|nuev[oa]s)\b/.test(t) && !/\bultim[oa]s? \d/.test(t);
       const first = /\bprimer(?:a|o|os|as)?\b(?! (?:trimestre|semestre))/.test(t);
       const countQ = /\bcuant[oa]s\b|\bnumero de\b|\bcantidad de\b|\bvolumen\b|\bcuantas veces\b/.test(t);
-      const listQ = /\b(?:ver|veo|muestra|muestrame|mostrar|ensena|ensename|lista|listado|enlista|todos|todas|dame|damelos|cuales|busca|buscame|encuentra|quiero|necesito|traeme|saca|sacame)\b/.test(t);
+      const listQ = /\b(?:ver|veo|muestra|muestrame|mostrar|ensena|ensename|lista|listado|enlista|todos|todas|dame|danos|damelos|pasame|pasanos|listame|enlistame|muestranos|ensenanos|cuales|busca|buscame|encuentra|quiero|necesito|traeme|saca|sacame)\b/.test(t);
       const kpiQ = /\bkpis?\b|\bmetas? de (?:la )?cuenta\b|\bcumpl(?:imos|e|en|iendo|io)\b|\bobjetivos? de (?:la )?cuenta\b/.test(t);
       const summaryQ = /\bcomo (?:le |nos |les )?(?:fue|va|vamos|ha ido|esta yendo|esta|estamos|salio|salieron|funciono|funcionaron|funciona|funcionan|estuvo|estuvieron|anda|andamos|le esta yendo)\b|\bresumen\b|\bdesempeno\b|\bperformance\b|\bresultados\b|\bnumeros de\b|\bque tal\b|\bmetricas\b/.test(t);
       // 10) métricas
