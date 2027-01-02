@@ -48,6 +48,8 @@ window.SALIO = (() => {
     if (new RegExp(`\\b(?:cuant[oa]s|numero de|cantidad de)(?: distint[oa]s| diferentes)? (?:${GWR})\\b`).test(t)) return null;
     let cu = CUEN.test(t); const quie = /^ (?:(?:a )?quien(?:es)?|con quien(?:es)?) /.test(t), lis = new RegExp(`\\b(?:que|cual(?:es)?|en que|en cual(?:es)?|de que)(?: fueron| son)?(?: l[oa]s)? (?:${GWR})\\b`).test(t) || quie; if (!cu && !lis && !sig) return null; if (lis && !cu && !SALX.test(t) && !/\b(?:fueron|son) l[oa]s\b/.test(t) && !sig) return null;
     /* Los nombres van primero y del más largo al más corto: «Galaxy S26 Ultra» antes que «S26» */
+    /* Una campaña de nombre largo escrita completa («Lanzamiento Serie A57 y A37») va antes que los productos que lleva dentro */
+    [...ix.CA].sort((a, b) => b.length - a.length).forEach(v => { const q = llano(v); if (q.length >= 12 && / /.test(q)) quita(rx(q), () => put('ca', v)); });
     const ser = /\b(?:serie|linea|familia)\b/.test(t);
     [...ix.PR].sort((a, b) => b.length - a.length).forEach(v => { const q = QNO(v), al = [rx(llano(v)), rx(q)]; if (q !== llano(v)) { const z = q.replace(/^z /, ''); al.push(rx(z), rx(z).replace(/([a-z])(\d)/, '$1 ?$2')); } if (/\+$/.test(q)) al.push(rx(q.slice(0, -1)) + ' plus'); if (q.length < 3) al.splice(1); if (llano(v).length < 3 || ix.CA.some(c => llano(c) === q)) return; quita([...new Set(al)].sort((a, b) => b.length - a.length).join('|'), () => put('pr', v)); });
     for (let m, n = 0; n < 4 && (m = MODE.exec(t)); n++) { if (/^(?:s|a) \d/.test(m[1])) break; no.push(mod(m)); t = t.replace(m[0], ' '); }

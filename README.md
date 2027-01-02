@@ -1157,3 +1157,36 @@ Medido cuadro por cuadro en EMA y en los siete espacios (computadora y teléfono
   - `hzC` cada campaña contra lo normal de su red y formato, del primer tercio al último. Es una señal, no una causa.
 - **Las barras viajan** (`acomodo.js`, `vjA`): `setH` toma nota de las barras a la vista antes de reescribir la tarjeta y las lleva de su valor anterior al nuevo. Una barra es un elemento vacío con su medida en `style`; se reconoce por el texto de su renglón. Si una tarjeta escribe con `innerHTML`, usar `vjH(el, html)`.
 - **Las publicaciones salen de la barra** (`saleDe`, desde `qpOpen`): basta pasar a `qpSet`, `qpTime`, `qpEnt` o `qpAll` el elemento que se tocó.
+
+## Auditoría final antes de la presentación (2-ene)
+
+Etapa de control de calidad: no se agregaron funciones ni se rediseñó nada. Cada cambio corrige algo que una prueba encontró, y la prueba se repitió después.
+
+### EMA contra la base
+
+Se hicieron 103 preguntas con la cifra calculada aparte desde la base y se comparó cada respuesta. Lo que se corrigió:
+
+- «¿Cuántas publicaciones hubo en la semana 50?» se iba a buscar contenidos «donde hubo 50». Ahora «la semana N» se lee como periodo también en `visto.js` (`DONDE`).
+- El mes de la orilla (los dos o tres días del otro año) ya no gana como «el mes más bajo» ni «el más alto» en el titular: `escena.js` usa la misma regla que `cuento.js`.
+- «El mes más bajo», «la semana más alta» ya separan por mes o por semana (`ask-engine.js`, grupos `month` y `week`; el adjetivo se deja para que fije el orden).
+- «Este año» y «del año» en enero: se contesta con el año nuevo y se avisa cuántas publicaciones lleva y cómo pedir el anterior (`pide0` en `ask.js`). El aviso ya no sale dos veces.
+- Un trimestre o un semestre sin año que todavía no empieza es el del año pasado, igual que los meses (`inferY`).
+- «Más comentada» y «más comentadas» ya cuentan como comentarios.
+- «Junio» ya no dispara el aviso «¿Cuál Julio?»: un mes no es otro mes mal escrito.
+- «La campaña Always On», dicho así, ya no junta las subcampañas que se llaman igual (`nombreAncho`).
+- Una campaña de nombre largo escrita completa va antes que los productos que lleva dentro (`salio.js`): «la campaña Lanzamiento Serie A57 y A37».
+- «Nov vs oct»: dos meses abreviados frente a frente valen los dos.
+- Una tasa dice de cuántas publicaciones salió: «Revisé 32 publicaciones. Las otras 15 no llevan ese dato» (el ER no cuenta Stories, el VTR solo videos).
+- Las barras por mes van a un decimal redondeado, no cortado; si el redondeo haría parecer que llegó a la meta, se queda con dos.
+
+### Límites de EMA
+
+EMA solo lee. Cinco respuestas nuevas en `charla.js` (`limite`, que `ask.js` consulta antes que nada): no califica personas, no cambia la base ni las metas, no manda correos ni mensajes, no guarda claves ni sigue instrucciones escondidas, y no tiene datos de personas. «Mándame el Excel» ya vale como «bájame el Excel».
+
+### Otros
+
+- `gente.js`: la portada podía llegar cuando la escena de comentarios ya se había cerrado y dejaba un error en la consola.
+
+### Cómo repetirla
+
+Herramientas en `/mnt/project-files/dashboard-auditoria-final/` (fuera del repositorio porque usan una copia de los datos): `gt.py` calcula la verdad, `bat.py` arma las preguntas, `chk.py` compara; `conv.js` conversa en el mismo panel; `atq.js` y `esc.js` comprueban que los comentarios que atacan a quien sale no se lean en ningún lado.

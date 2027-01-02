@@ -966,7 +966,7 @@ const ASK_METRIC_RX = [
       ['reach', /\balcances?\b|\balcanzamos\b|\balcanzaron\b|\balcanzan?\b|\balcanzo\b|\breach\b|\bpersonas (?:alcanzadas|unicas)\b|\bcuanta gente\b|\bcuantas personas\b/g],
       ['impressions', /\bimpresiones\b|\bimpressions\b|\bimpactos\b/g],
       ['views', /\breproducciones\b|\bviews\b|\bvistas\b|\bvisualizaciones\b|\bplays\b|\bmas vist[oa]s?\b|\bviral(?:es)?\b/g],
-      ['comments', /\bcomentarios?\b|\bcomentaron\b|\bcomentado\b/g],
+      ['comments', /\bcomentarios?\b|\bcomentaron\b|\bcomentad[oa]s?\b/g],
       ['shares', /\bcompartid[oa]s?\b|\bshares?\b|\bcompartieron\b|\bcompartidas\b/g],
       ['saves', /\bguardad[oa]s?\b|\bsaves?\b|\bguardaron\b/g],
       ['reactions', /\breacciones\b|\blikes?\b|\bme gusta\b|\bcorazones\b|\blikearon\b/g],
@@ -982,8 +982,8 @@ const ASK_GROUP_RX = [
       ['hour', /\b(?:a que|en que|que|cual|mejor(?:es)?|por|cada) (?:hora|horas|horario|horarios)\b|\b(?:hora|horario)s? (?:con|que) (?:mas|mejor|menos)\b|\bmejor(?:es)? horas?\b|\bhorarios?\b/g],
       ['dow', /\b(?:por|cada|que|cual|cuales|mejor(?:es)?|peor(?:es)?|en que) dias?(?: de la semana)?\b|\bdias? de la semana\b|\bdia (?:con|que) (?:mas|mejor|menos)\b/g],
       ['durb', /\bduracion (?:ideal|optima|perfecta)\b|\bpor duracion\b|\b(?:que|cual) duracion\b|\bcuanto (?:deben|debe|tienen que|tiene que|deberian|deberia|debemos) durar\b|\b(?:largo|duracion) (?:optim[oa]|ideal|perfect[oa])\b|\bmejor duracion\b|\bduracion (?:que|con) (?:mas|mejor)\b|\bque tan largos?\b/g],
-      ['month', /\bpor mes(?:es)?\b|\bmes a mes\b|\bmensual(?:es|mente)?\b|\bcada mes\b|\b(?:que|cual|mejor|peor|en que) mes\b|\bmes (?:con|que) (?:mas|mejor|menos)\b/g],
-      ['week', /\bpor semanas?\b|\bsemana a semana\b|\bsemanal(?:es|mente)?\b|\bcada semana\b|\b(?:que|cual|mejor|peor|en que) semana\b|\bsemana (?:con|que) (?:mas|mejor|menos)\b|\btendencia (?:de|del)\b(?= (?:la |el |los |las )?(?:alcance|vtr|er|engagement|interacciones|reproducciones|views|vistas|comentarios|seguidores|posts|publicaciones|impresiones))|\bevolucion\b|\bcomo ha (?:evolucionado|cambiado|ido)\b/g],
+      ['month', /\bpor mes(?:es)?\b|\bmes a mes\b|\bmensual(?:es|mente)?\b|\bcada mes\b|\b(?:que|cual|mejor|peor|en que) mes\b|\bmes (?:con|que) (?:mas|mejor|menos)\b|\bmes(?= mas (?:bajo|alto|fuerte|flojo|debil)\b)/g],
+      ['week', /\bpor semanas?\b|\bsemana a semana\b|\bsemanal(?:es|mente)?\b|\bcada semana\b|\b(?:que|cual|mejor|peor|en que) semana\b|\bsemana (?:con|que) (?:mas|mejor|menos)\b|\bsemana(?= mas (?:baja|alta|fuerte|floja|debil)\b)|\btendencia (?:de|del)\b(?= (?:la |el |los |las )?(?:alcance|vtr|er|engagement|interacciones|reproducciones|views|vistas|comentarios|seguidores|posts|publicaciones|impresiones))|\bevolucion\b|\bcomo ha (?:evolucionado|cambiado|ido)\b/g],
       ['quarter', /\bpor trimestres?\b|\btrimestral(?:es|mente)?\b|\bcada trimestre\b|\btrimestre a trimestre\b|\b(?:que|cual|mejor|peor|en que) trimestre\b|\btrimestre (?:con|que) (?:mas|mejor|menos)\b/g],
       ['year', /\bpor anos?\b|\bano (?:contra|vs) ano\b|\bcada ano\b|\banual(?:es|mente)?\b/g],
       ['platform', /\b(?:por|cada|que|cual|cuales|mejor(?:es)?|peor(?:es)?|en que|de que|en cual) (?:red|redes|plataformas?)(?: sociales?)?\b|\b(?:red|plataforma) (?:con|que) (?:mas|mejor|menos)\b|\bpor red social\b/g],
@@ -1225,10 +1225,10 @@ function askParse(q, allPosts, now = new Date()) {
       // trimestres y semestres
       const QW = { primer: 1, '1er': 1, primero: 1, segundo: 2, '2do': 2, tercer: 3, '3er': 3, tercero: 3, cuarto: 4, '4to': 4 };
       eat(new RegExp(`\\b(?:el )?(?:q ?([1-4])|(primer|primero|1er|segundo|2do|tercer|tercero|3er|cuarto|4to) (?:trimestre|quarter|q))${YR}`, 'g'), (m, n, w, y, off) => {
-        const qn = n ? +n : QW[w], Y = yOf(y) || curY; push(off, askPMonths(Y, qn * 3 - 2, Y, qn * 3));
+        const qn = n ? +n : QW[w], Y = yOf(y) || inferY(qn * 3 - 2); /* sin año, un trimestre que todavía no empieza es el del año pasado, igual que los meses */ push(off, askPMonths(Y, qn * 3 - 2, Y, qn * 3));
       });
       eat(new RegExp(`\\b(?:el )?(?:(primer|1er|segundo|2do) semestre|h([12]))${YR}`, 'g'), (m, w, h, y, off) => {
-        const s = h ? +h : (/^(primer|1er)$/.test(w) ? 1 : 2), Y = yOf(y) || curY; push(off, askPMonths(Y, s === 1 ? 1 : 7, Y, s === 1 ? 6 : 12));
+        const s = h ? +h : (/^(primer|1er)$/.test(w) ? 1 : 2), Y = yOf(y) || inferY(s === 1 ? 1 : 7); push(off, askPMonths(Y, s === 1 ? 1 : 7, Y, s === 1 ? 6 : 12));
       });
       // relativos
       eat(/\bhace (\d+) (semanas?|meses?|dias?|anos?)\b/g, (m, n, u, off) => {
@@ -1282,6 +1282,8 @@ function askParse(q, allPosts, now = new Date()) {
       eat(/\b(?:el )?ano (?:pasado|anterior)\b/g, (m, off) => { looseYears.push({ pos: off, y: curY - 1 }); });
       // meses sueltos (sin año): usa el año suelto si lo hay
       const bare = [];
+      /* «nov vs oct»: dos meses abreviados frente a frente valen los dos, aunque el primero no lleve «en» o «de» */
+      eat(new RegExp(`\\b${ASK_MES_RX} (?:vs|versus|contra) ${ASK_MES_RX}\\b`, 'g'), (m, a, b, off) => { bare.push({ pos: off, m: ASK_MES[a] }); bare.push({ pos: off + 1, m: ASK_MES[b] }); });
       eat(new RegExp(`(\\b(?:en|de|del|durante|vs|contra|y|o|a|mes de|el mes de)? ?)\\b${ASK_MES_RX}\\b`, 'g'), (m, pre, mes, off) => {
         const full = mes.length > 4 || mes === 'mayo' || mes === 'mar' && false;
         if (!full && !pre.trim()) return false;
