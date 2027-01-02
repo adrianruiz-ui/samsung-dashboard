@@ -60,7 +60,7 @@ if (LCUT.ls.length) MAPH.ls = ['Signal y campaña', 'ls', 'c', () => LCUT.ls.map
    Las dos etiquetas nuevas de 2027 leídas juntas: para qué se hizo la pieza y a qué contexto cultural se subió.
    Misma medida que el resto de la guía (contra lo normal de su red y formato) y las mismas piezas que pide el centro de control. «No se distingue» no cuenta como valor. */
 const sgD = (key, n, pre) => LCUT[key].length ? { k: 'X' + key, n, vals: LCUT[key].slice(0, -1), get: o => o[key] < LCUT[key].length - 1 && !/^no se distingue$/i.test(LCUT[key][o[key]]) ? o[key] : null, pre } : null;
-function sigHTML(n) { return `<h3 class="chap s12"><b>${n}</b>¿Con qué intención y en qué contexto cultural conecta más?</h3>
+function sigHTML() { return `
   <section class="tile s12" id="sgE" hidden><div class="empty"><b id="sgEt"></b><span id="sgEs"></span></div></section>
   <section class="tile s6" id="sgI"><div class="hd"><div><div class="eyebrow" id="sgIe"></div><h2 id="sgIt"></h2></div></div><div id="sgIb"></div><div class="find" id="sgIF"></div></section>
   <section class="tile s6" id="sgS"><div class="hd"><div><div class="eyebrow" id="sgSe"></div><h2 id="sgSt"></h2></div></div><div id="sgSb"></div><div class="find" id="sgSF"></div></section>
@@ -147,7 +147,7 @@ function hypEval(h) { const l = hypPosts(h); if (!l) return { st: 'na', l: [], a
   let st; if (!aft.length) st = 'new0'; else if (aft.length < 5) st = 'few'; else if (!h.lvl) st = now.clear ? 'chg' : 'same'; else { const same = side * (mN - 1) > .03, opp = side * (mN - 1) < -.03, nowC = now.clear && side * (now.med - 1) > 0; st = same && nowC ? 'ok' : same ? 'open' : opp && !nowC ? 'out' : 'weak'; }
   return { st, l, aft, now, mN, side, opp: mN != null && side * (mN - 1) < -.03 }; }
 const HST = { chg: ['Ahora sí marca diferencia', 'warn'], same: ['Sigue sin diferencia', 'flat'], ok: ['Se sostiene', 'good'], weak: ['Se debilita', 'warn'], out: ['Se cayó', 'bad'], open: ['Sigue abierta', 'flat'], few: ['Pocas piezas nuevas', 'flat'], new0: ['Sin piezas nuevas', 'flat'], off: ['Fuera de la selección', 'flat'], na: ['No se puede revisar', 'flat'] }, HORD = ['out', 'chg', 'weak', 'ok', 'open', 'same', 'few', 'new0', 'off', 'na'];
-function hypHTML(n) { return `<h3 class="chap s12"><b>${n}</b>¿Qué estamos probando y qué hemos aprendido?</h3>
+function hypHTML() { return `
   ${pbHTML()}
   <section class="tile s12" id="hy"><div class="hd"><div><div class="eyebrow" id="hyEy"></div><h2 id="hyT"></h2></div><div class="hdr"><button class="btn ghost" id="hyC">Copiar bitácora</button></div></div><div class="hyg" id="hyB"></div><div class="note" id="hyN" style="margin:0"></div></section>`; }
 function hypSay(h, e) { const pz = n => fmt(n) + (n === 1 ? ' pieza' : ' piezas'), n = e.aft.length;

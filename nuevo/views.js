@@ -322,7 +322,7 @@ function buildHoy() {
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" id="nx" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px"><div class="nxc"><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2><p class="note" id="nxS" hidden></p></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre')); wstWire();
-  { const P0 = $('#rlP'), jump = a => { if (a.dataset.c === 'cre') return go('cre'); lzFlush(); const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: RM ? 'auto' : 'smooth' }); };
+  { const P0 = $('#rlP'), jump = a => { if (a.dataset.c === 'cre') return go('cre'); lzFlush(); const c = odShow($$('.chap', main)[+a.dataset.c]); c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: RM ? 'auto' : 'smooth' }); };
     P0.addEventListener('click', e => { const a = e.target.closest('a[data-c]'); a && jump(a); }); P0.addEventListener('keydown', e => { const a = e.target.closest('a[data-c]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump(a); } });
     $('#rlM').addEventListener('click', e => { const on = $('#rl').classList.toggle('cl'); e.currentTarget.textContent = on ? 'Leer completo' : 'Leer menos'; e.currentTarget.setAttribute('aria-expanded', !on); });
     $('#rlC').addEventListener('click', () => { const t = ('Samsung MX · ' + ($('#rlE').dataset.per || '')) + '\n\n' + (P0._txt || ''); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => xpToast('Relato copiado: pégalo donde lo necesites'), () => xpToast('No se pudo copiar el relato', 1)); }); }
@@ -401,7 +401,7 @@ function* updHoyG() {
   const al = [], er = erOf(cur), vt = vtrOf(cur);
   if (er.v != null && er.v < META.er && (!S.flt.p || fHas('p', IG))) al.push(['!', `ER de feed en ${pct(er.v)}, debajo de la meta`, `Faltan ${(META.er - er.v).toFixed(2)} puntos para llegar a ${META.er}%, con ${er.n} posts de feed.`, 'Ver los posts de feed', e => goDet('kE', e)]);
   if (vt.v != null && vt.v < META.vtr) al.push(['!', `VTR en ${pct(vt.v)}, debajo de la meta`, `Debajo de la meta de 25% con ${vt.n} videos de 0 a 30 s.`, 'Ver los videos', e => goDet('kV', e)]);
-  const low = PL.map((name, p) => ({ name, ...vtrOf(pool(r, o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { lzFlush(); const t = $('#pl'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
+  const low = PL.map((name, p) => ({ name, ...vtrOf(pool(r, o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { lzFlush(); const t = odShow($('#pl')); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
   const quiet = PL.filter((n, p) => (!S.flt.p || fHas('p', p)) && !pool(r, o => o.p === p).length); if (quiet.length && S.pt !== 'y') al.push(['!', `Sin publicaciones en ${quiet.slice(0, 3).join(', ')}${quiet.length > 3 ? ' y ' + (quiet.length - 3) + ' más' : ''}`, `En ${rangeTxt(r)} no hay posts registrados en ${quiet.length === 1 ? 'esa red' : 'esas redes'}.`, 'Revisar en Control', () => go('ctl')]);
   const bad = cur.filter(o => o.vtr > 100).length; if (bad) al.push(['!', `${bad} ${bad === 1 ? 'video' : 'videos'} con VTR mayor a 100%`, 'Conviene revisar la captura antes de reportar.', 'Abrir Control', () => go('ctl')]);
   /* Barras */
@@ -773,7 +773,7 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
    Lee las publicaciones que pide el centro de control (periodo, pauta y filtros), sin Stories. Cada publicación se compara con lo normal de su propia red y formato (o.ix para interacción, o.vx para retención),
    así un Reel no compite contra un carrusel. Con menos de 8 publicaciones no se afirma nada. */
 const CI = new Map();
-let creAll = false, crePer = null, crA = 'dur', crB = 'p', setCreScope = null, crPart = 'p';
+let creAll = false, crePer = null, crA = 'dur', crB = 'p', setCreScope = null;
 const DURB = [[10, 'Hasta 10 s'], [20, '11 a 20 s'], [30, '21 a 30 s'], [60, '31 a 60 s'], [Infinity, 'Más de 60 s']];
 const noVal = v => v == null || /^(|na|n\/a|sin dato|-)$/i.test(String(v).trim());
 /* Cada decisión: nombre, pregunta, valores y cómo se lee en una publicación. x = solo sirve para cruzar (el índice ya descuenta red y formato). */
@@ -850,34 +850,37 @@ function buildCre() {
   main.className = 'grid cre'; main.innerHTML = `
   <section class="tile s12 creh"><div class="hd"><div><div class="eyebrow" id="crEy"></div><h2 id="crT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="creScope" role="group" aria-label="Qué publicaciones leer"><span class="thumb"></span><button data-v="1"></button><button data-v="0"></button></div><div class="seg" id="varSeg" role="group" aria-label="Qué medir"><span class="thumb"></span><button data-v="er" aria-pressed="${S.vara === 'er'}">Interacción (ER básico)</button><button data-v="vtr" aria-pressed="${S.vara === 'vtr'}">Retención (VTR)</button></div></div></div>
-    <p class="crp">Esta guía lee lo que esté elegido en el centro de control y compara cada publicación con ${term('lo típico')} de su misma red y formato, lo orgánico contra lo orgánico y la pauta contra la pauta. Dice qué decisiones creativas suelen rendir más. Son patrones para decidir mejor, no garantías: toca cualquiera para ver las piezas que lo respaldan.</p><div class="crb" id="crBase" hidden></div><div class="crb" id="crRel" hidden></div>
+    <p class="crp">Cada publicación se compara con ${term('lo típico')} de su misma red y formato. Toca cualquier idea para ver las piezas que la respaldan.</p><div class="crb" id="crBase" hidden></div><div class="crb" id="crRel" hidden></div>
     <div class="insg" id="crI"></div></section>
-  <h3 class="chap s12"><b>1</b>¿Cómo se ven las piezas que mejor rinden?</h3>
+  <h3 class="chap s12" id="c1"><b>1</b>Qué funciona</h3>
   <section class="tile s12" id="wl"><div class="hd"><div><div class="eyebrow" id="wlEy"></div><h2 id="wlT"></h2></div><div class="hdr"><div class="pills" id="wlS" role="group" aria-label="Qué piezas ver"><button data-v="0">Las que más rinden</button><button data-v="1">Las que menos</button></div></div></div>
     <div class="wlf" id="wlF" role="group" aria-label="Ver las piezas de un patrón"></div><div class="ccs wlg" id="wlB"></div>
     <div class="pzf"><span class="note" id="wlN" style="margin:0"></span><span style="flex:1"></span><button class="btn ghost" id="wlMore">Mostrar más piezas</button></div></section>
-  <h3 class="chap s12"><b>2</b>¿Qué conviene repetir y qué conviene repensar?</h3>
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow" id="cuE"></div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
   <section class="tile s6" id="cw"><div class="hd"><div><div class="eyebrow" id="cwE"></div><h2 id="cwT"></h2></div></div><div id="cwB"></div></section>
-  <h3 class="chap s12"><b>3</b>¿Qué dice la data de cada decisión creativa?</h3>
-  <div class="s12 dcp" id="dcP"><div class="pills" id="dcS" role="group" aria-label="Qué decisiones ver"><button data-v="p">La pieza</button><button data-v="t">El texto</button></div><span id="dcPn"></span></div>
+  <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
+  ${dwr('dDc', 'Decisión por decisión')}
   <div class="s12 dcg" id="dcB"></div>
   <div class="s12 note" id="dcN" style="margin:0"></div>
-  <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
-  <h3 class="chap s12"><b>4</b>¿Qué combinación funciona mejor?</h3>
+  ${dwr('dCx', 'Combinaciones')}
   ${axHTML()}
   <section class="tile s12" id="cx"><div class="hd"><div><div class="eyebrow">Explora por tu cuenta · cruza dos decisiones y mira dónde se juntan los mejores resultados</div><h2 id="cxT"></h2></div><div class="hdr cxs"><span>Cruzar</span><select id="cxA" aria-label="Primera decisión"></select><span>con</span><select id="cxB" aria-label="Segunda decisión"></select></div></div>
     <div class="scroll" style="max-height:none"><div class="hmx dvg" id="cxG"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba</span><span><i style="background:var(--mark);opacity:.45"></i>Debajo</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
-  <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
+  ${dwr('dOb', 'La receta de cada red')}
   ${obHTML()}
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + cgHTML(9) + msHTML(10) + ttHTML(11) + caHTML(12) + copyHTML(13) + hypHTML(14);
+  <div class="s12" id="rcB"></div>
+  ${dwr('dSg', 'Intención y contexto cultural')}` + sigHTML() + dwr('dDg', 'Lo que pierde y lo que gana fuerza') + dgHTML() + caHTML() + `
+  ${dwr('dNs', 'Lo que todavía no sabemos')}
+  <section class="tile s12" id="ns"><div class="hd"><div><div class="eyebrow">Aquí la diferencia todavía puede ser casualidad</div><h2 id="nsT"></h2></div></div><div id="nsB"></div></section>
+  <h3 class="chap s12" id="c2"><b>2</b>Qué dice la gente</h3>` + cgHTML() + msHTML() + ttHTML() + `
+  <h3 class="chap s12" id="c3"><b>3</b>Qué hacer ahora</h3>` + copyHTML() + dwr('dHy', 'Pruebas en curso y lo que ya aprendimos') + hypHTML();
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
   $('#wlB').addEventListener('click', e => { const c = e.target.closest('.cc'); if (c && ccHit(e)) openPost(P[+c.dataset.i], c); });
-  wireCopy(); $('#dcS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; crPart = b.dataset.v; updCre(); });
+  wireCopy(); cpTabs();
   seg($('#varSeg'), b => { S.vara = b.dataset.v; updCre(); });
   setCreScope = seg($('#creScope'), b => { creAll = b.dataset.v === '1'; updCre(); });
   $('#cxA').addEventListener('change', e => { crA = e.target.value; if (crB === crA) crB = CDEC.find(D => D.k !== crA).k; updCre(); });
@@ -911,47 +914,35 @@ function* updCreG() {
   const ups = all.filter(x => x.x.clear && x.x.med > 1).sort((a, b) => (b.x.lvl - a.x.lvl) || b.x.med - a.x.med), dns = all.filter(x => x.x.clear && x.x.med < 1).sort((a, b) => (b.x.lvl - a.x.lvl) || a.x.med - b.x.med);
   /* Titular y tres hallazgos generales */
   const empty = has.length < MINN; const scoped = !creAll && S.pt !== 'y' && !creBase(), thinMsg = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} tiene ${fmt(has.length)} ${has.length === 1 ? 'publicación' + paA('a') : 'publicaciones' + paA()} con ${raw[1]}: son pocas para leer patrones. Cambia a «Todo ${YEAR}» para ver la guía completa`;
-  head($('#crT'), empty ? (scoped ? thinMsg : `Aún no hay suficientes publicaciones${paA()} con ${raw[1]} para leer patrones`) : ups.length || dns.length ? `${ups.length + dns.length} ${ups.length + dns.length === 1 ? 'patrón claro' : 'patrones claros'} en ${noun}: ${ups.length} para repetir y ${dns.length} para repensar` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de ${vs.t} en ${noun}: la data todavía no marca diferencias`);
+  head($('#crT'), empty ? (scoped ? thinMsg : `Aún no hay suficientes publicaciones${paA()} con ${raw[1]} para leer patrones`) : ups.length || dns.length ? !ups.length ? `${dns.length === 1 ? 'Una idea' : dns.length + ' ideas'} para repensar y ninguna que gane con claridad todavía` : `${ups.length === 1 ? 'Una idea' : ups.length + ' ideas'} para repetir${dns.length ? ` y ${dns.length} para repensar` : ''}` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de ${vs.t} en ${noun}: la data todavía no marca diferencias`);
   const firm = live.map(d => { const f = d.by.filter(x => x.x.n >= 20); return { D: d.D, best: f[0], worst: f[f.length - 1], spread: f.length > 1 ? f[0].x.med - f[f.length - 1].x.med : 0 }; }), heavy = firm.sort((a, b) => b.spread - a.spread)[0], safe = ups[0], twice = has.filter(o => o[key] >= 2), half = has.filter(o => o[key] <= .5);
   const ins = [];
-  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'La decisión que más pesa', b: heavy.D.n, p: `Entre su mejor y su peor opción hay ${Math.round(heavy.spread * 100)} puntos de diferencia en ${noun}. Mejor: ${esc(String(heavy.best.name))}. Más baja: ${esc(String(heavy.worst.name))}.`, a: 'Ver esta decisión', f: el => { lzFlush(); /* las decisiones del copy y las de la pieza viven en pestañas distintas: primero se abre la suya */ const want = heavy.D.cp ? 't' : 'p'; if (crPart !== want) { const sw = $(`#dcS button[data-v="${want}"]`); sw && sw.click(); lzFlush(); } const t = document.getElementById('dc-' + heavy.D.k); t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
-  if (safe) ins.push({ k: 'up', t: 'La apuesta más segura', b: say(safe.D, safe.v), p: `Rinde ${eff(safe.x.med)} en ${noun} contra ${vs.t}, con ${fmt(safe.x.n)} publicaciones que lo respaldan.`, a: 'Ver las piezas', f: el => ex(el, safe) });
+  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'Lo que más cambia el resultado', b: heavy.D.n, p: `Arriba: ${esc(lcm(String(heavy.best.name)))}. Abajo: ${esc(lcm(String(heavy.worst.name)))}.`, a: 'Ver esta decisión', f: el => { lzFlush();  const t = odShow(document.getElementById('dc-' + heavy.D.k)), dt = t && t.closest('details'); if (dt) dt.open = true; t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
+  if (safe) ins.push({ k: 'up', t: 'La apuesta más segura', b: say(safe.D, safe.v), p: `${ideaTxt(safe.D, safe.v, 1, key)}. Lo respaldan ${fmt(safe.x.n)} publicaciones.`, a: 'Ver las piezas', f: el => ex(el, safe) });
   if (has.length >= MINN) { ins.push({ k: 'x', t: 'Los grandes éxitos son pocos', b: twice.length ? `${fmt(twice.length)} de ${fmt(has.length)} publicaciones ${twice.length === 1 ? 'logra' : 'logran'} el doble de lo normal` : 'Ninguna publicación llega al doble de lo normal', p: `Se comparan con lo normal de su red y formato. ${half.length ? `Del otro lado, ${fmt(half.length)} ${half.length === 1 ? 'se queda' : 'se quedan'} en la mitad o menos.` : 'Ninguna se queda en la mitad o menos.'} Estudiar esos extremos enseña más que el promedio.`, a: twice.length ? 'Ver las que duplican' : '', f: el => openEx(el, `Las ${fmt(twice.length)} publicaciones que logran el doble de lo normal`, twice, key, 'Son las piezas que rindieron al menos el doble de lo que normalmente logra una publicación de su misma red y formato.') }); }
   $('#crI').innerHTML = ins.map((x, i) => `<button class="ins ${x.k}" data-k="${i}"><span>${x.t}</span><b>${esc(x.b)}</b><p>${x.p}</p>${x.a ? `<em>${x.a} →</em>` : ''}</button>`).join(''); $('#crI').hidden = !ins.length;
   $$('#crI .ins').forEach(b => b.addEventListener('click', () => ins[+b.dataset.k].f(b)));
-  yield 'wl';
-  updWall(list, key, ups, dns, where);
-  yield 'cu';
-  /* Reglas: qué repetir y qué repensar */
-  const near = up => empty ? [] : all.filter(x => !x.x.clear && (up ? x.x.med > 1.04 : x.x.med < .96)).sort((a, b) => up ? b.x.med - a.x.med : a.x.med - b.x.med).slice(0, 4);
-  const fill = (id, arr, up) => { const el = $('#' + id + 'B'), ap = arr.length ? [] : near(up), show = arr.length ? arr.slice(0, 6) : ap; el.classList.toggle('apx', !!ap.length);
-    el.innerHTML = (ap.length ? `<div class="note" style="margin:0 0 6px">${up ? 'Esto es lo que más se acerca, pero con estas piezas todavía puede ser casualidad.' : 'Esto es lo que más abajo queda, pero con estas piezas todavía puede ser casualidad.'}</div>` : '') + show.map((x, i) => evRow(x, i, up, key, K)).join('') || `<div class="empty"><b>${empty ? 'Sin lectura todavía' : up ? 'Nada destaca hacia arriba todavía' : 'Nada queda claramente debajo'}</b>${empty ? 'Hacen falta al menos 8 publicaciones' + paA() + '.' : 'Las diferencias que hay caben dentro de lo normal. Con más publicaciones se irán aclarando.'}</div>`;
-    evWire(el, show, ex); };
-  $('#cuE').textContent = `Haz más de esto · rinde arriba de ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · rinde debajo de ${vs.t}`;
-  fill('cu', ups, 1);
-  yield 'cw';
-  fill('cw', dns, 0);
-  head($('#cuT'), ups.length ? `${say(ups[0].D, ups[0].v)} es lo que más ayuda: ${eff(ups[0].x.med)} de ${noun}` : 'Todavía no hay una opción que gane con claridad');
-  head($('#cwT'), dns.length ? `${say(dns[0].D, dns[0].v)} es lo que más resta: ${eff(dns[0].x.med)} de ${noun}` : 'Ninguna opción queda claramente debajo');
-  yield 'dcB';
-  /* Decisión por decisión: barras contra lo normal, cada renglón dice su estado */
-  const clearD = d => d.ok.some(x => x.x.clear) ? 1 : 0; live.sort((a, b) => clearD(b) - clearD(a));
-  const liveT = live.filter(d => d.D.cp), liveP = live.filter(d => !d.D.cp); if (!liveT.length) crPart = 'p'; $('#dcP').hidden = !liveT.length; $$('#dcS button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === crPart));
-  $('#dcPn').textContent = crPart === 't' ? `${liveT.length} decisiones del copy, leídas del texto de cada publicación` : `${liveP.length} decisiones de la pieza: formato, duración, día, contenido y etiquetas`;
-  const dcs = (crPart === 't' ? liveT : liveP).map(d => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cut = rows.length > 7; if (cut) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
-    const scl = Math.max(.2, ...rows.map(x => Math.abs(x.x.med - 1))) * 1.05, b = d.by.find(x => x.x.clear && x.x.med > 1), w = [...d.by].reverse().find(x => x.x.clear && x.x.med < 1), ttl = b ? `${say(d.D, b.v)} ${b === d.best ? `es lo que más ${noun} logra` : 'queda arriba con claridad'}: ${raw[1]} ${eff(b.x.med)} contra ${vs.t}` : w ? `${say(d.D, w.v)} queda debajo de ${vs.t}: ${raw[1]} ${eff(w.x.med)}` : `Ninguna opción se separa con claridad de ${vs.t}`;
-    return `<section class="tile dct" id="dc-${d.D.k}"><div class="hd"><div><div class="eyebrow">${esc(d.D.n)} · ${esc(d.D.q)}</div><h2>${esc(ttl)}</h2></div></div><div>${rows.map(x => { const dl = x.x.med - 1, wd = Math.min(50, Math.abs(dl) / scl * 50); return `<button class="dv" data-d="${d.D.k}" data-v="${x.v}"><div>${esc(String(x.name))}<small>${fmt(x.x.n)} publicaciones</small></div><div class="axis"><i class="${dl >= 0 ? 'up' : 'down'}${x.x.clear ? '' : ' weak'}${x.x.clear && x.x.lvl === 1 ? ' sig' : ''}" data-w="${wd.toFixed(1)}"></i></div><b>${eff(x.x.med)}<small>${lvlTxt(x.x)}</small></b></button>`; }).join('')}</div>
-      ${cut ? `<div class="note" style="margin:0">Se muestran las 4 opciones más altas y las 3 más bajas de ${d.ok.length}.</div>` : ''}${d.weak.length ? `<div class="note" style="margin:0">Con menos de ${MINN} publicaciones, todavía sin lectura: ${d.weak.slice(0, 6).map(x => `${esc(String(x.name))} (${x.x.n})`).join(', ')}${d.weak.length > 6 ? ` y ${d.weak.length - 6} más` : ''}.</div>` : ''}</section>`; });
+  const J = []; J.push(['wl', () => updWall(list, key, ups, dns, where)]);
+  /* Ideas: qué repetir y qué repensar. Una frase y dos ejemplos; el porcentaje queda en chico */
+  J.push(['cu', () => { const both = ups.length && dns.length, fill = (id, arr, up) => { const t = $('#' + id), el = $('#' + id + 'B'); t.hidden = !arr.length && (!up || !!dns.length); t.classList.toggle('s6', !!both); t.classList.toggle('s12', !both); t.classList.toggle('idw', !both); if (t.hidden) return;
+      const all6 = arr.slice(0, 6); setH(el, arr.length ? all6.map((x, i) => idRow(x, i, up, key, K)).join('') + (arr.length > 3 ? `<button class="lnk idm" aria-expanded="false">Ver ${all6.length - 3} más</button>` : '') : `<div class="empty"><b>${empty ? 'Sin lectura todavía' : 'Ninguna opción se separa de las demás'}</b>${empty ? `Hacen falta al menos ${MINN} publicaciones${paA()}.` : 'Las diferencias que hay todavía pueden ser casualidad. Con más publicaciones se irán aclarando.'}</div>`); el.classList.remove('all');
+      evWire(el, all6, ex); const m = $('.idm', el); m && m.addEventListener('click', () => { const on = el.classList.toggle('all'); m.textContent = on ? 'Ver menos' : `Ver ${all6.length - 3} más`; m.setAttribute('aria-expanded', on); }); };
+    fill('cu', ups, 1); fill('cw', dns, 0); $('#cuE').textContent = `Hazlo otra vez · contra ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · contra ${vs.t}`;
+    head($('#cuT'), ups.length ? (key === 'ix' ? 'Lo que más conecta con la gente' : 'Lo que más retiene a la gente') : 'Todavía no hay una idea que gane con claridad'); head($('#cwT'), 'Lo que conviene repensar'); }]);
+  /* Decisión por decisión: solo las que tienen una opción clara. Las demás se juntan en «Lo que todavía no sabemos» */
+  const clearD = d => d.ok.some(x => x.x.clear), sure = live.filter(clearD), dude = live.filter(d => !clearD(d));
+  const dcHTML = (d, inn) => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cutR = rows.length > 7; if (cutR) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
+    const scl = Math.max(.2, ...rows.map(x => Math.abs(x.x.med - 1))) * 1.05, b = d.by.find(x => x.x.clear && x.x.med > 1), w = [...d.by].reverse().find(x => x.x.clear && x.x.med < 1), ttl = b ? ideaTxt(d.D, b.v, 1, key) : w ? ideaTxt(d.D, w.v, 0, key) : '';
+    const body = `<div>${rows.map(x => { const dl = x.x.med - 1, wd = Math.min(50, Math.abs(dl) / scl * 50); return `<button class="dv" data-d="${d.D.k}" data-v="${x.v}"><div>${esc(String(x.name))}<small>${fmt(x.x.n)} publicaciones</small></div><div class="axis"><i class="${dl >= 0 ? 'up' : 'down'}${x.x.clear ? '' : ' weak'}${x.x.clear && x.x.lvl === 1 ? ' sig' : ''}" data-w="${wd.toFixed(1)}"></i></div><b>${eff(x.x.med)}${x.x.clear ? `<small>${lvlTxt(x.x)}</small>` : ''}</b></button>`; }).join('')}</div>
+      ${cutR ? `<div class="note" style="margin:0">Se muestran las 4 opciones más altas y las 3 más bajas de ${d.ok.length}.</div>` : ''}${d.weak.length ? `<div class="note" style="margin:0">Con menos de ${MINN} publicaciones, todavía sin lectura: ${d.weak.slice(0, 6).map(x => `${esc(String(x.name))} (${x.x.n})`).join(', ')}${d.weak.length > 6 ? ` y ${d.weak.length - 6} más` : ''}.</div>` : ''}`;
+    return inn ? `<details class="nsd"><summary><b>${esc(d.D.n)}</b><span>${d.ok.length} opciones parecidas en ${fmt(d.n)} publicaciones</span></summary><div class="nsi" id="dc-${d.D.k}">${body}</div></details>` : `<section class="tile dct" id="dc-${d.D.k}"><div class="hd"><div><div class="eyebrow">${esc(d.D.n)} · ${esc(d.D.q)}</div><h2>${esc(ttl)}</h2></div></div>${body}</section>`; };
+  const dcWire = (B, k0) => { $$('.dv', B).forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); })); $$('.axis i', B).forEach((i, k) => k0 ? spring(kobj(k0 + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }) : i.style.width = i.dataset.w + '%'); };
   /* Dos columnas que se llenan parejo: cada tarjeta entra en la que va más corta, así no quedan huecos entre tarjetas de distinto alto */
-  { const cols = ['', ''], hh = [0, 0]; dcs.forEach((s, i) => { const d = (crPart === 't' ? liveT : liveP)[i], c = hh[1] < hh[0] ? 1 : 0; cols[c] += s; hh[c] += 2.4 + Math.min(7, d.ok.length) + (d.weak.length ? .7 : 0); });
-    $('#dcB').classList.toggle('one', dcs.length === 1); $('#dcB').innerHTML = dcs.length ? cols.map(c => `<div class="dcl">${c}</div>`).join('') : `<div class="empty" style="grid-column:1/-1"><b>Sin lectura todavía</b>Ninguna decisión junta dos opciones con al menos ${MINN} publicaciones${paA()} en ${where}.</div>`; }
-  $$('#dcB .dv').forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); }));
-  $$('#dcB .axis i').forEach((i, k) => spring(kobj('dc' + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }));
-  const off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
-  $('#dcN').innerHTML = [`Cómo leer las barras: la línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}. A la derecha rinde más; a la izquierda, menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' ');
-  yield 'ax'; for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where);
-  yield 'gp'; updGp(has, K, key, where);
-  yield 'cx';
+  const dcPut = (B, arr, k0) => { const cols = ['', ''], hh = [0, 0]; arr.forEach(d => { const c = hh[1] < hh[0] ? 1 : 0; cols[c] += dcHTML(d); hh[c] += 2.4 + Math.min(7, d.ok.length) + (d.weak.length ? .7 : 0); }); B.classList.toggle('one', arr.length === 1); B.innerHTML = cols.map(c => `<div class="dcl">${c}</div>`).join(''); dcWire(B, k0); };
+  J.push(['dcB', () => { const l = sure.filter(d => !d.D.cp), off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k); dcPut($('#dcB'), l, 'dc'); ['dcB', 'dcN'].forEach(k => $('#' + k).classList.toggle('crOff', !l.length));
+    $('#dcN').innerHTML = [`La línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}: a la derecha rinde más, a la izquierda menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' '); }]);
+  J.push(['ax', function* () { for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where); }], ['gp', () => updGp(has, K, key, where)]);
+  J.push(['cx', () => {
   /* Cruce de dos decisiones */
   { const opts = CDEC.filter(D => D.x || decs.find(d => d.D === D).rows.length); if (!opts.find(D => D.k === crA && !D.x)) crA = (opts.find(D => !D.x) || opts[0] || {}).k; if (!opts.find(D => D.k === crB) || crB === crA) crB = (opts.find(D => D.k === 'p' && D.k !== crA) || opts.find(D => D.k !== crA) || {}).k;
     const fillS = (el, cur, skipX) => { el.innerHTML = opts.filter(D => !(skipX && D.x)).map(D => `<option value="${D.k}">${D.n}</option>`).join(''); el.value = cur; }; fillS($('#cxA'), crA, 1); fillS($('#cxB'), crB, 0);
@@ -968,8 +959,7 @@ function* updCreG() {
     const bst = okc[0], wst = okc[okc.length - 1];
     head($('#cxT'), !A || !B ? 'Sin decisiones para cruzar todavía' : !okc.length ? `${A.n} con ${lcm(B.n)}: aún sin publicaciones suficientes` : bst.m > 1 ? `La mejor combinación: ${pairName(A, bst.a, B, bst.b)}, ${eff(bst.m)} de ${noun}` : `Ninguna combinación de ${lcm(A.n)} con ${lcm(B.n)} supera ${vs.t}`);
     find('cx', okc.length > 1 ? `La más baja: ${pairName(A, wst.a, B, wst.b)}, ${eff(wst.m)}` : '', okc.length > 1 ? `Con ${fmt(wst.n)} publicaciones. Entre la mejor y la más baja hay ${Math.round((bst.m - wst.m) * 100)} puntos: ${bst.m - wst.m >= .5 ? 'aquí la combinación sí cambia el resultado.' : 'la combinación mueve poco el resultado.'}` : ''); }
-  yield 'ob'; updOb(has, K, key, where);
-  yield 'rcB';
+  }], ['ob', () => updOb(has, K, key, where)], ['rcB', () => {
   /* Receta por red: una fila por red y una columna por decisión. Las columnas en las que ninguna red tiene lectura no se dibujan: se dicen abajo en una línea */
   { const nets = PL.map((n, p) => p).filter(p => has.filter(o => o.p === p).length >= MINN), RC = [['dur', 'Duración'], ['wd', 'Día'], ['t', 'Contenido'], ['cpopen', 'Apertura del copy'], ['cplen', 'Largo del copy']];
     const recs = nets.map(p => { const l = has.filter(o => o.p === p), g = {}; l.forEach(o => { if (o[raw[0]] != null) (g[o.f] ||= []).push(o); });
@@ -983,50 +973,44 @@ function* updCreG() {
     if (recs.length) { const sure = recs.flatMap(R => R.lines.filter((x, j) => x && j && x.ok).map(x => ({ R, x }))).sort((a, b) => b.x.x.lvl - a.x.x.lvl || b.x.x.med - a.x.x.med)[0]; head($('#rcT'), sure ? `Lo más claro: ${sure.x.t}, ${sure.x.e} de ${noun} contra ${vs.t}` : `${recs.length} ${recs.length === 1 ? 'red con lectura' : 'redes con lectura'}: por ahora la señal más firme es el formato`); }
     const y = $('#rcY'); y && y.addEventListener('click', () => { creAll = true; updCre(); });
     $$('#rcB .rcc[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra ${vs.t}` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
-  yield 'sgE'; updSig(list, key, where, K);
-  yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
-  yield 'nu'; nub();
-  yield 'cg'; updCg({ list: creList(), where });
-  yield 'ms'; updMs({ list: creList(), where });
-  yield 'tt'; updTt({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) });
-  yield 'ca'; updCa({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) });
-  yield 'ks'; updCopy({ key, noun, raw, where });
-  yield 'pb'; updPb();
-  yield 'hy'; updHyp();
-  /* Una semana o un mes con pocas piezas alcanza para ver qué rindió, no para leer patrones: los capítulos que saldrían vacíos se guardan y una sola tarjeta dice cuáles son y cómo verlos. Los números de capítulo se recorren */
-  { const hd = id => { let e = $('#' + id); while (e && !e.matches('h3.chap')) e = e.previousElementSibling; return e; }, no = [], H = cpHist(key), can = scoped && !creThin();
-    const put = (id, els, bare, name) => { const off = can && bare; hd(id).hidden = off; els.forEach(x => { $('#' + x).classList.toggle('crOff', off); }); off && no.push(name); };
-    put('cx', ['ax', 'gp', 'cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'combinaciones'); put('rcB', ['ob', 'rcB'], !$('#rc'), 'receta por red y por objetivo'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); /* la nube no se guarda: con pocos copys, o sin ninguno, ella misma lo dice */ put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
-    $('#crMo').hidden = !no.length; if (no.length) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Con ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'} todavía no se puede leer esta parte de la guía: ${no.join(', ')}. Con el año completo sí.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; }
-    let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); }
+  }], ['sgE', () => updSig(list, key, where, K)], ['dg', function* () { for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key); }], ['ca', () => updCa({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) })]);
+  J.push(['cg', () => updCg({ list: creList(), where })], ['ms', () => updMs({ list: creList(), where })], ['tt', () => updTt({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) })]);
+  J.push(['nu', nub], ['ks', () => updCopy({ key, noun, raw, where })], ['dcT', () => { const l = sure.filter(d => d.D.cp), B = $('#dcT'); if (l.length) dcPut(B, l, 'dx'); else { B.classList.remove('one'); B.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Ninguna decisión del texto marca diferencia todavía</b>${where === 'todo ' + YEAR ? 'Con más publicaciones se irá aclarando.' : `En ${where} hay pocos copys para saberlo.`} Las que ya se compararon están en «Lo que todavía no sabemos».</div>`; } }], ['pb', updPb], ['hy', updHyp]);
+  yield* odRun(J);
+  /* Lo que no concluye no ocupa tarjeta: se junta en un solo lugar, y cada renglón se abre para ver sus barras */
+  yield 'ns'; { const H = cpHist(key), no = [], can = scoped && !creThin(), put = (els, bare, name, why) => { els.forEach(x => $('#' + x).classList.toggle('crOff', bare)); bare && no.push([name, why]); };
+    put(['ax'], !$('#axB .axc'), 'Combinaciones entre decisiones', 'ninguna rinde distinto que sus partes'); $('#gp').classList.toggle('crOff', !$('#gpL').firstChild); put(['cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'Cruce de dos decisiones', `faltan publicaciones que tomen las dos`); put(['ob'], !!$('#obB>.empty'), 'Receta por objetivo', 'ninguna opción gana dentro de una red'); put(['rcB'], !$('#rc'), 'Receta de cada red', `ninguna red junta ${MINN} publicaciones`);
+    put(['sgE'], !$('#sgE').hidden, 'Intención y contexto cultural', 'aún sin capturar en estas piezas'); put(['dg'], !$('#dgB .dgc'), 'Desgaste de las ideas', 'ninguna sube ni baja con claridad');
+    const l = dude, t = l.length + no.length; $('#ns').classList.toggle('crOff', !t); head($('#nsT'), !t ? '' : l.length ? `En ${l.length === 1 ? 'una decisión' : l.length + ' decisiones'} todavía no hay una opción mejor que las demás` : 'Lo que todavía no se puede leer'); const B = $('#nsB'), ab = new Set($$('details[open]>.nsi', B).map(e => e.id));
+    setH(B, l.map(d => dcHTML(d, 1)).join('') + no.map(x => `<div class="nsd nsx"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')) && dcWire(B); ab.forEach(k => { const e = document.getElementById(k); if (e && B.contains(e)) e.parentNode.open = true; });
+    const poco = !H.nets.length, few = can && (poco || !$('#rc') || has.length < CRE_MIN); $('#crMo').hidden = !few; if (few) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Son ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'}. Con el año completo la guía tiene mucho más que decir.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; } }
 }
 /* ---- Lo que dijo la gente (conversa.js): el capítulo de Creatividad y el aviso de quejas de Hoy. Si en la selección no hay conversaciones leídas, no aparecen ---- */
-const cgHTML = n => `
-  <h3 class="chap s12" id="cgH" hidden><b>${n}</b>¿De qué habló la gente en estos contenidos?</h3>
+const cgHTML = () => `
   <section class="tile s12" id="cg" hidden><div class="hd"><div><div class="eyebrow" id="cgEy"></div><h2 id="cgT"></h2></div><div class="hdr"></div></div><div id="cgB"></div></section>`;
 let cgCtx = null, qjCtx = null; const convErr = () => xpToast('No pude abrir los comentarios. Inténtalo otra vez.', 1);
-function updCg(c) { cgCtx = c; const pinta = () => { const b = $('#cgB'); if (!b || cgCtx !== c) return; const on = CONV.cruce(b, c), was = !$('#cg').hidden; $('#cgH').hidden = $('#cg').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updCg(c) { cgCtx = c; const pinta = () => { const b = $('#cgB'); if (!b || cgCtx !== c) return; const on = CONV.cruce(b, c), was = !$('#cg').hidden; $('#cg').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.CONV && CONV.M ? pinta() : convLd().then(M => M && pinta()).catch(() => {}); }
 /* ---- El copy, los comentarios y el resultado, juntos (mensaje.js). Aparece cuando hay comentarios guardados y la persona puede leerlos ---- */
-const msHTML = n => `
-  <h3 class="chap s12" id="msH" hidden><b>${n}</b>¿Llegó lo que quisimos decir?</h3>
+const msHTML = () => `
+  ${dwr('msH', '¿Llegó lo que quisimos decir?')}
   <section class="tile s12" id="ms" hidden><div class="hd"><div><div class="eyebrow" id="msE"></div><h2 id="msT"></h2></div><div class="hdr"></div></div><div id="msB"></div></section>`;
 let msCtx = null, msLd0 = null; const msLd = () => msLd0 || (msLd0 = smxLoad(['mensaje.js', 'investiga.js'].filter(f => !(f[0] === 'm' ? window.MENS : window.CASO))).then(() => MENS.lee()).then(M => { if (!M) msLd0 = null; return M; }, e => { msLd0 = null; throw e; }));
-function updMs(c) { msCtx = c; const pinta = () => { const b = $('#msB'); if (!b || msCtx !== c) return; const was = !$('#ms').hidden, on = MENS.pinta(b, { ...c, eye: $('#msE'), tit: $('#msT') }); $('#msH').hidden = $('#ms').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updMs(c) { msCtx = c; const pinta = () => { const b = $('#msB'); if (!b || msCtx !== c) return; const was = !$('#ms').hidden, on = MENS.pinta(b, { ...c, eye: $('#msE'), tit: $('#msT') }); $('#ms').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.MENS && MENS.M ? pinta() : restRun(() => msLd().then(M => M && pinta()).catch(() => {})); }
 /* ---- El mapa de la conversación (territorios.js) ---- */
-const ttHTML = n => `
-  <h3 class="chap s12" id="ttH" hidden><b>${n}</b>¿Qué contenidos se parecen por lo que provocaron?</h3>
+const ttHTML = () => `
+  ${dwr('ttH', 'Contenidos que provocaron lo mismo')}
   <section class="tile s12" id="tt" hidden><div class="hd"><div><div class="eyebrow" id="ttE"></div><h2 id="ttT"></h2></div><div class="hdr"></div></div><div id="ttB"></div></section>`;
 let ttCtx = null, ttP = null; const ttLd = () => ttP || (ttP = msLd().then(M => M && smxLoad(['piezas.js', 'territorios.js'].filter(f => !(f[0] === 'p' ? window.EMAJ : window.TERR))).then(() => M)).then(M => { if (!M) ttP = null; return M; }, e => { ttP = null; throw e; }));
-function updTt(c) { ttCtx = c; const pinta = () => { const b = $('#ttB'); if (!b || ttCtx !== c) return; const was = !$('#tt').hidden; $('#ttH').hidden = $('#tt').hidden = false; const on = TERR.pinta(b, { ...c, eye: $('#ttE'), tit: $('#ttT') }); $('#ttH').hidden = $('#tt').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updTt(c) { ttCtx = c; const pinta = () => { const b = $('#ttB'); if (!b || ttCtx !== c) return; const was = !$('#tt').hidden; $('#tt').hidden = false; const on = TERR.pinta(b, { ...c, eye: $('#ttE'), tit: $('#ttT') }); $('#tt').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.TERR && MENS.M ? pinta() : restRun(() => ttLd().then(M => M && pinta()).catch(() => {})); }
 /* ---- EMA investigadora (investiga.js): un caso en Hoy y los que encontró en Creatividad ---- */
-const caHTML = n => `
-  <h3 class="chap s12" id="caH" hidden><b>${n}</b>¿Qué se salió de lo normal, y por qué?</h3>
+const caHTML = () => `
+  ${dwr('caH', 'Casos que se salieron de lo normal')}
   <section class="tile s12" id="ca" hidden><div class="hd"><div><div class="eyebrow" id="caE"></div><h2 id="caT"></h2></div><div class="hdr"></div></div><div id="caB"></div></section>`;
 let caCtx = null, caHoy = null;
-function updCa(c) { caCtx = c; const pinta = () => { const b = $('#caB'); if (!b || caCtx !== c) return; const was = !$('#ca').hidden, on = CASO.pinta(b, { ...c, eye: $('#caE'), tit: $('#caT') }); $('#caH').hidden = $('#ca').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updCa(c) { caCtx = c; const pinta = () => { const b = $('#caB'); if (!b || caCtx !== c) return; const was = !$('#ca').hidden, on = CASO.pinta(b, { ...c, eye: $('#caE'), tit: $('#caT') }); $('#ca').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.CASO && MENS.M ? pinta() : restRun(() => msLd().then(M => M && pinta()).catch(() => {})); }
 function updInv(c) { caHoy = c; restRun(() => msLd().then(M => { const b = $('#inv'); M && b && caHoy === c && CASO.hoy(b, c); }).catch(() => {})); }
 function updQj(list, r) { const c = qjCtx = {}, pinta = () => { const b = $('#qj'); if (!b || qjCtx !== c) return; const t = CONV.hoy(list, S.pt === 'w' ? `en la semana ${S.end}` : S.pt === 'y' ? `en ${YEAR}` : `en ${rangeTxt(r)}`); b.hidden = !t; if (!t || !setH(b, t) || b._co) return; b._co = 1;
@@ -1128,8 +1112,9 @@ function sideInfo() { const r = range(), l = EMPTY ? [] : pool(r), v = vtrOf(l).
   Object.assign(STIP, { hoy: ms.length ? `${met} de ${ms.length} ${ms.length === 1 ? 'meta cumplida' : 'metas cumplidas'} en ${per}` : 'Sin publicaciones en el periodo', res: nets[1] ? `${nets[0]} de ${nets[1]} redes cumplen la meta de VTR en ${per}` : `${fmt(l.length)} publicaciones en ${per}`, cre: org.length ? `${fmt(lab)} de ${fmt(org.length)} publicaciones${paA()} de ${per} rinden arriba de lo normal` : 'Qué decisiones creativas rinden más', map: cams[1] ? `${cams[0]} de ${cams[1]} campañas cumplen la meta de VTR en ${per}` : 'Cada punto es una publicación, por campaña', ctl: l.length ? `${act} de ${PL.length} redes con publicaciones en ${per}` : 'Calidad de la captura y avisos', his: l.length ? `${fmt(l.length)} publicaciones de ${per} contadas con figuras y pasos` : 'La data contada con figuras y pasos', ask: 'Escribe tu duda · tecla ?', flt: (nf ? `${nf} ${nf === 1 ? 'filtro activo' : 'filtros activos'}` : 'Sin filtros') + ' · tecla F' }); }
 let sideB = 0;
 /* Los capítulos del espacio: títulos dentro de la página o, en Historias, los del relato (un solo escenario) */
+const hT = c => S.space === 'his' ? c.textContent.replace(/^\d+/, '').trim() : odN(c);
 const chaps = () => S.space === 'his' && built === 'his' ? main.classList.contains('nores') ? [] : hxChaps() : $$('.chap', main).filter(c => !c.hidden); /* un capítulo sin datos en este periodo no se pinta: tampoco va en el menú, ni cuenta para saber dónde se está leyendo */
-function side() { const el = $('#side'), ch = chaps(); sideInfo();
+function side() { odSum(); const el = $('#side'), ch = chaps(); sideInfo();
   /* La barra se arma una sola vez y después solo se actualiza: así las listas de capítulos se abren y cierran con movimiento, sin redibujar todo */
   if (!sideB) { sideB = 1;
     el.innerHTML = `<div class="sbrand"><div class="sbl"><i>${LOGO_GM}</i>${brandHTML()}</div><div class="sbt"><div>${sealHTML()}</div><button id="sMini" aria-label="Contraer o abrir la barra lateral"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button></div></div>` + SIDE.map(g => `<div class="sg"><span>${g[0]}</span></div>` + g[1].map(x => `<button class="sit" data-s="${x[0]}" aria-label="${x[1]}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[1]}</span></button><div class="ssub"><div class="ssi"></div></div>`).join('')).join('') +
@@ -1140,7 +1125,7 @@ function side() { const el = $('#side'), ch = chaps(); sideInfo();
   $('#sbE').textContent = DB.email || '';
   $$('.sit[data-s]', el).forEach(b => { const k = b.dataset.s, on = k === S.space, sb = b.nextElementSibling;
     on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-    if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
+    if (on && ch.length) { const tx = ch.map(hT), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
   if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; $('#stA').textContent = SNAME[S.space]; spyLater(); }
 /* En teléfono la barra lateral no se ve: se pone al día con la página quieta */
@@ -1148,11 +1133,11 @@ let sideT = 0; const sideSoon = () => { if (VW > 1020) return side(); clearTimeo
 /* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
 let spyT = 0; const spyLater = () => { spyT || (spyT = requestAnimationFrame(() => setTimeout(() => { spyT = 0; spy(); }, 0))); };
 let spyAt = 0, spyEnd = 0;
-function spy(lazy) { if (VW <= 1020 && !FRJ.on && !FRJ.stk) return; if (lazy === 1 && VW <= 1020) { /* sin menú lateral basta con revisar el capítulo unas seis veces por segundo, y una más al parar */ clearTimeout(spyEnd); spyEnd = setTimeout(spyLater, 170); const now = performance.now(); if (now - spyAt < 160) return; spyAt = now; } const bs = VW > 1020 ? $$('#side .ssub.open button') : []; if (!bs.length && !FRJ.on && !FRJ.stk) return; const his = S.space === 'his', ch = chaps(), tx = i => i < 0 || !ch[i] ? '' : ch[i].textContent.replace(/^\d+/, '').trim(); let k = 0, in_ = false;
+function spy(lazy) { if (VW <= 1020 && !FRJ.on && !FRJ.stk) return; if (lazy === 1 && VW <= 1020) { /* sin menú lateral basta con revisar el capítulo unas seis veces por segundo, y una más al parar */ clearTimeout(spyEnd); spyEnd = setTimeout(spyLater, 170); const now = performance.now(); if (now - spyAt < 160) return; spyAt = now; } const bs = VW > 1020 ? $$('#side .ssub.open button') : []; if (!bs.length && !FRJ.on && !FRJ.stk) return; const his = S.space === 'his', ch = chaps(), tx = i => i < 0 || !ch[i] ? '' : hT(ch[i]); let k = 0, in_ = false;
   if (his) { k = hxAt(); in_ = true; } else { /* con la franja, el capítulo cambia cuando su título llega a ella; arriba, donde va la mirada */ const lim = FRJ.on || FRJ.stk ? 150 : Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) { k = i; in_ = true; } }); if (ch.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 8) { k = ch.length - 1; in_ = true; } }
   const w = () => { bs.forEach((b, i) => b.classList.contains('on') !== (i === k) && b.classList.toggle('on', i === k)); stCap(in_ ? tx(k) : ''); }; if (lazy === 1) return w; w(); }
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') return sideFold();
-  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: 'smooth' }); }
+  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); odShow(c); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: 'smooth' }); }
   if (b.dataset.a === 'ask') openAsk(); if (b.dataset.a === 'flt') openFilters(b); if (b.dataset.a === 'vw') openViews(b); if (b.dataset.a === 'out') smxSignOut(); });
 onScr(() => spy(1));
 /* Con la barra plegada, cada icono muestra su nombre y su estado al pasar el cursor */
@@ -1195,11 +1180,11 @@ const LZP = new WeakMap(), lzObs = (M, below) => new IntersectionObserver(es => 
 /* En teléfono, en cuanto se empieza a bajar, «cerca» pasa a ser pantalla y media: con el margen corto un jalón rápido alcanzaba tarjetas todavía sin abrir */
 const LZQ = new WeakMap(), lzIQ = lzIO && TCH ? lzObs(LZQ, '150%') : null, lzAt = e => (lzIQ && lzY > 40 ? LZQ : LZP).get(e);
 const lzWatch = () => { if (lzIO) for (const c of main.children) { lzIO.observe(c); lzIQ && lzIQ.observe(c); } };
-const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
-const lzSig = () => chaps().map(c => c.textContent).join('|');
+const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; if (e && e.classList.contains('fdx')) return false; /* guardado: se arma con la página quieta */ return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
+const lzSig = () => chaps().map(hT).join('|');
 /* Entrar a un espacio en computadora: las tarjetas de arriba se llenan en varios cuadros y, mientras tanto, se veían vacías, con su título de fábrica y otro alto; al llenarse brincaba todo.
    Ahora el espacio espera oculto esos pocos cuadros y aparece ya armado. lzFar: el bloque que sigue ya se sabe que queda lejos de la vista. */
-let lzwT = 0; const lzFar = id => { if (id == null || !lzIO) return false; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && !e.hidden && lzAt(e) === false; },
+let lzwT = 0; const lzFar = id => { if (id == null || !lzIO) return false; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && !e.hidden && (e.classList.contains('fdx') || lzAt(e) === false); },
   lzShow = () => { if (!lzwT) return; clearTimeout(lzwT); lzwT = 0; rdNow(); main.classList.remove('lzw'); }, lzHold = () => { main.classList.add('lzw'); clearTimeout(lzwT); lzwT = setTimeout(lzShow, 420); };
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
@@ -1217,8 +1202,8 @@ function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return;
   else { lzwT && lzFar(st.next) && lzShow(); return lzPump(st); }
   lzwT && (st.done || LZ !== st || lzFar(st.next)) && lzShow();
   if (lzY > 40) lzBz = now; /* solo si de verdad llenó algo en este cuadro */
-  lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
-function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return lzShow(); while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); lzShow(); }
+  lzWatch(); xpDecor(); odSum(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
+function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return lzShow(); while (!st.done && LZ === st) lzStep(st, true); xpDecor(); odSum(); lzSig() !== st.sig && side(); lzShow(); }
 addEventListener('beforeprint', lzFlush);
 /* ---- Revisor de gráficas ----
    Ninguna gráfica puede quedarse en blanco sin que el tablero se dé cuenta. Con la página quieta y en un rato libre se revisan las tarjetas a la vista:
@@ -1241,7 +1226,7 @@ onScr(() => vgSoon(900));
 function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
-function update() { LENS.sync(); window.EMAG && EMAG.sync(); if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 1000); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); exDeco(); !TCH && !RM && lzHold(); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); if (creWarmed !== creSig()) { clearTimeout(creWarmT); creWarmT = setTimeout(creWarm, 2400); } clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); LZ || lzShow(); LENS.draw(); }
+function update() { LENS.sync(); window.EMAG && EMAG.sync(); if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 1000); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); odWire(); odApply(); odSum(); exDeco(); !TCH && !RM && lzHold(); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); if (creWarmed !== creSig()) { clearTimeout(creWarmT); creWarmT = setTimeout(creWarm, 2400); } clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); LZ || lzShow(); LENS.draw(); }
 function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); scrollTo({ top: 0 }); /* antes de tocar nada: después obligaba a acomodar la página */ S.space = s; setSpace(s); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
@@ -1255,7 +1240,7 @@ const linkFlt = f => { const flt = {}; String(f || '').split(';').forEach(p => {
 /* Lo que una liga trae además de la vista: la pieza abierta o la tarjeta señalada */
 function linkAfter(q) { if (!q) return; if (q.k) { const o = P.find(x => pKey(x) === q.k); o ? openPost(o, null) : xpToast('La pieza de esta liga ya no está en la base', true); }
   else if (q.xl) { let t = '', ov = {}; try { t = decodeURIComponent(q.xl); ov = q.xo ? JSON.parse(decodeURIComponent(q.xo)) : {}; } catch (e) {} t && xlsGo(null, { q: t.slice(0, 2000), ov: ov && typeof ov === 'object' ? ov : {} }); }
-  else if (q.t && /^[\w-]+$/.test(q.t)) { lzFlush(); const t = document.getElementById(q.t); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
+  else if (q.t && /^[\w-]+$/.test(q.t)) { lzFlush(); const t = odShow(document.getElementById(q.t)); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
 function linkOpen(hs) { const L = linkParse(hs); if (!L) return false; const y = +L.q.y || YEAR; if (y !== YEAR) { LK.lock = true; try { localStorage.setItem('smx-year', y); sessionStorage.setItem('smx-keep', '1'); } catch (e) {} history.replaceState(null, '', '#' + String(hs).replace(/^#/, '')); location.reload(); return true; }
   if (SH) closeSheet(); linkState(L); S.flt = linkFlt(L.q.f); { let t = ''; try { t = decodeURIComponent(L.q.lx || ''); } catch (e) {} t && LENS.from(t); } fixPt(); setPer(S.pt); setPauta(S.pauta); setSpace(S.space); scrollTo({ top: 0 }); update(); setTimeout(() => linkAfter(L.q), 60); return true; }
 const VKEY = 'smx-vistas', viewsGet = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.n && x.h) : []; } catch (e) { return []; } }, viewsSet = v => { try { localStorage.setItem(VKEY, JSON.stringify(v.slice(0, 40))); } catch (e) {} };
@@ -1359,14 +1344,14 @@ $('#skip').addEventListener('click', () => { main.tabIndex = -1; main.focus({ pr
 
 /* ---- Modo presentación: la cámara se acerca a cada tarjeta ---- */
 let PR = null; const cam = {};
-function present(start) { if (PR) return endPresent(); lzFlush(); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
+function present(start) { if (PR) return endPresent(); lzFlush(); TV && odAll(true); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden && !t.closest('.fdx')); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
   document.body.classList.add('present'); main.style.transformOrigin = '0 0'; const hud = h('<div id="phud"><button data-d="-1" aria-label="Anterior">←</button><span></span><button data-d="1" aria-label="Siguiente">→</button><button data-d="0">Salir</button></div>'); document.body.appendChild(hud);
   hud.addEventListener('click', e => { const d = e.target.dataset.d; if (d == null) return; +d ? focusTile(PR.i + +d) : TV ? tvEnd() : endPresent(); }); setTimeout(() => focusTile(PR.i), 30); }
 function focusTile(i) { if (!PR) return; if (S.space === 'his' && PR.his) return hxStep(i > PR.i ? 1 : -1); if (S.space === 'his') PR.his = 1; PR.i = (i + PR.tiles.length) % PR.tiles.length; const t = PR.tiles[PR.i]; main.style.transform = ''; const m = main.getBoundingClientRect(), r = t.getBoundingClientRect(); const top = TV ? 92 : 0, s = Math.min((innerWidth - 80) / r.width, (innerHeight - top - (TV ? 44 : 140)) / r.height, 2.2), x = innerWidth / 2 - (r.left + r.width / 2 - m.left) * s - m.left, y = top + (innerHeight - top - (TV ? 20 : 50)) / 2 - (r.top + r.height / 2 - m.top) * s - m.top;
   const ap = () => main.style.transform = `translate(${PR ? PR.x : 0}px,${PR ? PR.y : 0}px) scale(${PR ? PR.s : 1})`; ap();
   spring(kobj('camx'), x, v => { if (PR) { PR.x = v; ap(); } }, { from: 0, k: 90, c: 19 }); spring(kobj('camy'), y, v => { if (PR) { PR.y = v; ap(); } }, { from: 0, k: 90, c: 19 }); spring(kobj('cams'), s, v => { if (PR) { PR.s = v; ap(); } }, { from: 1, k: 90, c: 19 });
   PR.tiles.forEach(o => { o.style.opacity = o === t ? 1 : .12; o.style.transition = 'opacity .5s'; }); $('#phud span').textContent = `${PR.i + 1} de ${PR.tiles.length}`; TV && tvStep(); }
-function endPresent() { if (!PR) return; PR.tiles.forEach(o => o.style.opacity = ''); PR = null; ['camx', 'camy', 'cams'].forEach(k => { SP.delete(kobj(k)); REST.delete(kobj(k)); }); main.style.transition = 'transform .5s var(--ease)'; main.style.transform = ''; setTimeout(() => main.style.transition = '', 520); document.body.classList.remove('present'); $('#phud').remove(); }
+function endPresent() { if (!PR) return; odAll(false); PR.tiles.forEach(o => o.style.opacity = ''); PR = null; ['camx', 'camy', 'cams'].forEach(k => { SP.delete(kobj(k)); REST.delete(kobj(k)); }); main.style.transition = 'transform .5s var(--ease)'; main.style.transform = ''; setTimeout(() => main.style.transition = '', 520); document.body.classList.remove('present'); $('#phud').remove(); }
 /* ---- Modo pantalla de oficina: el tablero rota solo, tarjeta por tarjeta, para dejarlo en una pantalla de la oficina. Se apoya en el modo presentación.
    Recorre Hoy y Resultados con el periodo y los filtros que estén puestos, dice arriba la pregunta que contesta cada tarjeta, mantiene la pantalla despierta
    y sobrevive a la recarga automática cuando llegan datos nuevos (también arranca solo con ?tv=1 en la dirección) ---- */
@@ -1383,7 +1368,7 @@ function tvStart(o = {}) { if (TV || EMPTY) return; if (PR) endPresent(); $$('.m
   tvLock(); tvSave(); setTimeout(tvShow, o.resume ? 80 : 450); }
 function tvShow() { if (!TV || PR) return; present(); if (PR && TV.i0) { PR.i = Math.min(TV.i0, PR.tiles.length - 1); TV.i0 = 0; } }
 function tvStep() { const t = PR.tiles[PR.i]; let c = t.previousElementSibling; while (c && !c.classList.contains('chap')) c = c.previousElementSibling;
-  const q = $('#tvh .tvq'), txt = c ? c.textContent.replace(/^\d+/, '') : SNAME[S.space]; if (q.textContent !== txt) { q.textContent = txt; RM || q.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  const q = $('#tvh .tvq'), txt = c ? hT(c) : SNAME[S.space]; if (q.textContent !== txt) { q.textContent = txt; RM || q.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   $('#tvh .tvl>div b').textContent = SNAME[S.space]; $('#tvh .tvl>div span').textContent = viewTxt().split(' · ').slice(1).join(' · ');
   TV.an && TV.an.cancel(); TV.an = $('#tvp i').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: TV_MS, easing: 'linear', fill: 'forwards' });
   clearTimeout(TV.t); TV.t = setTimeout(tvNext, TV_MS); tvSave(); }
@@ -1447,7 +1432,7 @@ main.addEventListener('touchend', swEnd, { passive: true }); main.addEventListen
 /* ---- Arranque: silueta de carga y luego la coreografía ---- */
 if (LK.q0 && LK.q0.f) S.flt = linkFlt(LK.q0.f);
 LENS.wake(LK.q0);
-setPer(S.pt); setPauta(S.pauta); setSpace(S.space); ctx(); BUILD[S.space][0](); exDeco(); built = S.space; $$('.tile', main).forEach(t => t.classList.add('sk'));
+setPer(S.pt); setPauta(S.pauta); setSpace(S.space); ctx(); BUILD[S.space][0](); odWire(); odApply(); odSum(); exDeco(); built = S.space; $$('.tile', main).forEach(t => t.classList.add('sk'));
 setTimeout(() => { $$('.tile', main).forEach(t => t.classList.remove('sk')); built = null; update(); askFromLink(); if (LK.q0) { const q = LK.q0; LK.q0 = null; setTimeout(() => linkAfter(q), 350); } }, RM ? 0 : 420);
 
 $('#bRefresh').addEventListener('click', () => smxRefresh()); $('#bOut').addEventListener('click', () => smxSignOut()); $('#who').textContent = DB.email || '';

@@ -8,8 +8,8 @@
   const ok = () => VW <= 640 && S.space !== 'his' && S.space !== 'rep' && !document.body.classList.contains('present');
   /* La lista de preguntas se relee a lo más cada 400 ms: mientras la página se arma por partes van apareciendo */
   const read = () => { const now = performance.now(); if (now - listT < 400 && list.length && list[0].isConnected) return; listT = now; list = ok() ? chaps() : []; };
-  const draw = () => { const s = S.space + '|' + list.map(c => c.textContent).join('|'); if (s === sig) return; sig = s; at = -1;
-    el.innerHTML = list.map((c, i) => `<button data-c="${i}" aria-label="${esc(c.textContent.replace(/^\d+/, '').trim())}"><b>${i + 1}</b><span>${esc(c.textContent.replace(/^\d+/, '').trim())}</span></button>`).join(''); };
+  const draw = () => { const s = S.space + '|' + list.map(hT).join('|'); if (s === sig) return; sig = s; at = -1;
+    el.innerHTML = list.map((c, i) => `<button data-c="${i}" aria-label="${esc(hT(c))}"><b>${i + 1}</b><span>${esc(hT(c))}</span></button>`).join(''); };
   const mark = k => { if (k === at) return; at = k; [...el.children].forEach((b, i) => { const on = i === k; b.classList.contains('on') !== on && b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
     const b = el.children[k]; b && el.scrollTo({ left: Math.max(0, b.offsetLeft - 44), behavior: shown && !RM ? 'smooth' : 'auto' }); };
   const show = v => { if (v === shown) return; shown = v; el.classList.toggle('in', v); el.inert = !v; };
@@ -22,7 +22,7 @@
     let want = shown; if (y < 220 || list.length < 2 || SH || window.EMAG && EMAG.on) want = false; else if (now < hold) want = true; else if (acc < -28) want = true; else if (acc > 36) want = false;
     if (!want && !shown) return null; let k = 0; const lim = 150; for (let i = 0; i < list.length; i++) if (list[i].getBoundingClientRect().top < lim) k = i; if (innerHeight + y >= document.documentElement.scrollHeight - 8) k = list.length - 1;
     return () => { if (want) { draw(); mark(k); } show(want); }; });
-  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lzFlush(); listT = 0; read(); const c = list[+b.dataset.c]; if (!c) return; hold = performance.now() + 1400; acc = 0; mark(+b.dataset.c);
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lzFlush(); listT = 0; read(); const c = odShow(list[+b.dataset.c]); if (!c) return; hold = performance.now() + 1400; acc = 0; mark(+b.dataset.c);
     scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - 124), behavior: RM ? 'auto' : 'smooth' }); });
   /* Fuente de la tarjeta: un toque la abre completa, otro la vuelve a recoger */
   main.addEventListener('click', e => { if (VW > 640) return; const s = e.target.closest('.tile>.srcb'); s && !e.target.closest('a,button') && s.classList.toggle('opn'); });
