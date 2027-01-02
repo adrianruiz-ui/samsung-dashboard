@@ -38,7 +38,7 @@ window.EMAT = (() => {
 
   /* ===== Decirlo ===== */
   const de = (a, n) => `${fmt(a)} de ${fmt(n)}`, le = (a, n) => a === 0 ? `ninguna de ${fmt(n)}` : de(a, n), DENTRO = { etapa: ['cambió de etapa', 'Dentro de una misma etapa se mantiene.'], sub: ['cambió el contenido', 'Cada subcampaña, por separado, se mantiene mientras dura.'], camp: ['cambió de campaña', 'Dentro de una misma campaña se mantiene.'], prod: ['cambió de producto', 'Con el mismo producto se mantiene.'] };
-  function dilo(R) { if (R.st === 'poco') return { h: 'Todavía es pronto para decirlo.', p: R.n ? `Hay ${nP(R.n)} que puedo comparar con lo que salió en esas fechas. Con ${MINS} ya te puedo contestar.` : 'No encontré con qué compararlas: necesito otras de su misma red y formato, publicadas en esas fechas.' };
+  function dilo(R) { if (R.st === 'poco') return { h: (window.TONO ? TONO.v('Ojo 👀 Todavía es pronto para decirlo.', 'Aguántame tantito: todavía es pronto para decirlo.') : 'Ojo 👀 Todavía es pronto para decirlo.'), p: R.n ? `Hay ${nP(R.n)} que puedo comparar con lo que salió en esas fechas. Con ${MINS} ya te puedo contestar.` : 'No encontré con qué compararlas: necesito otras de su misma red y formato, publicadas en esas fechas.' };
     const { E, N } = R, ult = R.viva ? `de las últimas ${fmt(E.k)}, ${E.b < E.a ? 'solo ' : ''}${fmt(E.b)}` : `de las últimas ${fmt(E.k)} que salieron, ${E.b < E.a ? 'solo ' : ''}${fmt(E.b)}`, ab = `Al principio ${le(E.a, E.k)} le ganaban a lo que salía en esas fechas; ${ult}.`, igual = `Al principio ${le(E.a, E.k)} le ganaban a lo que salía en esas fechas, y al final ${le(E.b, E.k)}.`;
     /* Si otra cosa explica una parte, no se afirma parejo */
     const alg = R.x && R.x.filter(o => o.st === 'algo').sort((a, b) => a.t < b.t ? 1 : -1)[0]; R.alg = alg;
@@ -47,13 +47,13 @@ window.EMAT = (() => {
     if (R.st === 'normal') return { h: R.viva ? 'Ya perdió la ventaja que traía.' : 'Fue perdiendo la ventaja que traía.', p: `${ab} Es como la mitad: ${R.viva ? 'ya sale' : 'terminó saliendo'} como cualquier otra.` };
     if (R.st === 'aun') return { h: R.viva ? 'Va bajando, pero todavía le gana a lo demás.' : 'Fue bajando, pero siempre le ganó a lo demás.', p: ab };
     if (R.st === 'otra') return { h: `Bajó, pero más que cansar, ${DENTRO[R.exp.k][0]}.`, p: `${ab} ${DENTRO[R.exp.k][1]}` };
-    if (R.st === 'duda') return { h: 'Puede ser, pero todavía no lo aseguro.', p: `${ab} Las interacciones básicas también se ven más bajas, pero eso todavía puede ser casualidad.` };
+    if (R.st === 'duda') return { h: (window.TONO ? TONO.v('Puede ser, pero aguántame tantito antes de asegurarlo 👀', 'Puede ser, pero todavía no lo aseguro 👀') : 'Puede ser, pero aguántame tantito antes de asegurarlo 👀'), p: `${ab} Las interacciones básicas también se ven más bajas, pero eso todavía puede ser casualidad.` };
     if (R.st === 'alc') return { h: 'Bajó el ER, pero no parece cansancio.', p: `Las interacciones básicas ${N.dir > 0 || N.z >= 1.64 ? 'van para arriba' : 'se mantienen'} contra lo que sale en esas fechas. ${R.G.dir > 0 ? 'Lo que creció es la gente a la que llega, y eso baja el porcentaje.' : 'Si ya hubiera cansado, bajarían las dos.'}` };
     if (R.st === 'menos') return { h: R.G.dir < 0 ? 'No parece cansancio: llega a menos gente.' : 'Trae menos interacciones, pero el ER aguanta.', p: `El ER básico ${E.dir > 0 ? 'va para arriba' : 'se mantiene'}. En interacciones básicas, al principio ${le(N.a, N.k)} le ganaban a lo que salía en esas fechas y al final ${le(N.b, N.k)}.${R.G.dir < 0 ? ' A quien le llega le interesa igual que antes.' : ''}` };
-    if (R.st === 'sube') return { h: `Al contrario: cada vez ${R.viva ? 'jala' : 'jaló'} más.`, p: igual };
+    if (R.st === 'sube') return { h: `Al contrario: cada vez ${R.viva ? 'jala' : 'jaló'} más ✨`, p: igual };
     /* La mezcla de redes cambió: en conjunto se mueve, pero en cada red sigue igual */
     if (R.mudo) return { h: 'No se nota que haya cansado.', p: `${igual} Pero eso es porque cambió de redes: en cada una sigue más o menos igual.` };
-    if (R.st === 'alto') return { h: R.viva ? 'No, todavía no cansa.' : 'No cansó.', p: `${igual}${E.b < E.a ? ' La diferencia todavía puede ser casualidad.' : ''}` };
+    if (R.st === 'alto') return { h: R.viva ? (window.TONO ? TONO.v('Para nada: todavía no cansa ✨', 'No, todavía no cansa ✨') : 'Para nada: todavía no cansa ✨') : 'No cansó ✨', p: `${igual}${E.b < E.a ? ' La diferencia todavía puede ser casualidad.' : ''}` };
     if (R.st === 'bajo') return { h: 'No es cansancio.', p: `Ha salido debajo de lo demás desde el principio: ${le(E.a, E.k)} al inicio y ${le(E.b, E.k)} al final.` };
     return { h: 'No se nota que haya cansado.', p: `${igual}${E.a !== E.b ? ' Con eso todavía puede ser casualidad.' : ''}` }; }
   const ACT = { si: 'Conviene darle descanso o cambiarle algo antes de seguir igual.', normal: 'Todavía sirve, pero ya no es la apuesta segura que era.' };
