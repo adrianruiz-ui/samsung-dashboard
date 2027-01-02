@@ -758,7 +758,7 @@ function askCatalog(allPosts) {
         if (k.split(' ').every(w => ASK_VSET.has(w) || ASK_MES[w] || ASK_STOP.has(w) || ASK_COMMON.has(w) || /^\d+$/.test(w))) return;
         const sk = dim + '|' + k; if (seen.has(sk)) return; seen.add(sk);
         const tok = (w) => w.replace(/&/g, '\\s*(?:&|and|y)?\\s*').replace(/([a-z])(?=\d)/g, '$1\\s*').replace(/(\d)(?=[a-z])/g, '$1\\s*');
-        const src = pre + k.split(' ').map(tok).join('[\\s\\-]*');
+        const src = pre + k.split(' ').map(tok).join('[\\s\\-.]*');
         entries.push({ dim, value: v, len: k.replace(/ /g, '').length + (/galaxy/.test(pre) ? 6 : 0), pri, rx: new RegExp('(?<![a-z0-9])' + src + '(?![a-z0-9])', 'g') });
       };
       const vals = (f) => [...new Set(allPosts.map(f).filter(Boolean))];
@@ -1042,7 +1042,7 @@ function askParse(q, allPosts, now = new Date()) {
       /* Lo mismo dicho de otra forma, antes de que otra regla se lo lleve: «con inversión» es pauta, «alcance de no seguidores» es una columna */
       raw = raw.replace(/\b(?:con|que (?:llevan?|llevaron|tienen?|tuvieron)) inversion\b/g, 'con pauta').replace(/\b(?:sin|(?:que )?no (?:llevan?|llevaron|tienen?|tuvieron|traen?)) (?:inversion|pauta)\b/g, 'sin pauta').replace(/\bno (?:pautad[oa]s?|pagad[oa]s?|promocionad[oa]s?)\b/g, 'organicos')
         .replace(/\balcance (?:de |en |a |entre )?(?:los |quienes )?no (?:seguidores|nos siguen)\b|\bno seguidores\b/g, 'alcancenoseg').replace(/\balcance (?:de |en |a |entre )?(?:los |nuestros )?seguidores\b/g, 'alcanceseg')
-        .replace(/\b(?:galaxy|familia|linea|gama) ([zsa])\b/g, 'famgx$1').replace(/\bserie ([zs])\b/g, 'famgx$1')
+        .replace(/\b(?:hech[oa]s?|producid[oa]s?) en mexico\b|\bcontenidos? mexican[oa]s?\b/g, ' contenido local ').replace(/\b(?:los |las )?me gustas?\b(?= (?:de|del|en|por|tuv\w+|total\w*|que tuv\w+)\b|\s*$)/g, ' reacciones ').replace(/\b(?:galaxy|familia|linea|gama) ([zsa])\b/g, 'famgx$1').replace(/\bserie ([zs])\b/g, 'famgx$1')
         .replace(/\b(?:tasa|porcentaje|%) de recomendacion\b/g, 'tasareco').replace(/\b(?:tasa|porcentaje|%) de conversacion\b/g, 'tasaconv').replace(/\ber lao\b|\blao\b/g, 'erlao')
         .replace(/\b(?:de |en )?(?:menos de|hasta) (?:un|1) minuto\b/g, 'de menos de 60 segundos').replace(/\b(?:de |en )?mas de (?:un|1) minuto\b/g, 'de mas de 60 segundos')
         .replace(/\b(9|16|4|1|3|2) ?[:x] ?(16|9|5|1|4|3)\b/g, 'prop$1a$2').replace(/\b(en|formato|proporcion|de) (9|16|4|1|3) (16|9|5|1|4)\b(?! (?:de|semanas?|meses|dias|posts?|publicaciones|videos?|reels?|mejores|peores)\b)/g, '$1 prop$2a$3');
@@ -1056,7 +1056,7 @@ function askParse(q, allPosts, now = new Date()) {
         raw = raw.replace(/ con (?:la palabra|el hashtag|la frase) (#?[a-z0-9ñ]+)/, (m, w) => { addDim('copytxt', w); return ' §pc§ '; });
         raw = raw.replace(/ (#[a-z0-9ñ_]{2,})(?= |$)/g, (m, w) => { addDim('copytxt', w); return ' §pc§ '; });
         /* «Texto» también es un formato (X, LinkedIn, Threads): si la frase no habla del copy, es ese */
-        const txFmt = /\btextos?\b/.test(raw) && !/\bcop(?:y|ys|ies|i)\b|\bcaptions?\b|\btextos? (?:del?|de los|de las) (?:post|publicacion|video|reel|copy)|\b(?:que|como|cual) (?:dicen?|digan?|decia) (?:el|los) textos?\b|\btextos? (?:que|con|sin|largos?|cortos?)\b/.test(raw);
+        const txFmt = /\btextos?\b/.test(raw) && !/\bcop(?:y|ys|ies|i)\b|\bcaptions?\b|\btextos? (?:del?|de los|de las) (?:post|publicacion|video|reel|copy)|\b(?:que|como|cual) (?:dicen?|digan?|decia) (?:el|los) textos?\b|\btextos? (?:que|con (?!mas |mayor |mejor |menos |menor )|sin|largos?|cortos?)\b/.test(raw);
         if (copyCtx) {
           const F = [
             ['q', /\b(?:con|que (?:tienen|llevan|hacen)|que abren con|que empiezan con) (?:una |un )?pregunta(?:s)?\b|\bpreguntas? en el copy\b/],
@@ -1294,7 +1294,7 @@ function askParse(q, allPosts, now = new Date()) {
       eat(/\bstay ?(?:&|and|y|n|\+|-)? ?play\b|\bstay\b|\bstaynplay\b/g, () => { addDim('special', 'stay'); });
       eat(/\btendencias?\b(?! (?:de|del) (?:la |el |los |las )?(?:alcance|vtr|er|engagement|interacciones|reproducciones|views|vistas|comentarios|seguidores|posts|publicaciones|impresiones))|\btrends?\b|\btrending\b/g, () => { addDim('special', 'tend'); });
       eat(/\bsin (?:influencers?|creadores?)\b/g, () => { addDim('flags', 'noinfl'); });
-      eat(/\b(?:influencers?|influenciador(?:es|as?)?|creador(?:es|as?)? de contenido|creators?|talentos?)\b/g, () => { addDim('flags', 'infl'); });
+      eat(/\b(?:influencers?|influenciador(?:es|as?)?|creador(?:es|as?)?(?: de contenido)?|creators?|talentos?)\b/g, () => { addDim('flags', 'infl'); });
       eat(/\b(?:sin|que no (?:usan?|llevan?|tienen?)|no (?:hechos?|generad[oa]s?) con) (?:ia|ai|inteligencia artificial)\b/g, () => { addDim('flags', 'noai'); });
       eat(/\b(?:con|hechos? con|generad[oa]s? con|usando|que (?:usan?|llevan?|tienen?)) (?:ia|ai|inteligencia artificial)\b/g, () => { addDim('flags', 'ai'); });
       eat(/\b(?:sin|que no (?:llevan?|tienen?|traen?)) subtitulos?\b|\bno subtitulad[oa]s?\b/g, () => { addDim('flags', 'nosubs'); });
@@ -1311,7 +1311,7 @@ function askParse(q, allPosts, now = new Date()) {
       eat(/\bcon pauta\b|\bcon inversion\b|\bque (?:llevan?|llevaron|tienen?|tuvieron) (?:pauta|inversion)\b|\bpautad[oa]s?\b|\bpauta\b|\bpagad[oa]s?\b|\bpaid\b|\bads\b|\bpromocionad[oa]s?\b|\bpatrocinad[oa]s?\b|\bboosteados?\b|\bpautamos\b|\bpublicidad\b/g, () => { addDim('strategies', 'Paid'); });
       eat(/(?<!\bnivel )(?<!\ben )\b(?:contenidos? )?(global|local|regional)(?:es)?\b/g, (m, v) => { addDim('contentTypes', v[0].toUpperCase() + v.slice(1)); });
       /* Familia de producto y proporción (columnas de 2027) */
-      { const fam = (v) => (allPosts || []).some(p => p.family === v) ? v : null, FAMS = [[/\bfamgxz\b|\blos z\b/g, 'Galaxy Z'], [/\bfamgxs\b/g, 'Galaxy S'], [/\bfamgxa\b|\bgama media\b/g, 'Galaxy A'], [/\bwearables?\b|\busables\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?(?:relojes|watch)\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?tablets?\b/g, 'Tablets'], [/\b(?:familia |linea |categoria )(?:de )?(?:audio|audifonos)\b/g, 'Audio'], [/\bservicios y ecosistema\b|\becosistema\b|\bservicios\b/g, 'Servicios y ecosistema']];
+      { const fam = (v) => (allPosts || []).some(p => p.family === v) ? v : null, FAMS = [[/\bfamgxz\b|\blos z\b/g, 'Galaxy Z'], [/\bfamgxs\b|\blos s\b/g, 'Galaxy S'], [/\bfamgxa\b|\bgama media\b/g, 'Galaxy A'], [/\bwearables?\b|\busables\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?(?:relojes|watch)\b/g, 'Wearables'], [/\b(?:familia |linea |categoria )(?:de )?tablets?\b|\blas tabs?\b|\blas tablets\b/g, 'Tablets'], [/\b(?:familia |linea |categoria )(?:de )?(?:audio|audifonos)\b/g, 'Audio'], [/\bservicios y ecosistema\b|\becosistema\b|\bservicios\b/g, 'Servicios y ecosistema']];
         for (const [rx, v] of FAMS) if (fam(v)) eat(rx, () => { addDim('families', v); });
         const hasP = (allPosts || []).some(p => p.proportion), pr = (rx, v) => eat(rx, () => { addDim('props', v); if (!hasP && !spec.notices.some(n => n.k === 'prop')) spec.notices.push({ k: 'prop', txt: 'La proporción todavía no está llenada en la base, así que no puedo separar por ella.' }); });
         pr(/\b(?:en |de |formato )?vertical(?:es)?\b/g, 'Vertical'); pr(/\b(?:en |de |formato )?horizontal(?:es)?\b/g, 'Horizontal'); pr(/\b(?:en |de |formato )?cuadrad[oa]s?\b/g, 'Cuadrado');

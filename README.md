@@ -902,6 +902,16 @@ Viven en un solo bloque al final de los estilos de `nuevo/index.html`.
 - **Cuando una parte no se entendió** (`EMAEN.callo` y `nouHTML` en `ask.js`): además de las palabras que el motor no conoce, se revisan las que piden una condición («formato», «lanzamiento», «minutos»…) y que nadie usó. Si queda alguna, arriba de la respuesta sale «Ojo 👀 Hubo una parte que no entendí» y el titular no se celebra.
 - **Cómo se mide**: `window.askLee(frase)` devuelve lo que EMA leyó. Con 5,120 frases armadas con cada columna y cada valor de la base (como las diría un creativo, con errores de dedo y en dos partes) pasó de leer completas 70% a 90%, y de callar lo que no entendió en 13% a 6%.
 
+**Segunda vuelta: que nunca conteste sin avisar.** Medido con las mismas 5,120 frases: las que no leía completas y no avisaba pasaron de 6% a 1%.
+
+- **«¿Cuál Marzo?»** Cuando una palabra es a la vez un mes, una etapa o un tema y el nombre de una campaña, subcampaña o creador, EMA contesta con la lectura habitual y pone una tarjeta que dice cuál tomó, con un botón «Solo la subcampaña …» para cambiarla (`otra1`, `nom1` y el id `nom:` en `rmChip`, en `ask.js`). También sale si el nombre venía con un error de dedo.
+- **Nombres de varias palabras con una mal escrita** (`EMAEN.casi`): el nombre completo manda aunque el motor crea reconocer esa palabra suelta. Nunca corrige palabras con números (un modelo no se cambia por otro) ni palabras que ya existen en la base.
+- **El nombre completo siempre se aplica.** Si el motor no lo tomó (nombres con `|`, `:`, `+` o con una palabra que también es etapa, tipo o etiqueta), `parse0` lo pone y quita lo que había salido de sus pedazos. Gana también a «dame una idea» y al glosario.
+- **Como lo dice el equipo:** el producto sin «Galaxy» por delante, «los S», «las Tab», «hecho en México» (contenido Local), un hashtag que es nombre de subcampaña, «top 5 posts por duración», «posts de texto con más alcance», «creadores».
+- **«AI» suelto** que nadie usó se avisa en la tarjeta de «una parte no la entendí». Una etiqueta cuya columna está vacía ya no le gana a una subcampaña que se llama igual.
+
+Sin corregir, a propósito: «galerías» se lee como el tema de galerías y no como carrusel; una campaña que también es un tema completo se queda como tema, que además trae lo que la menciona.
+
 ### Celular: menos encabezado, capítulos a la mano y teléfonos angostos (PR 144, `nuevo/movil.js`)
 
 Revisión del tablero en teléfono (ancho de 640 o menos). El diseño en computadora no cambia.
