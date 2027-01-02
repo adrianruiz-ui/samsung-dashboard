@@ -857,6 +857,9 @@ function* updCreG() {
   const key = creKey(), noun = creNoun(), list = creList(), r = creRange(), raw = creRaw(), has = list.filter(o => o[key] != null), vs = creVs(list, key), K = vs.k;
   const sc = $('#creScope'), sb = $$('button', sc); sc.hidden = S.pt === 'y' || creBase(); if (S.pt !== 'y') { sb[0].textContent = 'Todo ' + YEAR; sb[1].textContent = S.pt === 'w' ? 'Semana ' + S.end : capT(range()); setCreScope(creAll ? '1' : '0'); }
   const where = creBase() ? `${YEAR - 1} y lo que va de ${YEAR}` : creAll || S.pt === 'y' ? 'todo ' + YEAR : S.pt === 'w' ? 'la semana ' + S.end : rangeTxt(r), nf = Object.keys(S.flt).length;
+  /* La nube a la vista no espera su turno: quien cambia el periodo mirándola la ve cambiar primero, y lo demás se arma después */
+  const nub = () => { const pv = creAll || creBase() || S.pt === 'y' ? null : prevRange(); updNube({ list: list.filter(o => o.copy), all: list, prev: pv ? { l: pool(pv, o => o.f !== STORIES), t: S.pt === 'w' ? 'la semana anterior' : rangeTxt(pv) } : null, key, noun, where, sig: JSON.stringify([r, r.ms || 0, S.flt, S.pauta]) }); };
+  if (nubVis()) { nub(); yield; }
   { const cb = $('#crBase'); cb.hidden = !creThin(); if (creThin()) { cb.innerHTML = creBase() ? `<div><b>${YEAR} apenas empieza: por ahora la guía también usa ${YEAR - 1}</b>${YEAR} lleva ${fmt(creN())} ${creN() === 1 ? `publicación${paA('a')} medible` : `publicaciones${paA()} medibles`}. Para no dejarte sin guía, estas lecturas suman todo ${YEAR - 1}; al llegar a ${CRE_MIN} la guía pasa sola a usar solo ${YEAR}.</div><button class="btn ghost" id="crBaseT">Ver solo ${YEAR}</button>` : `<div><b>Viendo solo ${YEAR}</b>Con ${fmt(creN())} ${creN() === 1 ? `publicación${paA('a')} medible` : `publicaciones${paA()} medibles`} todavía hay poco que leer.</div><button class="btn ghost" id="crBaseT">Sumar ${YEAR - 1} como base</button>`; $('#crBaseT').onclick = () => { creBaseOff = !creBaseOff; updCre(); }; } }
   $('#crEy').textContent = `Guía creativa · ${where}${nf ? ' · con los filtros elegidos' : ''} · ${fmt(has.length)} publicaciones${paA()} con ${raw[1]}`;
   { const el = $('#crRel'), nm = Object.keys(S.flt).length || creAll || S.pt === 'y' ? 'Esta selección' : S.pt === 'w' ? 'La semana ' + S.end : capT(r); el.hidden = !vs.on; if (vs.on) setH(el, `<div><b>${nm} va ${eff(vs.b).slice(1)} ${vs.b < 1 ? 'debajo' : 'arriba'} de lo normal en ${noun}</b>Para que la guía ayude a elegir, aquí cada opción se compara contra ${vs.t}: así se ve qué funcionó mejor dentro de lo que se publicó.</div>`); }
@@ -941,7 +944,7 @@ function* updCreG() {
     $$('#rcB .rcc[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra ${vs.t}` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
   yield 'sgE'; updSig(list, key, where, K);
   yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
-  yield 'nu'; { const pv = creAll || creBase() || S.pt === 'y' ? null : prevRange(), one = creList(); updNube({ list: one.filter(o => o.copy), all: one, prev: pv ? { l: pool(pv, o => o.f !== STORIES), t: S.pt === 'w' ? 'la semana anterior' : rangeTxt(pv) } : null, key, noun, where, sig: JSON.stringify([r, r.ms || 0, S.flt, S.pauta]) }); }
+  yield 'nu'; nub();
   yield 'cg'; updCg({ list: creList(), where });
   yield 'ks'; updCopy({ key, noun, raw, where });
   yield 'pb'; updPb();

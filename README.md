@@ -1018,6 +1018,9 @@ Capítulo 8 de Creatividad: de qué hablan los copys y qué palabras andan mejor
   - El color de resultado pide 8 copys o más. Con menos, la palabra se queda en lila y no se concluye nada.
   - Obedece al centro de control. «Mi brief» se guarda solo en el navegador de quien lo arma.
   - El dibujo se duerme cuando nada se mueve, cuando la sección no está a la vista y con la pestaña escondida. Con «reducir movimiento» no hay vuelos.
+  - **Con qué se mide**: ER básico o VTR, a la vista bajo la nube. Es el mismo selector de toda Creatividad (`#varSeg`); cambiarlo no suelta la palabra abierta.
+  - **Cambio de periodo**: si la nube está a la vista (`nubVis`), `updCreG` la actualiza primero y arma lo demás después. En su turno tardaba hasta 1.8 s en computadora; así, un cuadro.
+  - `centra` lleva cada grupo ya acomodado al centro de su espacio. `explica` escribe qué enseña cada vista.
 - **EMA** (`palabras` en `charla.js`): «¿qué palabras jalan en Instagram en julio?», «¿qué palabras están en tendencia?», «¿de qué habla la gente y nosotros no?», «¿cómo le va a la palabra…?». Contesta con cifras y un botón que abre la nube con esa misma selección. Va antes que `dicen`.
 - **Desde el Estudio de copy**: «Verlo en la nube» traza el texto escrito sobre las palabras de la base.
 
