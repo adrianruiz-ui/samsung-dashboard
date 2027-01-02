@@ -5,7 +5,7 @@
    data-tb  la tarjeta solo se ve con esa pestaña elegida (el lugar único del copy).
    Lo guardado NO se quita con display:none: conserva su ancho, así el armado por partes llena sus gráficas igual que siempre y al abrir ya están listas.
    Lo que está guardado se arma al final, con la página quieta (odSort); si se abre antes, se termina en ese momento. */
-const OD = { st: {}, tab: 'pal', all: false }, odPh = () => VW <= 640;
+const OD = { st: {}, tb: { cre: 'pal', res: 'hm' }, all: false, get tab() { return this.tb[S.space]; }, set tab(v) { this.tb[S.space] = v; } }, odPh = () => VW <= 640;
 const odHas = () => S.space !== 'his' && S.space !== 'rep' && !EMPTY;
 const odN = c => c._nm ? c._nm.textContent.trim() : c.textContent.replace(/^\d+/, '').trim();
 const odK = h => h._k || (h._k = S.space + '|' + (h.id || [...main.children].indexOf(h)));
@@ -51,10 +51,12 @@ function odTog(h, on, quiet) { const want = on == null ? !odIs(h) : on; if (odIs
 const odDone = on => { spyLater(); on && vgSoon(700); dispatchEvent(new Event('odopen')); };
 /* Antes de saltar a una tarjeta hay que abrir lo que la guarda. Devuelve la tarjeta */
 function odShow(e) { if (typeof e === 'string') e = document.getElementById(e); if (!e || !main.contains(e) || !odHas()) return e; let t = e; while (t.parentNode !== main) t = t.parentNode; let ch = false;
-  if (t.dataset.tb && !t.dataset.tb.split(' ').includes(OD.tab)) { OD.tab = t.dataset.tb.split(' ')[0]; ch = true; window.cpTabs && cpTabs(); }
+  if (t.dataset.tb && !t.dataset.tb.split(' ').includes(OD.tab)) { OD.tab = t.dataset.tb.split(' ')[0]; ch = true; cpTabs(); pmTabs(); }
   const up = h => { if (h && !odIs(h)) { OD.st[odK(h)] = true; ch = true; } };
   if (t.matches('.chap,.dwr')) up(t); let d = !t.matches('.chap,.dwr'); for (let p = t; p; p = p.previousElementSibling) { if (p.classList.contains('dwe')) d = false; if (p.classList.contains('dwr')) { d && up(p); d = false; } if (p.classList.contains('chap')) { up(p); break; } }
   ch && odApply(); return e; }
+/* Cambiar de pestaña: lo que sale ya está listo y solo aparece */
+function odTab(v, pinta) { if (OD.tab === v) return; lzFlush(); OD.tab = v; pinta(); odApply(); xpDecor(); RM || [...main.children].filter(e => e.dataset.tb && e.dataset.tb.split(' ').includes(v) && !e.hidden).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 50, easing: OE, fill: 'backwards' })); vgSoon(600); }
 /* Armado por partes: primero lo que está a la vista, en el orden de la página; lo guardado, al final. Cada tarea es [id de su tarjeta, función] */
 const odShut = id => { let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && e.classList.contains('fdx'); };
 function* odRun(jobs) { const a = [], z = []; jobs.forEach(j => (odShut(j[0]) ? z : a).push(j)); for (const [id, f] of a.concat(z)) { yield id; const g = f(); if (g && g.next) yield* g; } }

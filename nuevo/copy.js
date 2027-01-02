@@ -101,7 +101,7 @@ const nubVa = () => { const t = $('#cpTb'), y = () => Math.max(0, t.getBoundingC
 /* Un solo lugar para el copy: qué palabras usar, cómo armarlo, escribirlo y ver los que ya salieron. La nube acompaña en dos pestañas: sola, y debajo del texto que se está escribiendo */
 const CPT = [['pal', 'Qué palabras usar'], ['txt', 'Cómo armarlo'], ['es', 'Escribe tu copy'], ['bib', 'Copys publicados']];
 function cpTabs() { $$('#cpTs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === OD.tab)); cpNu(); }
-function cpTab(v) { if (OD.tab === v) return; lzFlush(); OD.tab = v; cpTabs(); odApply(); xpDecor(); RM || [...main.children].filter(e => e.dataset.tb && e.dataset.tb.split(' ').includes(v) && !e.hidden).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 50, easing: OE, fill: 'backwards' })); vgSoon(600); }
+const cpTab = v => odTab(v, cpTabs);
 /* La nube sigue a la pestaña: con «Escribe tu copy» enseña las palabras de ese texto; sin texto, no estorba */
 function cpNu() { const t = $('#nu'); if (!t) return; const es = OD.tab === 'es', v = cpTxt(cpS.cur); t.hidden = es && !cpClean(v); window.NUBE && NUBE.copia(es, v); }
 function copyHTML() { return `

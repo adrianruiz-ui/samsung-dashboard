@@ -35,7 +35,10 @@ function buildMap() {
   ${czHTML()}
   <section class="tile s12" id="mi"><div class="hd"><div><div class="eyebrow" id="miE"></div><h2 id="miT"></h2></div></div><div class="mfx" id="miF"></div><div class="insg" id="miB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Cómo queda cada rama contra el KPI?</h3>
-  <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>`;
+  <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>
+  <h3 class="chap s12" id="pgC"><b>3</b>¿Cómo le fue a cada campaña?</h3>
+  ${pgrHTML()}
+  ${rtaHTML()}`; rtaWire();
   $('#mcS').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.cs = b.dataset.s; mapCards(); } });
   $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); });
   MP.csig = '';
@@ -187,6 +190,7 @@ function* updMapG() {
   $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, cap: 12, pick: (i, b) => { const id = H[3]().indexOf(i.label), tree = () => { MP.focus === i.key || mapFocus(i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); };
     if (id < 0) return tree(); qpEnt(b, H[1], id, { ids: items.map(x => H[3]().indexOf(x.label)).filter(x => x >= 0), name: x => H[3]()[x], m: MP.mode, use: QPU[MP.mode], acts: x => x === id ? [['Ver su rama en el árbol', tree]] : [] }); } });
   head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
+  yield* odRun([['pgr', () => pgrUpd(r)], ['rta', ruta]]);
 }
 /* Las piezas que explican la rama abierta (o todo el árbol): el contenido se ve aquí mismo. Solo se vuelven a armar cuando cambia la selección */
 function mapCards() { const c = MP.cx; if (!c || !$('#mcB')) return; const xv = c.xv || [], oth = MP.cs === 'oth' && xv.length > 0; { const b = $('#mcS button[data-s="oth"]'); b && (b.hidden = !xv.length); if (MP.cs === 'oth' && !oth) MP.cs = 'top'; }

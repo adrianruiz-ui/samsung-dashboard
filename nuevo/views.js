@@ -575,6 +575,10 @@ let rtK = '', rtAll = '', sortK = 'basic', sortD = -1, exD = 'f', exM = 'basic',
 const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], m: ['Mes', MESES], ...(LCUT.li.length ? { li: ['Intención', LCUT.li] } : {}), ...(LCUT.ls.length ? { ls: ['Signal', LCUT.ls] } : {}) };
 const MET = { basic: ['Interacciones básicas promedio', l => mean(l.map(o => o.basic)), fmt], er: ['ER básico promedio', l => mean(l.filter(o => o.er != null && o.f !== STORIES).map(o => o.er)), v => pct(v)], reach: ['Alcance promedio', l => mean(l.map(o => o.reach)), fmt], vtr: ['VTR promedio', l => mean(l.filter(o => o.vtr != null).map(o => o.vtr)), v => pct(v)] };
 const lcm = s => /^(ER|VTR)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+const PMT = [['hm', 'Formato por red'], ['ex', 'Comparar'], ['av', 'Tabla completa']];
+/* Una sola tarjeta de promedios con tres maneras de verla. El indicador vale para las dos primeras */
+function pmTabs() { $$('#pmTs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === OD.tab)); const s = $('.pms'); if (!s) return; s.hidden = OD.tab === 'av'; $('#exDw').hidden = OD.tab !== 'ex'; }
+const pmTab = v => odTab(v, pmTabs);
 function buildRes() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12" id="pzC"><b>1</b>¿Cuánto suma lo que elegiste?</h3>
@@ -583,22 +587,28 @@ function buildRes() {
   <section class="tile s12" id="wk"><div class="hd"><div><div class="eyebrow" id="wkEy"></div><h2 id="wkT"></h2></div><div class="hdr"><span class="pill flat sum" id="wkP" hidden></span></div></div><div class="wkm"><div class="pills" id="wkM" role="group" aria-label="Indicador"><button data-m="basic" aria-pressed="true">Interacciones<span class="hidem">&nbsp;básicas</span></button><button data-m="er" aria-pressed="false">ER básico</button><button data-m="reach" aria-pressed="false">Alcance</button><button data-m="n" aria-pressed="false">Publicaciones</button><button data-m="vtr" aria-pressed="false">VTR 0 a 30 s</button><button data-m="vt" aria-pressed="false">VTR total</button></div></div><div id="wkB"></div>${lupHTML()}<div class="find" id="wkF"></div></section>
   <h3 class="chap s12"><b>3</b><span id="rtQ">¿Cómo le fue a cada red?</span></h3>
   <section class="tile s12" id="rt"><div class="hd"><div><div class="eyebrow" id="rtEy">Por red</div><h2 id="rtT"></h2></div><div class="hdr" style="display:flex;gap:8px;align-items:center"><div class="pills" id="rtD" role="group" aria-label="Comparar por"></div><button class="btn ghost" id="bDense"></button><button class="more" data-menu="rt" aria-label="Más opciones">⋯</button></div></div><div class="sgb" id="rtS"></div><div class="scroll" style="max-height:none"><table class="tbl cards" id="rtB"><thead><tr>${[['name', 'Red'], ['n', 'Posts'], ['basic', 'Inter. básicas'], ['er', 'ER básico'], ['reach', 'Alcance'], ['vtr', 'VTR 0 a 30 s']].map(c => `<th data-k="${c[0]}" tabindex="0">${c[1]} <span></span></th>`).join('')}<th id="rtW">ER por semana</th></tr></thead><tbody></tbody></table></div><div class="rtz" id="rtN"></div></section>
+  ${dwr('dMz', 'De qué están hechas las interacciones')}
   ${mzIT()}
-  <h3 class="chap s12"><b>3</b>¿Cuánto rinde en promedio cada formato, red o campaña?</h3>
-  ${avTile()}
-  <section class="tile s12" id="ex"><div class="hd"><div><div class="eyebrow">Consulta rápida</div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para ver sus contenidos.</div></section>
-  <section class="tile s12" id="hm">${tileHd('Formato por red · usa el indicador elegido arriba', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span class="lsc">Lo más bajo<i></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
+  <h3 class="chap s12" id="pmC"><b>4</b>¿Qué rinde más en promedio?</h3>
+  <div class="s12 cptb" id="pmTb"><b>Promedio por publicación</b><div class="pills" id="pmTs" role="group" aria-label="Cómo ver los promedios">${PMT.map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div class="pms"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><span id="exDw"><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></span></div></div>
+  <section class="tile s12" id="hm" data-tb="hm">${tileHd('Formato por red', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span class="lsc">Lo más bajo<i></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
+  <section class="tile s12" id="ex" data-tb="ex"><div class="hd"><div><div class="eyebrow" id="exE"></div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para ver sus contenidos.</div></section>
+  ${avTile().replace('id="av"', 'id="av" data-tb="av"')}
+  ${dwr('dVr', 'Lo que publicamos contra lo que rinde')}
   ${mzVT()}
-  <h3 class="chap s12"><b>4</b>¿Cómo le fue a cada campaña?</h3>
-  ${rtaHTML()}
-  <section class="tile s12" id="pgr">${tileHd('Las campañas con más interacciones básicas del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span>La marca vertical de cada barra es la meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para ver sus contenidos</span></div></section>
+  ${dwr('dIn', 'Contenidos con influencer')}
   ${mzNT()}
-  <h3 class="chap s12"><b>5</b>¿Cuándo publicamos?</h3>
+  <h3 class="chap s12" id="cmC"><b>5</b>¿Y las campañas?</h3>
+  <section class="tile s12" id="cmr"><div class="hd"><div><div class="eyebrow">Las tres campañas con más interacciones básicas</div><h2 id="cmrT"></h2></div><div class="hdr"><button class="btn" id="cmrG">Verlas todas en el Mapa</button></div></div><div class="cmr" id="cmrB"></div></section>
+  <h3 class="chap s12" id="cdC"><b>6</b>¿Cuándo y qué publicamos?</h3>
+  ${dwr('dCd', 'Días con más publicaciones')}
   <section class="tile s5" id="cd">${tileHd('Publicaciones por día de la semana', 'cd')}<div class="bars" id="cdB"></div></section>
   <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend hql" id="caL"></div></section>
-  <h3 class="chap s12"><b>6</b>¿Cuántas piezas llevamos por tipo de contenido?</h3>
+  ${dwr('dTc', 'Piezas por tipo de contenido')}
   ${tcTile()}`;
-  $('#exM').value = exM; $('#exD').value = exD; avWire(); mzWire(); lupWire(); rtaWire();
+  $('#exM').value = exM; $('#exD').value = exD; avWire(); mzWire(); lupWire(); pmTabs();
+  $('#pmTs').addEventListener('click', e => { const b = e.target.closest('button'); b && pmTab(b.dataset.v); });
+  $('#cmrG').addEventListener('click', () => { go('map'); setTimeout(() => linkAfter({ t: 'pgr' }), 60); });
   $('#pzAll').addEventListener('click', e => qpAll(e.currentTarget, 'basic'));
   $('#wkM').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wkM = b.dataset.m; $$('#wkM button').forEach(x => x.setAttribute('aria-pressed', x === b)); updRes(); });
   $('#exM').addEventListener('change', e => { exM = e.target.value; updRes(); }); $('#exD').addEventListener('change', e => { exD = e.target.value; updRes(); });
@@ -610,7 +620,6 @@ function updRes(sync) { lzRun(updResG, sync); }
 /* Por tramos y en el orden de la página (ver «Armado por partes»). Las piezas de la selección van arriba cuando son pocas y al final cuando son muchas */
 function* updResG() {
   const r = range();
-    $$('.chap', main).forEach((c, i) => c.firstElementChild.textContent = i + 1);
   { /* Lo que suma la selección. Los contenidos ya no van aquí: cada cifra y el botón abren la ventana que los enseña */
     const l = pool(r), n = l.length, nf = Object.keys(S.flt).length, org = l.filter(o => !o.paid).length, v = vtrOf(l), e = erOf(l), sumk = k => l.reduce((a, o) => a + (o[k] || 0), 0);
     const flt = Object.keys(S.flt).map(k => S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : `${S.flt[k].length} ${FL[k][0].toLowerCase()}s`).join(' · ');
@@ -712,15 +721,18 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#rtS button[data-p]').forEach(b => { const x = sg.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => rtOpen(b, x.p)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${esc(x.name)} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rtL.length, topR = byR.find(x => x.p >= 0) || byR[0], allR = qpSum(rtL, 'basic');
   head($('#rtT'), sg1(!tot ? 'Sin publicaciones en el periodo' : !allR ? `${fmt(tot)} publicaciones sin interacciones básicas registradas` : rowsA.length < 2 ? `${fmt(tot)} publicaciones${wIn || (topR ? ' en ' + topR.name : '')} suman ${fmt(allR)} interacciones básicas` : `${topR.name} concentra ${topR.basic / allR >= .995 && topR.basic < allR ? 'casi todas las interacciones básicas' : Math.round(topR.basic / allR * 100) + '% de las interacciones básicas'} de ${fmt(tot)} publicaciones${wIn}`));
-  yield 'mzI'; mzInt();
-  yield 'av'; updAv();
-  yield 'ex';
+  yield* odRun([['mzI', mzInt], ['hm', () => resHm(r)], ['ex', () => resEx(r)], ['av', updAv], ['mzV', mzVol], ['mzR', mzOut], ['mzN', mzInf], ['cmr', () => resCm(r)], ['cd', () => resCd(r)], ['tc', updTc]]);
+}
+/* Consulta rápida: barras por lo que se elija */
+function resEx(r) {
   const [dn, dv] = DIM[exD], m = MET[exM], l = pool(r), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
   let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null, pi: exD === 'p' ? +k : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), vs = items.map(x => x.v), md = median(vs) || 0, mx = Math.max(...(ok.length ? ok : items).map(x => x.v), ...vs.filter(v => v <= md * 4), 1) * 1.08;
   bars($('#exB'), items, { id: 'ex' + exD, max: mx, fmt: m[2], pick: (i, b) => qpEnt(b, exD, i.id, { ids: items.map(x => x.id), name: id => dv[id] || 'Sin dato', m: { vtr30: 'vtr', vt: 'vtr' }[exM] || exM }) });
+  $('#exE').textContent = `${m[0]} · por ${dn.toLowerCase()}`;
   head($('#exT'), ok.length === 1 && items.length > 1 ? `Solo ${ok[0].label} llega a ${MINN} publicaciones, con ${m[2](ok[0].v)} de ${lcm(m[0])}` : ok.length ? `${ok[0].label} va al frente en ${lcm(m[0])}${fOnly('p') != null && exD !== 'p' ? ' en ' + PL[fOnly('p')] : ''}: ${m[2](ok[0].v)}${more > 0 ? ` · primeros 10 de ${items.length + more}` : ''}` : items.length ? `${items[0].label} va arriba en ${lcm(m[0])}: ${m[2](items[0].v)}, con solo ${items[0].n === 1 ? '1 publicación' : items[0].n + ' publicaciones'}` : 'Sin datos para esta consulta');
-  yield 'hm';
+}
+function resHm(r) { const m = MET[exM];
   { /* Mapa de calor: cada celda es un formato en una red, con el indicador de la consulta rápida */
     const l = pool(r), cell = {}; l.forEach(o => (cell[o.f + '|' + o.p] ||= []).push(o)); const fs = FM.map((n, f) => f).filter(f => l.some(o => o.f === f)).sort((a, b) => l.filter(o => o.f === b).length - l.filter(o => o.f === a).length), ps = PL.map((n, p) => p).filter(p => l.some(o => o.p === p));
     const val = {}, okc = []; let mxv = 0, mnv = Infinity, best = null, bw = null; fs.forEach(f => ps.forEach(p => { const c = cell[f + '|' + p]; if (!c) return; const v = m[1](c); if (v == null) return; val[f + '|' + p] = v; if (!bw || v > bw.v) bw = { f, p, v, n: c.length }; if (c.length >= MINN) { okc.push({ k: f + '|' + p, v }); if (v > mxv) mxv = v; if (v < mnv) mnv = v; if (!best || v > best.v) best = { f, p, v, n: c.length }; } }));
@@ -731,9 +743,16 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#hmB button').forEach(b => { const [f, p] = b.dataset.k.split('|').map(Number), c = cell[b.dataset.k]; b.addEventListener('pointerenter', () => { const q = b.getBoundingClientRect(); tip(`<b>${esc(FM[f])} en ${PL[p]}</b><small>${m[0]}: ${m[2](val[b.dataset.k])} · ${fmt(c.length)} publicaciones${c.length < MINN ? ' · pocos datos' : ''}</small>`, q.left + q.width / 2, q.top); }); b.addEventListener('pointerleave', untip);
       b.addEventListener('click', () => qpEnt(b, 'f', f, { ids: fsv.filter(q => cell[q + '|' + p]), and: o => o.p === p, sub: ' en ' + PL[p], m: { vtr30: 'vtr', vt: 'vtr' }[exM] || exM, acts: () => qpFltAct('p', p).slice(0, 1) })); });
     head($('#hmT'), best ? `${FM[best.f]} en ${PL[best.p]} va al frente en ${lcm(m[0])}: ${m[2](best.v)}` : bw ? `${FM[bw.f]} en ${PL[bw.p]} va arriba: ${m[2](bw.v)}, con solo ${bw.n === 1 ? '1 publicación' : bw.n + ' publicaciones'}` : fs.length ? 'Sin este dato en las publicaciones del periodo' : 'Sin publicaciones en el periodo'); sum('hm', best ? `${fmt(best.n)} publicaciones` : ''); $$('#hm .legend>span').forEach((x, i) => { if (i < 2) x.hidden = !best; }); }
-  yield 'mzV'; mzVol(); yield 'mzR'; mzOut();
-  yield 'rta'; ruta();
-  yield 'pgr';
+}
+/* Campañas: el detalle vive en el Mapa; en Resultados solo las tres que más interacciones juntan, cada una contra las dos metas */
+function cmpBy(r) { const l = pool(r), by = {}, sB = a => a.reduce((s, o) => s + (o.basic || 0), 0); l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const all = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => sB(by[b]) - sB(by[a]) || by[b].length - by[a].length); return { l, by, sB, all }; }
+function resCm(r) { const el = $('#cmrB'); if (!el) return; const { l, by, sB, all } = cmpBy(r), cs = all.slice(0, 3), T = sB(l) || 1, one = (v, k, u) => v.v == null ? `<span class="na"><small>${u}</small><b>Sin dato</b></span>` : `<span class="${v.n < MINN ? 'few' : v.v >= META[k] ? 'ok' : 'lo'}"><small>${u}</small><b>${pct(v.v, k === 'er' ? 2 : 1)}</b><em>${v.n < MINN ? 'pocos datos' : v.v >= META[k] ? 'cumple' : 'debajo de la meta'}</em></span>`;
+  el.innerHTML = !cs.length ? '<div class="note">Sin campañas en este periodo.</div>' : cs.map(c => `<button data-c="${c}"><b>${esc(DB.c[c])}</b><small>${fmt(sB(by[c]))} interacciones básicas · ${fmt(by[c].length)} ${by[c].length === 1 ? 'publicación' : 'publicaciones'}</small><div>${one(erOf(by[c]), 'er', 'ER básico')}${one(vtrOf(by[c]), 'vtr', 'VTR')}</div></button>`).join('');
+  $$('button', el).forEach(b => b.addEventListener('click', () => qpEnt(b, 'c', +b.dataset.c, { ids: cs.map(Number), m: 'basic' })));
+  $('#cmrG').hidden = !cs.length; const s3 = cs.reduce((a, c) => a + sB(by[c]), 0) / T;
+  head($('#cmrT'), !cs.length ? 'Sin campañas en el periodo' : all.length === 1 ? `${DB.c[cs[0]]} es la única campaña de la selección` : all.length <= 3 ? `${DB.c[cs[0]]} es la que más suma: ${shareTxt(sB(by[cs[0]]) / T)} de las interacciones básicas` : `${hsAnd(cs.map(c => DB.c[c]))} juntan ${shareTxt(s3)} de las interacciones básicas`); }
+/* La tabla completa de campañas, en el Mapa */
+function pgrUpd(r) { if (!$('#pgB')) return;
   { /* Una fila por campaña: interacción y retención contra su meta, y cuántos posts superan lo normal de su red y formato */
     const l = pool(r), by = {}, sB = a => a.reduce((s, o) => s + (o.basic || 0), 0); l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const cs = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => sB(by[b]) - sB(by[a]) || by[b].length - by[a].length).slice(0, 8), thin = cs.every(c => by[c].length < MINN); let okV = 0, nV = 0, okE = 0, nE = 0;
     const kc = (lab, x, meta, unit, d) => x.n ? `<div class="cpk ${x.n < MINN ? 'weak' : x.v >= meta ? 'ok' : 'lo'}" data-l="${lab}"><div class="cpv"><b>${pct(x.v, d)}</b><span>${x.n < MINN && !thin ? 'Pocos datos' : x.v >= meta ? 'Cumple' : 'Debajo'}</span></div><div class="cpb"><i style="width:${Math.min(100, x.v / meta * 50).toFixed(1)}%"></i><u></u></div><small>${fmt(x.n)} ${unit}</small></div>` : `<div class="cpk na" data-l="${lab}"><div class="cpv"><span>Sin ${unit}</span></div></div>`;
@@ -742,8 +761,9 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#pgB .cpr').forEach(b => b.addEventListener('click', () => qpEnt(b, 'c', +b.dataset.c, { ids: cs.map(Number), m: 'basic' })));
     head($('#pgrT'), nE ? `${nE === 1 ? (okE ? 'La única campaña con posts de feed suficientes cumple' : 'La única campaña con posts de feed suficientes no cumple') : `${okE} de ${nE} campañas ${okE === 1 ? 'cumple' : 'cumplen'}`} la meta de ER básico${nV ? ` y ${okV} de ${nV} ${okV === 1 ? 'cumple' : 'cumplen'} la de VTR` : ''}` : nV ? `${nV === 1 ? (okV ? 'La única campaña con videos suficientes cumple' : 'La única campaña con videos suficientes no cumple') : `${okV} de ${nV} campañas ${okV === 1 ? 'cumple' : 'cumplen'}`} la meta de VTR` : cs.length ? `${DB.c[cs[0]]} sumó ${shareTxt(sB(by[cs[0]]) / (sB(l) || 1))} de las interacciones básicas, con ${by[cs[0]].length === 1 ? '1 publicación' : fmt(by[cs[0]].length) + ' publicaciones'}` : 'Sin campañas en el periodo'); { const nT = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').length; sum('pgr', nT > cs.length ? `${cs.length} de ${nT} campañas` : ''); }
   }
-  yield 'mzN'; mzInf();
-  yield 'cd';
+}
+const pgrHTML = () => `<section class="tile s12" id="pgr">${tileHd('Las campañas con más interacciones básicas del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span>La marca vertical de cada barra es la meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para ver sus contenidos</span></div></section>`;
+function resCd(r) {
   /* Calendario: semana por día */
   /* Tonos del mapa de días: hasta cinco escalones bien separados. Los cortes salen de cómo se reparten los días que sí tienen publicaciones (por partes iguales), no del día más alto:
      así uno o dos días fuera de serie ya no dejan todo lo demás en el mismo tono. La leyenda dice el rango real de cada escalón. */
@@ -766,8 +786,8 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
   bars($('#cdB'), DN.map((n, d) => ({ key: n, label: n, v: tot7[d], n: Math.max(MINN, tot7[d]) })), { id: 'cd', max: Math.max(...tot7, 1) * 1.05, fmt, unit: 'posts', pick: (i, b) => qpTime(b, { unit: 'día', ix: o => o.wd, cols: DN.map(n => ({ tip: n })) }, all, DN.indexOf(i.key), 'n') }); $$('#cdB .bl small').forEach(x => x.remove());
   head($('#cdT'), all.length ? `${DN[best]} es el día con más publicaciones: ${fmt(tot7[best])} de ${fmt(all.length)}` : 'Sin publicaciones en el periodo');
   { const qs = wP.map(x => ({ p: x.p, k: x.c.filter(Boolean).length })).sort((a, b) => b.k - a.k), q = qs[0], tie = qs.filter(x => x.k === q.k).length; head($('#caT'), !all.length ? 'Sin publicaciones en el periodo' : w1 ? tie > 1 ? `${tie === qs.length ? tie === 2 ? 'Las dos redes publicaron' : `Las ${tie} redes publicaron` : `${hsAnd(qs.slice(0, tie).map(x => PL[x.p]))} publicaron`} en ${q.k} de los 7 días${tie === qs.length ? '' : ': son las redes con más presencia'}` : `${PL[q.p]} publicó en ${q.k} de los 7 días${wP.length > 1 ? ': es la red con más presencia' : ''}` : `${fmt(all.length)} publicaciones en ${nW} ${nW === 1 ? 'semana' : 'semanas'}, ${(all.length / nW).toFixed(0)} por semana en promedio`); }
-  yield 'tc'; updTc();
 }
+
 
 /* ---- Creatividad: la guía de decisiones creativas ----
    Lee las publicaciones que pide el centro de control (periodo, pauta y filtros), sin Stories. Cada publicación se compara con lo normal de su propia red y formato (o.ix para interacción, o.vx para retención),
@@ -1240,7 +1260,7 @@ const linkFlt = f => { const flt = {}; String(f || '').split(';').forEach(p => {
 /* Lo que una liga trae además de la vista: la pieza abierta o la tarjeta señalada */
 function linkAfter(q) { if (!q) return; if (q.k) { const o = P.find(x => pKey(x) === q.k); o ? openPost(o, null) : xpToast('La pieza de esta liga ya no está en la base', true); }
   else if (q.xl) { let t = '', ov = {}; try { t = decodeURIComponent(q.xl); ov = q.xo ? JSON.parse(decodeURIComponent(q.xo)) : {}; } catch (e) {} t && xlsGo(null, { q: t.slice(0, 2000), ov: ov && typeof ov === 'object' ? ov : {} }); }
-  else if (q.t && /^[\w-]+$/.test(q.t)) { lzFlush(); const t = odShow(document.getElementById(q.t)); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
+  else if (q.t && /^[\w-]+$/.test(q.t)) { if (S.space === 'res' && /^(pgr|rta)$/.test(q.t)) go('map'); lzFlush(); const t = odShow(document.getElementById(q.t)); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
 function linkOpen(hs) { const L = linkParse(hs); if (!L) return false; const y = +L.q.y || YEAR; if (y !== YEAR) { LK.lock = true; try { localStorage.setItem('smx-year', y); sessionStorage.setItem('smx-keep', '1'); } catch (e) {} history.replaceState(null, '', '#' + String(hs).replace(/^#/, '')); location.reload(); return true; }
   if (SH) closeSheet(); linkState(L); S.flt = linkFlt(L.q.f); { let t = ''; try { t = decodeURIComponent(L.q.lx || ''); } catch (e) {} t && LENS.from(t); } fixPt(); setPer(S.pt); setPauta(S.pauta); setSpace(S.space); scrollTo({ top: 0 }); update(); setTimeout(() => linkAfter(L.q), 60); return true; }
 const VKEY = 'smx-vistas', viewsGet = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.n && x.h) : []; } catch (e) { return []; } }, viewsSet = v => { try { localStorage.setItem(VKEY, JSON.stringify(v.slice(0, 40))); } catch (e) {} };
