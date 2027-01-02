@@ -85,13 +85,26 @@ const cpChips = c => CPDEC.map(D => `<span class="tag">${D.s}: ${cpLow(CPV[D.f][
 
 /* ---- Estudio de copy (capítulo de Creatividad): se escribe un texto y el tablero lo lee contra la historia de cada red ---- */
 const cpS = { p: -1, txt: '', txtB: '', two: false, cur: 'a', view: 'cmp', tab: 'top' }; let cpCtx = null, cpT = 0, cpH = null;
+/* ---- La nube viva (nube.js y palabras.js): se cargan al llegar a este capítulo, no al entrar ---- */
+const nubHTML = n => `
+  <h3 class="chap s12"><b>${n}</b>¿De qué hablan nuestros copys y qué palabras andan mejor?</h3>
+  <section class="tile s12" id="nu"><div class="hd"><div><div class="eyebrow" id="nuEy">Nube de copys</div><h2 id="nuTi"></h2></div><div class="hdr"></div></div><div id="nuBx"></div></section>`;
+let nubCtx = null, nubP = null, nubLd = null; const nubLoad = () => nubLd || (nubLd = smxLoad([!window.PAL && 'palabras.js', !window.NUBE && 'nube.js'].filter(Boolean)).catch(e => { nubLd = null; throw e; }));
+function updNube(c) { nubCtx = c; const b = $('#nuBx'); if (!b) return; nubLoad().then(() => PAL.poco()).then(() => { if (!b.isConnected || nubCtx !== c) return; NUBE.pon(b, c); if (nubP) { const o = nubP; nubP = null; NUBE.abre(o); } }).catch(() => { $('#nuEy').textContent = 'Nube de copys · no se pudo abrir. Revisa tu conexión y vuelve a entrar.'; }); }
+/* Llegar a la nube desde otra parte (EMA, el estudio de copy): con una palabra, un texto, una vista o solo ciertas publicaciones */
+function abreNube(o) { nubP = o; S.space === 'cre' || go('cre'); if (o.todo) { creAll = true; updCre(); } lzFlush(); const t = $('#nu'); if (!t || t.classList.contains('crOff')) { nubP = null; return xpToast('Con esta selección no hay copys para armar la nube'); } if (nubCtx) updNube(nubCtx); nubVa(); }
+/* Lo de arriba puede terminar de armarse ya en camino y empujar la nube: se corrige una vez, salvo que la persona ya haya movido la página */
+const nubVa = () => { const c = $('#nu'), t = c.previousElementSibling || c, y = () => Math.max(0, t.getBoundingClientRect().top + scrollY - ($('.ctx') ? $('.ctx').getBoundingClientRect().height + (VW < 900 ? 64 : 22) : 20));
+  const va = () => scrollTo({ top: y(), behavior: RM ? 'auto' : 'smooth' }), ya = new AbortController(); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => ya.abort(), { signal: ya.signal, passive: true }));
+  va(); setTimeout(() => { if (!ya.signal.aborted && S.space === 'cre' && Math.abs(y() - scrollY) > 12) va(); ya.abort(); }, 850); };
+
 function copyHTML(n) { return `
   <h3 class="chap s12"><b>${n}</b>¿Cómo le iría a tu copy en cada red?</h3>
   <section class="tile s12" id="ks"><div class="hd"><div><div class="eyebrow" id="ksE"></div><h2 id="ksT"></h2></div><div class="hdr"><div class="pills" id="ksN" role="group" aria-label="Red donde se va a publicar"></div></div></div>
     <div class="ksg"><div class="ksl">
         <div class="pills kvs" id="ksV" role="group" aria-label="Versión del copy" hidden><button data-v="a">Versión A</button><button data-v="b">Versión B</button></div>
         <div class="ked"><div class="kbk" id="ksK" aria-hidden="true"></div><textarea id="ksA" class="kta" maxlength="2200" spellcheck="true" placeholder="Escribe o pega aquí el copy que piensas publicar…" aria-label="Copy a revisar"></textarea></div>
-        <div class="ksm"><span id="ksC"></span><span class="ksb"><button class="klk" id="ksX" hidden>Limpiar</button><button class="klk" id="ks2">Comparar con otra versión</button></span></div>
+        <div class="ksm"><span id="ksC"></span><span class="ksb"><button class="klk" id="ksX" hidden>Limpiar</button><button class="klk" id="ksNu" hidden>Verlo en la nube</button><button class="klk" id="ks2">Comparar con otra versión</button></span></div>
         <div class="ksk"><span class="o">Apertura</span><span class="h">Hashtag</span><span class="p">Producto</span><span class="c">Llamado</span></div>
         <div class="kss" id="ksS"></div>
         <div class="note" style="margin:0">El texto se lee solo en tu navegador: no se guarda ni se envía a ningún lado.</div></div>
@@ -102,7 +115,7 @@ function wireCopy() {
   const pickNet = e => { const b = e.target.closest('[data-p]'); if (!b) return; cpS.p = +b.dataset.p; updCopy(); };
   $('#ksN').addEventListener('click', pickNet);
   ta.addEventListener('input', () => { cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = ta.value; cpEdit(); clearTimeout(cpT); cpT = setTimeout(cpRead2, 240); });
-  $('#ksX').addEventListener('click', () => { cpLoad(''); ta.focus(); });
+  $('#ksX').addEventListener('click', () => { cpLoad(''); ta.focus(); }); $('#ksNu').addEventListener('click', () => abreNube({ texto: ta.value }));
   $('#klS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cpS.tab = b.dataset.t; cpLib(); });
   /* Dos versiones: la B nace como copia de la A para ajustarla; al quitar la comparación se queda el texto que está a la vista */
   $('#ks2').addEventListener('click', () => { if (cpS.two) { if (cpS.cur === 'b') cpS.txt = cpS.txtB; cpS.two = false; cpS.cur = 'a'; } else { cpS.two = true; if (!cpClean(cpS.txtB)) cpS.txtB = cpS.txt; cpS.cur = 'b'; } cpS.view = 'cmp'; cpVer(true); });
@@ -118,7 +131,7 @@ function cpMarks(v) { const cls = new Array(v.length).fill(''), put = (a, b, c) 
   let out = '', i = 0; while (i < v.length) { let j = i; while (j < v.length && cls[j] === cls[i]) j++; out += cls[i] ? `<mark class="${cls[i]}">${esc(v.slice(i, j))}</mark>` : esc(v.slice(i, j)); i = j; } return out + '\u200b'; }
 function cpEdit() { const ta = $('#ksA'), v = ta.value, c = cpClean(v); $('#ksK').innerHTML = cpMarks(v); ta.style.height = 'auto'; ta.style.height = Math.max(168, ta.scrollHeight + 2) + 'px';
   const nh = (v.match(/#[\p{L}\p{N}_]+/gu) || []).length, ne = (v.replace(/[©®™]/g, '').match(/\p{Extended_Pictographic}/gu) || []).length;
-  $('#ksC').textContent = c ? `${fmt(c.length)} ${c.length === 1 ? 'carácter' : 'caracteres'} · ${nh} ${nh === 1 ? 'hashtag' : 'hashtags'} · ${ne} ${ne === 1 ? 'emoji' : 'emojis'}` : 'Sin texto todavía'; $('#ksX').hidden = !v; }
+  $('#ksC').textContent = c ? `${fmt(c.length)} ${c.length === 1 ? 'carácter' : 'caracteres'} · ${nh} ${nh === 1 ? 'hashtag' : 'hashtags'} · ${ne} ${ne === 1 ? 'emoji' : 'emojis'}` : 'Sin texto todavía'; $('#ksX').hidden = $('#ksNu').hidden = !v; }
 const cpX = v => (v >= 10 ? 'más de 10' : v < .05 ? '0' : v.toFixed(1)) + '×';
 const cpQuote = (o, key, extra) => { const c = cpOf(o), raw = key === 'ix' ? ['er', 'ER básico', 2] : ['vtr', 'VTR', 1], v = o[key];
   return `<article class="kqc" data-i="${o.i}"><div class="kqh"><span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}</span>${v >= .95 && v < 1.05 ? '<b class="nx">En lo normal</b>' : `<b class="${v >= 1 ? 'up' : ''}">${cpX(v)}</b>`}</div><blockquote>${esc(c.raw)}</blockquote>${extra || ''}<small>${raw[1]} ${pct(o[raw[0]], raw[2])} · ${v >= 1.05 ? 'arriba de' : v < .95 ? 'debajo de' : 'en'} lo normal de su red y formato</small><div class="tags">${[0, 4, 3].map(i => { const D = CPDEC[i]; return `<span class="tag">${D.s}: ${cpLow(CPV[D.f][c[D.f]])}</span>`; }).join('')}</div><div class="cl"><button data-use="1">Usar como base</button><button data-ficha="1">Ver datos</button>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : ''}</div></article>`; };
