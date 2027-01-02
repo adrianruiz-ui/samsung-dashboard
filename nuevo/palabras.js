@@ -176,5 +176,5 @@ window.PAL = window.PAL || (() => {
     a.sort((x, y) => x[0] - y[0]); return a.reduce((r, x) => { const u = r[r.length - 1]; u && x[0] <= u[1] ? (u[1] = Math.max(u[1], x[1])) : r.push([...x]); return r; }, []); }
   /* Cuántas publicaciones de una lista usan cada concepto y cómo les va contra lo normal de su red y formato */
   function cuenta(list, key = 'ix', f = k => /^[co]:/.test(k)) { arma(); const M = new Map(); let n = 0; list.forEach(o => { const s = de(o); if (!o.copy) return; n++; s.forEach(k => { if (!f(k)) return; let e = M.get(k); if (!e) M.set(k, e = []); e.push(o); }); }); return { n, L: [...M].map(([k, l]) => ({ ...V.get(k), n: l.length, r: median(l.map(o => o[key]).filter(v => v != null)), l })).sort((a, b) => b.n - a.n) }; }
-  return { TEMAS: TEMAS.map(t => [t[0], t[1]]), TN, W: k => V.get(k), V, de, lee, marca, frases, cuenta, fo, arma, poco };
+  return { TEMAS: TEMAS.map(t => [t[0], t[1]]), TN, W: k => V.get(k), V, de, lee, marca, frases, cuenta, fo, arma, poco, ya: () => listo };
 })();
