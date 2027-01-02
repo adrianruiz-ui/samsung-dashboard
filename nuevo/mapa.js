@@ -35,7 +35,11 @@ function buildMap() {
   ${czHTML()}
   <section class="tile s12" id="mi"><div class="hd"><div><div class="eyebrow" id="miE"></div><h2 id="miT"></h2></div></div><div class="mfx" id="miF"></div><div class="insg" id="miB"></div></section>
   <h3 class="chap s12"><b>2</b>¿Cómo queda cada rama contra el KPI?</h3>
-  <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>`;
+  <section class="tile s12" id="mr">${tileHd('<span id="mrE"></span>', 'mr')}<div class="bars" id="mrB"></div><div class="note">Toca una fila para abrir esa rama en el mapa.</div></section>
+  <h3 class="chap s12" id="pgC"><b>3</b>¿Cómo le fue a cada campaña?</h3>
+  ${pgrHTML()}
+  ${rtaHTML()}
+  ${hzCH()}`; rtaWire();
   $('#mcS').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MP.cs = b.dataset.s; mapCards(); } });
   $('#miB').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; mapFocus(b.dataset.id); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); });
   MP.csig = '';
@@ -140,7 +144,7 @@ function* updMapG() {
   const pmx = Math.max(M.meta * 1.25, ...pi.map(x => x.v));
   $('#mkBe').textContent = er ? 'Por formato' : 'Por red'; $('#mkBe').hidden = !pi.length;
   const duo = er ? opOf(vis, l => ({ v: mean(l.map(M.get)), n: l.length })) : null, rowB = (x, at) => { const few = x.n < MINN, okk = x.v >= M.meta; return `<button ${at} aria-pressed="${!!x.sel}"><span class="mn1">${x.pi != null ? pIc(x.id) : ''}${x.label}</span><b>${M.f(x.v)}</b><small class="mn3">${fmt(x.n)} ${M.unit}</small><span class="mn2 ${few ? '' : okk ? 'ok' : 'no'}">${few ? 'Pocos datos' : okk ? '✓ Cumple' : 'Debajo'}</span><span class="mtr"><u style="width:${Math.min(100, x.v / pmx * 100).toFixed(1)}%;" class="${few ? 'w' : okk ? 'y' : ''}"></u><em style="left:${(M.meta / pmx * 100).toFixed(1)}%"></em></span></button>`; };
-  $('#mkB').innerHTML = pi.map(x => rowB(x, `data-p="${x.id}"`)).join('') + (duo ? '<div class="eyebrow" style="margin:10px 0 2px">Orgánico y con pauta</div>' + duo.map((x, k) => rowB({ ...x, label: k ? 'Con pauta' : 'Orgánico' }, `data-o="${k}"`)).join('') : '') || '<div class="note">Sin datos en este corte.</div>';
+  vjH($('#mkB'), pi.map(x => rowB(x, `data-p="${x.id}"`)).join('') + (duo ? '<div class="eyebrow" style="margin:10px 0 2px">Orgánico y con pauta</div>' + duo.map((x, k) => rowB({ ...x, label: k ? 'Con pauta' : 'Orgánico' }, `data-o="${k}"`)).join('') : '') || '<div class="note">Sin datos en este corte.</div>');
   $$('#mkB [data-o]').forEach(b => b.onclick = () => qpSet(b, { n: +b.dataset.o ? 'Con pauta' : 'Orgánico', l: vis.filter(o => !!o.paid === !!+b.dataset.o), m: 'er', ey: `Feed de Instagram · ${rangeTxt(r)}${fn ? ' · ' + fn.name : ''}` }));
   $$('#mkB [data-p]').forEach(b => b.onclick = () => qpEnt(b, er ? 'f' : 'p', +b.dataset.p, { ids: pi.map(x => x.id), m: MP.mode, use: QPU[MP.mode], src: f => vis.filter(f), prv: null, per: `${rangeTxt(r)}${fn ? ' · ' + fn.name : ''}` }));
   const allVis = all.filter(o => o.w <= MP.upto), aAvg = mean(allVis.map(M.get)), N = allVis.length, mi = $('#mi');
@@ -187,6 +191,7 @@ function* updMapG() {
   $('#mrE').textContent = `${M.long} por ${H[5]} · ${rangeTxt(r)}`; bars($('#mrB'), items, { id: 'mr' + MP.hier, max: T.vmax, meta: M.meta, unit: M.unit, fmt: M.f, cap: 12, pick: (i, b) => { const id = H[3]().indexOf(i.label), tree = () => { MP.focus === i.key || mapFocus(i.key); lzFlush(); const t = $('#mp'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 130), behavior: 'smooth' }); };
     if (id < 0) return tree(); qpEnt(b, H[1], id, { ids: items.map(x => H[3]().indexOf(x.label)).filter(x => x >= 0), name: x => H[3]()[x], m: MP.mode, use: QPU[MP.mode], acts: x => x === id ? [['Ver su rama en el árbol', tree]] : [] }); } });
   head($('#mrT'), ok.length > 1 ? `${ok[0].label} va al frente con ${M.f(ok[0].v)}; ${ok[ok.length - 1].label} cierra con ${M.f(ok[ok.length - 1].v)}` : ttl); sum('mr', ok.length ? `${hits.length} de ${ok.length} cumplen` : '', hits.length === ok.length ? 'good' : hits.length ? 'flat' : 'warn');
+  yield* odRun([['pgr', () => pgrUpd(r)], ['rta', ruta], ['hzC', hzC]]);
 }
 /* Las piezas que explican la rama abierta (o todo el árbol): el contenido se ve aquí mismo. Solo se vuelven a armar cuando cambia la selección */
 function mapCards() { const c = MP.cx; if (!c || !$('#mcB')) return; const xv = c.xv || [], oth = MP.cs === 'oth' && xv.length > 0; { const b = $('#mcS button[data-s="oth"]'); b && (b.hidden = !xv.length); if (MP.cs === 'oth' && !oth) MP.cs = 'top'; }

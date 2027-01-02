@@ -44,7 +44,7 @@ const qpFol = (el, name, l, txt, ey) => { const p = PL.indexOf(name); if (p < 0)
 const QPU = { er: { f: isFeed, t: 'Feed de Instagram', s: 'Feed' }, vtr: { f: isVid, t: 'Videos de 0 a 30 s', s: '0 a 30 s' }, vt: { f: isVidAll, t: 'Todos los videos', s: 'Videos' } };
 
 /* ---- La ventana ---- */
-function qpOpen(from, q) { untip(); const want = q.items.find(x => x.k === q.at), items = q.items.filter(x => x.l.length), i0 = items.indexOf(want);
+function qpOpen(from, q) { untip(); let frR = from && from.isConnected && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if (frR && (!frR.width || frR.bottom < 0 || frR.top > VH)) frR = null; const want = q.items.find(x => x.k === q.at), items = q.items.filter(x => x.l.length), i0 = items.indexOf(want);
   if (i0 < 0) return xpToast(`Sin publicaciones en ${want ? want.n : 'este punto'} con los filtros elegidos`);
   const m0 = { n: 'basic', vt: 'vtr' }[q.m] || q.m || 'basic', nets = items.length > 1 && items.length <= 9 && items.every(x => x.ic != null), LM = VW <= 640 ? 10 : 18, st = { i: i0, nar: null, use: true, sort: m0, asc: false, dim: null, lim: LM, tab: !!q.tab, y: 0, why: !!q.why, wm: null, wd: null };
   const bld = box => { const top = SH.stack[SH.stack.length - 1], body = h('<div class="qpw"></div>'); let first = true; box.appendChild(body);
@@ -92,7 +92,7 @@ function qpOpen(from, q) { untip(); const want = q.items.find(x => x.k === q.at)
       const kS = sk === 't' ? 'basic' : sk, mxS = Math.max(0, ...l.map(o => o[kS] || 0)), KY = qpKey[sk], ls = [...l].sort((p, o) => { const y = KY(o), z = KY(p); return !st.asc ? y - z : (z < 0) - (y < 0) || z - y; }), G = $('#qpG', body), Tb = $('#qpTb', body); G.hidden = st.tab; Tb.hidden = !st.tab;
       const cards = () => { if (st.tab) { setH(Tb, postTable(ls, 200)) && wireTable(Tb); $$('tr[data-i]', Tb).forEach(r => r.addEventListener('pointerdown', () => { st.y = box.scrollTop; })); }
       else if (setH(G, ls.slice(0, st.lim).map((o, k) => qpCard(o, sk, mxS, k, q.ix)).join(''))) $$('.cc', G).forEach(k => k.addEventListener('pointerdown', () => { st.y = box.scrollTop; }));
-      const hl = new Set(WR ? WR.pieces.filter(z => z.now).map(z => String(z.o.i)) : []); $$('.cc', G).forEach(c => c.classList.toggle('whi', hl.has(c.dataset.i))); }; first && !st.y ? stage(box, [cards]) : cards();
+      const hl = new Set(WR ? WR.pieces.filter(z => z.now).map(z => String(z.o.i)) : []); $$('.cc', G).forEach(c => c.classList.toggle('whi', hl.has(c.dataset.i))); if (frR) { const r = frR, w = first0 ? (VW <= 640 ? 190 : 230) : 0; frR = null; st.y || saleDe(r, G, w); } }; const first0 = first; first && !st.y ? stage(box, [cards]) : cards();
       G.style.setProperty('--n', n > 4 && n < 8 ? n : 6); const mb = $('#qpM', body); mb.hidden = st.tab || n <= st.lim; mb.textContent = `Mostrar ${fmt(Math.min(LM, n - st.lim))} más de ${fmt(n)}`;
       $('#qpA', body).hidden = !x.acts.length; $('#qpA', body).innerHTML = x.acts.map((y, i) => `<button data-a="${i}">${esc(typeof y[0] === 'function' ? y[0]() : y[0])}</button>`).join('');
       sgDom($('#qpL', body)); if (first) { first = false; if (st.y) { box.scrollTop = st.y; st.y = 0; } } };
@@ -109,7 +109,7 @@ function qpOpen(from, q) { untip(); const want = q.items.find(x => x.k === q.at)
       if (t.g != null) return step(+t.g - st.i); if (t.d && b.closest('.qpn')) return step(+t.d); if (t.s && b.closest('#qpS')) { if (st.sort === t.s) st.asc = !st.asc; else { st.sort = t.s; st.asc = false; } st.lim = LM; return trv($(st.tab ? '#qpTb' : '#qpG', body), st.tab ? 'tbody tr' : '.cc', paint); } if (t.v0 != null) { st.tab = !!+t.v0; return paint(); } if (b.id === 'qpM') { st.lim += LM; return paint(); }
       if (t.u) { st.use = t.u === '1'; st.nar = null; return paint(); } if (t.dm) { st.dim = t.dm; return paint(); }
       if (t.a) { const [, f, keep] = it().acts[+t.a]; if (keep) { f(); return paint(); } closeSheet(); return setTimeout(f, 60); }
-      if (t.v != null && b.closest('#qpD')) { untip(); const dm = ($('#qpD [data-dm][aria-pressed="true"]', body) || { dataset: {} }).dataset.dm, v = +t.v; st.nar = st.nar && st.nar.d === dm && st.nar.v === v ? null : { d: dm, v }; st.lim = LM; paint(); } };
+      if (t.v != null && b.closest('#qpD')) { untip(); frR = b.getBoundingClientRect(); const dm = ($('#qpD [data-dm][aria-pressed="true"]', body) || { dataset: {} }).dataset.dm, v = +t.v; st.nar = st.nar && st.nar.d === dm && st.nar.v === v ? null : { d: dm, v }; st.lim = LM; paint(); } };
     body.onpointerover = e => { const b = e.target.closest('#qpD [data-t]'); if (!b) return e.target.closest('#qpD') && untip(); const r = b.getBoundingClientRect(); tip(`<b>${esc(b.dataset.t)}</b><small>${esc(b.dataset.s)}</small>`, r.left + r.width / 2, r.top); }; body.onpointerleave = untip;
     paint(); if (st.why) { if (window.EMAW) EMAW.split($('#qpW', body)); else { st.why = false; why(); } } };
   openSheet(from, bld, items[i0].cr, { w: 1340, h: 960, dk: 1 }); }

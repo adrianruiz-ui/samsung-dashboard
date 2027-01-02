@@ -1,9 +1,9 @@
 /* ===== Vistas ===== */
 const main = $('#main');
-main.addEventListener('click', e => { const ex = e.target.closest('.emxA'); if (ex) { e.stopPropagation(); return void exGo(ex.closest('.tile')); } const g = e.target.closest('[data-mem]'); if (g) { e.stopPropagation(); return void (window.EMAR ? Promise.resolve() : smxLoad('memoria.js')).then(() => EMAR.open(g)); } const b = e.target.closest('[data-why]'); if (!b) return; e.stopPropagation(); qpAll(b, b.dataset.why, range(), prevRange(), true); });
+main.addEventListener('click', e => { { const f = e.target.closest('.tile>.srcb'); if (f) { e.stopImmediatePropagation(); return void infOn(f); } } const ex = e.target.closest('.emxA'); if (ex) { e.stopPropagation(); return void exGo(ex.closest('.tile')); } const g = e.target.closest('[data-mem]'); if (g) { e.stopPropagation(); return void (window.EMAR ? Promise.resolve() : smxLoad('memoria.js')).then(() => EMAR.open(g)); } const b = e.target.closest('[data-why]'); if (!b) return; e.stopPropagation(); qpAll(b, b.dataset.why, range(), prevRange(), true); });
 /* EMA explica cualquier gráfica (explica.js): su símbolo va en la esquina de estas tarjetas, siempre junto a los tres puntos. Se pone al armar el espacio, antes de pintar, para que nada se recorra.
    Una tarjeta nueva entra aquí y en READ de explica.js. Mientras alguien no lo ha usado nunca, el de la primera tarjeta dice «Explícame» */
-const EXI = new Set('kE kV gr fm pl cm sg tb pz wk rt mzI av ex hm mzV mzR rta pgr mzN cd ca tc cr wl cu cw ax gp cx ob rc sgI sgS sgX sgW dg sl ks kl pb hy mp mk mi mr mc cz q1 q2 lb q3'.split(' '));
+const EXI = new Set('kE kV gr fm pl cm sg tb pz wk rt mzI av ex hm mzV mzR rta pgr mzN cd ca tc cr wl cu cw ax gp cx ob rc sgI sgS sgX sgW dg sl ks kl pb hy mp mk mi mr mc cz q1 q2 lb q3 hzS hzV hzM hzG hzC'.split(' '));
 const exId = t => t.id || (($(':scope > .hd h2', t) || {}).id || '').replace(/T$/, '');
 let exNew = false; try { exNew = !localStorage.getItem('smx-ex'); } catch (e) {}
 function exDeco() { if (EMPTY || S.space === 'rep' || S.space === 'his') return; $$('.tile', main).forEach(t => { if ($('.emxA', t)) return; const id = exId(t); if (!EXI.has(id) && !/^dc-/.test(id)) return; const hd = $(':scope > .hd', t); if (!hd) return; let hr = $(':scope > .hdr', hd); if (!hr) { hr = document.createElement('div'); hr.className = 'hdr'; hd.appendChild(hr); const m = $(':scope > .more', hd); m && hr.appendChild(m); }
@@ -288,7 +288,7 @@ function cvHTML(o, name, sub) { const em = embedOf(o), cp = String(o.copy || '')
    Aquí solo se guarda y se lee la lista (localStorage «smx-fijadas», en este navegador). La respuesta la calcula ask.js con la base del momento,
    con el periodo, la pauta y los filtros del centro de control en todo lo que la pregunta no fija. El motor se carga en un rato libre. */
 const pinList = () => { try { const a = JSON.parse(localStorage.getItem('smx-fijadas') || '[]'); return Array.isArray(a) ? a.filter(z => z && Array.isArray(z.chain) && z.chain.length).slice(0, 6) : []; } catch (e) { return []; } };
-const pinsHTML = n => { const a = pinList(); return a.length ? `<h3 class="chap s12"><b>${n}</b>Lo que fijaste desde Pregúntale</h3>` + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»${p.ed ? `, con ${esc(p.ed)}` : ''}</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') : ''; };
+const pinsHTML = () => { const a = pinList(); return a.length ? dwr('dPn', 'Lo que fijaste desde Pregúntale', 1) + a.map((p, i) => `<section class="tile s6 pnT" data-pin="${i}"><div class="hd"><div><div class="eyebrow">Pregunta fijada</div><h2>${esc(p.chain[p.chain.length - 1])}</h2></div></div><div class="pnB"><div class="note">Leyendo la base completa…</div></div><div class="pnF"><span title="${esc(p.chain.join(' → '))}">«${esc(p.chain.join(' → '))}»${p.ed ? `, con ${esc(p.ed)}` : ''}</span><button class="lnk" data-pa="open">Abrir en Pregúntale</button><button class="lnk" data-pa="rm" aria-label="Quitar esta pregunta de Hoy">Quitar</button></div></section>`).join('') + dwe : ''; };
 let pinRun = 0;
 function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const a = pinList(), my = ++pinRun;
   restRun(() => { if (my !== pinRun) return;
@@ -296,33 +296,39 @@ function updPins() { const ts = $$('.pnT', main); if (!ts.length) return; const 
       try { const o = await askPins.render(p); if (my !== pinRun || !t.isConnected) return; $('.eyebrow', t).textContent = o.ey; head($('h2', t), o.title); $('.pnB', t).innerHTML = o.html; t._list = o.list; }
       catch (e) { $('.pnB', t).innerHTML = '<div class="note">No se pudo leer la base para esta pregunta.</div>'; } } }).catch(() => { askReady = null; }); }, { timeout: 1500 }); }
 window.pinsChanged = () => { if (S.space === 'hoy') { built = ''; update(); } };
+let HMAS = false;
 function buildHoy() {
   main.className = 'grid'; main.innerHTML = `
   <section class="eaA s12" id="ea" role="note" aria-label="Aviso de EMA" hidden></section>
   <section class="rel s12 cl" id="rl"><div class="eyebrow" id="rlE"></div><button class="lnk" id="rlC">Copiar relato</button><p class="relp" id="rlP"></p><button class="lnk" id="rlM" aria-expanded="false">Leer completo</button></section>
-  <h3 class="chap s12"><b>1</b>¿Cumplimos las metas?</h3>
+  <h3 class="chap s12" id="h1"><b>1</b>Qué pasó</h3>
   ${wstHTML()}
-  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE', 'er')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
-  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV', 'vtr')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><div class="note gap"></div></section>
+  <section class="tile s6" id="kE">${tileHd(term('ER básico') + ' · feed de Instagram', 'kE', 'er')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><details class="mas"><summary>Más datos</summary><div class="stats s2"></div><div class="note gap"></div></details></section>
+  <section class="tile s6" id="kV">${tileHd(term('VTR') + ' · videos de 0 a 30 s', 'kV', 'vtr')}<div class="row"><div class="big"><span class="roll"></span><small>%</small></div><span class="pill"></span><div class="kg"></div></div><div class="chart"></div><div class="stats"></div><details class="mas"><summary>Más datos</summary><div class="stats s2"></div><div class="note gap"></div></details></section>
+  ${dwr('dGr', 'Cuántas publicaciones llegan a la meta')}
   <section class="tile s12" id="gr"><div class="hd"><div><div class="eyebrow" id="grEy"></div><h2 id="grT"></h2></div></div><div class="wfs" id="grB"></div></section>
-  <h3 class="chap s12"><b>2</b>¿Dónde se gana y dónde se pierde la meta?</h3><p class="brg s12" id="bg2"></p>
+  ${dwr('dCm', '<span id="cmQt">Qué cambió contra el periodo anterior</span>')}<p class="brg s12" id="bg3"></p>
+  <section class="tile s12" id="cm">${tileHd('<span id="cmEy"></span>', 'cm', 'mem')}<div class="cmp" id="cmB"></div><div class="find" id="cmF"></div><div class="cmn" id="cmN"></div></section>
+  ${dwr('dSe', 'Seguidores de las cuentas')}
+  <section class="tile s12" id="sg">${tileHd('Seguidores ganados por las cuentas', 'sg')}<div class="big" style="font-size:36px"><span id="sgN">0</span></div><div class="note" id="sgS"></div><div class="eyebrow" id="sgE" style="margin-top:6px"></div><div class="sgl" id="sgL"><div class="note">Leyendo la captura de seguidores…</div></div></section>
+  <h3 class="chap s12" id="h2"><b>2</b>Por qué</h3><p class="brg s12" id="bg2"></p>
   <section class="tile s6" id="fm">${tileHd(term('ER básico') + ' por formato · Instagram', 'fm')}<div class="bars" id="fmB"></div><div class="fmi" id="fmI"></div><div class="find" id="fmF"></div></section>
   <section class="tile s6" id="pl">${tileHd(term('VTR') + ' por red · videos de 0 a 30 s', 'pl')}<div class="bars" id="plB"></div><div class="find" id="plF"></div></section>
-  <h3 class="chap s12" id="cmQ"><b>3</b>¿Qué cambió contra el periodo anterior?</h3><p class="brg s12" id="bg3"></p>
-  <section class="tile s7" id="cm">${tileHd('<span id="cmEy"></span>', 'cm', 'mem')}<div class="cmp" id="cmB"></div><div class="find" id="cmF"></div><div class="cmn" id="cmN"></div></section>
-  <section class="tile s5" id="sg">${tileHd('Seguidores ganados por las cuentas', 'sg')}<div class="big" style="font-size:36px"><span id="sgN">0</span></div><div class="note" id="sgS"></div><div class="eyebrow" id="sgE" style="margin-top:6px"></div><div class="sgl" id="sgL"><div class="note">Leyendo la captura de seguidores…</div></div></section>
-  <h3 class="chap s12"><b>4</b>¿Qué piezas lo explican?</h3><p class="brg s12" id="bg4"></p>
-  <section class="tile s12" id="tb"><div class="hd"><div><div class="eyebrow">Los 5 contenidos más altos y los 5 más bajos del periodo · sin Stories, porque no generan link</div><h2 id="tbT"></h2></div><div class="hdr"><div class="pills" id="tbM" role="group" aria-label="Indicador"><button data-m="er" aria-pressed="true">Por interacción (ER básico)</button><button data-m="vtr" aria-pressed="false">Por retención (VTR)</button></div></div></div>
+  <p class="brg s12" id="bg4"></p>
+  <section class="tile s12" id="tb"><div class="hd"><div><div class="eyebrow">Los 5 contenidos que más rebasan lo normal de su red y formato, y los 5 que más se alejan · sin Stories</div><h2 id="tbT"></h2></div><div class="hdr"><div class="pills" id="tbM" role="group" aria-label="Indicador"><button data-m="er" aria-pressed="true">Por interacción (ER básico)</button><button data-m="vtr" aria-pressed="false">Por retención (VTR)</button></div></div></div>
     <div class="fanP" id="tbP"><div class="fanH"><div class="tbh"><i>▲</i><b>Los que mejor funcionaron</b><span id="tbAs"></span></div><div class="ccs" id="tbA"></div><div class="fanR" id="tbAr" hidden></div></div>
     <div class="fanH"><div class="tbh lo"><i>▼</i><b>Los que menos funcionaron</b><span id="tbBs"></span></div><div class="ccs" id="tbB"></div><div class="fanR" id="tbBr" hidden></div></div></div>
     <div class="find" id="tbF"></div><div class="note" id="tbN"></div></section>
+  <h3 class="chap s12" id="h3"><b>3</b>Qué hacer</h3><p class="brg s12" id="bgZ"></p>
   <section class="tile s12" id="inv" aria-label="EMA investigó un caso" hidden></section>
-  ${pinsHTML(5)}<h3 class="chap s12"><b>${pinList().length ? 6 : 5}</b>Entonces, ¿qué hay que atender?</h3><p class="brg s12" id="bgZ"></p>
   <section class="tile s12" id="qj" role="note" aria-label="Quejas de servicio en los comentarios" hidden></section>
+  ${pinsHTML()}
   <section class="s12" id="fx"><div class="fxh"><span id="fxR"></span></div><div class="fxs" id="fxB"></div></section>
   <section class="tile s12" id="nx" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px"><div class="nxc"><div class="eyebrow">Siguiente paso</div><h2>¿Qué decisiones creativas están detrás de estos números?</h2><p class="note" id="nxS" hidden></p></div><button class="btn" id="goCre">Abrir Creatividad</button></section>`;
   $('#goCre').addEventListener('click', () => go('cre')); wstWire();
-  { const P0 = $('#rlP'), jump = a => { if (a.dataset.c === 'cre') return go('cre'); lzFlush(); const c = $$('.chap', main)[+a.dataset.c]; c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: RM ? 'auto' : 'smooth' }); };
+  /* «Más datos» abre a la vez en las dos tarjetas, para que sigan parejas */
+  $$('.mas', main).forEach((d, i, a) => { if (HMAS) d.open = true; $('summary', d).addEventListener('click', e => { e.preventDefault(); HMAS = !HMAS; a.forEach(x => x.open = HMAS); HMAS && !RM && a.forEach(x => [...x.children].slice(1).forEach(c => c.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: OE }))); }); });
+  { const P0 = $('#rlP'), jump = a => { if (a.dataset.c === 'cre') return go('cre'); lzFlush(); const c = odShow(a.dataset.c); c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: RM ? 'auto' : 'smooth' }); };
     P0.addEventListener('click', e => { const a = e.target.closest('a[data-c]'); a && jump(a); }); P0.addEventListener('keydown', e => { const a = e.target.closest('a[data-c]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump(a); } });
     $('#rlM').addEventListener('click', e => { const on = $('#rl').classList.toggle('cl'); e.currentTarget.textContent = on ? 'Leer completo' : 'Leer menos'; e.currentTarget.setAttribute('aria-expanded', !on); });
     $('#rlC').addEventListener('click', () => { const t = ('Samsung MX · ' + ($('#rlE').dataset.per || '')) + '\n\n' + (P0._txt || ''); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => xpToast('Relato copiado: pégalo donde lo necesites'), () => xpToast('No se pudo copiar el relato', 1)); }); }
@@ -366,7 +372,7 @@ const KWK = { p: null, m: {} };
 function kpi(id, o) {
   const el = $('#' + id), r = range(), pr = prevRange(), cur = o.of(pool(r)), prev = pr ? o.of(pool(pr)) : null, yr = poolSkip([DOTW0, LAST], '_'); let wk;
   { if (KWK.p !== P) { KWK.p = P; KWK.m = {}; } const k = [id, DOTW0, LAST, S.pauta, JSON.stringify(S.flt)].join('|'), byW = {}; wk = KWK.m[k]; if (!wk) { if (Object.keys(KWK.m).length > 40) KWK.m = {}; wk = KWK.m[k] = {}; yr.forEach(p => (byW[p.w] || (byW[p.w] = [])).push(p)); for (let w = DOTW0; w <= LAST; w++) { const x = o.of(byW[w] || []); wk[w] = { v: x.v, n: x.n }; } } }
-  if (o.need && !o.need()) { const q = $('.opr', el); q && (q.hidden = true); $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.gap', el).textContent = ''; $('.kg', el).innerHTML = ''; $('.kg', el).dataset.g = ''; return; }
+  if (o.need && !o.need()) { const q = $('.opr', el); q && (q.hidden = true); $('.roll', el).textContent = '—'; $('.roll', el).dataset.len = ''; $('.pill', el).className = 'pill flat'; $('.pill', el).textContent = 'No aplica'; head($('#' + id + 'T'), o.naTxt); $('.chart', el).innerHTML = `<div class="empty"><b>${o.naTxt}</b>Quita el filtro de red para ver este indicador.</div>`; $('.chart', el).dataset.sig = ''; $('.stats', el).innerHTML = ''; $('.mas', el).hidden = true; $('.kg', el).innerHTML = ''; $('.kg', el).dataset.g = ''; return; }
   opRow(el, id, pool(r), o.of, o);
   const ok = cur.v != null && cur.v >= o.meta, st = cur.v == null ? 'na' : ok ? 'good' : 'warn', pill = $('.pill', el);
   if (cur.v == null) { $('.roll', el).dataset.len = ''; $('.roll', el).textContent = '—'; } else roll($('.roll', el), cur.v.toFixed(2));
@@ -382,10 +388,11 @@ function kpi(id, o) {
     dotCols($('.chart', el), cols, { span: spn(pc, l), sig: id + 'P' + S.pt + (S.pt === 'w' ? S.end : r.ms.join('.')) + JSON.stringify(S.flt) + S.pauta + cols.map(c => (c.v == null ? 'x' : c.v.toFixed(1)) + '.' + Math.min(c.n, 2)).join(','), gid: id + 'c', meta: o.meta, max: o.max, unit: o.unit, aria: o.aria.replace('por semana', 'por ' + pc.unit + ' del periodo elegido') }); }
   const hit = cur.a.filter(v => v >= o.meta).length, wks = []; for (let w = Math.max(DOTW0, r[1] - 11); w <= r[1]; w++) wks.push(!wk[w] ? null : wk[w].v);
   const d = prev && prev.v != null && cur.v != null ? cur.v - prev.v : null;
-  $('.stats', el).innerHTML = `<div class="stat"><span>${o.unit[0].toUpperCase() + o.unit.slice(1)}</span><b>${fmt(cur.n)}</b></div>${o.extra ? (x => (Array.isArray(x[0]) ? x : [x]).map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''))(o.extra(pool(r))) : ''}
-   ${pr ? `<div class="stat"><span>Contra ${rangeTxt(pr)}</span><b>${d == null ? '—' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + ' pts'}</b></div>` : ''}
-   <div class="srow"><div class="ringw"><span class="rg0"></span><div class="stat"><span>Llegan a la meta</span><b>${cur.n ? `${fmt(hit)} de ${fmt(cur.n)}` : '—'}</b></div></div>
-   <div class="stat"><span>Últimas ${wks.length} semanas · la raya es la meta</span><div class="streak" style="--n:${wks.length}" role="img" aria-label="${wks.filter(x => x != null && x >= o.meta).length} de ${wks.length} semanas con meta cumplida">${wks.map(x => `<i class="${x == null ? 'z' : x >= o.meta ? 'y' : ''}" style="--h:${x == null ? 3 : Math.max(3, Math.min(26, x / o.meta * 13)).toFixed(1)}px"></i>`).join('')}<span>${wks.filter(x => x != null && x >= o.meta).length} de ${wks.length} cumplen</span></div></div></div>`;
+  const sT = (a, b) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`;
+  $('.stats', el).innerHTML = sT(o.unit[0].toUpperCase() + o.unit.slice(1), fmt(cur.n)) + (pr ? sT('Contra ' + rangeTxt(pr), d == null ? '—' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + ' pts') : '') + `<div class="ringw"><span class="rg0"></span>${sT('Llegan a la meta', cur.n ? `${fmt(hit)} de ${fmt(cur.n)}` : '—')}</div>`;
+  $('.mas', el).hidden = false;
+  $('.s2', el).innerHTML = `${o.extra ? (x => (Array.isArray(x[0]) ? x : [x]).map(x => sT(x[0], x[1])).join(''))(o.extra(pool(r))) : ''}
+   <div class="stat"><span>Últimas ${wks.length} semanas · la raya es la meta</span><div class="streak" style="--n:${wks.length}" role="img" aria-label="${wks.filter(x => x != null && x >= o.meta).length} de ${wks.length} semanas con meta cumplida">${wks.map(x => `<i class="${x == null ? 'z' : x >= o.meta ? 'y' : ''}" style="--h:${x == null ? 3 : Math.max(3, Math.min(26, x / o.meta * 13)).toFixed(1)}px"></i>`).join('')}<span>${wks.filter(x => x != null && x >= o.meta).length} de ${wks.length} cumplen</span></div></div>`;
   ring($('.rg0', el), cur.n ? hit / cur.n : 0, id + 'ring');
   $('.gap', el).textContent = (cur.v == null ? '' : ok ? `Margen sobre la meta: ${diff.toFixed(2)} puntos. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo.` : `Lo que falta: ${Math.abs(diff).toFixed(2)} puntos de promedio. ${fmt(cur.n - hit)} de ${fmt(cur.n)} ${o.unit} quedaron debajo de ${o.meta}%.`);
 }
@@ -396,19 +403,19 @@ function* updHoyG() {
   const A = l => ({ n: l.length, reach: l.reduce((s, o) => s + o.reach, 0), basic: l.reduce((s, o) => s + o.basic, 0), vtr: vtrOf(l).v, er: erOf(l).v });
   const M = [['Interacciones básicas', 'basic', fmt], ['ER básico · feed de Instagram', 'er', pct], ['Alcance', 'reach', fmt], ['Publicaciones', 'n', fmt], ['VTR 0 a 30 s', 'vtr', pct]];
   const cmA = prv ? A(cur) : null, cmB = prv ? A(prv) : null; if (prv) { RL.up = RL.dn = 0; M.forEach(m => { const x = cmA[m[1]], y = cmB[m[1]], d = x != null && y ? (x - y) / y * 100 : null; d > 0 ? RL.up++ : d < 0 && RL.dn++; }); }
-  if (!prv) RL.qt = qtA(A); { const e = $('#cmQ').lastChild, x = prv ? '¿Qué cambió contra el periodo anterior?' : '¿Cómo se movió el año?'; if (e.data !== x) e.data = x; }
+  if (!prv) RL.qt = qtA(A); { const e = $('#cmQt'), x = prv ? 'Qué cambió contra el periodo anterior' : 'El año, trimestre por trimestre'; if (e.textContent !== x) e.textContent = x; }
   /* Pide atención: máximo tres */
   const al = [], er = erOf(cur), vt = vtrOf(cur);
   if (er.v != null && er.v < META.er && (!S.flt.p || fHas('p', IG))) al.push(['!', `ER de feed en ${pct(er.v)}, debajo de la meta`, `Faltan ${(META.er - er.v).toFixed(2)} puntos para llegar a ${META.er}%, con ${er.n} posts de feed.`, 'Ver los posts de feed', e => goDet('kE', e)]);
   if (vt.v != null && vt.v < META.vtr) al.push(['!', `VTR en ${pct(vt.v)}, debajo de la meta`, `Debajo de la meta de 25% con ${vt.n} videos de 0 a 30 s.`, 'Ver los videos', e => goDet('kV', e)]);
-  const low = PL.map((name, p) => ({ name, ...vtrOf(pool(r, o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { lzFlush(); const t = $('#pl'); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
+  const low = PL.map((name, p) => ({ name, ...vtrOf(pool(r, o => o.p === p)) })).filter(x => x.n >= MINN && x.v < META.vtr); if (low.length) al.push(['!', `${low.map(x => x.name).join(', ').replace(/, ([^,]*)$/, (m, a) => (/^I/.test(a) ? ' e ' : ' y ') + a)} debajo de 25% de VTR`, low.map(x => `${x.name} ${pct(x.v, 1)} con ${x.n} videos`).join(' · '), 'Ver VTR por red', () => { lzFlush(); const t = odShow($('#pl')); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }]);
   const quiet = PL.filter((n, p) => (!S.flt.p || fHas('p', p)) && !pool(r, o => o.p === p).length); if (quiet.length && S.pt !== 'y') al.push(['!', `Sin publicaciones en ${quiet.slice(0, 3).join(', ')}${quiet.length > 3 ? ' y ' + (quiet.length - 3) + ' más' : ''}`, `En ${rangeTxt(r)} no hay posts registrados en ${quiet.length === 1 ? 'esa red' : 'esas redes'}.`, 'Revisar en Control', () => go('ctl')]);
   const bad = cur.filter(o => o.vtr > 100).length; if (bad) al.push(['!', `${bad} ${bad === 1 ? 'video' : 'videos'} con VTR mayor a 100%`, 'Conviene revisar la captura antes de reportar.', 'Abrir Control', () => go('ctl')]);
   /* Barras */
   const byF = (l, f) => erOf(l.filter(o => o.f === f)), ig = pool(r, o => o.p === IG), igP = pr ? pool(pr, o => o.p === IG) : null;
   const fi = FM.map((n, f) => ({ key: n, id: f, label: n, sel: fHas('f', f), ...byF(ig, f), prev: igP ? byF(igP, f).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
   const pi = PL.map((n, p) => ({ key: n, id: p, label: n, color: PCOL[p], pi: p, sel: fHas('p', p), ...vtrOf(pool(r, o => o.p === p)), prev: pr ? vtrOf(pool(pr, o => o.p === p)).v : null })).filter(x => x.n).sort((a, b) => b.v - a.v);
-  const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, base = pool(r, o => o.f !== STORIES && o.link && (isE ? o.er != null && o.er <= 100 && o.reach >= 1000 : o.vtr != null && o.dur > 0 && o.vtr <= 100)).sort((x, y) => get(y) - get(x));
+  const isE = tbM === 'er', get = o => isE ? o.er : o.vtr, /* Top justo: cada pieza se mide contra lo normal de su misma red y formato, así un Short no le gana a un carrusel solo por ser Short. El ER o VTR real va siempre a la vista */ nx = o => isE ? o.ix : o.vx, base = pool(r, o => o.f !== STORIES && o.link && nx(o) != null && (isE ? o.er <= 100 && o.reach >= 1000 : o.dur > 0 && o.vtr <= 100)).sort((x, y) => nx(y) - nx(x) || (get(x) ? 0 : x.reach - y.reach));
     const odd = isE ? pool(r, o => o.f !== STORIES && o.link && o.er > 100 && o.reach >= 1000).length : 0, k = Math.min(5, Math.floor(base.length / 2)) || Math.min(5, base.length), top = base.slice(0, k), bot = base.length > k ? base.slice(-Math.min(k, base.length - k)).reverse() : [];
   RL.top = top[0]; RL.isE = isE;
   yield; rd(wkStrip); yield; const rlGo = () => relato(r, pr, cur, er, vt, al, fi, pi, RL); rlGo(); emaAviso();
@@ -417,6 +424,48 @@ function* updHoyG() {
   kpi('kE', { k: 'er', of: erOf, meta: META.er, max: 14, unit: 'posts de feed', aria: 'ER básico promedio por semana contra la meta de 5%', need: () => !S.flt.p || fHas('p', IG), naTxt: 'La meta de ER aplica solo a Instagram', extra: l => { const a = l.filter(isFeed), v = ervOf(l), q = a.filter(o => o.erl != null).map(o => o.erl); return [[term('ER con views'), v.t], ...(v.d ? [['ER con views · la de en medio', v.d]] : []), [term('ER LAO'), q.length ? pct(mean(q)) : '—']]; } });
   yield 'kV';
   kpi('kV', { k: 'vtr', of: vtrOf, meta: META.vtr, max: 70, unit: 'videos', aria: 'VTR promedio por semana contra la meta de 25%', extra: l => { const a = l.filter(isVidAll).map(o => o.vtr); return ['VTR total · todos los videos', a.length ? pct(mean(a)) : '—']; } });
+  yield 'fm';
+  bars($('#fmB'), fi, { id: 'fm', none: pendN(cur, 'er') ? '<div class="empty"><b>Sin métricas todavía</b>Las publicaciones ya están registradas; aquí aparecen cuando se capturen sus resultados.</div>' : '', max: 10, meta: META.er, fmt: v => pct(v), pick: (i, b) => qpEnt(b, 'f', i.id, { ids: fi.map(x => x.id), m: 'er', use: QPU.er, and: o => o.p === IG, sub: ' en Instagram' }) });
+  { const ok = fi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.er), tot = fi.reduce((a, x) => a + x.n, 0), big = [...fi].sort((a, b) => b.n - a.n)[0]; sum('fm', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
+    find('fm', big ? `${big.label} es el formato que más pesa` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} posts de feed (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v)}. Lo que pase ahí mueve el promedio de la cuenta.` : ''); }
+  { const q = fi.map(x => ({ ...x, b: ig.filter(o => o.f === x.id).reduce((a, o) => a + (o.basic || 0), 0) })).sort((a, b) => b.b - a.b), tot = q.reduce((a, x) => a + x.b, 0), mx = Math.max(1, ...q.map(x => x.b));
+    setH($('#fmI'), q.length && tot ? `<div class="eyebrow">Interacciones básicas por formato · ${fmt(tot)} en el feed</div>${q.map(x => `<div class="lbl3"><span>${esc(x.label)}</span><i class="lvb"><i style="width:${(x.b / mx * 100).toFixed(1)}%;background-color:var(--ink2)"></i></i><b>${fmt(x.b)}</b><small>${shareTxt(x.b / tot)}</small></div>`).join('')}` : ''); }
+  head($('#fmT'), story(fi, META.er, 'formato', 'formatos', pendN(cur, 'er') ? 'Los posts de feed todavía no tienen métricas' : 'Sin posts de feed en el periodo'));
+  yield 'pl';
+  const vK = pi.length === 1 ? cutOf(pool(r, isVid), ['f', 'c', 'sc', 'pr'])[0] : null, vN = HX_CUT[vK || 'p'], vWho = vK ? cutWho(pool(r, isVid)) : '', vG = k => { const g = {}; pool(r, isVid).forEach(o => cutNA(k, o[k]) || (g[o[k]] = (g[o[k]] || 0) + 1)); return Object.keys(g).map(Number).sort((a, b) => g[b] - g[a]).slice(0, 8); };
+  const vi = vK ? vG(vK).map(v => ({ key: vK + v, id: v, label: FL[vK][1][v], sel: fHas(vK, v), ...vtrOf(pool(r, o => o[vK] === v)), prev: pr ? vtrOf(pool(pr, o => o[vK] === v)).v : null })).sort((a, b) => b.v - a.v) : pi;
+  { const e = $('#pl .eyebrow'), t = ` por ${vN[0]} · ${vWho ? vWho + ' · ' : ''}videos de 0 a 30 s`, n = e && e.lastChild; n && n.nodeType === 3 && n.data !== t && (n.data = t); }
+  bars($('#plB'), vi, { id: 'pl', none: pendN(cur, 'vtr') ? '<div class="empty"><b>Sin métricas todavía</b>Las publicaciones ya están registradas; aquí aparecen cuando se capturen sus resultados.</div>' : '', max: 100, meta: META.vtr, unit: 'videos', fmt: v => pct(v, 1), pick: (i, b) => qpEnt(b, vK || 'p', i.id, { ids: vi.map(x => x.id), m: 'vtr', use: QPU.vtr }) });
+  { const ok = vi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.vtr), tot = pool(r, isVid).length, big = [...vi].sort((a, b) => b.n - a.n)[0]; sum('pl', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
+    find('pl', big ? `${big.label} concentra más videos` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} videos de 0 a 30 s (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v, 1)}.` : ''); }
+  head($('#plT'), story(vi, META.vtr, vN[0], vN[1], pendN(cur, 'vtr') ? 'Los videos de 0 a 30 s todavía no tienen métricas' : 'Sin videos de 0 a 30 s en el periodo'));
+  yield 'tb';
+  /* Top y bottom de contenidos por ER o VTR; cada tarjeta muestra el contenido desde su link */
+  {
+    const nT = o => `${hsUp(xN(nx(o)))} lo normal de ${FM[o.f]} en ${PL[o.p]}`, say = o => isE ? `${fmt(o.basic)} ${o.basic === 1 ? 'interacción básica' : 'interacciones básicas'} con ${fmt(o.reach)} de alcance.` : `En promedio se vio ${Math.round(o.vtr)}% del video, que dura ${Math.round(o.dur)} s.`;
+    const card = (o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}
+      <div class="cmv"><span class="crk">${i + 1}</span><b>${pct(get(o), isE ? 2 : 1)}</b><span>${isE ? 'ER básico' : 'VTR'}</span></div><p>${nT(o)}. ${say(o)}</p><small>${pIc(o.p)}${PL[o.p]} · ${FM[o.f]} · ${o.d}${DB.c[o.c] && DB.c[o.c] !== 'NA' ? ' · ' + esc(DB.c[o.c]) : ''}</small><div class="cl"><a href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${PL[o.p]}">Abrir ↗</a><button data-ficha="1">Ver datos</button></div></article>`;
+    const nA = setH($('#tbA'), top.map(card).join('') || '<div class="note">No hay contenidos con link y datos suficientes en este periodo.</div>'), nB = setH($('#tbB'), bot.map(card).join(''));
+    $$('#tbM button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === tbM)); $('#tbAs').textContent = top.length ? 'arriba de lo normal de su red y formato' : ''; $('#tbBs').textContent = bot.length ? 'debajo de lo normal' : ''; $$('#tb .tbh.lo').forEach(x => x.hidden = !bot.length);
+    $$('#tb .cc').forEach(c => { if (c._w) return; c._w = 1; const o = P[+c.dataset.i]; c.addEventListener('click', e => ccHit(e) && !c.parentNode.classList.contains('fan') && openPost(o, c)); });
+    /* Con espacio, los dos grupos quedan frente a frente, cada uno en su abanico y con la lectura de la pieza elegida debajo */
+    if (nA || nB || !$('#tbA')._f) { const half = { wrap: $('#tbP'), w: w => (w - 32) / 2, ok: top.length > 2 && bot.length > 2 }, rdg = o => { const nm = DB.c[o.c] && DB.c[o.c] !== 'NA' ? DB.c[o.c] : wkTxt(o.w), v = get(o), mt = isE ? META.er : META.vtr; return `<div class="eyebrow">${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.d} · ${o.paid ? 'con pauta' : 'orgánico'}</div><h3>${esc(nm)}</h3><div class="fanV"><b class="${v >= mt ? 'ok' : ''}">${pct(v, isE ? 2 : 1)}</b><span>${isE ? 'ER básico' : 'VTR'} · ${nT(o).replace(/^./, c => c.toLowerCase())}<small>${say(o)}</small></span></div><div class="fanA"><button class="btn" data-o="${o.i}">Ver la ficha completa</button><a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir en ${PL[o.p]} ↗</a></div>`; };
+      fan($('#tbA'), $('#tbAr'), top, rdg, half); fan($('#tbB'), $('#tbBr'), bot, rdg, half); }
+    const mode = l => { const m = {}; l.forEach(o => { const key = `${FM[o.f]} de ${PL[o.p]}`; m[key] = (m[key] || 0) + 1; }); return Object.entries(m).sort((x, y) => y[1] - x[1])[0]; }, mt = top.length ? mode(top) : null, mb = bot.length ? mode(bot) : null;
+    head($('#tbT'), !top.length ? 'Sin contenidos comparables en este periodo' : `${FM[top[0].f]} de ${PL[top[0].p]} del ${String(top[0].d).slice(0, 5)}: ${xN(nx(top[0]))} lo normal, con ${pct(get(top[0]), isE ? 2 : 1)} de ${isE ? 'ER básico' : 'VTR'}`);
+    RL.top = top[0]; RL.isE = isE; find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
+    $('#tbN').textContent = isE ? `Cada pieza se compara con lo normal de su misma red y formato. Son ${fmt(base.length)} publicaciones con link y al menos 1,000 de alcance, para que un post con muy poca gente no gane por azar.${odd ? ` ${odd === 1 ? 'Se deja fuera 1 publicación' : 'Se dejan fuera ' + odd + ' publicaciones'} con ER mayor a 100%: ahí suele haber un alcance mal capturado y conviene revisarlo en la base.` : ''} Respeta los filtros y la pauta elegidos arriba.` : `Cada video se compara con lo normal de su misma red y formato. Son ${fmt(base.length)} videos con link, duración y VTR de hasta 100%. Respeta los filtros y la pauta elegidos arriba.`; }
+  yield 'inv'; updInv({ list: cur, yr: S.pt === 'y' ? null : pool(yrR(), o => o.f !== STORIES), where: S.pt === 'w' ? `la semana ${S.end}` : S.pt === 'y' ? `${YEAR}` : rangeTxt(r) });
+  yield 'qj'; updQj(cur, r);
+  yield 'fx';
+  const fx = al.slice(0, 3).map(x => ({ tone: '', ic: '!', t: x[1], s: x[2], cta: x[3], f: x[4] })), bestO = pool(r, o => o.ix != null && o.er <= 100 && o.reach >= 1000).sort((a, b) => b.ix - a.ix)[0];
+  if (fx.length < 3 && er.v != null && er.v >= META.er && vt.v != null && vt.v >= META.vtr) fx.push({ tone: 'ok', ic: '✓', t: 'Las dos metas se cumplen', s: `ER básico de feed ${pct(er.v)} y VTR ${pct(vt.v)} en ${rangeTxt(r)}.`, cta: 'Ver los resultados', f: () => go('res') });
+  if (fx.length < 3 && bestO && bestO.ix >= 1.5) fx.push({ tone: 'ok', ic: '★', t: `La pieza que más rebasó lo normal logró ${pct(bestO.er)} de ER básico`, s: `${xN(bestO.ix)} lo normal · ${PL[bestO.p]} · ${FM[bestO.f]} · ${bestO.d} · ${DB.c[bestO.c] || ''}. Vale la pena ver qué hizo distinto.`, cta: 'Abrir la publicación', f: e => openPost(bestO, e) });
+  if (fx.length < 3) fx.push({ tone: 'info', ic: '?', t: 'Pregúntale a EMA', s: 'Cualquier duda puntual se la escribes y te contesta con la base completa.', cta: 'Escribir una pregunta', f: () => openAsk() });
+  $('#fxR').textContent = `${capT(r)}: ${al.length ? Math.min(3, al.length) + (al.length === 1 ? ' punto pide' : ' puntos piden') + ' revisión' : 'nada urgente'}`;
+  $('#fxB').dataset.n = Math.min(3, fx.length); $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
+  $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
+  /* Lo que va guardado en cajones se arma al final */
   yield 'gr';
   { /* Cuántas llegan a la meta, contadas con las publicaciones reales: una barra por publicación, de la más alta a la más baja, y la línea de la meta.
        Con más de RKM publicaciones cada barra reúne a varias vecinas de la fila (su altura es el promedio de esas). La barra que se sale de la escala lleva un corte arriba. */
@@ -439,21 +488,6 @@ function* updHoyG() {
       box.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, n = d && box.children[[...box.children].indexOf(e.target) + d]; if (n) { e.preventDefault(); e.target.tabIndex = -1; n.tabIndex = 0; n.focus(); } });
       box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; untip(); const g = G[+b.dataset.i]; if (g.length === 1) return openPost(g[0], b); const i0 = G.slice(0, +b.dataset.i).reduce((a, x) => a + x.length, 0); qpSet(b, { n: `Del lugar ${i0 + 1} al ${i0 + g.length}`, ey: `${isR ? 'Interacción · feed de Instagram' : 'Retención · videos de 0 a 30 s'} · ${per}`, main: `De ${pct(get(g[g.length - 1]))} a ${pct(get(g[0]))}`, l: g, m: isR ? 'er' : 'vtr' }); }); });
     $('#grEy').textContent = `Cuántas publicaciones llegan a la meta · ${per}`; head($('#grT'), cs.length ? `Llegan a la meta ${hsAnd(cs)}` : pendN(cur, 'er') + pendN(cur, 'vtr') ? 'Se podrá contar cuando se capturen las métricas' : `Sin publicaciones con meta en ${per}`); }
-  yield 'fm';
-  bars($('#fmB'), fi, { id: 'fm', none: pendN(cur, 'er') ? '<div class="empty"><b>Sin métricas todavía</b>Las publicaciones ya están registradas; aquí aparecen cuando se capturen sus resultados.</div>' : '', max: 10, meta: META.er, fmt: v => pct(v), pick: (i, b) => qpEnt(b, 'f', i.id, { ids: fi.map(x => x.id), m: 'er', use: QPU.er, and: o => o.p === IG, sub: ' en Instagram' }) });
-  { const ok = fi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.er), tot = fi.reduce((a, x) => a + x.n, 0), big = [...fi].sort((a, b) => b.n - a.n)[0]; sum('fm', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
-    find('fm', big ? `${big.label} es el formato que más pesa` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} posts de feed (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v)}. Lo que pase ahí mueve el promedio de la cuenta.` : ''); }
-  { const q = fi.map(x => ({ ...x, b: ig.filter(o => o.f === x.id).reduce((a, o) => a + (o.basic || 0), 0) })).sort((a, b) => b.b - a.b), tot = q.reduce((a, x) => a + x.b, 0), mx = Math.max(1, ...q.map(x => x.b));
-    setH($('#fmI'), q.length && tot ? `<div class="eyebrow">Interacciones básicas por formato · ${fmt(tot)} en el feed</div>${q.map(x => `<div class="lbl3"><span>${esc(x.label)}</span><i class="lvb"><i style="width:${(x.b / mx * 100).toFixed(1)}%;background-color:var(--ink2)"></i></i><b>${fmt(x.b)}</b><small>${shareTxt(x.b / tot)}</small></div>`).join('')}` : ''); }
-  head($('#fmT'), story(fi, META.er, 'formato', 'formatos', pendN(cur, 'er') ? 'Los posts de feed todavía no tienen métricas' : 'Sin posts de feed en el periodo'));
-  yield 'pl';
-  const vK = pi.length === 1 ? cutOf(pool(r, isVid), ['f', 'c', 'sc', 'pr'])[0] : null, vN = HX_CUT[vK || 'p'], vWho = vK ? cutWho(pool(r, isVid)) : '', vG = k => { const g = {}; pool(r, isVid).forEach(o => cutNA(k, o[k]) || (g[o[k]] = (g[o[k]] || 0) + 1)); return Object.keys(g).map(Number).sort((a, b) => g[b] - g[a]).slice(0, 8); };
-  const vi = vK ? vG(vK).map(v => ({ key: vK + v, id: v, label: FL[vK][1][v], sel: fHas(vK, v), ...vtrOf(pool(r, o => o[vK] === v)), prev: pr ? vtrOf(pool(pr, o => o[vK] === v)).v : null })).sort((a, b) => b.v - a.v) : pi;
-  { const e = $('#pl .eyebrow'), t = ` por ${vN[0]} · ${vWho ? vWho + ' · ' : ''}videos de 0 a 30 s`, n = e && e.lastChild; n && n.nodeType === 3 && n.data !== t && (n.data = t); }
-  bars($('#plB'), vi, { id: 'pl', none: pendN(cur, 'vtr') ? '<div class="empty"><b>Sin métricas todavía</b>Las publicaciones ya están registradas; aquí aparecen cuando se capturen sus resultados.</div>' : '', max: 100, meta: META.vtr, unit: 'videos', fmt: v => pct(v, 1), pick: (i, b) => qpEnt(b, vK || 'p', i.id, { ids: vi.map(x => x.id), m: 'vtr', use: QPU.vtr }) });
-  { const ok = vi.filter(x => x.n >= MINN), hit = ok.filter(x => x.v >= META.vtr), tot = pool(r, isVid).length, big = [...vi].sort((a, b) => b.n - a.n)[0]; sum('pl', ok.length ? `${hit.length} de ${ok.length} cumplen` : '', hit.length === ok.length ? 'good' : hit.length ? 'flat' : 'warn');
-    find('pl', big ? `${big.label} concentra más videos` : '', big ? `Son ${fmt(big.n)} de ${fmt(tot)} videos de 0 a 30 s (${Math.round(big.n / tot * 100)}%) y promedian ${pct(big.v, 1)}.` : ''); }
-  head($('#plT'), story(vi, META.vtr, vN[0], vN[1], pendN(cur, 'vtr') ? 'Los videos de 0 a 30 s todavía no tienen métricas' : 'Sin videos de 0 a 30 s en el periodo'));
   yield 'cm';
   /* Qué cambió */
   if (prv) { const a = cmA, b = cmB; let up = 0, dn = 0;
@@ -496,32 +530,6 @@ function* updHoyG() {
     L.innerHTML = (gl.length ? `<div class="sgm"><div class="eyebrow">Meta de seguidores ganados en ${YEAR}</div>${gl.map(g => `<div class="sgg"><div><span>${esc(g.n)}</span><b>${Math.round(g.p * 100)}% de la meta</b><em class="${g.st === 'En riesgo' ? 'no' : 'ok'}">${g.st === 'Cumplida' ? '✓ ' : ''}${g.st}</em></div><div class="gbar"><i class="pj${g.st === 'En riesgo' ? ' no' : ''}" style="width:${(Math.max(0, Math.min(1, g.st === 'Cumplida' ? 0 : g.pp)) * 100).toFixed(1)}%"></i><i class="on${g.st === 'En riesgo' ? ' no' : ''}" style="width:${(Math.max(0, Math.min(1, g.p)) * 100).toFixed(1)}%"></i></div><small>${g.gained >= 0 ? '+' : '−'}${fmt(Math.abs(g.gained))} de ${fmt(g.goal)}${g.st === 'Cumplida' ? '' : `. Al ritmo de las últimas 4 semanas cerraría en ${Math.max(0, Math.round(g.pp * 100))}%`}</small></div>`).join('')}</div>` : '') + rows.map((x, i) => `<div data-fo="${i}"><span>${esc(x.n)}</span>${sparkS(x.sv)}<b>${fmt(x.v)}</b><small class="${!x.d ? '' : x.d > 0 ? 'up' : 'dn'}">${x.d == null ? '' : !x.d ? 'sin cambio' : (x.d > 0 ? '+' : '−') + fmt(Math.abs(x.d)) + ' ' + wkT}</small></div>`).join('') + '<button class="lnk" id="sgA">Preguntar por seguidores y metas</button>';
     $$('#sgL [data-fo]').forEach(d => { const x = rows[+d.dataset.fo]; qpFol(d, x.n, () => pool(range()), `${fmt(x.v)} seguidores${x.d == null ? '' : `, ${x.d >= 0 ? '+' : '−'}${fmt(Math.abs(x.d))} ${wkT}`}`, `Cuenta · ${capT(range())}`); });
     $('#sgA').addEventListener('click', () => openAsk('¿Cómo vamos con la meta de seguidores?')); }).catch(() => { const L = $('#sgL'); if (L) L.innerHTML = '<div class="note">No se pudo leer la captura de seguidores.</div>'; });
-  yield 'tb';
-  /* Top y bottom de contenidos por ER o VTR; cada tarjeta muestra el contenido desde su link */
-  {
-    const say = o => isE ? `${fmt(o.basic)} ${o.basic === 1 ? 'interacción básica' : 'interacciones básicas'} con ${fmt(o.reach)} de alcance.` : `En promedio se vio ${Math.round(o.vtr)}% del video, que dura ${Math.round(o.dur)} s.`;
-    const card = (o, i) => `<article class="cc" data-i="${o.i}">${cvHTML(o, PL[o.p], `${FM[o.f]} · ${o.d}`)}
-      <div class="cmv"><span class="crk">${i + 1}</span><b>${pct(get(o), isE ? 2 : 1)}</b><span>${isE ? 'ER básico' : 'VTR'}</span></div><p>${say(o)}</p><small>${pIc(o.p)}${PL[o.p]} · ${FM[o.f]} · ${o.d}${DB.c[o.c] && DB.c[o.c] !== 'NA' ? ' · ' + esc(DB.c[o.c]) : ''}</small><div class="cl"><a href="${esc(o.link)}" target="_blank" rel="noopener" aria-label="Abrir en ${PL[o.p]}">Abrir ↗</a><button data-ficha="1">Ver datos</button></div></article>`;
-    const nA = setH($('#tbA'), top.map(card).join('') || '<div class="note">No hay contenidos con link y datos suficientes en este periodo.</div>'), nB = setH($('#tbB'), bot.map(card).join(''));
-    $$('#tbM button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === tbM)); $('#tbAs').textContent = top.length ? (isE ? 'más gente interactuó' : 'se vieron por más tiempo') : ''; $('#tbBs').textContent = bot.length ? (isE ? 'menos gente interactuó' : 'se dejaron de ver antes') : ''; $$('#tb .tbh.lo').forEach(x => x.hidden = !bot.length);
-    $$('#tb .cc').forEach(c => { if (c._w) return; c._w = 1; const o = P[+c.dataset.i]; c.addEventListener('click', e => ccHit(e) && !c.parentNode.classList.contains('fan') && openPost(o, c)); });
-    /* Con espacio, los dos grupos quedan frente a frente, cada uno en su abanico y con la lectura de la pieza elegida debajo */
-    if (nA || nB || !$('#tbA')._f) { const half = { wrap: $('#tbP'), w: w => (w - 32) / 2, ok: top.length > 2 && bot.length > 2 }, rdg = o => { const nm = DB.c[o.c] && DB.c[o.c] !== 'NA' ? DB.c[o.c] : wkTxt(o.w), v = get(o), mt = isE ? META.er : META.vtr; return `<div class="eyebrow">${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.d} · ${o.paid ? 'con pauta' : 'orgánico'}</div><h3>${esc(nm)}</h3><div class="fanV"><b class="${v >= mt ? 'ok' : ''}">${pct(v, isE ? 2 : 1)}</b><span>${isE ? 'ER básico' : 'VTR'}<small>${say(o)}</small></span></div><div class="fanA"><button class="btn" data-o="${o.i}">Ver la ficha completa</button><a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir en ${PL[o.p]} ↗</a></div>`; };
-      fan($('#tbA'), $('#tbAr'), top, rdg, half); fan($('#tbB'), $('#tbBr'), bot, rdg, half); }
-    const mode = l => { const m = {}; l.forEach(o => { const key = `${FM[o.f]} de ${PL[o.p]}`; m[key] = (m[key] || 0) + 1; }); return Object.entries(m).sort((x, y) => y[1] - x[1])[0]; }, mt = top.length ? mode(top) : null, mb = bot.length ? mode(bot) : null;
-    head($('#tbT'), !top.length ? 'Sin contenidos comparables en este periodo' : isE ? `El contenido con más interacción llegó a ${pct(top[0].er)} de ER básico${bot.length ? `; el más bajo, a ${pct(bot[0].er)}` : ''}` : `El video que más retuvo se vio en promedio al ${Math.round(top[0].vtr)}%${bot.length ? `; el que menos, al ${Math.round(bot[0].vtr)}%` : ''}`);
-    RL.top = top[0]; RL.isE = isE; find('tb', mt && mt[1] >= 2 ? `${mt[1]} de los ${top.length} mejores son ${mt[0]}` : '', mt && mt[1] >= 2 ? (mb && mb[1] >= 2 ? `Entre los más bajos, ${mb[1]} de ${bot.length} son ${mb[0]}. ` : '') + 'Míralos juntos para ver qué tienen en común: gancho, duración, tema o formato.' : '');
-    $('#tbN').textContent = isE ? `Se comparan ${fmt(base.length)} publicaciones con link y al menos 1,000 de alcance, para que un post con muy poca gente no gane por azar.${odd ? ` ${odd === 1 ? 'Se deja fuera 1 publicación' : 'Se dejan fuera ' + odd + ' publicaciones'} con ER mayor a 100%: ahí suele haber un alcance mal capturado y conviene revisarlo en la base.` : ''} Respeta los filtros y la pauta elegidos arriba.` : `Se comparan ${fmt(base.length)} videos con link, duración y VTR de hasta 100%. Respeta los filtros y la pauta elegidos arriba.`; }
-  yield 'inv'; updInv({ list: cur, yr: S.pt === 'y' ? null : pool(yrR(), o => o.f !== STORIES), where: S.pt === 'w' ? `la semana ${S.end}` : S.pt === 'y' ? `${YEAR}` : rangeTxt(r) });
-  yield 'qj'; updQj(cur, r);
-  yield 'fx';
-  const fx = al.slice(0, 3).map(x => ({ tone: '', ic: '!', t: x[1], s: x[2], cta: x[3], f: x[4] })), bestO = pool(r, o => o.ix != null && o.er <= 100 && o.reach >= 1000).sort(byTop('ix'))[0];
-  if (fx.length < 3 && er.v != null && er.v >= META.er && vt.v != null && vt.v >= META.vtr) fx.push({ tone: 'ok', ic: '✓', t: 'Las dos metas se cumplen', s: `ER básico de feed ${pct(er.v)} y VTR ${pct(vt.v)} en ${rangeTxt(r)}.`, cta: 'Ver los resultados', f: () => go('res') });
-  if (fx.length < 3 && bestO && bestO.ix >= 1.5) fx.push({ tone: 'ok', ic: '★', t: `La pieza con más interacción logró ${pct(bestO.er)} de ER básico`, s: `${xN(bestO.ix)} lo normal · ${PL[bestO.p]} · ${FM[bestO.f]} · ${bestO.d} · ${DB.c[bestO.c] || ''}. Vale la pena ver qué hizo distinto.`, cta: 'Abrir la publicación', f: e => openPost(bestO, e) });
-  if (fx.length < 3) fx.push({ tone: 'info', ic: '?', t: 'Pregúntale a EMA', s: 'Cualquier duda puntual se la escribes y te contesta con la base completa.', cta: 'Escribir una pregunta', f: () => openAsk() });
-  $('#fxR').textContent = `${capT(r)}: ${al.length ? Math.min(3, al.length) + (al.length === 1 ? ' punto pide' : ' puntos piden') + ' revisión' : 'nada urgente'}`;
-  $('#fxB').dataset.n = Math.min(3, fx.length); $('#fxB').innerHTML = fx.slice(0, 3).map((x, i) => `<button class="fx ${x.tone}" data-i="${i}" style="animation-delay:${i * 60}ms"><div class="ft"><span class="fi" aria-hidden="true">${x.ic}</span><span class="fa" aria-hidden="true">→</span></div><b>${esc(x.t)}</b><small>${esc(x.s)}</small><em>${esc(x.cta)}</em></button>`).join('');
-  $$('#fxB .fx').forEach(b => b.addEventListener('click', () => fx[+b.dataset.i].f(b)));
   /* Lo que Creatividad encontró: el barrido va por tramos; al terminar entra como una frase más del relato y bajo «Siguiente paso» */
   yield 'nx'; if (cur.length) { const cw = Math.min(LAST, r[1]), cl = cvList(cw); if (cl.length >= MINN * 3) { for (const _ of axScanG(cl, 'ix', cvSalt(cw))) yield 'nx'; if (cw >= LAST) { yield 'nx'; const G = dgScan('ix'); yield 'nx'; dgRelay(G, 'ix'); yield 'nx'; } } }
   { const cv = cur.length ? cvFind(r) : null, e = $('#nxS'); if (e) { e.hidden = !cv; cv && setH(e, cv.html); } cv && rlGo(); }
@@ -533,30 +541,31 @@ function relato(r, pr, cur, er, vt, al, fi, pi, RL) {
   const igOk = !S.flt.p || fHas('p', IG), E = igOk && er.v != null ? er : null, V = vt.v != null ? vt : null, B = t => `<b>${t}</b>`, n = cur.length, out = [];
   const gap = (x, m) => { const d = Math.abs(x - m); return d.toFixed(d < 10 ? 2 : 1); }, pts = (x, m) => `${gap(x, m)} puntos ${x >= m ? 'arriba' : 'debajo'} de la meta de ${m}%`;
   const okF = fi.filter(x => x.n >= MINN), okP = pi.filter(x => x.n >= MINN), lowF = okF.filter(x => x.v < META.er), lowP = okP.filter(x => x.v < META.vtr), wf = lowF[lowF.length - 1], wp = lowP[lowP.length - 1];
-  const yE = (a, b) => a + (/^h?i(?!e)/i.test(b) ? ' e ' : ' y ') + b, nA = Math.min(3, al.length), cmp = pr && RL.up != null, last = $$('.chap', main).length - 1;
+  const yE = (a, b) => a + (/^h?i(?!e)/i.test(b) ? ' e ' : ' y ') + b, nA = Math.min(3, al.length), cmp = pr && RL.up != null;
   if (!n) out.push([null, `Sin publicaciones en ${rangeTxt(r)} con la selección actual.`]);
   else {
     out.push([null, `${S.pt === 'y' ? 'En ' + YEAR : capT(r)}: ${B(fmt(n))} ${n === 1 ? 'publicación' : 'publicaciones'}${noMx(cur) ? (n === 1 ? ' registrada, todavía sin métricas.' : ' registradas, todavía sin métricas.') : `, ${B(fmt(cur.reduce((s, o) => s + (o.basic || 0), 0)))} interacciones básicas y ${B(fmt(cur.reduce((s, o) => s + o.reach, 0)))} de alcance.`}`]);
-    out.push([0, V && E ? `El ER básico del feed de Instagram está en ${B(pct(E.v))}, ${gap(E.v, META.er)} puntos ${E.v >= META.er ? 'arriba' : 'debajo'} de su meta; el VTR de videos de 0 a 30 s, en ${B(pct(V.v))}, ${gap(V.v, META.vtr)} puntos ${V.v >= META.vtr ? 'arriba' : 'debajo'} de la suya.`
+    out.push(['h1', V && E ? `El ER básico del feed de Instagram está en ${B(pct(E.v))}, ${gap(E.v, META.er)} puntos ${E.v >= META.er ? 'arriba' : 'debajo'} de su meta; el VTR de videos de 0 a 30 s, en ${B(pct(V.v))}, ${gap(V.v, META.vtr)} puntos ${V.v >= META.vtr ? 'arriba' : 'debajo'} de la suya.`
       : V ? `El VTR de videos de 0 a 30 s está en ${B(pct(V.v))}, ${pts(V.v, META.vtr)}.${igOk ? ' No hay posts de feed de Instagram para medir el ER.' : ''}`
       : E ? `El ER básico del feed de Instagram está en ${B(pct(E.v))}, ${pts(E.v, META.er)}. No hay videos de 0 a 30 s para medir el VTR.`
       : pendN(cur, 'er') + pendN(cur, 'vtr') ? 'Las metas se podrán leer cuando se capturen las métricas de estas publicaciones.' : 'No hay videos de 0 a 30 s ni posts de feed de Instagram para medir las metas.']);
-    if (wf && wp) out.push([1, `Donde la meta queda más lejos: ${B(esc(wf.label))} en ER, con ${pct(wf.v)}, ${yE('', B(esc(wp.label))).trim().replace(/^(e|y) /, (m, c) => (/^h?i(?!e)/i.test(wp.label) ? 'e' : 'y') + ' ')} en VTR, con ${pct(wp.v, 1)}.`]);
-    else if (wf || wp) out.push([1, `Donde la meta queda más lejos: ${B(esc((wf || wp).label))} en ${wf ? 'ER' : 'VTR'}, con ${wf ? pct(wf.v) : pct(wp.v, 1)}.`]);
-    else if (okF.length || okP.length) out.push([1, 'Todos los formatos y redes con datos suficientes llegan a su meta.']);
-    else if (fi.length || pi.length) out.push([1, `Con tan pocas piezas todavía no hay patrón: ${yE(fi.length ? B(esc(fi[0].label)) + ' va arriba en ER' : '', pi.length ? B(esc(pi[0].label)) + ' en VTR' : '').replace(/^ [ey] /, '').replace(/ [ey] $/, '')}.`]);
-    if (cmp && !noMx(cur)) out.push([2, !RL.up && RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.dn === 5 ? 'bajaron ' + B('los 5') + ' indicadores' : B(RL.dn) + ' de 5 indicadores ' + (RL.dn === 1 ? 'bajó' : 'bajaron') + ' y ninguno subió'}.` : RL.up && !RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.up === 5 ? 'subieron ' + B('los 5') + ' indicadores' : B(RL.up) + ' de 5 indicadores ' + (RL.up === 1 ? 'subió' : 'subieron') + ' y ninguno bajó'}.` : RL.up ? `Contra ${rangeTxt(pr)}, ${B(RL.up)} de 5 indicadores ${RL.up === 1 ? 'subió' : 'subieron'} y ${B(RL.dn)} ${RL.dn === 1 ? 'bajó' : 'bajaron'}.` : `Contra ${rangeTxt(pr)}, el periodo quedó parejo.`]), enCurso(r) && (out[out.length - 1][1] += ` ${capT(r)} sigue en curso: va al ${enCurso(r)}.`);
-    else if (RL.qt) out.push([2, qtT(RL.qt) + '.']);
-    if (RL.top) { const o = RL.top; out.push([3, `La pieza más alta por ${RL.isE ? 'interacción' : 'retención'}: ${esc(FM[o.f])} de ${esc(PL[o.p])} del ${esc(String(o.d).slice(0, 5))}, con ${B(pct(RL.isE ? o.er : o.vtr, RL.isE ? 2 : 1))} de ${RL.isE ? 'ER básico' : 'VTR'}.`]); }
-    out.push([last, nA ? `${nA === 1 ? 'Un punto pide' : nA + ' puntos piden'} revisión. El primero: ${esc(al[0][1])}.` : noMx(cur) ? 'Lo que sigue: capturar alcance, interacciones y tiempo de vista.' : 'Nada urgente por atender.']);
+    if (wf && wp) out.push(['h2', `Donde la meta queda más lejos: ${B(esc(wf.label))} en ER, con ${pct(wf.v)}, ${yE('', B(esc(wp.label))).trim().replace(/^(e|y) /, (m, c) => (/^h?i(?!e)/i.test(wp.label) ? 'e' : 'y') + ' ')} en VTR, con ${pct(wp.v, 1)}.`]);
+    else if (wf || wp) out.push(['h2', `Donde la meta queda más lejos: ${B(esc((wf || wp).label))} en ${wf ? 'ER' : 'VTR'}, con ${wf ? pct(wf.v) : pct(wp.v, 1)}.`]);
+    else if (okF.length || okP.length) out.push(['h2', 'Todos los formatos y redes con datos suficientes llegan a su meta.']);
+    else if (fi.length || pi.length) out.push(['h2', `Con tan pocas piezas todavía no hay patrón: ${yE(fi.length ? B(esc(fi[0].label)) + ' va arriba en ER' : '', pi.length ? B(esc(pi[0].label)) + ' en VTR' : '').replace(/^ [ey] /, '').replace(/ [ey] $/, '')}.`]);
+    if (cmp && !noMx(cur)) out.push(['dCm', !RL.up && RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.dn === 5 ? 'bajaron ' + B('los 5') + ' indicadores' : B(RL.dn) + ' de 5 indicadores ' + (RL.dn === 1 ? 'bajó' : 'bajaron') + ' y ninguno subió'}.` : RL.up && !RL.dn ? `Contra ${rangeTxt(pr)}, ${RL.up === 5 ? 'subieron ' + B('los 5') + ' indicadores' : B(RL.up) + ' de 5 indicadores ' + (RL.up === 1 ? 'subió' : 'subieron') + ' y ninguno bajó'}.` : RL.up ? `Contra ${rangeTxt(pr)}, ${B(RL.up)} de 5 indicadores ${RL.up === 1 ? 'subió' : 'subieron'} y ${B(RL.dn)} ${RL.dn === 1 ? 'bajó' : 'bajaron'}.` : `Contra ${rangeTxt(pr)}, el periodo quedó parejo.`]), enCurso(r) && (out[out.length - 1][1] += ` ${capT(r)} sigue en curso: va al ${enCurso(r)}.`);
+    else if (RL.qt) out.push(['dCm', qtT(RL.qt) + '.']);
+    if (RL.top) { const o = RL.top; out.push(['tb', `La pieza que más rebasó lo normal de su red y formato: ${esc(FM[o.f])} de ${esc(PL[o.p])} del ${esc(String(o.d).slice(0, 5))}, con ${B(pct(RL.isE ? o.er : o.vtr, RL.isE ? 2 : 1))} de ${RL.isE ? 'ER básico' : 'VTR'}.`]); }
+    out.push(['h3', nA ? `${nA === 1 ? 'Un punto pide' : nA + ' puntos piden'} revisión. El primero: ${esc(al[0][1])}.` : noMx(cur) ? 'Lo que sigue: capturar alcance, interacciones y tiempo de vista.' : 'Nada urgente por atender.']);
   }
   /* Lo que Creatividad encuentra llega un par de segundos después y empujaba las tarjetas: mientras se busca, su renglón ya tiene apartado el lugar */
   let rlW = ''; { const cv = n ? cvFind(r, true) : null; if (cv) out.push(['cre', cv.html]); else if (n && !TCH && VW >= 900) { const w = Math.min(LAST, r[1]), has = cvList(w); if (has.length >= MINN * 3 && !AXC.has(axSig(has, 'ix', cvSalt(w)))) rlW = ' <span class="rlw" aria-hidden="true">' + 'Creatividad encontró una combinación que rinde más que lo normal. '.repeat(4) + '</span>'; } }
-  const P0 = $('#rlP'), html = out.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}"><span><i aria-hidden="true">${x[0] === 'cre' ? '→' : x[0] + 1}</i>${x[1].replace(/^(\S+) /, '$1</span> ')}</a>`).join(' ') + rlW;
+  /* Una sola historia: qué pasó, por qué y qué hacer. Cada frase lleva a la tarjeta que la sostiene */
+  const RG = [['Qué pasó', [null, 'h1', 'dCm']], ['Por qué', ['h2', 'tb']], ['Qué hacer', ['h3', 'cre']]], P0 = $('#rlP'), html = RG.map(([t, ks], k) => { const l = out.filter(x => ks.includes(x[0])); return l.length ? `<span class="rlb"><b class="rlt">${t}</b>${l.map(x => x[0] == null ? `<span>${x[1]}</span>` : `<a role="link" tabindex="0" data-c="${x[0]}">${x[1]}</a>`).join(' ')}${k === 2 ? rlW : ''}</span>` : ''; }).join('');
   if (P0.dataset.h !== html) { P0.dataset.h = html; P0.innerHTML = html; }
   /* El relato cambia de largo con cada semana y todo lo de abajo brincaba: en computadora su alto solo crece, nunca se encoge, mientras no cambie el ancho de la ventana */
   if (!TCH && VW >= 900) { if (RLH.w === VW && RLH.h) P0.style.minHeight = RLH.h + 'px'; rd(() => { const h = P0.offsetHeight; return () => { if (RLH.w !== VW) RLH = { w: VW, h: 0 }; if (h > RLH.h) { RLH.h = h; P0.style.minHeight = h + 'px'; } }; }); }
-  P0._txt = out.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ');
+  P0._txt = RG.map(([t, ks]) => { const l = out.filter(x => ks.includes(x[0])); return l.length ? `${t}: ${l.map(x => x[1].replace(/<[^>]+>/g, '')).join(' ')}` : ''; }).filter(Boolean).join('\n');
   { const e = $('#rlE'), per = viewTxt().split(' · ').slice(1).join(' · '); let nm = ''; try { nm = localStorage.getItem('smx-nombre') || ''; } catch (x) {} e.dataset.per = per; e.innerHTML = EMA_I + `<span><span class="rlh">Hola${nm ? ', ' + esc(nm) : ''}. </span>Esto es lo importante<i class="rlp"> · ${esc(per)}</i></span>`; } /* EMA cuenta el periodo */
   /* Puentes */
   const both = V && E, m1 = V || E, okV = V && V.v >= META.vtr, okE = E && E.v >= META.er;
@@ -575,30 +584,42 @@ let rtK = '', rtAll = '', sortK = 'basic', sortD = -1, exD = 'f', exM = 'basic',
 const DIM = { f: ['Formato', FM], p: ['Red', PL], c: ['Campaña', DB.c], sc: ['Subcampaña', DB.sc], pr: ['Producto', DB.pr], t: ['Tipo de contenido', DB.t], e: ['Etapa', DB.e], m: ['Mes', MESES], ...(LCUT.li.length ? { li: ['Intención', LCUT.li] } : {}), ...(LCUT.ls.length ? { ls: ['Signal', LCUT.ls] } : {}) };
 const MET = { basic: ['Interacciones básicas promedio', l => mean(l.map(o => o.basic)), fmt], er: ['ER básico promedio', l => mean(l.filter(o => o.er != null && o.f !== STORIES).map(o => o.er)), v => pct(v)], reach: ['Alcance promedio', l => mean(l.map(o => o.reach)), fmt], vtr: ['VTR promedio', l => mean(l.filter(o => o.vtr != null).map(o => o.vtr)), v => pct(v)] };
 const lcm = s => /^(ER|VTR)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+const PMT = [['hm', 'Formato por red'], ['ex', 'Comparar'], ['av', 'Tabla completa']];
+/* Una sola tarjeta de promedios con tres maneras de verla. El indicador vale para las dos primeras */
+function pmTabs() { $$('#pmTs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === OD.tab)); const s = $('.pms'); if (!s) return; s.hidden = OD.tab === 'av'; $('#exDw').hidden = OD.tab !== 'ex'; }
+const pmTab = v => odTab(v, pmTabs);
 function buildRes() {
   main.className = 'grid'; main.innerHTML = `
   <h3 class="chap s12" id="pzC"><b>1</b>¿Cuánto suma lo que elegiste?</h3>
   <section class="tile s12" id="pz"><div class="hd"><div><div class="eyebrow" id="pzEy"></div><h2 id="pzT"></h2></div><div class="hdr"><button class="btn" id="pzAll"></button></div></div><div class="ovs" id="pzO"></div></section>
+  ${dwr('dGa', 'Las que hicieron la mitad')}
+  ${hzGH()}
   <h3 class="chap s12"><b>2</b><span id="wkQ">¿Cómo se movió el año, semana por semana?</span></h3>
   <section class="tile s12" id="wk"><div class="hd"><div><div class="eyebrow" id="wkEy"></div><h2 id="wkT"></h2></div><div class="hdr"><span class="pill flat sum" id="wkP" hidden></span></div></div><div class="wkm"><div class="pills" id="wkM" role="group" aria-label="Indicador"><button data-m="basic" aria-pressed="true">Interacciones<span class="hidem">&nbsp;básicas</span></button><button data-m="er" aria-pressed="false">ER básico</button><button data-m="reach" aria-pressed="false">Alcance</button><button data-m="n" aria-pressed="false">Publicaciones</button><button data-m="vtr" aria-pressed="false">VTR 0 a 30 s</button><button data-m="vt" aria-pressed="false">VTR total</button></div></div><div id="wkB"></div>${lupHTML()}<div class="find" id="wkF"></div></section>
   <h3 class="chap s12"><b>3</b><span id="rtQ">¿Cómo le fue a cada red?</span></h3>
   <section class="tile s12" id="rt"><div class="hd"><div><div class="eyebrow" id="rtEy">Por red</div><h2 id="rtT"></h2></div><div class="hdr" style="display:flex;gap:8px;align-items:center"><div class="pills" id="rtD" role="group" aria-label="Comparar por"></div><button class="btn ghost" id="bDense"></button><button class="more" data-menu="rt" aria-label="Más opciones">⋯</button></div></div><div class="sgb" id="rtS"></div><div class="scroll" style="max-height:none"><table class="tbl cards" id="rtB"><thead><tr>${[['name', 'Red'], ['n', 'Posts'], ['basic', 'Inter. básicas'], ['er', 'ER básico'], ['reach', 'Alcance'], ['vtr', 'VTR 0 a 30 s']].map(c => `<th data-k="${c[0]}" tabindex="0">${c[1]} <span></span></th>`).join('')}<th id="rtW">ER por semana</th></tr></thead><tbody></tbody></table></div><div class="rtz" id="rtN"></div></section>
+  ${dwr('dMz', 'De qué están hechas las interacciones')}
   ${mzIT()}
-  <h3 class="chap s12"><b>3</b>¿Cuánto rinde en promedio cada formato, red o campaña?</h3>
-  ${avTile()}
-  <section class="tile s12" id="ex"><div class="hd"><div><div class="eyebrow">Consulta rápida</div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para ver sus contenidos.</div></section>
-  <section class="tile s12" id="hm">${tileHd('Formato por red · usa el indicador elegido arriba', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span class="lsc">Lo más bajo<i></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
+  <h3 class="chap s12" id="pmC"><b>4</b>¿Qué rinde más en promedio?</h3>
+  <div class="s12 cptb" id="pmTb"><b>Promedio por publicación</b><div class="pills" id="pmTs" role="group" aria-label="Cómo ver los promedios">${PMT.map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div class="pms"><select id="exM" aria-label="Indicador">${Object.keys(MET).map(k => `<option value="${k}">${MET[k][0]}</option>`).join('')}</select><span id="exDw"><select id="exD" aria-label="Agrupar por">${Object.keys(DIM).map(k => `<option value="${k}">por ${DIM[k][0].toLowerCase()}</option>`).join('')}</select></span></div></div>
+  <section class="tile s12" id="hm" data-tb="hm">${tileHd('Formato por red', 'hm')}<div class="scroll" style="max-height:none"><div class="hmx" id="hmB"></div></div><div class="legend"><span class="lsc">Lo más bajo<i></i>Lo más alto</span><span><i class="rk">1</i>Las tres combinaciones que mejor funcionan</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus publicaciones</span></div></section>
+  <section class="tile s12" id="ex" data-tb="ex"><div class="hd"><div><div class="eyebrow" id="exE"></div><h2 id="exT"></h2></div><button class="more" data-menu="ex" aria-label="Más opciones">⋯</button></div><div class="bars" id="exB"></div><div class="note">Promedio simple por publicación, con los filtros y la pauta elegidos arriba. Toca una barra para ver sus contenidos.</div></section>
+  ${avTile().replace('id="av"', 'id="av" data-tb="av"')}
+  ${dwr('dVr', 'Lo que publicamos contra lo que rinde')}
   ${mzVT()}
-  <h3 class="chap s12"><b>4</b>¿Cómo le fue a cada campaña?</h3>
-  ${rtaHTML()}
-  <section class="tile s12" id="pgr">${tileHd('Las campañas con más interacciones básicas del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span>La marca vertical de cada barra es la meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para ver sus contenidos</span></div></section>
+  ${dwr('dIn', 'Contenidos con influencer')}
   ${mzNT()}
-  <h3 class="chap s12"><b>5</b>¿Cuándo publicamos?</h3>
+  <h3 class="chap s12" id="cmC"><b>5</b>¿Y las campañas?</h3>
+  <section class="tile s12" id="cmr"><div class="hd"><div><div class="eyebrow">Las tres campañas con más interacciones básicas</div><h2 id="cmrT"></h2></div><div class="hdr"><button class="btn" id="cmrG">Verlas todas en el Mapa</button></div></div><div class="cmr" id="cmrB"></div></section>
+  <h3 class="chap s12" id="cdC"><b>6</b>¿Cuándo y qué publicamos?</h3>
+  ${dwr('dCd', 'Días con más publicaciones')}
   <section class="tile s5" id="cd">${tileHd('Publicaciones por día de la semana', 'cd')}<div class="bars" id="cdB"></div></section>
   <section class="tile s7" id="ca">${tileHd('Cada semana, día por día', 'ca')}<div id="caB"></div><div class="legend hql" id="caL"></div></section>
-  <h3 class="chap s12"><b>6</b>¿Cuántas piezas llevamos por tipo de contenido?</h3>
+  ${dwr('dTc', 'Piezas por tipo de contenido')}
   ${tcTile()}`;
-  $('#exM').value = exM; $('#exD').value = exD; avWire(); mzWire(); lupWire(); rtaWire();
+  $('#exM').value = exM; $('#exD').value = exD; avWire(); mzWire(); lupWire(); pmTabs();
+  $('#pmTs').addEventListener('click', e => { const b = e.target.closest('button'); b && pmTab(b.dataset.v); });
+  $('#cmrG').addEventListener('click', () => { go('map'); setTimeout(() => linkAfter({ t: 'pgr' }), 60); });
   $('#pzAll').addEventListener('click', e => qpAll(e.currentTarget, 'basic'));
   $('#wkM').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wkM = b.dataset.m; $$('#wkM button').forEach(x => x.setAttribute('aria-pressed', x === b)); updRes(); });
   $('#exM').addEventListener('change', e => { exM = e.target.value; updRes(); }); $('#exD').addEventListener('change', e => { exD = e.target.value; updRes(); });
@@ -610,7 +631,6 @@ function updRes(sync) { lzRun(updResG, sync); }
 /* Por tramos y en el orden de la página (ver «Armado por partes»). Las piezas de la selección van arriba cuando son pocas y al final cuando son muchas */
 function* updResG() {
   const r = range();
-    $$('.chap', main).forEach((c, i) => c.firstElementChild.textContent = i + 1);
   { /* Lo que suma la selección. Los contenidos ya no van aquí: cada cifra y el botón abren la ventana que los enseña */
     const l = pool(r), n = l.length, nf = Object.keys(S.flt).length, org = l.filter(o => !o.paid).length, v = vtrOf(l), e = erOf(l), sumk = k => l.reduce((a, o) => a + (o[k] || 0), 0);
     const flt = Object.keys(S.flt).map(k => S.flt[k].length === 1 ? FL[k][1][S.flt[k][0]] : `${S.flt[k].length} ${FL[k][0].toLowerCase()}s`).join(' · ');
@@ -708,32 +728,42 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
   /* Lo que no publicó se dice en una línea, no en renglones de ceros */
   { const N = $('#rtN'), off = K === 'p' && !S.flt.p ? PL.filter((_, p) => !rtG.has(p)) : [], more = rowsA.length - 10; N.dataset.k = K; N.innerHTML = (more > 0 ? `<button class="btn ghost">${rtX ? 'Ver solo las primeras 10' : `Ver ${more === 1 ? 'una más' : fmt(more) + ' más'}`}</button>` : '') + (off.length && rtL.length ? `<span>Sin publicaciones en esta selección: ${off.length > 1 ? off.slice(0, -1).join(', ') + ' y ' + off[off.length - 1] : off[0]}.</span>` : ''); }
   { const mk = 'basic', nm = 'interacciones básicas', sgA = byR.filter(x => x[mk] > 0), sg = sgA.slice(0, 7), T = sgA.reduce((s, x) => s + x[mk], 0), rs = sgA.length - sg.length, rv = T - sg.reduce((s, x) => s + x[mk], 0);
-    $('#rtS').innerHTML = !T ? '' : `<div class="sgh"><b>${fmt(T)}</b><span>${nm} en ${rangeTxt(r)}${sgA.length > 1 ? ', repartidas por ' + KN[0] : ''}</span></div>` + (sgA.length < 2 ? '' : `<div class="sgt" role="img" aria-label="Reparto por ${KN[0]}">${sg.map((x, k) => `<button data-p="${x.p}" style="flex:${Math.max(x[mk] / T, .012).toFixed(4)} 0 0;background:${cutCol(K, x.p, k)};animation-delay:${k * 55}ms" aria-label="${esc(x.name)}: ${shareTxt(x[mk] / T)}"></button>`).join('')}${rs ? `<button disabled tabindex="-1" style="flex:${Math.max(rv / T, .012).toFixed(4)} 0 0;background:var(--dim)" aria-label="${rs} más"></button>` : ''}</div><div class="sgk">${sg.map(x => `<button data-p="${x.p}">${ic(x)}${esc(x.name)}<b>${shareTxt(x[mk] / T)}</b></button>`).join('')}${rs ? `<button disabled>${rs === 1 ? 'Una más' : rs + ' más'}<b>${shareTxt(rv / T)}</b></button>` : ''}</div>`);
+    vjH($('#rtS'), !T ? '' : `<div class="sgh"><b>${fmt(T)}</b><span>${nm} en ${rangeTxt(r)}${sgA.length > 1 ? ', repartidas por ' + KN[0] : ''}</span></div>` + (sgA.length < 2 ? '' : `<div class="sgt" role="img" aria-label="Reparto por ${KN[0]}">${sg.map((x, k) => `<button data-p="${x.p}" style="flex:${Math.max(x[mk] / T, .012).toFixed(4)} 0 0;background:${cutCol(K, x.p, k)};animation-delay:${k * 55}ms" aria-label="${esc(x.name)}: ${shareTxt(x[mk] / T)}"></button>`).join('')}${rs ? `<button disabled tabindex="-1" style="flex:${Math.max(rv / T, .012).toFixed(4)} 0 0;background:var(--dim)" aria-label="${rs} más"></button>` : ''}</div><div class="sgk">${sg.map(x => `<button data-p="${x.p}">${ic(x)}${esc(x.name)}<b>${shareTxt(x[mk] / T)}</b></button>`).join('')}${rs ? `<button disabled>${rs === 1 ? 'Una más' : rs + ' más'}<b>${shareTxt(rv / T)}</b></button>` : ''}</div>`));
     $$('#rtS button[data-p]').forEach(b => { const x = sg.find(q => q.p === +b.dataset.p); b.addEventListener('click', () => rtOpen(b, x.p)); if (b.parentNode.className === 'sgt') { b.addEventListener('pointerenter', () => { const c = b.getBoundingClientRect(); tip(`<b>${esc(x.name)} · ${(x[mk] / T * 100).toFixed(1)}%</b><small>${fmt(x[mk])} ${nm}</small>`, c.left + c.width / 2, c.top); }); b.addEventListener('pointerleave', untip); } }); }
   const tot = rtL.length, topR = byR.find(x => x.p >= 0) || byR[0], allR = qpSum(rtL, 'basic');
   head($('#rtT'), sg1(!tot ? 'Sin publicaciones en el periodo' : !allR ? `${fmt(tot)} publicaciones sin interacciones básicas registradas` : rowsA.length < 2 ? `${fmt(tot)} publicaciones${wIn || (topR ? ' en ' + topR.name : '')} suman ${fmt(allR)} interacciones básicas` : `${topR.name} concentra ${topR.basic / allR >= .995 && topR.basic < allR ? 'casi todas las interacciones básicas' : Math.round(topR.basic / allR * 100) + '% de las interacciones básicas'} de ${fmt(tot)} publicaciones${wIn}`));
-  yield 'mzI'; mzInt();
-  yield 'av'; updAv();
-  yield 'ex';
+  yield* odRun([['hzG', hzG], ['mzI', mzInt], ['hm', () => resHm(r)], ['ex', () => resEx(r)], ['av', updAv], ['mzV', mzVol], ['mzR', mzOut], ['mzN', mzInf], ['cmr', () => resCm(r)], ['cd', () => resCd(r)], ['tc', updTc]]);
+}
+/* Consulta rápida: barras por lo que se elija */
+function resEx(r) {
   const [dn, dv] = DIM[exD], m = MET[exM], l = pool(r), g = {}; l.forEach(o => (g[o[exD]] ||= []).push(o));
   let items = Object.keys(g).map(k => ({ key: dv[k] || 'Sin dato', id: +k, label: dv[k] || 'Sin dato', v: m[1](g[k]), n: g[k].length, sel: fHas(exD, +k), color: exD === 'p' ? PCOL[k] : null, pi: exD === 'p' ? +k : null })).filter(x => x.v != null && x.label !== 'NA').sort((a, b) => b.v - a.v);
   const more = items.length - 10; items = items.slice(0, 10); const ok = items.filter(x => x.n >= MINN), vs = items.map(x => x.v), md = median(vs) || 0, mx = Math.max(...(ok.length ? ok : items).map(x => x.v), ...vs.filter(v => v <= md * 4), 1) * 1.08;
   bars($('#exB'), items, { id: 'ex' + exD, max: mx, fmt: m[2], pick: (i, b) => qpEnt(b, exD, i.id, { ids: items.map(x => x.id), name: id => dv[id] || 'Sin dato', m: { vtr30: 'vtr', vt: 'vtr' }[exM] || exM }) });
+  $('#exE').textContent = `${m[0]} · por ${dn.toLowerCase()}`;
   head($('#exT'), ok.length === 1 && items.length > 1 ? `Solo ${ok[0].label} llega a ${MINN} publicaciones, con ${m[2](ok[0].v)} de ${lcm(m[0])}` : ok.length ? `${ok[0].label} va al frente en ${lcm(m[0])}${fOnly('p') != null && exD !== 'p' ? ' en ' + PL[fOnly('p')] : ''}: ${m[2](ok[0].v)}${more > 0 ? ` · primeros 10 de ${items.length + more}` : ''}` : items.length ? `${items[0].label} va arriba en ${lcm(m[0])}: ${m[2](items[0].v)}, con solo ${items[0].n === 1 ? '1 publicación' : items[0].n + ' publicaciones'}` : 'Sin datos para esta consulta');
-  yield 'hm';
+}
+function resHm(r) { const m = MET[exM];
   { /* Mapa de calor: cada celda es un formato en una red, con el indicador de la consulta rápida */
     const l = pool(r), cell = {}; l.forEach(o => (cell[o.f + '|' + o.p] ||= []).push(o)); const fs = FM.map((n, f) => f).filter(f => l.some(o => o.f === f)).sort((a, b) => l.filter(o => o.f === b).length - l.filter(o => o.f === a).length), ps = PL.map((n, p) => p).filter(p => l.some(o => o.p === p));
     const val = {}, okc = []; let mxv = 0, mnv = Infinity, best = null, bw = null; fs.forEach(f => ps.forEach(p => { const c = cell[f + '|' + p]; if (!c) return; const v = m[1](c); if (v == null) return; val[f + '|' + p] = v; if (!bw || v > bw.v) bw = { f, p, v, n: c.length }; if (c.length >= MINN) { okc.push({ k: f + '|' + p, v }); if (v > mxv) mxv = v; if (v < mnv) mnv = v; if (!best || v > best.v) best = { f, p, v, n: c.length }; } }));
     /* el color sigue el lugar de cada combinación, de la más baja a la más alta, para que siempre se distinga cuál funciona mejor; las tres primeras llevan su número */
     const rank = {}, pos = {}; okc.sort((a, b) => b.v - a.v).forEach((x, i) => { pos[x.k] = i; if (i < 3) rank[x.k] = i + 1; }); const fsv = fs.filter(f => ps.some(p => val[f + '|' + p] != null));
     $('#hmB').style.gridTemplateColumns = `minmax(96px,1.1fr) repeat(${ps.length},minmax(82px,1fr))`;
-    $('#hmB').innerHTML = !fs.length ? '<div class="note">Sin publicaciones en este periodo.</div>' : '<span></span>' + ps.map(p => `<span class="hc">${pIc(p)}${PL[p]}</span>`).join('') + fsv.map(f => `<span class="hr">${esc(FM[f])}</span>` + ps.map(p => { const k = f + '|' + p, c = cell[k], v = val[k]; if (!c || v == null) return '<i class="e"></i>'; const weak = c.length < MINN, t = weak ? 0 : okc.length < 2 ? 1 : Math.pow(1 - pos[k] / (okc.length - 1), 1.5), op = .07 + .93 * t, rk = rank[k]; return `<button class="${weak ? 'w' : op > .5 ? op > .62 ? 'd dd' : 'dd' : ''}${rk ? ' top t' + rk : ''}" data-k="${k}" style="${weak ? '' : `--t:${op.toFixed(3)}`}">${rk ? `<em aria-label="Lugar ${rk}">${rk}</em>` : ''}<b>${m[2](v)}</b><small>${fmt(c.length)} ${c.length === 1 ? 'post' : 'posts'}</small></button>`; }).join('')).join('');
+    $('#hmB').innerHTML = !fs.length ? '<div class="note">Sin publicaciones en este periodo.</div>' : '<span></span>' + ps.map(p => `<span class="hc">${pIc(p)}${PL[p]}</span>`).join('') + fsv.map(f => `<span class="hr">${esc(FM[f])}</span>` + ps.map(p => { const k = f + '|' + p, c = cell[k], v = val[k]; if (!c || v == null) return '<i class="e"></i>'; const weak = c.length < MINN, t = weak ? 0 : okc.length < 2 ? 1 : Math.pow(1 - pos[k] / (okc.length - 1), 1.5), op = .07 + .93 * t, rk = rank[k]; return `<button class="${weak ? 'w' : op > .5 ? op > .62 ? 'd dd' : 'dd' : ''}${rk ? ' hmt t' + rk : ''}" data-k="${k}" style="${weak ? '' : `--t:${op.toFixed(3)}`}">${rk ? `<em aria-label="Lugar ${rk}">${rk}</em>` : ''}<b>${m[2](v)}</b><small>${fmt(c.length)} ${c.length === 1 ? 'post' : 'posts'}</small></button>`; }).join('')).join('');
     $$('#hmB button').forEach(b => { const [f, p] = b.dataset.k.split('|').map(Number), c = cell[b.dataset.k]; b.addEventListener('pointerenter', () => { const q = b.getBoundingClientRect(); tip(`<b>${esc(FM[f])} en ${PL[p]}</b><small>${m[0]}: ${m[2](val[b.dataset.k])} · ${fmt(c.length)} publicaciones${c.length < MINN ? ' · pocos datos' : ''}</small>`, q.left + q.width / 2, q.top); }); b.addEventListener('pointerleave', untip);
       b.addEventListener('click', () => qpEnt(b, 'f', f, { ids: fsv.filter(q => cell[q + '|' + p]), and: o => o.p === p, sub: ' en ' + PL[p], m: { vtr30: 'vtr', vt: 'vtr' }[exM] || exM, acts: () => qpFltAct('p', p).slice(0, 1) })); });
     head($('#hmT'), best ? `${FM[best.f]} en ${PL[best.p]} va al frente en ${lcm(m[0])}: ${m[2](best.v)}` : bw ? `${FM[bw.f]} en ${PL[bw.p]} va arriba: ${m[2](bw.v)}, con solo ${bw.n === 1 ? '1 publicación' : bw.n + ' publicaciones'}` : fs.length ? 'Sin este dato en las publicaciones del periodo' : 'Sin publicaciones en el periodo'); sum('hm', best ? `${fmt(best.n)} publicaciones` : ''); $$('#hm .legend>span').forEach((x, i) => { if (i < 2) x.hidden = !best; }); }
-  yield 'mzV'; mzVol(); yield 'mzR'; mzOut();
-  yield 'rta'; ruta();
-  yield 'pgr';
+}
+/* Campañas: el detalle vive en el Mapa; en Resultados solo las tres que más interacciones juntan, cada una contra las dos metas */
+function cmpBy(r) { const l = pool(r), by = {}, sB = a => a.reduce((s, o) => s + (o.basic || 0), 0); l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const all = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => sB(by[b]) - sB(by[a]) || by[b].length - by[a].length); return { l, by, sB, all }; }
+function resCm(r) { const el = $('#cmrB'); if (!el) return; const { l, by, sB, all } = cmpBy(r), cs = all.slice(0, 3), T = sB(l) || 1, one = (v, k, u) => v.v == null ? `<span class="na"><small>${u}</small><b>Sin dato</b></span>` : `<span class="${v.n < MINN ? 'few' : v.v >= META[k] ? 'ok' : 'lo'}"><small>${u}</small><b>${pct(v.v, k === 'er' ? 2 : 1)}</b><em>${v.n < MINN ? 'pocos datos' : v.v >= META[k] ? 'cumple' : 'debajo de la meta'}</em></span>`;
+  el.innerHTML = !cs.length ? '<div class="note">Sin campañas en este periodo.</div>' : cs.map(c => `<button data-c="${c}"><b>${esc(DB.c[c])}</b><small>${fmt(sB(by[c]))} interacciones básicas · ${fmt(by[c].length)} ${by[c].length === 1 ? 'publicación' : 'publicaciones'}</small><div>${one(erOf(by[c]), 'er', 'ER básico')}${one(vtrOf(by[c]), 'vtr', 'VTR')}</div></button>`).join('');
+  $$('button', el).forEach(b => b.addEventListener('click', () => qpEnt(b, 'c', +b.dataset.c, { ids: cs.map(Number), m: 'basic' })));
+  $('#cmrG').hidden = !cs.length; const s3 = cs.reduce((a, c) => a + sB(by[c]), 0) / T;
+  head($('#cmrT'), !cs.length ? 'Sin campañas en el periodo' : all.length === 1 ? `${DB.c[cs[0]]} es la única campaña de la selección` : all.length <= 3 ? `${DB.c[cs[0]]} es la que más suma: ${shareTxt(sB(by[cs[0]]) / T)} de las interacciones básicas` : `${hsAnd(cs.map(c => DB.c[c]))} juntan ${shareTxt(s3)} de las interacciones básicas`); }
+/* La tabla completa de campañas, en el Mapa */
+function pgrUpd(r) { if (!$('#pgB')) return;
   { /* Una fila por campaña: interacción y retención contra su meta, y cuántos posts superan lo normal de su red y formato */
     const l = pool(r), by = {}, sB = a => a.reduce((s, o) => s + (o.basic || 0), 0); l.forEach(o => (by[o.c] = by[o.c] || []).push(o)); const cs = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').sort((a, b) => sB(by[b]) - sB(by[a]) || by[b].length - by[a].length).slice(0, 8), thin = cs.every(c => by[c].length < MINN); let okV = 0, nV = 0, okE = 0, nE = 0;
     const kc = (lab, x, meta, unit, d) => x.n ? `<div class="cpk ${x.n < MINN ? 'weak' : x.v >= meta ? 'ok' : 'lo'}" data-l="${lab}"><div class="cpv"><b>${pct(x.v, d)}</b><span>${x.n < MINN && !thin ? 'Pocos datos' : x.v >= meta ? 'Cumple' : 'Debajo'}</span></div><div class="cpb"><i style="width:${Math.min(100, x.v / meta * 50).toFixed(1)}%"></i><u></u></div><small>${fmt(x.n)} ${unit}</small></div>` : `<div class="cpk na" data-l="${lab}"><div class="cpv"><span>Sin ${unit}</span></div></div>`;
@@ -742,8 +772,9 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
     $$('#pgB .cpr').forEach(b => b.addEventListener('click', () => qpEnt(b, 'c', +b.dataset.c, { ids: cs.map(Number), m: 'basic' })));
     head($('#pgrT'), nE ? `${nE === 1 ? (okE ? 'La única campaña con posts de feed suficientes cumple' : 'La única campaña con posts de feed suficientes no cumple') : `${okE} de ${nE} campañas ${okE === 1 ? 'cumple' : 'cumplen'}`} la meta de ER básico${nV ? ` y ${okV} de ${nV} ${okV === 1 ? 'cumple' : 'cumplen'} la de VTR` : ''}` : nV ? `${nV === 1 ? (okV ? 'La única campaña con videos suficientes cumple' : 'La única campaña con videos suficientes no cumple') : `${okV} de ${nV} campañas ${okV === 1 ? 'cumple' : 'cumplen'}`} la meta de VTR` : cs.length ? `${DB.c[cs[0]]} sumó ${shareTxt(sB(by[cs[0]]) / (sB(l) || 1))} de las interacciones básicas, con ${by[cs[0]].length === 1 ? '1 publicación' : fmt(by[cs[0]].length) + ' publicaciones'}` : 'Sin campañas en el periodo'); { const nT = Object.keys(by).filter(c => DB.c[c] && DB.c[c] !== 'NA').length; sum('pgr', nT > cs.length ? `${cs.length} de ${nT} campañas` : ''); }
   }
-  yield 'mzN'; mzInf();
-  yield 'cd';
+}
+const pgrHTML = () => `<section class="tile s12" id="pgr">${tileHd('Las campañas con más interacciones básicas del periodo, contra las dos metas', 'pgr')}<div class="cpt" id="pgB"></div><div class="legend"><span>La marca vertical de cada barra es la meta</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una campaña para ver sus contenidos</span></div></section>`;
+function resCd(r) {
   /* Calendario: semana por día */
   /* Tonos del mapa de días: hasta cinco escalones bien separados. Los cortes salen de cómo se reparten los días que sí tienen publicaciones (por partes iguales), no del día más alto:
      así uno o dos días fuera de serie ya no dejan todo lo demás en el mismo tono. La leyenda dice el rango real de cada escalón. */
@@ -766,14 +797,14 @@ DET.pz = () => ({ t: 'Publicaciones de la selección', list: l }); }
   bars($('#cdB'), DN.map((n, d) => ({ key: n, label: n, v: tot7[d], n: Math.max(MINN, tot7[d]) })), { id: 'cd', max: Math.max(...tot7, 1) * 1.05, fmt, unit: 'posts', pick: (i, b) => qpTime(b, { unit: 'día', ix: o => o.wd, cols: DN.map(n => ({ tip: n })) }, all, DN.indexOf(i.key), 'n') }); $$('#cdB .bl small').forEach(x => x.remove());
   head($('#cdT'), all.length ? `${DN[best]} es el día con más publicaciones: ${fmt(tot7[best])} de ${fmt(all.length)}` : 'Sin publicaciones en el periodo');
   { const qs = wP.map(x => ({ p: x.p, k: x.c.filter(Boolean).length })).sort((a, b) => b.k - a.k), q = qs[0], tie = qs.filter(x => x.k === q.k).length; head($('#caT'), !all.length ? 'Sin publicaciones en el periodo' : w1 ? tie > 1 ? `${tie === qs.length ? tie === 2 ? 'Las dos redes publicaron' : `Las ${tie} redes publicaron` : `${hsAnd(qs.slice(0, tie).map(x => PL[x.p]))} publicaron`} en ${q.k} de los 7 días${tie === qs.length ? '' : ': son las redes con más presencia'}` : `${PL[q.p]} publicó en ${q.k} de los 7 días${wP.length > 1 ? ': es la red con más presencia' : ''}` : `${fmt(all.length)} publicaciones en ${nW} ${nW === 1 ? 'semana' : 'semanas'}, ${(all.length / nW).toFixed(0)} por semana en promedio`); }
-  yield 'tc'; updTc();
 }
+
 
 /* ---- Creatividad: la guía de decisiones creativas ----
    Lee las publicaciones que pide el centro de control (periodo, pauta y filtros), sin Stories. Cada publicación se compara con lo normal de su propia red y formato (o.ix para interacción, o.vx para retención),
    así un Reel no compite contra un carrusel. Con menos de 8 publicaciones no se afirma nada. */
 const CI = new Map();
-let creAll = false, crePer = null, crA = 'dur', crB = 'p', setCreScope = null, crPart = 'p';
+let creAll = false, crePer = null, crA = 'dur', crB = 'p', setCreScope = null;
 const DURB = [[10, 'Hasta 10 s'], [20, '11 a 20 s'], [30, '21 a 30 s'], [60, '31 a 60 s'], [Infinity, 'Más de 60 s']];
 const noVal = v => v == null || /^(|na|n\/a|sin dato|-)$/i.test(String(v).trim());
 /* Cada decisión: nombre, pregunta, valores y cómo se lee en una publicación. x = solo sirve para cruzar (el índice ya descuenta red y formato). */
@@ -850,34 +881,43 @@ function buildCre() {
   main.className = 'grid cre'; main.innerHTML = `
   <section class="tile s12 creh"><div class="hd"><div><div class="eyebrow" id="crEy"></div><h2 id="crT"></h2></div>
     <div class="hdr" style="flex-wrap:wrap;justify-content:flex-end"><div class="seg" id="creScope" role="group" aria-label="Qué publicaciones leer"><span class="thumb"></span><button data-v="1"></button><button data-v="0"></button></div><div class="seg" id="varSeg" role="group" aria-label="Qué medir"><span class="thumb"></span><button data-v="er" aria-pressed="${S.vara === 'er'}">Interacción (ER básico)</button><button data-v="vtr" aria-pressed="${S.vara === 'vtr'}">Retención (VTR)</button></div></div></div>
-    <p class="crp">Esta guía lee lo que esté elegido en el centro de control y compara cada publicación con ${term('lo típico')} de su misma red y formato, lo orgánico contra lo orgánico y la pauta contra la pauta. Dice qué decisiones creativas suelen rendir más. Son patrones para decidir mejor, no garantías: toca cualquiera para ver las piezas que lo respaldan.</p><div class="crb" id="crBase" hidden></div><div class="crb" id="crRel" hidden></div>
+    <p class="crp">Cada publicación se compara con ${term('lo típico')} de su misma red y formato. Toca cualquier idea para ver las piezas que la respaldan.</p><div class="crb" id="crBase" hidden></div><div class="crb" id="crRel" hidden></div>
     <div class="insg" id="crI"></div></section>
-  <h3 class="chap s12"><b>1</b>¿Cómo se ven las piezas que mejor rinden?</h3>
+  <h3 class="chap s12" id="c1"><b>1</b>Qué funciona</h3>
   <section class="tile s12" id="wl"><div class="hd"><div><div class="eyebrow" id="wlEy"></div><h2 id="wlT"></h2></div><div class="hdr"><div class="pills" id="wlS" role="group" aria-label="Qué piezas ver"><button data-v="0">Las que más rinden</button><button data-v="1">Las que menos</button></div></div></div>
     <div class="wlf" id="wlF" role="group" aria-label="Ver las piezas de un patrón"></div><div class="ccs wlg" id="wlB"></div>
     <div class="pzf"><span class="note" id="wlN" style="margin:0"></span><span style="flex:1"></span><button class="btn ghost" id="wlMore">Mostrar más piezas</button></div></section>
-  <h3 class="chap s12"><b>2</b>¿Qué conviene repetir y qué conviene repensar?</h3>
   <section class="tile s6" id="cu"><div class="hd"><div><div class="eyebrow" id="cuE"></div><h2 id="cuT"></h2></div></div><div id="cuB"></div></section>
   <section class="tile s6" id="cw"><div class="hd"><div><div class="eyebrow" id="cwE"></div><h2 id="cwT"></h2></div></div><div id="cwB"></div></section>
-  <h3 class="chap s12"><b>3</b>¿Qué dice la data de cada decisión creativa?</h3>
-  <div class="s12 dcp" id="dcP"><div class="pills" id="dcS" role="group" aria-label="Qué decisiones ver"><button data-v="p">La pieza</button><button data-v="t">El texto</button></div><span id="dcPn"></span></div>
+  <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
+  ${dwr('dS4', 'Cuántos segundos tienes')}
+  ${hzSH()}
+  ${dwr('dLv', 'Lo vieron contra interactuaron')}
+  ${hzVH()}
+  ${dwr('dMg', 'Me gusta contra guardar y compartir')}
+  ${hzMH()}
+  ${dwr('dDc', 'Decisión por decisión')}
   <div class="s12 dcg" id="dcB"></div>
   <div class="s12 note" id="dcN" style="margin:0"></div>
-  <section class="tile s12 crm" id="crMo" hidden><div><h2 id="crMoT"></h2><p id="crMoS"></p></div><button class="btn" id="crMoB">Ver la guía con todo ${YEAR}</button></section>
-  <h3 class="chap s12"><b>4</b>¿Qué combinación funciona mejor?</h3>
+  ${dwr('dCx', 'Combinaciones')}
   ${axHTML()}
   <section class="tile s12" id="cx"><div class="hd"><div><div class="eyebrow">Explora por tu cuenta · cruza dos decisiones y mira dónde se juntan los mejores resultados</div><h2 id="cxT"></h2></div><div class="hdr cxs"><span>Cruzar</span><select id="cxA" aria-label="Primera decisión"></select><span>con</span><select id="cxB" aria-label="Segunda decisión"></select></div></div>
     <div class="scroll" style="max-height:none"><div class="hmx dvg" id="cxG"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Arriba</span><span><i style="background:var(--mark);opacity:.45"></i>Debajo</span><span><i class="rk">1</i>Las tres mejores combinaciones</span><span><i class="hat"></i>Menos de ${MINN} publicaciones: todavía no se puede leer</span><span>Toca una celda para ver sus piezas</span></div>
     <div class="find" id="cxF"></div></section>
-  <h3 class="chap s12"><b>5</b>¿Cuál es la receta de cada red y de cada objetivo?</h3>
+  ${dwr('dOb', 'La receta de cada red')}
   ${obHTML()}
-  <div class="s12" id="rcB"></div>` + sigHTML(6) + dgHTML(7) + nubHTML(8) + cgHTML(9) + msHTML(10) + ttHTML(11) + caHTML(12) + copyHTML(13) + hypHTML(14);
+  <div class="s12" id="rcB"></div>
+  ${dwr('dSg', 'Intención y contexto cultural')}` + sigHTML() + dwr('dDg', 'Lo que pierde y lo que gana fuerza') + dgHTML() + caHTML() + `
+  ${dwr('dNs', 'Lo que todavía no sabemos')}
+  <section class="tile s12" id="ns"><div class="hd"><div><div class="eyebrow">Aquí la diferencia todavía puede ser casualidad</div><h2 id="nsT"></h2></div></div><div id="nsB"></div></section>
+  <h3 class="chap s12" id="c2"><b>2</b>Qué dice la gente</h3>` + cgHTML() + msHTML() + ttHTML() + `
+  <h3 class="chap s12" id="c3"><b>3</b>Qué hacer ahora</h3>` + copyHTML() + dwr('dHy', 'Pruebas en curso y lo que ya aprendimos') + hypHTML();
   $('#wlS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlLow = b.dataset.v === '1'; wlPat = null; wlN = 10; updCre(); });
   $('#wlF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wlPat = b.dataset.k || null; wlN = 10; updCre(); });
   $('#wlMore').addEventListener('click', () => { wlN = Math.min(30, wlN + 10); updCre(); });
   $('#wlB').addEventListener('click', e => { const c = e.target.closest('.cc'); if (c && ccHit(e)) openPost(P[+c.dataset.i], c); });
-  wireCopy(); $('#dcS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; crPart = b.dataset.v; updCre(); });
+  wireCopy(); cpTabs();
   seg($('#varSeg'), b => { S.vara = b.dataset.v; updCre(); });
   setCreScope = seg($('#creScope'), b => { creAll = b.dataset.v === '1'; updCre(); });
   $('#cxA').addEventListener('change', e => { crA = e.target.value; if (crB === crA) crB = CDEC.find(D => D.k !== crA).k; updCre(); });
@@ -911,47 +951,36 @@ function* updCreG() {
   const ups = all.filter(x => x.x.clear && x.x.med > 1).sort((a, b) => (b.x.lvl - a.x.lvl) || b.x.med - a.x.med), dns = all.filter(x => x.x.clear && x.x.med < 1).sort((a, b) => (b.x.lvl - a.x.lvl) || a.x.med - b.x.med);
   /* Titular y tres hallazgos generales */
   const empty = has.length < MINN; const scoped = !creAll && S.pt !== 'y' && !creBase(), thinMsg = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} tiene ${fmt(has.length)} ${has.length === 1 ? 'publicación' + paA('a') : 'publicaciones' + paA()} con ${raw[1]}: son pocas para leer patrones. Cambia a «Todo ${YEAR}» para ver la guía completa`;
-  head($('#crT'), empty ? (scoped ? thinMsg : `Aún no hay suficientes publicaciones${paA()} con ${raw[1]} para leer patrones`) : ups.length || dns.length ? `${ups.length + dns.length} ${ups.length + dns.length === 1 ? 'patrón claro' : 'patrones claros'} en ${noun}: ${ups.length} para repetir y ${dns.length} para repensar` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de ${vs.t} en ${noun}: la data todavía no marca diferencias`);
+  head($('#crT'), empty ? (scoped ? thinMsg : `Aún no hay suficientes publicaciones${paA()} con ${raw[1]} para leer patrones`) : ups.length || dns.length ? !ups.length ? `${dns.length === 1 ? 'Una idea' : dns.length + ' ideas'} para repensar y ninguna que gane con claridad todavía` : `${ups.length === 1 ? 'Una idea' : ups.length + ' ideas'} para repetir${dns.length ? ` y ${dns.length} para repensar` : ''}` : scoped && has.length < CRE_MIN ? thinMsg : `Ninguna decisión se separa de ${vs.t} en ${noun}: la data todavía no marca diferencias`);
   const firm = live.map(d => { const f = d.by.filter(x => x.x.n >= 20); return { D: d.D, best: f[0], worst: f[f.length - 1], spread: f.length > 1 ? f[0].x.med - f[f.length - 1].x.med : 0 }; }), heavy = firm.sort((a, b) => b.spread - a.spread)[0], safe = ups[0], twice = has.filter(o => o[key] >= 2), half = has.filter(o => o[key] <= .5);
   const ins = [];
-  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'La decisión que más pesa', b: heavy.D.n, p: `Entre su mejor y su peor opción hay ${Math.round(heavy.spread * 100)} puntos de diferencia en ${noun}. Mejor: ${esc(String(heavy.best.name))}. Más baja: ${esc(String(heavy.worst.name))}.`, a: 'Ver esta decisión', f: el => { lzFlush(); /* las decisiones del copy y las de la pieza viven en pestañas distintas: primero se abre la suya */ const want = heavy.D.cp ? 't' : 'p'; if (crPart !== want) { const sw = $(`#dcS button[data-v="${want}"]`); sw && sw.click(); lzFlush(); } const t = document.getElementById('dc-' + heavy.D.k); t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
-  if (safe) ins.push({ k: 'up', t: 'La apuesta más segura', b: say(safe.D, safe.v), p: `Rinde ${eff(safe.x.med)} en ${noun} contra ${vs.t}, con ${fmt(safe.x.n)} publicaciones que lo respaldan.`, a: 'Ver las piezas', f: el => ex(el, safe) });
+  if (heavy && heavy.spread > 0) ins.push({ k: 'h', t: 'Lo que más cambia el resultado', b: heavy.D.n, p: `Arriba: ${esc(lcm(String(heavy.best.name)))}. Abajo: ${esc(lcm(String(heavy.worst.name)))}.`, a: 'Ver esta decisión', f: el => { lzFlush();  const t = odShow(document.getElementById('dc-' + heavy.D.k)), dt = t && t.closest('details'); if (dt) dt.open = true; t && t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } });
+  if (safe) ins.push({ k: 'up', t: 'La apuesta más segura', b: say(safe.D, safe.v), p: `${ideaTxt(safe.D, safe.v, 1, key)}. Lo respaldan ${fmt(safe.x.n)} publicaciones.`, a: 'Ver las piezas', f: el => ex(el, safe) });
   if (has.length >= MINN) { ins.push({ k: 'x', t: 'Los grandes éxitos son pocos', b: twice.length ? `${fmt(twice.length)} de ${fmt(has.length)} publicaciones ${twice.length === 1 ? 'logra' : 'logran'} el doble de lo normal` : 'Ninguna publicación llega al doble de lo normal', p: `Se comparan con lo normal de su red y formato. ${half.length ? `Del otro lado, ${fmt(half.length)} ${half.length === 1 ? 'se queda' : 'se quedan'} en la mitad o menos.` : 'Ninguna se queda en la mitad o menos.'} Estudiar esos extremos enseña más que el promedio.`, a: twice.length ? 'Ver las que duplican' : '', f: el => openEx(el, `Las ${fmt(twice.length)} publicaciones que logran el doble de lo normal`, twice, key, 'Son las piezas que rindieron al menos el doble de lo que normalmente logra una publicación de su misma red y formato.') }); }
   $('#crI').innerHTML = ins.map((x, i) => `<button class="ins ${x.k}" data-k="${i}"><span>${x.t}</span><b>${esc(x.b)}</b><p>${x.p}</p>${x.a ? `<em>${x.a} →</em>` : ''}</button>`).join(''); $('#crI').hidden = !ins.length;
   $$('#crI .ins').forEach(b => b.addEventListener('click', () => ins[+b.dataset.k].f(b)));
-  yield 'wl';
-  updWall(list, key, ups, dns, where);
-  yield 'cu';
-  /* Reglas: qué repetir y qué repensar */
-  const near = up => empty ? [] : all.filter(x => !x.x.clear && (up ? x.x.med > 1.04 : x.x.med < .96)).sort((a, b) => up ? b.x.med - a.x.med : a.x.med - b.x.med).slice(0, 4);
-  const fill = (id, arr, up) => { const el = $('#' + id + 'B'), ap = arr.length ? [] : near(up), show = arr.length ? arr.slice(0, 6) : ap; el.classList.toggle('apx', !!ap.length);
-    el.innerHTML = (ap.length ? `<div class="note" style="margin:0 0 6px">${up ? 'Esto es lo que más se acerca, pero con estas piezas todavía puede ser casualidad.' : 'Esto es lo que más abajo queda, pero con estas piezas todavía puede ser casualidad.'}</div>` : '') + show.map((x, i) => evRow(x, i, up, key, K)).join('') || `<div class="empty"><b>${empty ? 'Sin lectura todavía' : up ? 'Nada destaca hacia arriba todavía' : 'Nada queda claramente debajo'}</b>${empty ? 'Hacen falta al menos 8 publicaciones' + paA() + '.' : 'Las diferencias que hay caben dentro de lo normal. Con más publicaciones se irán aclarando.'}</div>`;
-    evWire(el, show, ex); };
-  $('#cuE').textContent = `Haz más de esto · rinde arriba de ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · rinde debajo de ${vs.t}`;
-  fill('cu', ups, 1);
-  yield 'cw';
-  fill('cw', dns, 0);
-  head($('#cuT'), ups.length ? `${say(ups[0].D, ups[0].v)} es lo que más ayuda: ${eff(ups[0].x.med)} de ${noun}` : 'Todavía no hay una opción que gane con claridad');
-  head($('#cwT'), dns.length ? `${say(dns[0].D, dns[0].v)} es lo que más resta: ${eff(dns[0].x.med)} de ${noun}` : 'Ninguna opción queda claramente debajo');
-  yield 'dcB';
-  /* Decisión por decisión: barras contra lo normal, cada renglón dice su estado */
-  const clearD = d => d.ok.some(x => x.x.clear) ? 1 : 0; live.sort((a, b) => clearD(b) - clearD(a));
-  const liveT = live.filter(d => d.D.cp), liveP = live.filter(d => !d.D.cp); if (!liveT.length) crPart = 'p'; $('#dcP').hidden = !liveT.length; $$('#dcS button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === crPart));
-  $('#dcPn').textContent = crPart === 't' ? `${liveT.length} decisiones del copy, leídas del texto de cada publicación` : `${liveP.length} decisiones de la pieza: formato, duración, día, contenido y etiquetas`;
-  const dcs = (crPart === 't' ? liveT : liveP).map(d => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cut = rows.length > 7; if (cut) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
-    const scl = Math.max(.2, ...rows.map(x => Math.abs(x.x.med - 1))) * 1.05, b = d.by.find(x => x.x.clear && x.x.med > 1), w = [...d.by].reverse().find(x => x.x.clear && x.x.med < 1), ttl = b ? `${say(d.D, b.v)} ${b === d.best ? `es lo que más ${noun} logra` : 'queda arriba con claridad'}: ${raw[1]} ${eff(b.x.med)} contra ${vs.t}` : w ? `${say(d.D, w.v)} queda debajo de ${vs.t}: ${raw[1]} ${eff(w.x.med)}` : `Ninguna opción se separa con claridad de ${vs.t}`;
-    return `<section class="tile dct" id="dc-${d.D.k}"><div class="hd"><div><div class="eyebrow">${esc(d.D.n)} · ${esc(d.D.q)}</div><h2>${esc(ttl)}</h2></div></div><div>${rows.map(x => { const dl = x.x.med - 1, wd = Math.min(50, Math.abs(dl) / scl * 50); return `<button class="dv" data-d="${d.D.k}" data-v="${x.v}"><div>${esc(String(x.name))}<small>${fmt(x.x.n)} publicaciones</small></div><div class="axis"><i class="${dl >= 0 ? 'up' : 'down'}${x.x.clear ? '' : ' weak'}${x.x.clear && x.x.lvl === 1 ? ' sig' : ''}" data-w="${wd.toFixed(1)}"></i></div><b>${eff(x.x.med)}<small>${lvlTxt(x.x)}</small></b></button>`; }).join('')}</div>
-      ${cut ? `<div class="note" style="margin:0">Se muestran las 4 opciones más altas y las 3 más bajas de ${d.ok.length}.</div>` : ''}${d.weak.length ? `<div class="note" style="margin:0">Con menos de ${MINN} publicaciones, todavía sin lectura: ${d.weak.slice(0, 6).map(x => `${esc(String(x.name))} (${x.x.n})`).join(', ')}${d.weak.length > 6 ? ` y ${d.weak.length - 6} más` : ''}.</div>` : ''}</section>`; });
+  const J = []; J.push(['wl', () => updWall(list, key, ups, dns, where)]);
+  /* Ideas: qué repetir y qué repensar. Una frase y dos ejemplos; el porcentaje queda en chico */
+  J.push(['cu', () => { const both = ups.length && dns.length, fill = (id, arr, up) => { const t = $('#' + id), el = $('#' + id + 'B'); t.hidden = !arr.length && (!up || !!dns.length); t.classList.toggle('s6', !!both); t.classList.toggle('s12', !both); t.classList.toggle('idw', !both); if (t.hidden) return;
+      const all6 = arr.slice(0, 6); setH(el, arr.length ? all6.map((x, i) => idRow(x, i, up, key, K)).join('') + (arr.length > 3 ? `<button class="lnk idm" aria-expanded="false">Ver ${all6.length - 3} más</button>` : '') : `<div class="empty"><b>${empty ? 'Sin lectura todavía' : 'Ninguna opción se separa de las demás'}</b>${empty ? `Hacen falta al menos ${MINN} publicaciones${paA()}.` : 'Las diferencias que hay todavía pueden ser casualidad. Con más publicaciones se irán aclarando.'}</div>`); el.classList.remove('all');
+      evWire(el, all6, ex); const m = $('.idm', el); m && m.addEventListener('click', () => { const on = el.classList.toggle('all'); m.textContent = on ? 'Ver menos' : `Ver ${all6.length - 3} más`; m.setAttribute('aria-expanded', on); }); };
+    fill('cu', ups, 1); fill('cw', dns, 0); $('#cuE').textContent = `Hazlo otra vez · contra ${vs.t}`; $('#cwE').textContent = `Piénsalo dos veces · contra ${vs.t}`;
+    head($('#cuT'), ups.length ? (key === 'ix' ? 'Lo que más conecta con la gente' : 'Lo que más retiene a la gente') : 'Todavía no hay una idea que gane con claridad'); head($('#cwT'), 'Lo que conviene repensar'); }]);
+  /* Decisión por decisión: solo las que tienen una opción clara. Las demás se juntan en «Lo que todavía no sabemos» */
+  const clearD = d => d.ok.some(x => x.x.clear), sure = live.filter(clearD), dude = live.filter(d => !clearD(d));
+  const dcHTML = (d, inn) => { let rows = d.D.ord ? [...d.ok].sort((a, b) => a.v - b.v) : d.by; const cutR = rows.length > 7; if (cutR) rows = d.by.slice(0, 4).concat(d.by.slice(-3));
+    const scl = Math.max(.2, ...rows.map(x => Math.abs(x.x.med - 1))) * 1.05, b = d.by.find(x => x.x.clear && x.x.med > 1), w = [...d.by].reverse().find(x => x.x.clear && x.x.med < 1), ttl = b ? ideaTxt(d.D, b.v, 1, key) : w ? ideaTxt(d.D, w.v, 0, key) : '';
+    const body = `<div>${rows.map(x => { const dl = x.x.med - 1, wd = Math.min(50, Math.abs(dl) / scl * 50); return `<button class="dv" data-d="${d.D.k}" data-v="${x.v}"><div>${esc(String(x.name))}<small>${fmt(x.x.n)} publicaciones</small></div><div class="axis"><i class="${dl >= 0 ? 'up' : 'down'}${x.x.clear ? '' : ' weak'}${x.x.clear && x.x.lvl === 1 ? ' sig' : ''}" data-w="${wd.toFixed(1)}"></i></div><b>${eff(x.x.med)}${x.x.clear ? `<small>${lvlTxt(x.x)}</small>` : ''}</b></button>`; }).join('')}</div>
+      ${cutR ? `<div class="note" style="margin:0">Se muestran las 4 opciones más altas y las 3 más bajas de ${d.ok.length}.</div>` : ''}${d.weak.length ? `<div class="note" style="margin:0">Con menos de ${MINN} publicaciones, todavía sin lectura: ${d.weak.slice(0, 6).map(x => `${esc(String(x.name))} (${x.x.n})`).join(', ')}${d.weak.length > 6 ? ` y ${d.weak.length - 6} más` : ''}.</div>` : ''}`;
+    return inn ? `<details class="nsd"><summary><b>${esc(d.D.n)}</b><span>${d.ok.length} opciones parecidas en ${fmt(d.n)} publicaciones</span></summary><div class="nsi" id="dc-${d.D.k}">${body}</div></details>` : `<section class="tile dct" id="dc-${d.D.k}"><div class="hd"><div><div class="eyebrow">${esc(d.D.n)} · ${esc(d.D.q)}</div><h2>${esc(ttl)}</h2></div></div>${body}</section>`; };
+  const dcWire = (B, k0) => { $$('.dv', B).forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); })); $$('.axis i', B).forEach((i, k) => k0 ? spring(kobj(k0 + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }) : i.style.width = i.dataset.w + '%'); };
   /* Dos columnas que se llenan parejo: cada tarjeta entra en la que va más corta, así no quedan huecos entre tarjetas de distinto alto */
-  { const cols = ['', ''], hh = [0, 0]; dcs.forEach((s, i) => { const d = (crPart === 't' ? liveT : liveP)[i], c = hh[1] < hh[0] ? 1 : 0; cols[c] += s; hh[c] += 2.4 + Math.min(7, d.ok.length) + (d.weak.length ? .7 : 0); });
-    $('#dcB').classList.toggle('one', dcs.length === 1); $('#dcB').innerHTML = dcs.length ? cols.map(c => `<div class="dcl">${c}</div>`).join('') : `<div class="empty" style="grid-column:1/-1"><b>Sin lectura todavía</b>Ninguna decisión junta dos opciones con al menos ${MINN} publicaciones${paA()} en ${where}.</div>`; }
-  $$('#dcB .dv').forEach(b => b.addEventListener('click', () => { const d = decs.find(q => q.D.k === b.dataset.d), x = d.rows.find(q => q.v === +b.dataset.v); ex(b, x); }));
-  $$('#dcB .axis i').forEach((i, k) => spring(kobj('dc' + k), +i.dataset.w, v => i.style.width = Math.max(0, v) + '%', { from: 0, delay: T.chart + (k % 8) * 40 }));
-  const off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k);
-  $('#dcN').innerHTML = [`Cómo leer las barras: la línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}. A la derecha rinde más; a la izquierda, menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' ');
-  yield 'ax'; for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where);
-  yield 'gp'; updGp(has, K, key, where);
-  yield 'cx';
+  const dcPut = (B, arr, k0) => { const cols = ['', ''], hh = [0, 0]; arr.forEach(d => { const c = hh[1] < hh[0] ? 1 : 0; cols[c] += dcHTML(d); hh[c] += 2.4 + Math.min(7, d.ok.length) + (d.weak.length ? .7 : 0); }); B.classList.toggle('one', arr.length === 1); B.innerHTML = cols.map(c => `<div class="dcl">${c}</div>`).join(''); dcWire(B, k0); };
+  J.push(['hzS', hzS], ['hzV', hzV], ['hzM', hzM]);
+  J.push(['dcB', () => { const l = sure.filter(d => !d.D.cp), off = decs.filter(d => !d.D.cp && d.ok.length < 2 && d.rows.length).map(d => d.D.n), next = LABELS.filter(L => !L.real).map(L => L.k); dcPut($('#dcB'), l, 'dc'); ['dcB', 'dcN'].forEach(k => $('#' + k).classList.toggle('crOff', !l.length));
+    $('#dcN').innerHTML = [`La línea del centro es ${vs.on ? vs.t : 'lo normal de cada red y formato'}: a la derecha rinde más, a la izquierda menos. Con rayas, es una primera señal; en lila claro, la diferencia todavía puede ser casualidad.`, off.length ? `Aún sin publicaciones suficientes para leer: ${off.join(', ')}.` : '', next.length ? `Esta guía crece sola: en cuanto la base registre ${next.length === 1 ? 'la decisión' : 'las decisiones'} de ${hsAnd(next)}, aparecen aquí con su lectura.` : ''].filter(Boolean).join(' '); }]);
+  J.push(['ax', function* () { for (const _ of axScanG(has, K)) yield 'ax'; updAx(has, K, key, where); }], ['gp', () => updGp(has, K, key, where)]);
+  J.push(['cx', () => {
   /* Cruce de dos decisiones */
   { const opts = CDEC.filter(D => D.x || decs.find(d => d.D === D).rows.length); if (!opts.find(D => D.k === crA && !D.x)) crA = (opts.find(D => !D.x) || opts[0] || {}).k; if (!opts.find(D => D.k === crB) || crB === crA) crB = (opts.find(D => D.k === 'p' && D.k !== crA) || opts.find(D => D.k !== crA) || {}).k;
     const fillS = (el, cur, skipX) => { el.innerHTML = opts.filter(D => !(skipX && D.x)).map(D => `<option value="${D.k}">${D.n}</option>`).join(''); el.value = cur; }; fillS($('#cxA'), crA, 1); fillS($('#cxB'), crB, 0);
@@ -962,14 +991,13 @@ function* updCreG() {
     okc.sort((x, y) => y.m - x.m); const rank = {}; okc.slice(0, 3).forEach((x, i) => { if (x.m > 1) rank[x.k] = i + 1; }); const mxU = Math.max(.2, ...okc.map(x => x.m - 1)), mxD = Math.max(.2, ...okc.map(x => 1 - x.m));
     const g = $('#cxG'); g.style.gridTemplateColumns = `minmax(110px,1.2fr) repeat(${bs.length || 1},minmax(78px,1fr))`;
     g.innerHTML = !okc.length ? `<div class="empty" style="grid-column:1/-1"><b>Este cruce aún no se puede leer</b>Ninguna combinación de ${A ? lcm(A.n) : ''} con ${B ? lcm(B.n) : ''} junta ${MINN} publicaciones. Prueba otro cruce o lee todo el año.</div>` : '<span></span>' + bs.map(b => `<span class="hc">${B.k === 'p' ? `${pIc(b)}` : ''}${esc(String(B.vals[b]))}</span>`).join('') + as.map(a => `<span class="hr">${esc(String(A.vals[a]))}</span>` + bs.map(b => { const k = a + '|' + b, c = cell[k]; if (!c) return '<i class="e"></i>'; const m = val[k], weak = c.length < MINN, up = m >= 1, t = weak ? 0 : up ? Math.min(1, (m - 1) / mxU) : Math.min(1, (1 - m) / mxD), op = up ? .1 + .9 * Math.pow(t, .8) : .08 + .34 * t, rk = rank[k];
-      return `<button class="${weak ? 'w' : up ? (op > .5 ? op > .62 ? 'd dd' : 'dd' : '') : 'n'}${rk ? ' top t' + rk : ''}" data-k="${k}" style="${weak ? '' : `--t:${op.toFixed(3)}`}">${rk ? `<em aria-label="Lugar ${rk}">${rk}</em>` : ''}<b>${eff(m)}</b><small>${fmt(c.length)} pub.</small></button>`; }).join('')).join('');
+      return `<button class="${weak ? 'w' : up ? (op > .5 ? op > .62 ? 'd dd' : 'dd' : '') : 'n'}${rk ? ' hmt t' + rk : ''}" data-k="${k}" style="${weak ? '' : `--t:${op.toFixed(3)}`}">${rk ? `<em aria-label="Lugar ${rk}">${rk}</em>` : ''}<b>${eff(m)}</b><small>${fmt(c.length)} pub.</small></button>`; }).join('')).join('');
     $$('button', g).forEach(b => { const [a, bb] = b.dataset.k.split('|').map(Number), c = cell[b.dataset.k], nm = pairName(A, a, B, bb); b.addEventListener('pointerenter', () => { const q = b.getBoundingClientRect(); tip(`<b>${esc(nm)}</b><small>${eff(val[b.dataset.k])} de ${noun} contra ${vs.t} · ${fmt(c.length)} publicaciones${c.length < MINN ? ' · pocos datos' : ''}</small>`, q.left + q.width / 2, q.top); }); b.addEventListener('pointerleave', untip);
       b.addEventListener('click', () => { untip(); openEx(b, `${nm}: ${eff(val[b.dataset.k])} de ${noun} contra ${vs.t}`, c, key, `Son las ${fmt(c.length)} publicaciones que cumplen las dos condiciones.${c.length < MINN ? ' Son pocas: tómalo como pista, no como regla.' : ''}`, { a: [A.k, String(A.vals[a])], b: [B.k, String(B.vals[bb])], ttl: nm }); }); });
     const bst = okc[0], wst = okc[okc.length - 1];
     head($('#cxT'), !A || !B ? 'Sin decisiones para cruzar todavía' : !okc.length ? `${A.n} con ${lcm(B.n)}: aún sin publicaciones suficientes` : bst.m > 1 ? `La mejor combinación: ${pairName(A, bst.a, B, bst.b)}, ${eff(bst.m)} de ${noun}` : `Ninguna combinación de ${lcm(A.n)} con ${lcm(B.n)} supera ${vs.t}`);
     find('cx', okc.length > 1 ? `La más baja: ${pairName(A, wst.a, B, wst.b)}, ${eff(wst.m)}` : '', okc.length > 1 ? `Con ${fmt(wst.n)} publicaciones. Entre la mejor y la más baja hay ${Math.round((bst.m - wst.m) * 100)} puntos: ${bst.m - wst.m >= .5 ? 'aquí la combinación sí cambia el resultado.' : 'la combinación mueve poco el resultado.'}` : ''); }
-  yield 'ob'; updOb(has, K, key, where);
-  yield 'rcB';
+  }], ['ob', () => updOb(has, K, key, where)], ['rcB', () => {
   /* Receta por red: una fila por red y una columna por decisión. Las columnas en las que ninguna red tiene lectura no se dibujan: se dicen abajo en una línea */
   { const nets = PL.map((n, p) => p).filter(p => has.filter(o => o.p === p).length >= MINN), RC = [['dur', 'Duración'], ['wd', 'Día'], ['t', 'Contenido'], ['cpopen', 'Apertura del copy'], ['cplen', 'Largo del copy']];
     const recs = nets.map(p => { const l = has.filter(o => o.p === p), g = {}; l.forEach(o => { if (o[raw[0]] != null) (g[o.f] ||= []).push(o); });
@@ -983,50 +1011,44 @@ function* updCreG() {
     if (recs.length) { const sure = recs.flatMap(R => R.lines.filter((x, j) => x && j && x.ok).map(x => ({ R, x }))).sort((a, b) => b.x.x.lvl - a.x.x.lvl || b.x.x.med - a.x.x.med)[0]; head($('#rcT'), sure ? `Lo más claro: ${sure.x.t}, ${sure.x.e} de ${noun} contra ${vs.t}` : `${recs.length} ${recs.length === 1 ? 'red con lectura' : 'redes con lectura'}: por ahora la señal más firme es el formato`); }
     const y = $('#rcY'); y && y.addEventListener('click', () => { creAll = true; updCre(); });
     $$('#rcB .rcc[data-k]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.k.split('|').map(Number), x = recs[i].lines[j]; openEx(b, `${x.t}: ${x.e}${x.x ? ` de ${noun} contra ${vs.t}` : ''}`, x.posts, key, x.x ? `Dentro de ${PL[recs[i].p]}, este grupo tiene ${fmt(x.x.n)} publicaciones (${lvlTxt(x.x)}).` : `Es el formato con el ${raw[1]} típico más alto dentro de ${PL[recs[i].p]}.`); })); }
-  yield 'sgE'; updSig(list, key, where, K);
-  yield 'dg'; for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key);
-  yield 'nu'; nub();
-  yield 'cg'; updCg({ list: creList(), where });
-  yield 'ms'; updMs({ list: creList(), where });
-  yield 'tt'; updTt({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) });
-  yield 'ca'; updCa({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) });
-  yield 'ks'; updCopy({ key, noun, raw, where });
-  yield 'pb'; updPb();
-  yield 'hy'; updHyp();
-  /* Una semana o un mes con pocas piezas alcanza para ver qué rindió, no para leer patrones: los capítulos que saldrían vacíos se guardan y una sola tarjeta dice cuáles son y cómo verlos. Los números de capítulo se recorren */
-  { const hd = id => { let e = $('#' + id); while (e && !e.matches('h3.chap')) e = e.previousElementSibling; return e; }, no = [], H = cpHist(key), can = scoped && !creThin();
-    const put = (id, els, bare, name) => { const off = can && bare; hd(id).hidden = off; els.forEach(x => { $('#' + x).classList.toggle('crOff', off); }); off && no.push(name); };
-    put('cx', ['ax', 'gp', 'cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'combinaciones'); put('rcB', ['ob', 'rcB'], !$('#rc'), 'receta por red y por objetivo'); put('sgE', ['sgE'], !$('#sgE').hidden, 'intención y contexto cultural'); /* la nube no se guarda: con pocos copys, o sin ninguno, ella misma lo dice */ put('ks', ['ks', 'kl'], !H.nets.length, 'estudio de copy');
-    $('#crMo').hidden = !no.length; if (no.length) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Con ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'} todavía no se puede leer esta parte de la guía: ${no.join(', ')}. Con el año completo sí.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; }
-    let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); }
+  }], ['sgE', () => updSig(list, key, where, K)], ['dg', function* () { for (const _ of axScanG(dgList(key), key, 'dg')) yield 'dg'; updDg(key); }], ['ca', () => updCa({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) })]);
+  J.push(['cg', () => updCg({ list: creList(), where })], ['ms', () => updMs({ list: creList(), where })], ['tt', () => updTt({ list: creList(), where, yr: creRange().y ? null : pool(yrR(), o => o.f !== STORIES) })]);
+  J.push(['nu', nub], ['ks', () => updCopy({ key, noun, raw, where })], ['dcT', () => { const l = sure.filter(d => d.D.cp), B = $('#dcT'); if (l.length) dcPut(B, l, 'dx'); else { B.classList.remove('one'); B.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Ninguna decisión del texto marca diferencia todavía</b>${where === 'todo ' + YEAR ? 'Con más publicaciones se irá aclarando.' : `En ${where} hay pocos copys para saberlo.`} Las que ya se compararon están en «Lo que todavía no sabemos».</div>`; } }], ['pb', updPb], ['hy', updHyp]);
+  yield* odRun(J);
+  /* Lo que no concluye no ocupa tarjeta: se junta en un solo lugar, y cada renglón se abre para ver sus barras */
+  yield 'ns'; { const H = cpHist(key), no = [], can = scoped && !creThin(), put = (els, bare, name, why) => { els.forEach(x => $('#' + x).classList.toggle('crOff', bare)); bare && no.push([name, why]); };
+    put(['ax'], !$('#axB .axc'), 'Combinaciones entre decisiones', 'ninguna rinde distinto que sus partes'); $('#gp').classList.toggle('crOff', !$('#gpL').firstChild); put(['cx'], !!$('#cxG .empty') && !$('#axB .axc'), 'Cruce de dos decisiones', `faltan publicaciones que tomen las dos`); put(['ob'], !!$('#obB>.empty'), 'Receta por objetivo', 'ninguna opción gana dentro de una red'); put(['rcB'], !$('#rc'), 'Receta de cada red', `ninguna red junta ${MINN} publicaciones`);
+    put(['sgE'], !$('#sgE').hidden, 'Intención y contexto cultural', 'aún sin capturar en estas piezas'); put(['dg'], !$('#dgB .dgc'), 'Desgaste de las ideas', 'ninguna sube ni baja con claridad');
+    const l = dude, t = l.length + no.length; $('#ns').classList.toggle('crOff', !t); head($('#nsT'), !t ? '' : l.length ? `En ${l.length === 1 ? 'una decisión' : l.length + ' decisiones'} todavía no hay una opción mejor que las demás` : 'Lo que todavía no se puede leer'); const B = $('#nsB'), ab = new Set($$('details[open]>.nsi', B).map(e => e.id));
+    setH(B, l.map(d => dcHTML(d, 1)).join('') + no.map(x => `<div class="nsd nsx"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')) && dcWire(B); ab.forEach(k => { const e = document.getElementById(k); if (e && B.contains(e)) e.parentNode.open = true; });
+    const poco = !H.nets.length, few = can && (poco || !$('#rc') || has.length < CRE_MIN); $('#crMo').hidden = !few; if (few) { $('#crMoT').textContent = `${S.pt === 'w' ? 'La semana ' + S.end : capT(range())} alcanza para ver qué piezas rindieron, no para leer todos los patrones`; $('#crMoS').textContent = `Son ${fmt(has.length)} ${has.length === 1 ? 'publicación medible' : 'publicaciones medibles'}. Con el año completo la guía tiene mucho más que decir.`; $('#crMoB').onclick = () => { creAll = true; updCre(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }; } }
 }
 /* ---- Lo que dijo la gente (conversa.js): el capítulo de Creatividad y el aviso de quejas de Hoy. Si en la selección no hay conversaciones leídas, no aparecen ---- */
-const cgHTML = n => `
-  <h3 class="chap s12" id="cgH" hidden><b>${n}</b>¿De qué habló la gente en estos contenidos?</h3>
+const cgHTML = () => `
   <section class="tile s12" id="cg" hidden><div class="hd"><div><div class="eyebrow" id="cgEy"></div><h2 id="cgT"></h2></div><div class="hdr"></div></div><div id="cgB"></div></section>`;
 let cgCtx = null, qjCtx = null; const convErr = () => xpToast('No pude abrir los comentarios. Inténtalo otra vez.', 1);
-function updCg(c) { cgCtx = c; const pinta = () => { const b = $('#cgB'); if (!b || cgCtx !== c) return; const on = CONV.cruce(b, c), was = !$('#cg').hidden; $('#cgH').hidden = $('#cg').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updCg(c) { cgCtx = c; const pinta = () => { const b = $('#cgB'); if (!b || cgCtx !== c) return; const on = CONV.cruce(b, c), was = !$('#cg').hidden; $('#cg').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.CONV && CONV.M ? pinta() : convLd().then(M => M && pinta()).catch(() => {}); }
 /* ---- El copy, los comentarios y el resultado, juntos (mensaje.js). Aparece cuando hay comentarios guardados y la persona puede leerlos ---- */
-const msHTML = n => `
-  <h3 class="chap s12" id="msH" hidden><b>${n}</b>¿Llegó lo que quisimos decir?</h3>
+const msHTML = () => `
+  ${dwr('msH', '¿Llegó lo que quisimos decir?')}
   <section class="tile s12" id="ms" hidden><div class="hd"><div><div class="eyebrow" id="msE"></div><h2 id="msT"></h2></div><div class="hdr"></div></div><div id="msB"></div></section>`;
 let msCtx = null, msLd0 = null; const msLd = () => msLd0 || (msLd0 = smxLoad(['mensaje.js', 'investiga.js'].filter(f => !(f[0] === 'm' ? window.MENS : window.CASO))).then(() => MENS.lee()).then(M => { if (!M) msLd0 = null; return M; }, e => { msLd0 = null; throw e; }));
-function updMs(c) { msCtx = c; const pinta = () => { const b = $('#msB'); if (!b || msCtx !== c) return; const was = !$('#ms').hidden, on = MENS.pinta(b, { ...c, eye: $('#msE'), tit: $('#msT') }); $('#msH').hidden = $('#ms').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updMs(c) { msCtx = c; const pinta = () => { const b = $('#msB'); if (!b || msCtx !== c) return; const was = !$('#ms').hidden, on = MENS.pinta(b, { ...c, eye: $('#msE'), tit: $('#msT') }); $('#ms').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.MENS && MENS.M ? pinta() : restRun(() => msLd().then(M => M && pinta()).catch(() => {})); }
 /* ---- El mapa de la conversación (territorios.js) ---- */
-const ttHTML = n => `
-  <h3 class="chap s12" id="ttH" hidden><b>${n}</b>¿Qué contenidos se parecen por lo que provocaron?</h3>
+const ttHTML = () => `
+  ${dwr('ttH', 'Contenidos que provocaron lo mismo')}
   <section class="tile s12" id="tt" hidden><div class="hd"><div><div class="eyebrow" id="ttE"></div><h2 id="ttT"></h2></div><div class="hdr"></div></div><div id="ttB"></div></section>`;
 let ttCtx = null, ttP = null; const ttLd = () => ttP || (ttP = msLd().then(M => M && smxLoad(['piezas.js', 'territorios.js'].filter(f => !(f[0] === 'p' ? window.EMAJ : window.TERR))).then(() => M)).then(M => { if (!M) ttP = null; return M; }, e => { ttP = null; throw e; }));
-function updTt(c) { ttCtx = c; const pinta = () => { const b = $('#ttB'); if (!b || ttCtx !== c) return; const was = !$('#tt').hidden; $('#ttH').hidden = $('#tt').hidden = false; const on = TERR.pinta(b, { ...c, eye: $('#ttE'), tit: $('#ttT') }); $('#ttH').hidden = $('#tt').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updTt(c) { ttCtx = c; const pinta = () => { const b = $('#ttB'); if (!b || ttCtx !== c) return; const was = !$('#tt').hidden; $('#tt').hidden = false; const on = TERR.pinta(b, { ...c, eye: $('#ttE'), tit: $('#ttT') }); $('#tt').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.TERR && MENS.M ? pinta() : restRun(() => ttLd().then(M => M && pinta()).catch(() => {})); }
 /* ---- EMA investigadora (investiga.js): un caso en Hoy y los que encontró en Creatividad ---- */
-const caHTML = n => `
-  <h3 class="chap s12" id="caH" hidden><b>${n}</b>¿Qué se salió de lo normal, y por qué?</h3>
+const caHTML = () => `
+  ${dwr('caH', 'Casos que se salieron de lo normal')}
   <section class="tile s12" id="ca" hidden><div class="hd"><div><div class="eyebrow" id="caE"></div><h2 id="caT"></h2></div><div class="hdr"></div></div><div id="caB"></div></section>`;
 let caCtx = null, caHoy = null;
-function updCa(c) { caCtx = c; const pinta = () => { const b = $('#caB'); if (!b || caCtx !== c) return; const was = !$('#ca').hidden, on = CASO.pinta(b, { ...c, eye: $('#caE'), tit: $('#caT') }); $('#caH').hidden = $('#ca').hidden = !on; if (on !== was && !LZ) { let n = 0; $$('h3.chap', main).forEach(x => { if (!x.hidden) $('b', x).textContent = ++n; }); side(); } };
+function updCa(c) { caCtx = c; const pinta = () => { const b = $('#caB'); if (!b || caCtx !== c) return; const was = !$('#ca').hidden, on = CASO.pinta(b, { ...c, eye: $('#caE'), tit: $('#caT') }); $('#ca').hidden = !on; on !== was && !LZ ? side() : odSum(); };
   window.CASO && MENS.M ? pinta() : restRun(() => msLd().then(M => M && pinta()).catch(() => {})); }
 function updInv(c) { caHoy = c; restRun(() => msLd().then(M => { const b = $('#inv'); M && b && caHoy === c && CASO.hoy(b, c); }).catch(() => {})); }
 function updQj(list, r) { const c = qjCtx = {}, pinta = () => { const b = $('#qj'); if (!b || qjCtx !== c) return; const t = CONV.hoy(list, S.pt === 'w' ? `en la semana ${S.end}` : S.pt === 'y' ? `en ${YEAR}` : `en ${rangeTxt(r)}`); b.hidden = !t; if (!t || !setH(b, t) || b._co) return; b._co = 1;
@@ -1128,8 +1150,9 @@ function sideInfo() { const r = range(), l = EMPTY ? [] : pool(r), v = vtrOf(l).
   Object.assign(STIP, { hoy: ms.length ? `${met} de ${ms.length} ${ms.length === 1 ? 'meta cumplida' : 'metas cumplidas'} en ${per}` : 'Sin publicaciones en el periodo', res: nets[1] ? `${nets[0]} de ${nets[1]} redes cumplen la meta de VTR en ${per}` : `${fmt(l.length)} publicaciones en ${per}`, cre: org.length ? `${fmt(lab)} de ${fmt(org.length)} publicaciones${paA()} de ${per} rinden arriba de lo normal` : 'Qué decisiones creativas rinden más', map: cams[1] ? `${cams[0]} de ${cams[1]} campañas cumplen la meta de VTR en ${per}` : 'Cada punto es una publicación, por campaña', ctl: l.length ? `${act} de ${PL.length} redes con publicaciones en ${per}` : 'Calidad de la captura y avisos', his: l.length ? `${fmt(l.length)} publicaciones de ${per} contadas con figuras y pasos` : 'La data contada con figuras y pasos', ask: 'Escribe tu duda · tecla ?', flt: (nf ? `${nf} ${nf === 1 ? 'filtro activo' : 'filtros activos'}` : 'Sin filtros') + ' · tecla F' }); }
 let sideB = 0;
 /* Los capítulos del espacio: títulos dentro de la página o, en Historias, los del relato (un solo escenario) */
+const hT = c => S.space === 'his' ? c.textContent.replace(/^\d+/, '').trim() : odN(c);
 const chaps = () => S.space === 'his' && built === 'his' ? main.classList.contains('nores') ? [] : hxChaps() : $$('.chap', main).filter(c => !c.hidden); /* un capítulo sin datos en este periodo no se pinta: tampoco va en el menú, ni cuenta para saber dónde se está leyendo */
-function side() { const el = $('#side'), ch = chaps(); sideInfo();
+function side() { odSum(); const el = $('#side'), ch = chaps(); sideInfo();
   /* La barra se arma una sola vez y después solo se actualiza: así las listas de capítulos se abren y cierran con movimiento, sin redibujar todo */
   if (!sideB) { sideB = 1;
     el.innerHTML = `<div class="sbrand"><div class="sbl"><i>${LOGO_GM}</i>${brandHTML()}</div><div class="sbt"><div>${sealHTML()}</div><button id="sMini" aria-label="Contraer o abrir la barra lateral"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button></div></div>` + SIDE.map(g => `<div class="sg"><span>${g[0]}</span></div>` + g[1].map(x => `<button class="sit" data-s="${x[0]}" aria-label="${x[1]}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[1]}</span></button><div class="ssub"><div class="ssi"></div></div>`).join('')).join('') +
@@ -1140,7 +1163,7 @@ function side() { const el = $('#side'), ch = chaps(); sideInfo();
   $('#sbE').textContent = DB.email || '';
   $$('.sit[data-s]', el).forEach(b => { const k = b.dataset.s, on = k === S.space, sb = b.nextElementSibling;
     on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-    if (on && ch.length) { const tx = ch.map(c => c.textContent.replace(/^\d+/, '')), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
+    if (on && ch.length) { const tx = ch.map(hT), sig = tx.join('\n'); if (sb.dataset.sig !== sig) { sb.dataset.sig = sig; sb.firstChild.innerHTML = tx.map((t, i) => `<button data-c="${i}">${esc(t)}</button>`).join(''); } }
     sb.classList.toggle('open', on && ch.length > 0); });
   if (VW > 1020) $('.brand b').textContent = SNAME[S.space]; $('#stA').textContent = SNAME[S.space]; spyLater(); }
 /* En teléfono la barra lateral no se ve: se pone al día con la página quieta */
@@ -1148,11 +1171,11 @@ let sideT = 0; const sideSoon = () => { if (VW > 1020) return side(); clearTimeo
 /* Se calcula cuando el cuadro ya se pintó: pedir posiciones a medio cuadro obligaba a acomodar la página dos veces */
 let spyT = 0; const spyLater = () => { spyT || (spyT = requestAnimationFrame(() => setTimeout(() => { spyT = 0; spy(); }, 0))); };
 let spyAt = 0, spyEnd = 0;
-function spy(lazy) { if (VW <= 1020 && !FRJ.on && !FRJ.stk) return; if (lazy === 1 && VW <= 1020) { /* sin menú lateral basta con revisar el capítulo unas seis veces por segundo, y una más al parar */ clearTimeout(spyEnd); spyEnd = setTimeout(spyLater, 170); const now = performance.now(); if (now - spyAt < 160) return; spyAt = now; } const bs = VW > 1020 ? $$('#side .ssub.open button') : []; if (!bs.length && !FRJ.on && !FRJ.stk) return; const his = S.space === 'his', ch = chaps(), tx = i => i < 0 || !ch[i] ? '' : ch[i].textContent.replace(/^\d+/, '').trim(); let k = 0, in_ = false;
+function spy(lazy) { if (VW <= 1020 && !FRJ.on && !FRJ.stk) return; if (lazy === 1 && VW <= 1020) { /* sin menú lateral basta con revisar el capítulo unas seis veces por segundo, y una más al parar */ clearTimeout(spyEnd); spyEnd = setTimeout(spyLater, 170); const now = performance.now(); if (now - spyAt < 160) return; spyAt = now; } const bs = VW > 1020 ? $$('#side .ssub.open button') : []; if (!bs.length && !FRJ.on && !FRJ.stk) return; const his = S.space === 'his', ch = chaps(), tx = i => i < 0 || !ch[i] ? '' : hT(ch[i]); let k = 0, in_ = false;
   if (his) { k = hxAt(); in_ = true; } else { /* con la franja, el capítulo cambia cuando su título llega a ella; arriba, donde va la mirada */ const lim = FRJ.on || FRJ.stk ? 150 : Math.max(190, innerHeight * .45); ch.forEach((c, i) => { if (c.getBoundingClientRect().top < lim) { k = i; in_ = true; } }); if (ch.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 8) { k = ch.length - 1; in_ = true; } }
   const w = () => { bs.forEach((b, i) => b.classList.contains('on') !== (i === k) && b.classList.toggle('on', i === k)); stCap(in_ ? tx(k) : ''); }; if (lazy === 1) return w; w(); }
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sMini') return sideFold();
-  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: 'smooth' }); }
+  if (b.dataset.s) return go(b.dataset.s); if (b.dataset.c && S.space === 'his') { const t = $('#hs').getBoundingClientRect(); hxGo(+b.dataset.c); return (t.top < 60 || t.bottom > innerHeight + 40) && scrollTo({ top: t.top + scrollY - 170, behavior: RM ? 'auto' : 'smooth' }); } if (b.dataset.c) { const c = $$('.chap', main).filter(x => !x.hidden)[+b.dataset.c]; lzFlush(); odShow(c); return c && scrollTo({ top: c.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 120), behavior: 'smooth' }); }
   if (b.dataset.a === 'ask') openAsk(); if (b.dataset.a === 'flt') openFilters(b); if (b.dataset.a === 'vw') openViews(b); if (b.dataset.a === 'out') smxSignOut(); });
 onScr(() => spy(1));
 /* Con la barra plegada, cada icono muestra su nombre y su estado al pasar el cursor */
@@ -1195,11 +1218,11 @@ const LZP = new WeakMap(), lzObs = (M, below) => new IntersectionObserver(es => 
 /* En teléfono, en cuanto se empieza a bajar, «cerca» pasa a ser pantalla y media: con el margen corto un jalón rápido alcanzaba tarjetas todavía sin abrir */
 const LZQ = new WeakMap(), lzIQ = lzIO && TCH ? lzObs(LZQ, '150%') : null, lzAt = e => (lzIQ && lzY > 40 ? LZQ : LZP).get(e);
 const lzWatch = () => { if (lzIO) for (const c of main.children) { lzIO.observe(c); lzIQ && lzIQ.observe(c); } };
-const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
-const lzSig = () => chaps().map(c => c.textContent).join('|');
+const lzNear = id => { if (!lzIO) return true; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; if (e && e.classList.contains('fdx')) return false; /* guardado: se arma con la página quieta */ return e && !e.hidden ? lzAt(e) : true; }; /* un bloque oculto nunca «se ve»: esperar por él detenía a todos los que siguen */
+const lzSig = () => chaps().map(hT).join('|');
 /* Entrar a un espacio en computadora: las tarjetas de arriba se llenan en varios cuadros y, mientras tanto, se veían vacías, con su título de fábrica y otro alto; al llenarse brincaba todo.
    Ahora el espacio espera oculto esos pocos cuadros y aparece ya armado. lzFar: el bloque que sigue ya se sabe que queda lejos de la vista. */
-let lzwT = 0; const lzFar = id => { if (id == null || !lzIO) return false; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && !e.hidden && lzAt(e) === false; },
+let lzwT = 0; const lzFar = id => { if (id == null || !lzIO) return false; let e = document.getElementById(id); while (e && e.parentNode !== main) e = e.parentNode; return !!e && !e.hidden && (e.classList.contains('fdx') || lzAt(e) === false); },
   lzShow = () => { if (!lzwT) return; clearTimeout(lzwT); lzwT = 0; rdNow(); main.classList.remove('lzw'); }, lzHold = () => { main.classList.add('lzw'); clearTimeout(lzwT); lzwT = setTimeout(lzShow, 420); };
 function lzStep(st, off) { LZOFF = !!off; try { const x = st.it.next(); st.done = x.done; st.next = x.value; } catch (e) { st.done = true; vgFail(st, e); setTimeout(() => { throw e; }); } LZOFF = false; if (st.done && LZ === st) LZ = null; }
 function lzRun(gen, sync) { const st = { it: gen(), t0: performance.now(), done: false, next: null, sig: lzSig() }; LZ = st; lzWatch();
@@ -1217,8 +1240,8 @@ function lzPump(st) { requestAnimationFrame(now => { if (LZ !== st) return;
   else { lzwT && lzFar(st.next) && lzShow(); return lzPump(st); }
   lzwT && (st.done || LZ !== st || lzFar(st.next)) && lzShow();
   if (lzY > 40) lzBz = now; /* solo si de verdad llenó algo en este cuadro */
-  lzWatch(); xpDecor(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
-function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return lzShow(); while (!st.done && LZ === st) lzStep(st, true); xpDecor(); lzSig() !== st.sig && side(); lzShow(); }
+  lzWatch(); xpDecor(); odSum(); const sg = lzSig(); if (sg !== st.sig) { st.sig = sg; sideSoon(); } else if (st.done) spyLater(); if (LZ === st) lzPump(st); }); }
+function lzFlush() { inPark.all && inPark.all(); const st = LZ; if (!st) return lzShow(); while (!st.done && LZ === st) lzStep(st, true); xpDecor(); odSum(); lzSig() !== st.sig && side(); lzShow(); }
 addEventListener('beforeprint', lzFlush);
 /* ---- Revisor de gráficas ----
    Ninguna gráfica puede quedarse en blanco sin que el tablero se dé cuenta. Con la página quieta y en un rato libre se revisan las tarjetas a la vista:
@@ -1241,7 +1264,7 @@ onScr(() => vgSoon(900));
 function vgFail(st, e) { const k = S.space + '|' + (st.next || ''), n = VG.err[k] = (VG.err[k] || 0) + 1; VG.log.length < 40 && VG.log.push([S.space, st.next || '', String(e && e.message || e)]);
   if (n === 1) return void setTimeout(() => { built = ''; update(); }, 350);
   setTimeout(() => $$('.tile', main).forEach(t => { const h2 = $('h2', t); if (!h2 || h2.textContent.trim() || $('.verr', t)) return; const b = h('<div class="verr" role="status"><span><b>No se pudo dibujar esta tarjeta.</b> Es un error del tablero, no de la base.</span><button class="btn ghost">Reintentar</button></div>'); $('button', b).addEventListener('click', () => { VG.err = {}; built = ''; update(); }); t.appendChild(b); }), 60); }
-function update() { LENS.sync(); window.EMAG && EMAG.sync(); if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 1000); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); exDeco(); !TCH && !RM && lzHold(); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); if (creWarmed !== creSig()) { clearTimeout(creWarmT); creWarmT = setTimeout(creWarm, 2400); } clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); LZ || lzShow(); LENS.draw(); }
+function update() { LENS.sync(); window.EMAG && EMAG.sync(); if (SH && SH.dk && SH.sig !== dkSig()) closeSheet(); stir(TCH ? 1800 : 1000); LZ = null; let fresh = false; { const p0 = ctxP; goT && !EMPTY && ctxK && ctxK === ctxSig() && p0 === P ? ctxNav() : ctx(); } saveSoon(); document.body.classList.toggle('y2027', EMPTY); if (EMPTY) { built = '27' + S.space; $('#sub').textContent = `Año ${YEAR}, sin publicaciones todavía`; $('#state').textContent = 'En vivo · sin publicaciones'; build27(); side(); return; } if (built !== S.space) { built = S.space; fresh = true; clearTimeout(stillT); main.classList.remove('still'); window.cvPark && cvPark(main); BUILD[S.space][0](); odWire(); odApply(); odSum(); exDeco(); !TCH && !RM && lzHold(); $$('.tile', main).forEach((t, i) => t.style.animationDelay = Math.min(i, 12) * 50 + 'ms'); stillT = setTimeout(() => main.classList.add('still'), 1700); } else main.classList.add('still'); const nr = S.space !== 'rep' && noRes(); main.classList.toggle('nores', !!nr); if (!nr) { LZF = fresh; try { BUILD[S.space][1](); } finally { LZF = false; } fresh && inPark(); xpDecor(); srcBar(); sgDom(main); folLater(); } sideSoon(); vgSoon(2600); if (creWarmed !== creSig()) { clearTimeout(creWarmT); creWarmT = setTimeout(creWarm, 2400); } clearTimeout(pstT); pstT = setTimeout(restRun, TCH ? 1500 : 500, pstPlan); LZ || lzShow(); LENS.draw(); }
 function go(s) { if (S.space === s) return; stir(TCH ? 1500 : 700); scrollTo({ top: 0 }); /* antes de tocar nada: después obligaba a acomodar la página */ S.space = s; setSpace(s); lzY = 0; window.mchOff && mchOff(); goT = true; try { update(); } finally { goT = false; } }
 let goT = false;
 
@@ -1255,7 +1278,7 @@ const linkFlt = f => { const flt = {}; String(f || '').split(';').forEach(p => {
 /* Lo que una liga trae además de la vista: la pieza abierta o la tarjeta señalada */
 function linkAfter(q) { if (!q) return; if (q.k) { const o = P.find(x => pKey(x) === q.k); o ? openPost(o, null) : xpToast('La pieza de esta liga ya no está en la base', true); }
   else if (q.xl) { let t = '', ov = {}; try { t = decodeURIComponent(q.xl); ov = q.xo ? JSON.parse(decodeURIComponent(q.xo)) : {}; } catch (e) {} t && xlsGo(null, { q: t.slice(0, 2000), ov: ov && typeof ov === 'object' ? ov : {} }); }
-  else if (q.t && /^[\w-]+$/.test(q.t)) { lzFlush(); const t = document.getElementById(q.t); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
+  else if (q.t && /^[\w-]+$/.test(q.t)) { if (S.space === 'res' && /^(pgr|rta)$/.test(q.t)) go('map'); lzFlush(); const t = odShow(document.getElementById(q.t)); if (t && main.contains(t)) { scrollTo({ top: t.getBoundingClientRect().top + scrollY - (VW > 640 ? 76 : 150), behavior: RM ? 'auto' : 'smooth' }); t.classList.remove('lkh'); void t.offsetWidth; t.classList.add('lkh'); setTimeout(() => t.classList.remove('lkh'), 2600); } } }
 function linkOpen(hs) { const L = linkParse(hs); if (!L) return false; const y = +L.q.y || YEAR; if (y !== YEAR) { LK.lock = true; try { localStorage.setItem('smx-year', y); sessionStorage.setItem('smx-keep', '1'); } catch (e) {} history.replaceState(null, '', '#' + String(hs).replace(/^#/, '')); location.reload(); return true; }
   if (SH) closeSheet(); linkState(L); S.flt = linkFlt(L.q.f); { let t = ''; try { t = decodeURIComponent(L.q.lx || ''); } catch (e) {} t && LENS.from(t); } fixPt(); setPer(S.pt); setPauta(S.pauta); setSpace(S.space); scrollTo({ top: 0 }); update(); setTimeout(() => linkAfter(L.q), 60); return true; }
 const VKEY = 'smx-vistas', viewsGet = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.n && x.h) : []; } catch (e) { return []; } }, viewsSet = v => { try { localStorage.setItem(VKEY, JSON.stringify(v.slice(0, 40))); } catch (e) {} };
@@ -1359,14 +1382,14 @@ $('#skip').addEventListener('click', () => { main.tabIndex = -1; main.focus({ pr
 
 /* ---- Modo presentación: la cámara se acerca a cada tarjeta ---- */
 let PR = null; const cam = {};
-function present(start) { if (PR) return endPresent(); lzFlush(); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
+function present(start) { if (PR) return endPresent(); lzFlush(); TV && odAll(true); const tiles = (TV ? $$('.tile, #fx', main).filter(t => t.id) : $$('.tile', main)).filter(t => t.offsetParent && !t.hidden && !t.closest('.fdx')); if (!tiles.length) return; scrollTo({ top: 0 }); PR = { tiles, i: Math.max(0, tiles.indexOf(start)), x: 0, y: 0, s: 1 };
   document.body.classList.add('present'); main.style.transformOrigin = '0 0'; const hud = h('<div id="phud"><button data-d="-1" aria-label="Anterior">←</button><span></span><button data-d="1" aria-label="Siguiente">→</button><button data-d="0">Salir</button></div>'); document.body.appendChild(hud);
   hud.addEventListener('click', e => { const d = e.target.dataset.d; if (d == null) return; +d ? focusTile(PR.i + +d) : TV ? tvEnd() : endPresent(); }); setTimeout(() => focusTile(PR.i), 30); }
 function focusTile(i) { if (!PR) return; if (S.space === 'his' && PR.his) return hxStep(i > PR.i ? 1 : -1); if (S.space === 'his') PR.his = 1; PR.i = (i + PR.tiles.length) % PR.tiles.length; const t = PR.tiles[PR.i]; main.style.transform = ''; const m = main.getBoundingClientRect(), r = t.getBoundingClientRect(); const top = TV ? 92 : 0, s = Math.min((innerWidth - 80) / r.width, (innerHeight - top - (TV ? 44 : 140)) / r.height, 2.2), x = innerWidth / 2 - (r.left + r.width / 2 - m.left) * s - m.left, y = top + (innerHeight - top - (TV ? 20 : 50)) / 2 - (r.top + r.height / 2 - m.top) * s - m.top;
   const ap = () => main.style.transform = `translate(${PR ? PR.x : 0}px,${PR ? PR.y : 0}px) scale(${PR ? PR.s : 1})`; ap();
   spring(kobj('camx'), x, v => { if (PR) { PR.x = v; ap(); } }, { from: 0, k: 90, c: 19 }); spring(kobj('camy'), y, v => { if (PR) { PR.y = v; ap(); } }, { from: 0, k: 90, c: 19 }); spring(kobj('cams'), s, v => { if (PR) { PR.s = v; ap(); } }, { from: 1, k: 90, c: 19 });
   PR.tiles.forEach(o => { o.style.opacity = o === t ? 1 : .12; o.style.transition = 'opacity .5s'; }); $('#phud span').textContent = `${PR.i + 1} de ${PR.tiles.length}`; TV && tvStep(); }
-function endPresent() { if (!PR) return; PR.tiles.forEach(o => o.style.opacity = ''); PR = null; ['camx', 'camy', 'cams'].forEach(k => { SP.delete(kobj(k)); REST.delete(kobj(k)); }); main.style.transition = 'transform .5s var(--ease)'; main.style.transform = ''; setTimeout(() => main.style.transition = '', 520); document.body.classList.remove('present'); $('#phud').remove(); }
+function endPresent() { if (!PR) return; odAll(false); PR.tiles.forEach(o => o.style.opacity = ''); PR = null; ['camx', 'camy', 'cams'].forEach(k => { SP.delete(kobj(k)); REST.delete(kobj(k)); }); main.style.transition = 'transform .5s var(--ease)'; main.style.transform = ''; setTimeout(() => main.style.transition = '', 520); document.body.classList.remove('present'); $('#phud').remove(); }
 /* ---- Modo pantalla de oficina: el tablero rota solo, tarjeta por tarjeta, para dejarlo en una pantalla de la oficina. Se apoya en el modo presentación.
    Recorre Hoy y Resultados con el periodo y los filtros que estén puestos, dice arriba la pregunta que contesta cada tarjeta, mantiene la pantalla despierta
    y sobrevive a la recarga automática cuando llegan datos nuevos (también arranca solo con ?tv=1 en la dirección) ---- */
@@ -1383,7 +1406,7 @@ function tvStart(o = {}) { if (TV || EMPTY) return; if (PR) endPresent(); $$('.m
   tvLock(); tvSave(); setTimeout(tvShow, o.resume ? 80 : 450); }
 function tvShow() { if (!TV || PR) return; present(); if (PR && TV.i0) { PR.i = Math.min(TV.i0, PR.tiles.length - 1); TV.i0 = 0; } }
 function tvStep() { const t = PR.tiles[PR.i]; let c = t.previousElementSibling; while (c && !c.classList.contains('chap')) c = c.previousElementSibling;
-  const q = $('#tvh .tvq'), txt = c ? c.textContent.replace(/^\d+/, '') : SNAME[S.space]; if (q.textContent !== txt) { q.textContent = txt; RM || q.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  const q = $('#tvh .tvq'), txt = c ? hT(c) : SNAME[S.space]; if (q.textContent !== txt) { q.textContent = txt; RM || q.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   $('#tvh .tvl>div b').textContent = SNAME[S.space]; $('#tvh .tvl>div span').textContent = viewTxt().split(' · ').slice(1).join(' · ');
   TV.an && TV.an.cancel(); TV.an = $('#tvp i').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: TV_MS, easing: 'linear', fill: 'forwards' });
   clearTimeout(TV.t); TV.t = setTimeout(tvNext, TV_MS); tvSave(); }
@@ -1447,7 +1470,7 @@ main.addEventListener('touchend', swEnd, { passive: true }); main.addEventListen
 /* ---- Arranque: silueta de carga y luego la coreografía ---- */
 if (LK.q0 && LK.q0.f) S.flt = linkFlt(LK.q0.f);
 LENS.wake(LK.q0);
-setPer(S.pt); setPauta(S.pauta); setSpace(S.space); ctx(); BUILD[S.space][0](); exDeco(); built = S.space; $$('.tile', main).forEach(t => t.classList.add('sk'));
+setPer(S.pt); setPauta(S.pauta); setSpace(S.space); ctx(); BUILD[S.space][0](); odWire(); odApply(); odSum(); exDeco(); built = S.space; $$('.tile', main).forEach(t => t.classList.add('sk'));
 setTimeout(() => { $$('.tile', main).forEach(t => t.classList.remove('sk')); built = null; update(); askFromLink(); if (LK.q0) { const q = LK.q0; LK.q0 = null; setTimeout(() => linkAfter(q), 350); } }, RM ? 0 : 420);
 
 $('#bRefresh').addEventListener('click', () => smxRefresh()); $('#bOut').addEventListener('click', () => smxSignOut()); $('#who').textContent = DB.email || '';

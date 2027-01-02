@@ -86,44 +86,50 @@ const cpChips = c => CPDEC.map(D => `<span class="tag">${D.s}: ${cpLow(CPV[D.f][
 /* ---- Estudio de copy (capítulo de Creatividad): se escribe un texto y el tablero lo lee contra la historia de cada red ---- */
 const cpS = { p: -1, txt: '', txtB: '', two: false, cur: 'a', view: 'cmp', tab: 'top' }; let cpCtx = null, cpT = 0, cpH = null;
 /* ---- La nube viva (nube.js y palabras.js): se cargan al llegar a este capítulo, no al entrar ---- */
-const nubHTML = n => `
-  <h3 class="chap s12"><b>${n}</b>¿De qué hablan nuestros copys y qué palabras andan mejor?</h3>
-  <section class="tile s12" id="nu"><div class="hd"><div><div class="eyebrow" id="nuEy">Nube de copys</div><h2 id="nuTi"></h2></div><div class="hdr"></div></div><div id="nuBx"></div></section>`;
+const nubHTML = () => `
+  <section class="tile s12" id="nu" data-tb="pal es"><div class="hd"><div><div class="eyebrow" id="nuEy">Nube de copys</div><h2 id="nuTi"></h2></div><div class="hdr"></div></div><div id="nuBx"></div></section>`;
 let nubCtx = null, nubP = null, nubLd = null; const nubLoad = () => nubLd || (nubLd = smxLoad([!window.PAL && 'palabras.js', !window.NUBE && 'nube.js'].filter(Boolean)).catch(e => { nubLd = null; throw e; }));
-const nubVis = () => { const t = window.NUBE && $('#nu'); if (!t || !t.offsetParent) return false; const q = t.getBoundingClientRect(); return q.top < innerHeight && q.bottom > 90; };
+const nubVis = () => { const t = window.NUBE && $('#nu'); if (!t || !t.offsetParent || t.classList.contains('fdx')) return false; const q = t.getBoundingClientRect(); return q.top < innerHeight && q.bottom > 90; };
 function updNube(c) { nubCtx = c; const b = $('#nuBx'); if (!b) return; if (!nubP && window.NUBE && PAL.ya()) return NUBE.pon(b, c); nubLoad().then(() => PAL.poco()).then(() => { if (!b.isConnected || nubCtx !== c) return; NUBE.pon(b, c); if (nubP) { const o = nubP; nubP = null; NUBE.abre(o); } }).catch(() => { $('#nuEy').textContent = 'Nube de copys · no se pudo abrir. Revisa tu conexión y vuelve a entrar.'; }); }
 /* Llegar a la nube desde otra parte (EMA, el estudio de copy): con una palabra, un texto, una vista o solo ciertas publicaciones */
-function abreNube(o) { nubP = o; S.space === 'cre' || go('cre'); if (o.todo) { creAll = true; updCre(); } lzFlush(); const t = $('#nu'); if (!t) { nubP = null; return xpToast('Con esta selección no hay copys para armar la nube'); } if (nubCtx) updNube(nubCtx); nubVa(); }
+function abreNube(o) { nubP = o; S.space === 'cre' || go('cre'); if (o.todo) { creAll = true; updCre(); } lzFlush(); const t = $('#nu'); t && odShow('cpTb'); if (!t) { nubP = null; return xpToast('Con esta selección no hay copys para armar la nube'); } if (nubCtx) updNube(nubCtx); nubVa(); }
 /* Lo de arriba puede terminar de armarse ya en camino y empujar la nube: se corrige una vez, salvo que la persona ya haya movido la página */
-const nubVa = () => { const c = $('#nu'), t = c.previousElementSibling || c, y = () => Math.max(0, t.getBoundingClientRect().top + scrollY - ($('.ctx') ? VW > 640 ? 76 : $('.ctx').getBoundingClientRect().height + 64 : 20));
+const nubVa = () => { const t = $('#cpTb'), y = () => Math.max(0, t.getBoundingClientRect().top + scrollY - ($('.ctx') ? VW > 640 ? 76 : $('.ctx').getBoundingClientRect().height + 64 : 20));
   const va = () => scrollTo({ top: y(), behavior: RM ? 'auto' : 'smooth' }), ya = new AbortController(); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => ya.abort(), { signal: ya.signal, passive: true }));
   va(); setTimeout(() => { if (!ya.signal.aborted && S.space === 'cre' && Math.abs(y() - scrollY) > 12) va(); ya.abort(); }, 850); };
 
-function copyHTML(n) { return `
-  <h3 class="chap s12"><b>${n}</b>¿Cómo le iría a tu copy en cada red?</h3>
-  <section class="tile s12" id="ks"><div class="hd"><div><div class="eyebrow" id="ksE"></div><h2 id="ksT"></h2></div><div class="hdr"><div class="pills" id="ksN" role="group" aria-label="Red donde se va a publicar"></div></div></div>
+/* Un solo lugar para el copy: qué palabras usar, cómo armarlo, escribirlo y ver los que ya salieron. La nube acompaña en dos pestañas: sola, y debajo del texto que se está escribiendo */
+const CPT = [['pal', 'Qué palabras usar'], ['txt', 'Cómo armarlo'], ['es', 'Escribe tu copy'], ['bib', 'Copys publicados']];
+function cpTabs() { $$('#cpTs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === OD.tab)); cpNu(); }
+const cpTab = v => odTab(v, cpTabs);
+/* La nube sigue a la pestaña: con «Escribe tu copy» enseña las palabras de ese texto; sin texto, no estorba */
+function cpNu() { const t = $('#nu'); if (!t) return; const es = OD.tab === 'es', v = cpTxt(cpS.cur); t.hidden = es && !cpClean(v); window.NUBE && NUBE.copia(es, v); }
+function copyHTML() { return `
+  <div class="s12 cptb" id="cpTb"><b>Tu próximo copy</b><div class="pills" id="cpTs" role="group" aria-label="Qué quieres hacer con tu copy">${CPT.map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+  <div class="s12 dcg" id="dcT" data-tb="txt"></div>
+  <section class="tile s12" id="ks" data-tb="es"><div class="hd"><div><div class="eyebrow" id="ksE"></div><h2 id="ksT"></h2></div><div class="hdr"><div class="pills" id="ksN" role="group" aria-label="Red donde se va a publicar"></div></div></div>
     <div class="ksg"><div class="ksl">
         <div class="pills kvs" id="ksV" role="group" aria-label="Versión del copy" hidden><button data-v="a">Versión A</button><button data-v="b">Versión B</button></div>
         <div class="ked"><div class="kbk" id="ksK" aria-hidden="true"></div><textarea id="ksA" class="kta" maxlength="2200" spellcheck="true" placeholder="Escribe o pega aquí el copy que piensas publicar…" aria-label="Copy a revisar"></textarea></div>
-        <div class="ksm"><span id="ksC"></span><span class="ksb"><button class="klk" id="ksX" hidden>Limpiar</button><button class="klk" id="ksNu" hidden>Verlo en la nube</button><button class="klk" id="ks2">Comparar con otra versión</button></span></div>
+        <div class="ksm"><span id="ksC"></span><span class="ksb"><button class="klk" id="ksX" hidden>Limpiar</button><button class="klk" id="ks2">Comparar con otra versión</button></span></div>
         <div class="ksk"><span class="o">Apertura</span><span class="h">Hashtag</span><span class="p">Producto</span><span class="c">Llamado</span></div>
         <div class="kss" id="ksS"></div>
         <div class="note" style="margin:0">El texto se lee solo en tu navegador: no se guarda ni se envía a ningún lado.</div></div>
-      <div class="ksr" id="ksR"></div></div></section>
-  <section class="tile s12" id="kl"><div class="hd"><div><div class="eyebrow" id="klE"></div><h2 id="klT"></h2></div><div class="hdr"><div class="pills" id="klS" role="group" aria-label="Qué ver de la biblioteca"></div></div></div><div id="klB"></div></section>`; }
+      <div class="ksr" id="ksR"></div></div></section>${nubHTML()}
+  <section class="tile s12" id="kl" data-tb="bib"><div class="hd"><div><div class="eyebrow" id="klE"></div><h2 id="klT"></h2></div><div class="hdr"><div class="pills" id="klS" role="group" aria-label="Qué ver de la biblioteca"></div></div></div><div id="klB"></div></section>`; }
 function wireCopy() {
   const ta = $('#ksA'); ta.value = cpTxt(cpS.cur);
   const pickNet = e => { const b = e.target.closest('[data-p]'); if (!b) return; cpS.p = +b.dataset.p; updCopy(); };
   $('#ksN').addEventListener('click', pickNet);
-  ta.addEventListener('input', () => { cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = ta.value; cpEdit(); clearTimeout(cpT); cpT = setTimeout(cpRead2, 240); });
-  $('#ksX').addEventListener('click', () => { cpLoad(''); ta.focus(); }); $('#ksNu').addEventListener('click', () => abreNube({ texto: ta.value }));
+  ta.addEventListener('input', () => { cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = ta.value; cpEdit(); clearTimeout(cpT); cpT = setTimeout(() => { cpRead2(); cpNu(); }, 240); });
+  $('#ksX').addEventListener('click', () => { cpLoad(''); ta.focus(); }); $('#cpTs').addEventListener('click', e => { const b = e.target.closest('button'); b && cpTab(b.dataset.v); });
   $('#klS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cpS.tab = b.dataset.t; cpLib(); });
   /* Dos versiones: la B nace como copia de la A para ajustarla; al quitar la comparación se queda el texto que está a la vista */
   $('#ks2').addEventListener('click', () => { if (cpS.two) { if (cpS.cur === 'b') cpS.txt = cpS.txtB; cpS.two = false; cpS.cur = 'a'; } else { cpS.two = true; if (!cpClean(cpS.txtB)) cpS.txtB = cpS.txt; cpS.cur = 'b'; } cpS.view = 'cmp'; cpVer(true); });
   $('#ksV').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cpS.cur = b.dataset.v; if (cpS.view !== 'cmp') cpS.view = cpS.cur; cpVer(true); });
   addEventListener('resize', () => $('#ksA') && cpEdit());
 }
-const cpLoad = t => { const ta = $('#ksA'); ta.value = cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = t; cpEdit(); cpRead2(); };
+const cpLoad = t => { const ta = $('#ksA'); ta.value = cpS[cpS.cur === 'b' ? 'txtB' : 'txt'] = t; cpEdit(); cpRead2(); cpNu(); };
 /* Marcas sobre el texto: la apertura, los hashtags, dónde aparece el producto y el llamado */
 function cpMarks(v) { const cls = new Array(v.length).fill(''), put = (a, b, c) => { for (let i = Math.max(0, a); i < Math.min(v.length, b); i++) cls[i] = c; };
   const lead = v.match(/^\s*/)[0].length, body = v.slice(lead), fm = body.match(/^[^\n]*?[.!?…]+(?=\s|$)/) || body.match(/^[^\n]*/); if (fm && fm[0]) put(lead, lead + Math.min(140, fm[0].length), 'o');
@@ -132,11 +138,11 @@ function cpMarks(v) { const cls = new Array(v.length).fill(''), put = (a, b, c) 
   let out = '', i = 0; while (i < v.length) { let j = i; while (j < v.length && cls[j] === cls[i]) j++; out += cls[i] ? `<mark class="${cls[i]}">${esc(v.slice(i, j))}</mark>` : esc(v.slice(i, j)); i = j; } return out + '\u200b'; }
 function cpEdit() { const ta = $('#ksA'), v = ta.value, c = cpClean(v); $('#ksK').innerHTML = cpMarks(v); ta.style.height = 'auto'; ta.style.height = Math.max(168, ta.scrollHeight + 2) + 'px';
   const nh = (v.match(/#[\p{L}\p{N}_]+/gu) || []).length, ne = (v.replace(/[©®™]/g, '').match(/\p{Extended_Pictographic}/gu) || []).length;
-  $('#ksC').textContent = c ? `${fmt(c.length)} ${c.length === 1 ? 'carácter' : 'caracteres'} · ${nh} ${nh === 1 ? 'hashtag' : 'hashtags'} · ${ne} ${ne === 1 ? 'emoji' : 'emojis'}` : 'Sin texto todavía'; $('#ksX').hidden = $('#ksNu').hidden = !v; }
+  $('#ksC').textContent = c ? `${fmt(c.length)} ${c.length === 1 ? 'carácter' : 'caracteres'} · ${nh} ${nh === 1 ? 'hashtag' : 'hashtags'} · ${ne} ${ne === 1 ? 'emoji' : 'emojis'}` : 'Sin texto todavía'; $('#ksX').hidden = !v; }
 const cpX = v => (v >= 10 ? 'más de 10' : v < .05 ? '0' : v.toFixed(1)) + '×';
 const cpQuote = (o, key, extra) => { const c = cpOf(o), raw = key === 'ix' ? ['er', 'ER básico', 2] : ['vtr', 'VTR', 1], v = o[key];
   return `<article class="kqc" data-i="${o.i}"><div class="kqh"><span>${pIc(o.p)}${PL[o.p]} · ${esc(FM[o.f])} · ${o.d}</span>${v >= .95 && v < 1.05 ? '<b class="nx">En lo normal</b>' : `<b class="${v >= 1 ? 'up' : ''}">${cpX(v)}</b>`}</div><blockquote>${esc(c.raw)}</blockquote>${extra || ''}<small>${raw[1]} ${pct(o[raw[0]], raw[2])} · ${v >= 1.05 ? 'arriba de' : v < .95 ? 'debajo de' : 'en'} lo normal de su red y formato</small><div class="tags">${[0, 4, 3].map(i => { const D = CPDEC[i]; return `<span class="tag">${D.s}: ${cpLow(CPV[D.f][c[D.f]])}</span>`; }).join('')}</div><div class="cl"><button data-use="1">Usar como base</button><button data-ficha="1">Ver datos</button>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : ''}</div></article>`; };
-const cpWireQ = root => $$('.kqc', root).forEach(c => { const o = P[+c.dataset.i]; $('[data-ficha]', c).addEventListener('click', () => openPost(o, c)); $('[data-use]', c).addEventListener('click', () => { cpLoad(cpOf(o).raw); lzFlush(); $('#ks').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); $('#ksA').focus({ preventScroll: true }); }); });
+const cpWireQ = root => $$('.kqc', root).forEach(c => { const o = P[+c.dataset.i]; $('[data-ficha]', c).addEventListener('click', () => openPost(o, c)); $('[data-use]', c).addEventListener('click', () => { cpLoad(cpOf(o).raw); lzFlush(); odShow('ks'); $('#ks').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); $('#ksA').focus({ preventScroll: true }); }); });
 /* Historia: todo lo que trae copy en la selección que hay en la base (el año elegido y el anterior), por red. Se calcula una vez por indicador */
 function cpHist(key) { const rg = creRange(), sig = key + '|' + JSON.stringify([rg, rg.ms || 0, S.flt, S.pauta]); if (cpH && cpH.sig === sig) return cpH; const src = creList(), all = src.filter(o => o[key] != null && cpOf(o)), by = {}, tot = PL.map((n, p) => src.filter(o => o.p === p).length), cps = PL.map((n, p) => src.filter(o => o.p === p && cpOf(o)).length);
   PL.forEach((n, p) => { const l = all.filter(o => o.p === p); if (l.length < MINN) return; const decs = CPDEC.map(D => decide(D, l, key, 'h' + p)), words = new Map(); l.forEach(o => cpOf(o).words.forEach(w => { let a = words.get(w); if (!a) words.set(w, a = []); a.push(o); }));
@@ -194,7 +200,7 @@ const cpTxt = v => v === 'b' ? cpS.txtB : cpS.txt;
 /* Sincroniza el editor con la versión a la vista */
 function cpVer(focus) { const ta = $('#ksA'); if (!ta) return; const two = cpS.two, V = $('#ksV'); V.hidden = !two; $$('button', V).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cpS.cur));
   ta.value = cpTxt(cpS.cur); ta.placeholder = two ? `Escribe o pega aquí la versión ${cpS.cur.toUpperCase()}…` : 'Escribe o pega aquí el copy que piensas publicar…'; ta.setAttribute('aria-label', two ? `Copy a revisar, versión ${cpS.cur.toUpperCase()}` : 'Copy a revisar');
-  $('#ks2').textContent = two ? 'Quitar la comparación' : 'Comparar con otra versión'; cpEdit(); cpRead2(); focus && ta.focus({ preventScroll: true }); }
+  $('#ks2').textContent = two ? 'Quitar la comparación' : 'Comparar con otra versión'; cpEdit(); cpRead2(); cpNu(); focus && ta.focus({ preventScroll: true }); }
 /* Palabras que cambian entre dos textos (subsecuencia común más larga, por palabras) */
 function cpDiff(a, b) { const sp = t => t.split(/(\s+)/), A = sp(a), B = sp(b), wa = A.filter((x, i) => !(i & 1)), wb = B.filter((x, i) => !(i & 1)), n = wa.length, m = wb.length; if (n * m > 360000) return null;
   const W = m + 1, dp = new Uint16Array((n + 1) * W); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i * W + j] = wa[i] === wb[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);

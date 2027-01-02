@@ -263,7 +263,7 @@ function untip() { tipEl.style.opacity = 0; tipOn = false; }
 /* Toque: círculo gris */
 addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || RM) return; const r = b.getBoundingClientRect(), i = document.createElement('i'); i.className = 'rip'; i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px'; b.appendChild(i); setTimeout(() => i.remove(), 600); });
 /* Solo toca el DOM si el contenido cambió: lo que ya está a la vista (reproductores incluidos) no se rearma ni vuelve a cargar */
-function setH(el, html) { if (el._h === html && el.firstChild) return false; window.cvPark && cvPark(el); el._h = html; el.innerHTML = html; return true; }
+function setH(el, html) { if (el._h === html && el.firstChild) return false; window.cvPark && cvPark(el); el._h = html; const v = window.vjA && vjA(el); el.innerHTML = html; v && v(); return true; }
 /* Filas que se reacomodan */
 function flip(container, sel, mutate) { const first = new Map($$(sel, container).map(e => [e.dataset.key, e.getBoundingClientRect().top])); mutate();
   $$(sel, container).forEach(e => { const f = first.get(e.dataset.key); if (f == null) return; const d = f - e.getBoundingClientRect().top; if (!d) return; spring(e, 0, v => { e.style.transform = v ? `translateY(${v}px)` : ''; }, { from: d, kind: 'agil' }); SP.get(e).x = d; }); }
